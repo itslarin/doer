@@ -1,0 +1,40 @@
+// src/main/kotlin/com/example/doer/feed/HistoryPort.kt
+package com.example.doer.feed
+
+import com.example.doer.shared.FixtureId
+import com.example.doer.shared.MatchResult
+import com.example.doer.shared.Quote
+import java.time.Instant
+
+/**
+ * История для replay. Тот же код решений, что и в live: меняются только часы
+ * и адаптер площадки, не логика.
+ *
+ * Все запросы принимают [asOf] и возвращают лишь то, что было известно к этому моменту.
+ * Это касается и результатов: replay не должен видеть исход раньше расчёта.
+ */
+interface HistoryPort {
+
+    /** Завершённые сезоны, доступные в наборе. Текущий сезон вне MVP (Q-0027). */
+    fun seasons(): List<String>
+
+    /** Матчи сезона, упорядоченные по времени начала. Порядок определяет ход replay. */
+    fun fixtures(season: String, leagueCode: String? = null): List<FixtureId>
+
+    fun kickoff(fixture: FixtureId): Instant?
+
+    /**
+     * Котировки, известные на момент [asOf].
+     * PREMATCH доступен с его консервативного as_of, CLOSING — с момента закрытия.
+     */
+    fun quotes(fixture: FixtureId, asOf: Instant): List<Quote>
+
+    /**
+     * Результат, известный на момент [asOf], иначе null.
+     *
+     * Время окончания матча в архиве отсутствует, поэтому момент расчёта
+     * приближается как kickoff + settlement-offset (конфигурируемо).
+     * Открытая неопределённость — Q-0029.
+     */
+    fun result(fixture: FixtureId, asOf: Instant): MatchResult?
+}

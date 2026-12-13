@@ -1,3 +1,0 @@
-databaseChangeLog:
-  - include:
-      file: db/changelog/order/2026-12-15-init-orders.sql

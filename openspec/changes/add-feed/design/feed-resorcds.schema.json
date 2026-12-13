@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CAP-FEED records",
+  "$defs": {
+    "SourceFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file_id", "url", "sha256", "retrieved_at", "schema_variant", "parser_version"],
+      "properties": {
+        "file_id": { "type": "string" },
+        "url": { "type": "string", "format": "uri" },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "retrieved_at": { "type": "string", "format": "date-time" },
+        "schema_variant": { "enum": ["BB_2015_2019", "AVG_2019_PLUS"] },
+        "parser_version": { "type": "string" },
+        "league_code": { "type": "string" },
+        "season": { "type": "string", "pattern": "^[0-9]{4}$" }
+      }
+    },
+
+    "RawFixture": {
+      "description": "Сырые метки из файла. FEED не разрешает идентичность сам, а передаёт это CATALOG.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file_id", "row_ref", "league_code", "raw_date", "raw_home", "raw_away"],
+      "properties": {
+        "file_id": { "type": "string" },
+        "row_ref": { "type": "string" },
+        "league_code": { "type": "string" },
+        "season": { "type": "string" },
+        "raw_date": { "type": "string" },
+        "raw_time": { "type": ["string", "null"] },
+        "raw_home": { "type": "string" },
+        "raw_away": { "type": "string" },
+        "kickoff": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+
+    "PriceQuote": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file_id", "fixture_ref", "market", "selection", "bookmaker",
+        "snapshot", "decimal_odds", "as_of", "as_of_known", "clv_eligible"],
+      "properties": {
+        "file_id": { "type": "string" },
+        "fixture_ref": { "type": "string", "description": "идентичность из CAP-CATALOG" },
+        "market": { "enum": ["1X2", "OU_2_5"] },
+        "selection": { "enum": ["HOME", "DRAW", "AWAY", "OVER", "UNDER"] },
+        "bookmaker": {
+          "type": "string",
+          "description": "raw-метка источника котировки: PINNACLE, MARKET_AVG, MARKET_MAX, B365, ..."
+        },
+        "snapshot": { "enum": ["PREMATCH", "CLOSING"] },
+        "decimal_odds": { "type": "number", "exclusiveMinimum": 1.0 },
+        "kickoff": { "type": ["string", "null"], "format": "date-time" },
+        "as_of": {
+          "type": "string", "format": "date-time",
+          "description": "для PREMATCH = kickoff - lookback_hours_applied; для CLOSING ≈ kickoff"
+        },
+        "as_of_known": {
+          "type": "boolean",
+          "description": "false для PREMATCH: точное время сбора источником не документировано"
+        },
+        "lookback_hours_applied": {
+          "type": ["integer", "null"], "minimum": 0,
+          "description": "параметр, из которого выведено as_of; null для CLOSING"
+        },
+        "clv_eligible": { "type": "boolean" }
+      }
+    },
+
+    "MatchResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file_id", "fixture_ref", "status"],
+      "properties": {
+        "file_id": { "type": "string" },
+        "fixture_ref": { "type": "string" },
+        "status": { "enum": ["PENDING", "FINISHED", "VOID"] },
+        "goals_home": { "type": ["integer", "null"], "minimum": 0 },
+        "goals_away": { "type": ["integer", "null"], "minimum": 0 },
+        "outcome_1x2": { "type": ["string", "null"], "enum": ["HOME", "DRAW", "AWAY", null] },
+        "outcome_ou_2_5": { "type": ["string", "null"], "enum": ["OVER", "UNDER", null] }
+      }
+    },
+
+    "Quarantine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file_id", "row_ref", "reason"],
+      "properties": {
+        "file_id": { "type": "string" },
+        "row_ref": { "type": "string" },
+        "reason": {
+          "enum": ["ODDS_OUT_OF_RANGE", "MISSING_SELECTION", "OVERROUND_IMPLAUSIBLE",
+            "IDENTITY_UNRESOLVED", "DATE_UNPARSEABLE", "DUPLICATE_FIXTURE",
+            "SCHEMA_UNKNOWN"]
+        },
+        "detail": { "type": ["string", "null"] }
+      }
+    },
+
+    "CoverageRow": {
+      "description": "Строка отчёта покрытия. Доля clv_eligible считается по каждому сезону отдельно.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["league_code", "season", "market", "bookmaker", "snapshot",
+        "matches_total", "matches_with_quote"],
+      "properties": {
+        "league_code": { "type": "string" },
+        "season": { "type": "string" },
+        "market": { "enum": ["1X2", "OU_2_5"] },
+        "bookmaker": { "type": "string" },
+        "snapshot": { "enum": ["PREMATCH", "CLOSING"] },
+        "matches_total": { "type": "integer", "minimum": 0 },
+        "matches_with_quote": { "type": "integer", "minimum": 0 },
+        "share": { "type": "number", "minimum": 0, "maximum": 1 },
+        "clv_eligible_share": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    }
+  }
+}

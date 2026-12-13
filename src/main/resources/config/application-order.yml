@@ -1,0 +1,3 @@
+app:
+  order:
+    max-items: 50

@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: my-modulith-app
+  config:
+    import:
+      - classpath:config/application-order.yml
+      - classpath:config/billing.yml
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml

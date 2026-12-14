@@ -6,18 +6,6 @@ import com.example.doer.shared.BundleIntent
 import com.example.doer.shared.Money
 import com.example.doer.shared.VenueId
 
-/** Причины отказа. Типизированы, чтобы отчётность считала их, а не парсила строки. */
-enum class RiskReject {
-    STAKE_CAP,
-    EVENT_EXPOSURE,
-    DRAWDOWN_CAP,
-    CONCURRENT_ORDERS,
-    VENUE_NOT_ALLOWED,
-    MARKET_NOT_ALLOWED,
-    INSUFFICIENT_AVAILABLE,
-    MIN_ODDS_UNMET,
-}
-
 /**
  * Конституция лимитов. Применяется поверх любой политики сайзинга (ADR-0007):
  * политика предлагает размер, конституция обрезает или отказывает.

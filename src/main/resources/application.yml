@@ -1,9 +1,8 @@
 spring:
   application:
-    name: my-modulith-app
+    name: doer
   config:
     import:
       - classpath:config/exec.yml
-      - classpath:config/billing.yml
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml

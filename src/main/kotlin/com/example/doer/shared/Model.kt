@@ -37,6 +37,18 @@ enum class OrderState {
 
 enum class ResultStatus { PENDING, FINISHED, VOID }
 
+/** Причины отказа. Типизированы, чтобы отчётность считала их, а не парсила строки. */
+enum class RiskReject {
+    STAKE_CAP,
+    EVENT_EXPOSURE,
+    DRAWDOWN_CAP,
+    CONCURRENT_ORDERS,
+    VENUE_NOT_ALLOWED,
+    MARKET_NOT_ALLOWED,
+    INSUFFICIENT_AVAILABLE,
+    MIN_ODDS_UNMET,
+}
+
 // ---------- данные рынка ----------
 data class Quote(
     val venue: VenueId,
@@ -96,7 +108,8 @@ data class BundleIntent(val id: BundleId, val legs: List<LegIntent>) {
 
 sealed interface BundleDecision {
     data class Accepted(val bundle: BundleIntent) : BundleDecision
-    data class Rejected(val reason: String) : BundleDecision
+    // data class Rejected(val reason: String) : BundleDecision
+    data class Rejected(val code: RiskReject, val detail: String?): BundleDecision
 }
 
 data class OrderRequest(val venue: VenueId, val leg: LegIntent, val bundle: BundleId)

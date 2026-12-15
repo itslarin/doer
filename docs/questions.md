@@ -3,7 +3,7 @@ id: QUESTIONS
 status: reviewed
 maturity: L2-specified
 updated: 2026-12-15
-sources: [S0, S1, S2a, ADR-0012, S3, 2026-12-14-skeleton]
+sources: [S0, S1, S2a, ADR-0012, S3, sessions/2026-12-15-04-skeleton-infra]
 ---
 
 # Реестр вопросов

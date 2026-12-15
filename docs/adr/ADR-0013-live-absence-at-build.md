@@ -3,7 +3,7 @@ id: ADR-0013
 status: accepted
 maturity: L2-specified
 updated: 2026-12-15
-sources: [S0-invariants, ADR-0004, 2026-12-14-skeleton]
+sources: [AGENTS, ADR-0004, sessions/2026-12-15-04-skeleton-infra]
 supersedes: []
 ---
 # ADR-0013: отсутствие live-адаптеров на уровне сборки

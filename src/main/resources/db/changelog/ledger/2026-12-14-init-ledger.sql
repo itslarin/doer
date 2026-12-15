@@ -14,22 +14,26 @@
 --
 -- Путь записи (единственный легальный):
 --   BEGIN
---     SELECT id FROM ledger_envelope WHERE id = 1 FOR UPDATE;  -- глобальный якорь
+--     SELECT id FROM ledger_envelope_anchor WHERE id = 1 FOR UPDATE;  -- глобальный якорь
 --     -- fold bankroll/available из ledger_event по commit_seq
 --     INSERT INTO ledger_event ...;
 --   COMMIT;
+-- Genesis-транзакция: INSERT anchor(1) + INSERT EnvelopeOpened(amount) одним коммитом —
+-- строка-якорь существует ⇔ конверт открыт.
 -- UPDATE/DELETE событий приложением не выполняются никогда.
 
-CREATE TABLE ledger_envelope (
-    id             INT            NOT NULL,
-    opened_at      TIMESTAMPTZ    NOT NULL,
-    initial_amount NUMERIC(24, 8) NOT NULL,
-    CONSTRAINT pk_ledger_envelope PRIMARY KEY (id),
-    CONSTRAINT ck_ledger_envelope_singleton CHECK (id = 1)
+-- Якорь сериализации, не носитель данных: ни суммы, ни даты — деньги только в
+-- ledger_event (NFR-03: проекция = свёртка событий, replay самодостаточен).
+-- initial_amount/opened_at отсюда удалены сознательно: их единственный дом —
+-- событие EnvelopeOpened (ADR-0006, ADR-0016).
+CREATE TABLE ledger_envelope_anchor (
+    id INT NOT NULL,
+    CONSTRAINT pk_ledger_envelope_anchor PRIMARY KEY (id),
+    CONSTRAINT ck_ledger_envelope_anchor_singleton CHECK (id = 1)
 );
-COMMENT ON TABLE ledger_envelope IS
-    'Единственный закрытый конверт системы + якорная строка append-блокировки.
-     Пополнения нет: строка одна, сумма фиксирована genesis-событием.';
+COMMENT ON TABLE ledger_envelope_anchor IS
+    'Единственная строка-якорь append-блокировки закрытого конверта. Денежных полей нет: '
+    'сумма и момент открытия живут только в событии EnvelopeOpened.';
 
 CREATE TABLE ledger_event (
     id          UUID            NOT NULL,               -- v7, приложение

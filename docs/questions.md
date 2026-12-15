@@ -34,7 +34,7 @@ sources: [S0, S1, S2a, ADR-0012, S3, sessions/2026-12-15-04-skeleton-infra]
 | Q-0019 | Условия («от 2.0» vs «от 1.8») в ключе дедупа | open | CAP-INTAKE | — |
 | Q-0020 | Политика при частичном исполнении | deferred | S2.5 | — |
 | Q-0021 | Модель корреляции ног, same-game экспрессы | deferred | CAP-VALIDATE (экспрессы) | Вне тонкого скелета: только одиночные |
-| Q-0022 | Атомарность check-and-reserve Available | open (решение принято для ledger) | кодоген MVP-1 | Путь append: глобальный `FOR UPDATE` на единственной строке `ledger_envelope` → fold → insert (`ADR-0016`); транзакционная граница сервиса — при спеке `CAP-LEDGER` (схема 2026-12-14) |
+| Q-0022 | Атомарность check-and-reserve Available | open (решение принято для ledger) | кодоген MVP-1 | Путь append: глобальный `FOR UPDATE` на единственной строке-якоре `ledger_envelope_anchor` → fold → insert (`ADR-0016`); транзакционная граница сервиса — при спеке `CAP-LEDGER` (схема 2026-12-14) |
 | Q-0023 | Метод снятия маржи | closed | — | Shin основной + proportional контроль + устойчивость знака → `ADR-0012`; `R-10`: выбор метода систематически смещает CLV |
 | Q-0024 | Размер execution haircut под реальную площадку | open | live | Архивные цены ≠ доступные → `R-09` |
 | Q-0025 | Смещение CLV-выборки из-за исключения матчей без Pinnacle (54% в 25/26) | open | CAP-VALIDATE | Репорт покрытия по сезонам (REQ-FEED-007); `R-11` |

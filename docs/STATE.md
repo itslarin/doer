@@ -20,6 +20,7 @@ updated: 2026-12-15
 | `03-domain-model.md` | draft | L1 |
 | `journeys/J-01…J-08` | draft | L1 |
 | `04-capability-map.md` | draft | L1 |
+| `05-nfr.md` | draft | L1 (числа ждут Q-0005 и др.) |
 | `research/venue-economics.md` | accepted | L2 |
 | `openspec/changes/add-feed/` | draft (requirements + контракт) | L2 |
 | `openspec/specs/` | пусто (feed/spec.md появится при архивации change) | — |

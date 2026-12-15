@@ -1,3 +1,0 @@
-databaseChangeLog:
-  - include:
-      file: db/changelog/exec/2026-12-15-init-exec.sql

@@ -1,8 +1,11 @@
 spring:
   application:
     name: doer
-  config:
-    import:
-      - classpath:config/exec.yml
+  datasource:
+    url: jdbc:postgresql://localhost:5432/doer
+    username: doer
+    password: ${DOER_DB_PASSWORD:doer}
+  jpa:
+    open-in-view: false
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml

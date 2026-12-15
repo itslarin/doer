@@ -1,3 +1,5 @@
 databaseChangeLog:
   - include:
-      file: db/changelog/exec/changelog-exec.yaml
+      file: db/changelog/infra/2026-12-14-modulith-event-publication.sql
+  - include:
+      file: db/changelog/ledger/2026-12-14-init-ledger.sql

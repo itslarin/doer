@@ -2,7 +2,7 @@
 id: RES-01
 status: accepted
 maturity: L2-specified
-updated: 2026-12-10
+updated: 2026-12-15
 sources: [spike-venue-economics]
 open_questions: [Q-0005, Q-0024]
 ---
@@ -51,7 +51,7 @@ open_questions: [Q-0005, Q-0024]
 
 Нормализация имён — обязательное требование `CAP-FEED`, не опция.
 
-##_required_sample_size} Объём выборки для валидации (95%)
+## Объём выборки для валидации (95%)
 
 | Край | по ROI | по CLV (sd = 0.0765) |
 |---|---|---|

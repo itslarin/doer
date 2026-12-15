@@ -10,17 +10,22 @@ class ModularityTest {
     private val modules = ApplicationModules.of(DoerApplication::class.java)
 
     @Test
-    fun `границы модулей соблюдены`() = modules.verify()
+    fun `границы модулей соблюдены`() {
+        modules.verify()
+    }
 
     @Test
-    fun `документация модулей`() =
+    fun `документация модулей`() {
         Documenter(modules).writeDocumentation()
+    }
 
-    // @Test
+    @Test
     fun `гексагон - domain не знает про Spring и адаптеры`() {
         noClasses().that().resideInAPackage("..domain..")
             .should().dependOnClassesThat().resideInAnyPackage(
                 "org.springframework..", "..adapter..", "jakarta.persistence.."
-            ).check(ClassFileImporter().importPackages("doer"))
+            )
+            .allowEmptyShould(true)  // до появления domain-пакетов правило молчит
+            .check(ClassFileImporter().importPackages("com.example.doer"))
     }
 }

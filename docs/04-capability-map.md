@@ -2,9 +2,9 @@
 id: CAPMAP
 status: draft
 maturity: L1-outlined
-updated: 2026-12-10
+updated: 2026-12-15
 sources: [DOMAIN, RES-01, J-01..J-08]
-open_questions: [Q-0022, Q-0023]
+open_questions: [Q-0022]
 ---
 
 # Карта capability
@@ -29,10 +29,13 @@ J-01 → STRATEGY · J-02, J-03 → INTAKE · J-04, J-05 → CONTROL · J-06 →
 Каждый journey имеет владельца, каждая capability покрывает ≥1 journey.
 
 ## Срезы
-- **MVP-0 — проверка гипотезы:** CATALOG, FEED, STRATEGY, VALIDATE. Денег нет, ордеров нет.
-- **MVP-1 — AL-1 paper forward:** + LEDGER, STAKING, RISK, EXEC (paper), CONTROL, REPORT.
-- **MVP-2 — AL-2 intake:** + INTAKE, DETECT.
-- **Live:** реальные EXEC-адаптеры + принудительный допуск по сертификату.
+- **Тонкий исполнитель (текущий):** все модули контура минимальны и связаны портами:
+  `catalog`, `feed` (CSV), `staking` (плоский), `risk` (минимальная конституция), `exec` (paper),
+  `ledger`, `control` (paper + стоп), `report`. `strategy` — заглушка с producesEvidence=false.
+- **Контур валидации:** `validate` (backtest = replay того же исполнителя), CLV-метрики `feed`,
+  калибровка — проверяют гипотезы уже на построенном исполнителе.
+- **MVP-2:** `intake`, `detect` — человек как транспорт.
+- **Live:** реальные exec-адаптеры + принудительный допуск по сертификату.
 
 ## Границы MVP-0
 Футбол. Только одиночные ставки. Рынки 1X2 и тотал 2.5 (дискретная развязка).
@@ -50,8 +53,10 @@ J-01 → STRATEGY · J-02, J-03 → INTAKE · J-04, J-05 → CONTROL · J-06 →
    Калибровка — самый дешёвый ранний стоп-сигнал.
 
 ## Открытые границы
-- `Q-0022` — атомарность check-and-reserve `Available` между RISK и LEDGER (S2.5, не блокирует MVP-0).
-- `Q-0023` — метод снятия маржи для честной вероятности и CLV. **Блокирует MVP-0.**
+- `Q-0022` — часть ledger решена: append под `FOR UPDATE` на конверт, `commit_seq`
+  как порядок фиксации (схема 2026-12-14, `ADR-0016`). Граница транзакции
+  приложения остаётся открытой.
+- `Q-0023` — закрыт: `ADR-0012` (Shin основной, proportional — контроль).
 
 ## Отсутствие capability «интерфейс»
 Намеренно. Поверхности распределены: пересылка и уточнение данных — INTAKE,

@@ -2,7 +2,7 @@
 id: DOMAIN
 status: draft
 maturity: L1-outlined
-updated: 2026-12-10
+updated: 2026-12-15
 sources: [GLOSSARY, S1]
 open_questions: [Q-0015, Q-0019, Q-0020, Q-0021]
 ---
@@ -46,8 +46,8 @@ EXPIRED достижимо из любого нетерминального со
 
 **Order**
 ```
-PLACED -> { UNMATCHED | PARTIALLY_MATCHED | MATCHED | CANCELLED | EXPIRED | REJECTED_BY_VENUE }
-терминальные: MATCHED, CANCELLED, EXPIRED, REJECTED_BY_VENUE
+PLACED -> { UNMATCHED | PARTIALLY_MATCHED | MATCHED | CANCELLED | EXPIRED | REJECTED }
+терминальные: MATCHED, CANCELLED, EXPIRED, REJECTED
 ```
 
 **Position**
@@ -57,12 +57,16 @@ later: PARTIALLY_CLOSED, CLOSED (lay / cash-out, ADR-0008)
 ```
 
 ## События Ledger (append-only)
-`FUNDS_RESERVED`, `FUNDS_RELEASED`,
+`ENVELOPE_OPENED` (genesis, ровно одно на площадку), `FUNDS_RESERVED`, `FUNDS_RELEASED`,
 `ORDER_PLACED`, `ORDER_PARTIALLY_FILLED`, `ORDER_FILLED`, `ORDER_CANCELLED`, `ORDER_EXPIRED`,
 `POSITION_SETTLED`, `POSITION_VOIDED`, `FEE`, `WITHDRAWAL`.
 
 **Типа `DEPOSIT` не существует.** Закрытый конверт (`ADR-0006`) обеспечивается отсутствием
 события пополнения, а не проверкой в коде. Bankroll = fold(события).
+
+Порядок записей: `commit_seq` — штамп фиксации БД, присваивается под блокировкой
+конверта (`FOR UPDATE`); личность события — uuidv7 из приложения (`ADR-0016`).
+`Bankroll = fold(события)` — свёртка именно по `commit_seq`.
 
 ## Правила, вынесенные из S1
 1. Дедуп — по смыслу, после entity resolution. Ошибка разрешения ломает и дедуп, и экспозицию (`R-08`).

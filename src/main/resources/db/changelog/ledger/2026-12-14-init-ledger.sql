@@ -18,8 +18,7 @@
 --     -- fold bankroll/available из ledger_event по commit_seq
 --     INSERT INTO ledger_event ...;
 --   COMMIT;
--- Genesis-транзакция: INSERT anchor(1) + INSERT EnvelopeOpened(amount) одним коммитом —
--- строка-якорь существует ⇔ конверт открыт.
+-- Genesis идёт тем же путём: lock anchor → INSERT EnvelopeOpened (якорь уже есть из миграции).
 -- UPDATE/DELETE событий приложением не выполняются никогда.
 
 -- Якорь сериализации, не носитель данных: ни суммы, ни даты — деньги только в
@@ -34,6 +33,10 @@ CREATE TABLE ledger_envelope_anchor (
 COMMENT ON TABLE ledger_envelope_anchor IS
     'Единственная строка-якорь append-блокировки закрытого конверта. Денежных полей нет: '
     'сумма и момент открытия живут только в событии EnvelopeOpened.';
+
+-- Якорь существует с момента миграции — это рукоять блокировки, не факт о деньгах.
+-- «Конверт открыт» = наличие события EnvelopeOpened (unique-индекс ниже), не наличие строки.
+INSERT INTO ledger_envelope_anchor (id) VALUES (1);
 
 CREATE TABLE ledger_event (
     id          UUID            NOT NULL,               -- v7, приложение

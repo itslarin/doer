@@ -121,35 +121,42 @@ data class Exposure(val net: Money, val gross: Money)
 /**
  * Append-only. Типа DEPOSIT не существует — закрытый конверт (ADR-0006)
  * обеспечивается отсутствием события, а не проверкой в коде.
+ * Порядок фиксации — глобальный commit_seq (ADR-0016), не поле события.
  */
 sealed interface LedgerEvent {
     val occurredAt: Instant
+
+    /** Глобальное событие genesis: конверт один на систему, площадки не имеет (ADR-0006). */
+    data class EnvelopeOpened(override val occurredAt: Instant,
+                              val amount: Money) : LedgerEvent
+}
+
+/** Событие, привязанное к площадке (ADR-0014: балансы — per venue). */
+sealed interface VenueLedgerEvent : LedgerEvent {
     val venue: VenueId
 
     data class FundsReserved(override val occurredAt: Instant, override val venue: VenueId,
-                             val order: OrderId, val amount: Money) : LedgerEvent
+                             val order: OrderId, val amount: Money) : VenueLedgerEvent
     data class FundsReleased(override val occurredAt: Instant, override val venue: VenueId,
-                             val order: OrderId, val amount: Money) : LedgerEvent
+                             val order: OrderId, val amount: Money) : VenueLedgerEvent
     data class OrderPlaced(override val occurredAt: Instant, override val venue: VenueId,
-                           val order: OrderId, val bundle: BundleId, val leg: LegIntent) : LedgerEvent
+                           val order: OrderId, val bundle: BundleId, val leg: LegIntent) : VenueLedgerEvent
     data class OrderPartiallyFilled(override val occurredAt: Instant, override val venue: VenueId,
-                                    val order: OrderId, val filled: Money, val odds: BigDecimal) : LedgerEvent
+                                    val order: OrderId, val filled: Money, val odds: BigDecimal) : VenueLedgerEvent
     data class OrderFilled(override val occurredAt: Instant, override val venue: VenueId,
-                           val order: OrderId, val filled: Money, val odds: BigDecimal) : LedgerEvent
+                           val order: OrderId, val filled: Money, val odds: BigDecimal) : VenueLedgerEvent
     data class OrderCancelled(override val occurredAt: Instant, override val venue: VenueId,
-                              val order: OrderId) : LedgerEvent
+                              val order: OrderId) : VenueLedgerEvent
     data class OrderExpired(override val occurredAt: Instant, override val venue: VenueId,
-                            val order: OrderId) : LedgerEvent
+                            val order: OrderId) : VenueLedgerEvent
     data class PositionSettled(override val occurredAt: Instant, override val venue: VenueId,
-                               val order: OrderId, val payout: Money, val profit: Money) : LedgerEvent
+                               val order: OrderId, val payout: Money, val profit: Money) : VenueLedgerEvent
     data class PositionVoided(override val occurredAt: Instant, override val venue: VenueId,
-                              val order: OrderId, val returned: Money) : LedgerEvent
+                              val order: OrderId, val returned: Money) : VenueLedgerEvent
     data class Fee(override val occurredAt: Instant, override val venue: VenueId,
-                   val order: OrderId?, val amount: Money) : LedgerEvent
+                   val order: OrderId?, val amount: Money) : VenueLedgerEvent
     data class Withdrawal(override val occurredAt: Instant, override val venue: VenueId,
-                          val amount: Money) : LedgerEvent
-    data class EnvelopeOpened(override val occurredAt: Instant, override val venue: VenueId,
-                              val amount: Money) : LedgerEvent
+                          val amount: Money) : VenueLedgerEvent
 }
 
 // ---------- время ----------

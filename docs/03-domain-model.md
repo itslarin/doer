@@ -57,7 +57,8 @@ later: PARTIALLY_CLOSED, CLOSED (lay / cash-out, ADR-0008)
 ```
 
 ## События Ledger (append-only)
-`ENVELOPE_OPENED` (genesis, ровно одно на площадку), `FUNDS_RESERVED`, `FUNDS_RELEASED`,
+`ENVELOPE_OPENED` (genesis; ровно один на систему — конверт глобальный, ADR-0006),
+`FUNDS_RESERVED`, `FUNDS_RELEASED`,
 `ORDER_PLACED`, `ORDER_PARTIALLY_FILLED`, `ORDER_FILLED`, `ORDER_CANCELLED`, `ORDER_EXPIRED`,
 `POSITION_SETTLED`, `POSITION_VOIDED`, `FEE`, `WITHDRAWAL`.
 
@@ -65,8 +66,9 @@ later: PARTIALLY_CLOSED, CLOSED (lay / cash-out, ADR-0008)
 события пополнения, а не проверкой в коде. Bankroll = fold(события).
 
 Порядок записей: `commit_seq` — штамп фиксации БД, присваивается под блокировкой
-конверта (`FOR UPDATE`); личность события — uuidv7 из приложения (`ADR-0016`).
-`Bankroll = fold(события)` — свёртка именно по `commit_seq`.
+единственной строки конверта (`FOR UPDATE`, ADR-0016); личность события — uuidv7 из
+приложения (`ADR-0016`). `Bankroll = fold(события)` — свёртка именно по `commit_seq`,
+глобально; порядки внутри venue — её ограничения.
 
 ## Правила, вынесенные из S1
 1. Дедуп — по смыслу, после entity resolution. Ошибка разрешения ломает и дедуп, и экспозицию (`R-08`).

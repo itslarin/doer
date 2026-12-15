@@ -58,9 +58,14 @@ later: PARTIALLY_CLOSED, CLOSED (lay / cash-out, ADR-0008)
 
 ## События Ledger (append-only)
 `ENVELOPE_OPENED` (genesis; ровно один на систему — конверт глобальный, ADR-0006),
+`FUNDS_ALLOCATED`, `FUNDS_RETURNED`,
 `FUNDS_RESERVED`, `FUNDS_RELEASED`,
 `ORDER_PLACED`, `ORDER_PARTIALLY_FILLED`, `ORDER_FILLED`, `ORDER_CANCELLED`, `ORDER_EXPIRED`,
 `POSITION_SETTLED`, `POSITION_VOIDED`, `FEE`, `WITHDRAWAL`.
+
+`FUNDS_ALLOCATED`/`FUNDS_RETURNED` — перетоки между субсчетами площадок внутри конверта
+(сумму конверта не меняют); типы объявлены в словаре (`Model.kt`), продюсер появится
+со второй площадкой (ADR-0014). `WITHDRAWAL` — вывод из оборота, отдельный смысл.
 
 **Типа `DEPOSIT` не существует.** Закрытый конверт (`ADR-0006`) обеспечивается отсутствием
 события пополнения, а не проверкой в коде. Bankroll = fold(события).

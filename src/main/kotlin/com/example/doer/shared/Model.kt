@@ -155,6 +155,12 @@ sealed interface VenueLedgerEvent : LedgerEvent {
                               val order: OrderId, val returned: Money) : VenueLedgerEvent
     data class Fee(override val occurredAt: Instant, override val venue: VenueId,
                    val order: OrderId?, val amount: Money) : VenueLedgerEvent
+    /** Переток средств конверта на площадку (ADR-0006: сумму конверта не меняет). */
+    data class FundsAllocated(override val occurredAt: Instant, override val venue: VenueId,
+                              val amount: Money) : VenueLedgerEvent
+    /** Обратный переток с площадки в неиспользуемый остаток конверта. */
+    data class FundsReturned(override val occurredAt: Instant, override val venue: VenueId,
+                             val amount: Money) : VenueLedgerEvent
     data class Withdrawal(override val occurredAt: Instant, override val venue: VenueId,
                           val amount: Money) : VenueLedgerEvent
 }

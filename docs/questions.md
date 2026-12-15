@@ -42,7 +42,7 @@ sources: [S0, S1, S2a, ADR-0012, S3, 2026-12-14-skeleton]
 | Q-0027 | Текущий сезон в объёме | closed | — | Только завершённые сезоны; ревизии → позже |
 | Q-0028 | Величина lookback и чувствительность края | open | CAP-VALIDATE | Отчёт края при 24/48/72/120ч; скачок на малом lookback = признак утечки |
 | Q-0029 | Момент расчёта результата неизвестен | open | CAP-VALIDATE | Приближение `kickoff + settlement-offset` (параметр); чувствительность — как Q-0028 |
-| Q-0030 | Конвенция идентификаторов: uuidv7 в приложении или sequence в БД | closed | — | uuidv7 (JUG monotonic) app-side; для ledger — отдельный `commit_seq` как штамп фиксации, не id (схема 2026-12-14, `ADR-0016`) |
+| Q-0030 | Конвенция идентификаторов: uuidv7 в приложении или sequence в БД | closed | — | uuidv7 (JUG monotonic) app-side: `shared/Ids.kt`, запрет @GeneratedValue на id — ArchUnit в ModularityTest; для ledger — отдельный `commit_seq` как штамп фиксации, не id (`ADR-0016`) |
 
 ## Закрыто в S0 без отдельного Q
 | Решение | Где зафиксировано |

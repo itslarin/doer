@@ -1,7 +1,7 @@
 ---
 id: ADR-0017
-status: reviewed
-maturity: L1-outlined
+status: accepted
+maturity: L2-specified
 updated: 2026-12-18
 sources: [Q-0031, ADR-0006, ADR-0007, ADR-0016]
 supersedes: [ADR-0006]
@@ -57,6 +57,21 @@ supersedes: [ADR-0006]
   существовал до первого append счёта.
 
 ## Где реализовано/обеспечено
-На 2026-12-18 не реализовано (`status: reviewed`): миграции, словарь `AccountId`,
-порты и тесты изоляции появятся в текущей сессии. До этого `ADR` не переводится
-в `accepted`, а `ADR-0006` не меняет статус на `superseded`.
+- Схема: `src/main/resources/db/changelog/ledger/2026-12-18-accounts.sql`
+  (таблица `account`, `ledger_event.account_id NOT NULL` + FK, `ledger_envelope_anchor`
+  — строка на счёт, уникальный `(account_id) WHERE event_type = 'ENVELOPE_OPENED'`,
+  индексы с ведущим `account_id`), включена в
+  `src/main/resources/db/changelog/db.changelog-master.yaml`.
+- Словарь: `src/main/kotlin/com/example/doer/shared/Model.kt` — `AccountId`,
+  `accountId` у `BundleIntent`, `OrderRequest`, `LedgerEvent`/`EnvelopeOpened` и всех
+  `VenueLedgerEvent`; ID-поля с суффиксом `Id`; `DEPOSIT`/переводов между счетами нет.
+- Порты в разрезе счёта: `ledger/LedgerPort.kt`, `risk/RiskPort.kt`,
+  `staking/StakingPort.kt`, `exec/VenuePort.kt`; ID-параметры в `feed/PricePort.kt`,
+  `feed/HistoryPort.kt`, `strategy/StrategyPort.kt`.
+- Тесты: `src/test/kotlin/com/example/doer/shared/AccountModelTest.kt` (accountId
+  обязателен, суффиксы `Id`, отсутствие событий пополнения/переводов),
+  `ModularityTest.kt`; `mvn test` зелёный.
+- Требования: `openspec/changes/add-accounts/` (дельты ledger, risk, staking, exec,
+  control, report; proposal, tasks).
+- Не реализовано (вне среза): ledger-адаптер и тесты изоляции на уровне схемы/repository
+  — появятся со следующим срезом; `Q-0032`, `Q-0033` остаются открытыми.

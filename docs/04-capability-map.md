@@ -2,9 +2,9 @@
 id: CAPMAP
 status: draft
 maturity: L1-outlined
-updated: 2026-12-15
-sources: [DOMAIN, RES-01, J-01..J-08]
-open_questions: [Q-0022]
+updated: 2026-12-18
+sources: [DOMAIN, RES-01, J-01..J-08, ADR-0017]
+open_questions: [Q-0022, Q-0032, Q-0033]
 ---
 
 # Карта capability
@@ -15,18 +15,26 @@ open_questions: [Q-0022]
 | `CAP-CATALOG` | идентичность: Event/Market/Selection, алиасы, venue-specific типы рынков, примитивы матчинга | ценами, результатами | J-01,02,03,07 | **MVP-0** |
 | `CAP-FEED` | временные ряды: PriceQuote, Result, исторические коэффициенты, нормализация схем | идентичностью, решениями | J-01, J-07 | **MVP-0** |
 | `CAP-STRATEGY` | SignalAssessment, композиция, IntentAssessment, версии стратегий | размером, лимитами | J-01, J-07 | **MVP-0** |
-| `CAP-STAKING` | StakingPolicy-плагины, размер от Available | лимитами, допуском | J-01, J-07 | MVP-1 |
-| `CAP-RISK` | конституция, потолки, `BetDecision` | политиками сайзинга, детекторами | J-01,05,06 | MVP-1 |
+| `CAP-STAKING` | StakingPolicy-плагины, размер от Available счёта | лимитами, допуском | J-01, J-07 | MVP-1 |
+| `CAP-RISK` | конституция счёта, потолки, `BetDecision` | политиками сайзинга, детекторами | J-01,05,06 | MVP-1 |
 | `CAP-DETECT` | Detector-плагины, `Observation` | решениями, лимитами | J-01, J-05 | MVP-2 |
 | `CAP-EXEC` | Venue-адаптеры, Order/Fill, отмена, перепроверка цены | размером, лимитами, истиной о деньгах | J-01, J-05 | MVP-1 |
-| `CAP-LEDGER` | append-only события, проекции Bankroll/Exposure/Available/Reserved/Position | решениями | J-01,06,08 | MVP-1 |
+| `CAP-LEDGER` | append-only события счёта, проекции Bankroll/Exposure/Available/Reserved/Position по счёту | решениями | J-01,06,08 | MVP-1 |
 | `CAP-VALIDATE` | backtest, OOS/walk-forward, CLV, MC сайзинга, стресс, `PolicyCertificate` | стратегиями и политиками как объектами | J-07 | **MVP-0** |
-| `CAP-REPORT` | отчёты, track record Source/Strategy, метрики | сырыми данными | J-08 | MVP-1 |
-| `CAP-CONTROL` | версии конфигурации, отложенное ослабление, cold-state, режимы AL × paper/live, стоп | содержанием стратегий и лимитов | J-04, J-05 | MVP-1 |
+| `CAP-REPORT` | отчёты, track record Source/Strategy, метрики по счёту | сырыми данными | J-08 | MVP-1 |
+| `CAP-CONTROL` | версии конфигурации счёта, отложенное ослабление, cold-state, режимы AL × paper/live, стоп | содержанием стратегий и лимитов | J-04, J-05 | MVP-1 |
 
 ## Владение journeys
 J-01 → STRATEGY · J-02, J-03 → INTAKE · J-04, J-05 → CONTROL · J-06 → LEDGER · J-07 → VALIDATE · J-08 → REPORT.
 Каждый journey имеет владельца, каждая capability покрывает ≥1 journey.
+
+## Граница изоляции счетов (`ADR-0017`)
+`Account` — изолированный закрытый банкролл. У каждого счёта собственный genesis
+`EnvelopeOpened`, своя конституция, `StakingPolicy`, лимиты, `PolicyCertificate`,
+track record и отчётность; проекции всех capability — в разрезе счёта. Пополнение
+существующего счёта и переводы между счетами невыразимы; открытие нового счёта —
+единственный источник нового капитала. Область M1/M4 — `Q-0033`, открытие после
+исчерпания — `Q-0032`.
 
 ## Срезы
 - **Тонкий исполнитель (текущий):** все модули контура минимальны и связаны портами:
@@ -55,8 +63,10 @@ J-01 → STRATEGY · J-02, J-03 → INTAKE · J-04, J-05 → CONTROL · J-06 →
 ## Открытые границы
 - `Q-0022` — часть ledger решена: append под `FOR UPDATE` на конверт, `commit_seq`
   как порядок фиксации (схема 2026-12-14, `ADR-0016`). Граница транзакции
-  приложения остаётся открытой.
+  приложения остаётся открытой; для ADR-0017 — якорь и порядок `commit_seq` в пределах счёта.
 - `Q-0023` — закрыт: `ADR-0012` (Shin основной, proportional — контроль).
+- `Q-0032` — можно ли открыть новый счёт после исчерпания другого.
+- `Q-0033` — область M1/`PolicyCertificate`/M4: счёт или система.
 
 ## Отсутствие capability «интерфейс»
 Намеренно. Поверхности распределены: пересылка и уточнение данных — INTAKE,

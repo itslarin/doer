@@ -38,4 +38,4 @@
 - [x] `ADR-0017` → `accepted`, заполнить «Где реализовано/обеспечено»; `ADR-0006` → `superseded-by`
 - [x] `ADR-0016` уточнён ссылкой на `ADR-0017` (счёт, якорь, порядок `commit_seq`)
 - [x] `openspec validate add-accounts --strict` зелёный
-- [ ] `STATE.md`, `docs/sessions/2026-12-18-05-multi-account.md`
+- [x] `STATE.md`, `docs/sessions/2026-12-18-05-multi-account.md`

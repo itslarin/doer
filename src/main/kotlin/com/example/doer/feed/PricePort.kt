@@ -23,8 +23,8 @@ import java.time.Instant
  */
 interface PricePort {
     fun latest(
-        venue: VenueId,
-        fixture: FixtureId,
+        venueId: VenueId,
+        fixtureId: FixtureId,
         market: Market,
         asOf: Instant,
         maxAge: Duration? = null,

@@ -1,6 +1,7 @@
 // src/main/kotlin/com/example/doer/exec/VenuePort.kt
 package com.example.doer.exec
 
+import com.example.doer.shared.AccountId
 import com.example.doer.shared.Money
 import com.example.doer.shared.OrderHandle
 import com.example.doer.shared.OrderId
@@ -47,9 +48,13 @@ data class OrderView(
  * Семантика асинхронная: [place] возвращает заявку, а не факт исполнения.
  * Заявка может не сматчиться или сматчиться частично — это нормальные исходы,
  * а не ошибки. Мультиплощадочные швы заложены (ADR-0014), реализация отложена.
+ *
+ * Один и тот же [VenueId] может обслуживать несколько счетов (ADR-0017): заявка
+ * несёт accountId ([OrderRequest.accountId]), а комиссии и баланс площадки
+ * запрашиваются в разрезе счёта и не смешиваются между счетами.
  */
 interface VenuePort {
-    val id: VenueId
+    val venueId: VenueId
 
     fun place(request: OrderRequest): OrderHandle
 
@@ -58,11 +63,12 @@ interface VenuePort {
     /** Отмена освобождает резерв. Для уже сматченной части не действует. */
     fun cancel(handle: OrderHandle)
 
-    fun fees(): FeeModel
+    /** Модель комиссий счёта на этой площадке. */
+    fun fees(accountId: AccountId): FeeModel
 
     /**
-     * Баланс, о котором сообщает площадка. Только для сверки с нашим учётом.
-     * Сайзинг обязан использовать LedgerPort.available(), не это значение.
+     * Баланс, о котором сообщает площадка, в разрезе счёта. Только для сверки
+     * с нашим учётом. Сайзинг обязан использовать LedgerPort.available(accountId), не это значение.
      */
-    fun reportedBalance(): Money
+    fun reportedBalance(accountId: AccountId): Money
 }

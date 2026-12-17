@@ -2,15 +2,16 @@
 id: DOMAIN
 status: draft
 maturity: L1-outlined
-updated: 2026-12-15
-sources: [GLOSSARY, S1]
-open_questions: [Q-0015, Q-0019, Q-0020, Q-0021]
+updated: 2026-12-18
+sources: [GLOSSARY, S1, ADR-0017]
+open_questions: [Q-0015, Q-0019, Q-0020, Q-0021, Q-0032, Q-0033]
 ---
 
 # Модель домена
 
 ## Связи
 ```
+Account 1 --- 1 EnvelopeOpened (genesis)        Account 1 --- N Order / Fill / Position / LedgerEvent
 Publication <-> N:N <-> Signal  (evidence; primary = первая публикация)
 Signal -> 1..N Leg, 0..N Condition
 Source -> N Signal (track record)
@@ -26,13 +27,15 @@ SignalAssessment (по каждому Signal, независимо)
 ## Агрегаты и границы консистентности
 | Агрегат | Владеет | Инварианты |
 |---|---|---|
+| `Account` | своя граница изоляции: genesis, конфигурация, статус | ровно один `EnvelopeOpened` на счёт; денежных полей нет — сумма только в событии; пополнение и перевод между счетами невыразимы; исчерпание = останов счёта (`Q-0032`) |
 | `Signal` | условия, evidence, состояние | оригинал неизменяем; переходы монотонны; TTL обязателен |
 | `BetIntent` | ноги, ссылки на Signal | ног ≥ 1; поля размера ставки не существует |
-| `Order` | Fill, резерв | размер ≤ Available на момент размещения; Σ fills ≤ запрошено; резерв освобождается в терминальном состоянии |
+| `Order` | Fill, резерв | размер ≤ Available счёта на момент размещения; Σ fills ≤ запрошено; резерв освобождается в терминальном состоянии |
 | `Catalog` | Event/Market/Selection/PriceQuote/Result | типы рынков venue-specific |
-| Конфигурация | Strategy, StakingPolicy, Constitution, Detector | версионируются; ослабление лимитов только с задержкой |
+| Конфигурация | Strategy, StakingPolicy, Constitution, Detector | версионируются; привязаны к счёту; ослабление лимитов только с задержкой |
 
-`Bankroll`, `Exposure`, `Available`, `TrackRecord`, `Position` — **проекции**, не мутабельные сущности.
+`Bankroll`, `Exposure`, `Available`, `Reserved`, `TrackRecord`, `Position` — **проекции**
+счёта, не мутабельные сущности. Cross-account проекции запрещены (`ADR-0017`).
 
 ## Жизненные циклы
 
@@ -57,24 +60,29 @@ later: PARTIALLY_CLOSED, CLOSED (lay / cash-out, ADR-0008)
 ```
 
 ## События Ledger (append-only)
-`ENVELOPE_OPENED` (genesis; ровно один на систему — конверт глобальный, ADR-0006),
-`FUNDS_ALLOCATED`, `FUNDS_RETURNED`,
+`ENVELOPE_OPENED` (genesis; ровно один на счёт — конверт закрытый и изолированный,
+ADR-0017), `FUNDS_ALLOCATED`, `FUNDS_RETURNED`,
 `FUNDS_RESERVED`, `FUNDS_RELEASED`,
 `ORDER_PLACED`, `ORDER_PARTIALLY_FILLED`, `ORDER_FILLED`, `ORDER_CANCELLED`, `ORDER_EXPIRED`,
 `POSITION_SETTLED`, `POSITION_VOIDED`, `FEE`, `WITHDRAWAL`.
 
-`FUNDS_ALLOCATED`/`FUNDS_RETURNED` — перетоки между субсчетами площадок внутри конверта
-(сумму конверта не меняют); типы объявлены в словаре (`Model.kt`), продюсер появится
+Каждое событие Ledger принадлежит одному `Account` (`account_id`).
+`FUNDS_ALLOCATED`/`FUNDS_RETURNED` — перетоки между субсчетами площадок внутри одного
+счёта (сумму счёта не меняют); типы объявлены в словаре (`Model.kt`), продюсер появится
 со второй площадкой (ADR-0014). `WITHDRAWAL` — вывод из оборота, отдельный смысл.
+Переводов между счетами нет.
 
-**Типа `DEPOSIT` не существует.** Закрытый конверт (`ADR-0006`) обеспечивается отсутствием
-события пополнения, а не проверкой в коде. Bankroll = fold(события).
+**Типа `DEPOSIT` не существует.** Закрытый конверт (`ADR-0006` в редакции ADR-0017)
+обеспечивается отсутствием события пополнения для существующего счёта, а не проверкой
+в коде. Bankroll = fold(события счёта).
 
-Порядок записей: `commit_seq` — штамп фиксации БД, присваивается под блокировкой
-единственной строки-якоря `ledger_envelope_anchor` без денежных полей (`FOR UPDATE`,
-ADR-0016); личность события — uuidv7 из приложения (`ADR-0016`).
-`Bankroll = fold(события)` — свёртка именно по `commit_seq`,
-глобально; порядки внутри venue — её ограничения.
+Порядок записей: `commit_seq` — глобальный identity (штамп фиксации БД), личность
+события — uuidv7 из приложения (`ADR-0016`). Append счёта сериализуется локом его
+строки-якоря `ledger_envelope_anchor` (`FOR UPDATE`; строка на счёт, без денежных
+полей; ADR-0016/0017). Порядок `commit_seq` равен порядку коммитов в пределах потока
+счёта; `Bankroll = fold(события счёта)` — свёртка по `commit_seq` с фильтром по
+`account_id`; порядки внутри venue — её ограничения. Глобальный порядок между счетами
+не требуется: кросс-счётных проекций нет.
 
 ## Правила, вынесенные из S1
 1. Дедуп — по смыслу, после entity resolution. Ошибка разрешения ломает и дедуп, и экспозицию (`R-08`).
@@ -90,9 +98,10 @@ ADR-0016); личность события — uuidv7 из приложения 
 `WON` / `LOST` / `NOT_ACTIONABLE` (условие по цене не выполнено — **не убыток**) /
 `UNRESOLVED` (истёк TTL или ушёл к оператору).
 
-## Конституция — состав потолков (значения → Q-0014)
+## Конституция — состав потолков на счёт (значения → Q-0014)
 максимальная ставка % от Available; экспозиция на событие; просадка за день/неделю;
 число одновременных ордеров; разрешённые площадки и рынки; потолок P(ruin) для допуска политики.
+Область действия M1 и `PolicyCertificate` (счёт или система) — `Q-0033`.
 
 ## Слои размещения правил (ADR-0009)
 `Detector` обнаруживает → `Policy/Strategy` решает → `Constitution` лимитирует числами.

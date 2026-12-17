@@ -1,6 +1,7 @@
 // src/main/kotlin/com/example/doer/ledger/LedgerPort.kt
 package com.example.doer.ledger
 
+import com.example.doer.shared.AccountId
 import com.example.doer.shared.Exposure
 import com.example.doer.shared.FixtureId
 import com.example.doer.shared.LedgerEvent
@@ -17,30 +18,33 @@ data class PortfolioSnapshot(
 )
 
 /**
- * Append-only учёт. Методов изменения и удаления нет намеренно: неизменяемость
- * обеспечивается отсутствием операций, а не проверкой внутри реализации.
+ * Append-only учёт в разрезе счёта. Методов изменения и удаления нет намеренно:
+ * неизменяемость обеспечивается отсутствием операций, а не проверкой внутри реализации.
  *
- * Все проекции — свёртка событий.Bankroll не хранится как мутабельное поле.
+ * Все проекции — свёртка событий счёта (`event.accountId`); Bankroll не хранится как
+ * мутабельное поле. Кросс-счётных проекций нет (`ADR-0017`).
  *
- * Закрытый конверт (ADR-0006): события пополнения не существует. Начальные средства
- * входят единственным genesis-событием EnvelopeOpened, повторное открытие запрещено.
- * Исчерпание конверта — останов, не докапитализация.
+ * Закрытый конверт каждого счёта (ADR-0006 в редакции ADR-0017): события пополнения
+ * не существует. Начальные средства входят единственным genesis-событием EnvelopeOpened
+ * на счёт, повторное открытие запрещено. Исчерпание счёта — останов, не докапитализация.
+ * Пополнение и переводы между счетами невыразимы.
  *
- * available = bankroll площадки − резерв под несматченные заявки.
+ * available = bankroll счёта − резерв под несматченные заявки.
  * Сайзинг работает от available, экспозиция считается по сматченному.
  */
 interface LedgerPort {
+    /** Событие несёт accountId; запись без счёта невыразима. */
     fun append(event: LedgerEvent)
 
-    /** Полный поток для пересборки проекций и аудита. */
-    fun events(): Sequence<LedgerEvent>
+    /** Полный поток событий счёта для пересборки проекций и аудита. */
+    fun events(accountId: AccountId): Sequence<LedgerEvent>
 
-    fun bankroll(): Money
-    fun available(venue: VenueId): Money
-    fun reserved(venue: VenueId): Money
+    fun bankroll(accountId: AccountId): Money
+    fun available(accountId: AccountId, venueId: VenueId): Money
+    fun reserved(accountId: AccountId, venueId: VenueId): Money
 
-    /** net и gross по событию: независимые ставки на один матч коррелированы. */
-    fun exposure(fixture: FixtureId): Exposure
+    /** net и gross по событию счёта: независимые ставки на один матч коррелированы. */
+    fun exposure(accountId: AccountId, fixtureId: FixtureId): Exposure
 
-    fun portfolio(): PortfolioSnapshot
+    fun portfolio(accountId: AccountId): PortfolioSnapshot
 }

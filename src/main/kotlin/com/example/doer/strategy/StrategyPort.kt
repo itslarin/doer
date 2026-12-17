@@ -33,5 +33,5 @@ data class StrategyDescriptor(
 interface StrategyPort {
     val descriptor: StrategyDescriptor
 
-    fun assess(fixture: FixtureId, quotes: List<Quote>, asOf: Instant): Assessment?
+    fun assess(fixtureId: FixtureId, quotes: List<Quote>, asOf: Instant): Assessment?
 }

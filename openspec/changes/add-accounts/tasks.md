@@ -3,16 +3,20 @@
 База путей: `src/main/kotlin/com/example/doer/`
 
 ## Словарь и порты — REQ-LEDGER-001…005, REQ-RISK-001…003, REQ-STAKING-001…002, REQ-EXEC-001…002
-- [ ] `shared/Model.kt`: `AccountId`; `LedgerEvent.account`; `EnvelopeOpened` с `account`;
-  `VenueLedgerEvent` с `account`; `BundleIntent.account`; `OrderRequest.account`
-- [ ] `ledger/LedgerPort.kt`: `events(account)`, `bankroll(account)`, `available(account, venue)`,
-  `reserved(account, venue)`, `exposure(account, fixture)`, `portfolio(account)`;
-  `append(event)` принимает событие с `account`
-- [ ] `risk/RiskPort.kt`: `constitutionVersion(account)`; `decide(intent, available)` в разрезе
-  счёта из `intent.account`
-- [ ] `staking/StakingPort.kt`: `StakingContext.account`; контекст только своего счёта
-- [ ] `exec/VenuePort.kt`: `fees(account)`, `reportedBalance(account)`; заявка через
-  `OrderRequest.account`
+- [ ] `shared/Model.kt`: `AccountId`; `LedgerEvent.accountId`; `EnvelopeOpened` с `accountId`;
+  `VenueLedgerEvent` с `accountId`; `BundleIntent.accountId`; `OrderRequest.accountId`;
+  ID-поля с суффиксом `Id` (`venueId`, `fixtureId`, `orderId`, `bundleId`)
+- [ ] `ledger/LedgerPort.kt`: `events(accountId)`, `bankroll(accountId)`,
+  `available(accountId, venueId)`, `reserved(accountId, venueId)`,
+  `exposure(accountId, fixtureId)`, `portfolio(accountId)`;
+  `append(event)` принимает событие с `accountId`
+- [ ] `risk/RiskPort.kt`: `constitutionVersion(accountId)`; `decide(intent, available)` в разрезе
+  счёта из `intent.accountId`
+- [ ] `staking/StakingPort.kt`: `StakingContext.accountId`; контекст только своего счёта
+- [ ] `exec/VenuePort.kt`: `venueId`, `fees(accountId)`, `reportedBalance(accountId)`; заявка через
+  `OrderRequest.accountId`
+- [ ] `feed/PricePort.kt`, `feed/HistoryPort.kt`, `strategy/StrategyPort.kt`: ID-параметры
+  с суффиксом `Id` (`venueId`, `fixtureId`)
 
 ## Схема БД — REQ-LEDGER-002, REQ-LEDGER-004, REQ-LEDGER-005
 - [ ] `db/changelog/ledger/2026-12-18-accounts.sql`: таблица `account` (uuidv7 PK, без денежных полей);
@@ -23,8 +27,8 @@
 - [ ] Миграция применяется на чистом Postgres (`mvn test` / Liquibase)
 
 ## Тесты
-- [ ] `shared/AccountModelTest.kt`: `AccountId` обязателен для `BundleIntent`, `OrderRequest`,
-  `EnvelopeOpened`, `VenueLedgerEvent`
+- [ ] `shared/AccountModelTest.kt`: `accountId` обязателен для `BundleIntent`, `OrderRequest`,
+  `EnvelopeOpened`, `VenueLedgerEvent`; Id-поля имеют суффикс `Id`
 - [ ] `ModularityTest.kt`: правила ArchUnit остаются зелёными (`@GeneratedValue` запрещён)
 - [ ] Проверка изоляции/уникальности genesis и порядка на уровне схемы/репозитория — по мере
   появления ledger-адаптера в следующем срезе

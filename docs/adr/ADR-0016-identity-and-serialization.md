@@ -2,8 +2,8 @@
 id: ADR-0016
 status: accepted
 maturity: L2-specified
-updated: 2026-12-15
-sources: [Q-0022, Q-0030, ADR-0006, 03-domain-model, 2026-12-14-init-ledger.sql]
+updated: 2026-12-18
+sources: [Q-0022, Q-0030, ADR-0006, ADR-0017, 03-domain-model, 2026-12-14-init-ledger.sql, 2026-12-18-accounts.sql]
 supersedes: []
 ---
 # ADR-0016: идентификация записей и сериализация ledger
@@ -53,6 +53,26 @@ seq-арбитра, не ослабление порядка.
 При переходе в многопроцессность порядок по (occurred_at, id) без commit_seq был бы
 некорректен — это задокументировано здесь.
 
+## Уточнение ADR-0017 (2026-12-18): область счёта
+Пункты 2, 3 и 6 настоящего ADR уточнены в части множественности счетов:
+- «глобальный порядок» и «проекции уровня системы» относятся к потоку одного счёта:
+  `commit_seq` остаётся глобальным identity (без ссылок, не покидает таблицу), но
+  гарантия «seq = порядок коммитов» действует в пределах потока счёта; кросс-счётных
+  проекций и требований к глобальному порядку между счетами нет (`REQ-LEDGER-004`).
+- Якорь сериализации — строка `ledger_envelope_anchor` на счёт (PK/FK `account_id`,
+  создаётся вместе со счётом), а не единственная строка `id = 1`; append разных счетов
+  не делят общий лок.
+- Уникальность genesis — `UNIQUE (event_type) WHERE event_type = 'ENVELOPE_OPENED'`
+  заменена на `UNIQUE (account_id) WHERE event_type = 'ENVELOPE_OPENED'`: не более
+  одного `EnvelopeOpened` на счёт, а не на систему.
+- Индексы проекций — с ведущим `account_id`; каждое событие имеет `account_id NOT NULL`.
+
+Остальное (PK uuidv7 app-side, `commit_seq` как штамп порядка, pessimistic lock вместо
+SERIALIZABLE, гэпы допустимы) остаётся в силе.
+
 ## Где реализовано
 `db/changelog/ledger/2026-12-14-init-ledger.sql` (схема и комментарий-путь);
+уточнение по счетам — `db/changelog/ledger/2026-12-18-accounts.sql` (якорь на счёт,
+уникальность genesis по `account_id`, индексы с ведущим `account_id`) и
+`src/main/kotlin/com/example/doer/shared/Model.kt` (`accountId` у всех событий);
 закрыты части Q-0022 (ledger-половина), Q-0030.

@@ -21,13 +21,13 @@ interface HistoryPort {
     /** Матчи сезона, упорядоченные по времени начала. Порядок определяет ход replay. */
     fun fixtures(season: String, leagueCode: String? = null): List<FixtureId>
 
-    fun kickoff(fixture: FixtureId): Instant?
+    fun kickoff(fixtureId: FixtureId): Instant?
 
     /**
      * Котировки, известные на момент [asOf].
      * PREMATCH доступен с его консервативного as_of, CLOSING — с момента закрытия.
      */
-    fun quotes(fixture: FixtureId, asOf: Instant): List<Quote>
+    fun quotes(fixtureId: FixtureId, asOf: Instant): List<Quote>
 
     /**
      * Результат, известный на момент [asOf], иначе null.
@@ -36,5 +36,5 @@ interface HistoryPort {
      * приближается как kickoff + settlement-offset (конфигурируемо).
      * Открытая неопределённость — Q-0029.
      */
-    fun result(fixture: FixtureId, asOf: Instant): MatchResult?
+    fun result(fixtureId: FixtureId, asOf: Instant): MatchResult?
 }

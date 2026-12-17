@@ -23,8 +23,8 @@ NOT NULL`, якорь на счёт, уникальный индекс genesis �
 **Отложили:** реальный прогон миграций на чистом Postgres; тесты изоляции/уникальности
 genesis и порядка на уровне схемы/репозитория — до ledger-адаптера; `Q-0032` (новый счёт
 после исчерпания), `Q-0033` (область M1/`PolicyCertificate`/M4), `Q-0034` (открытие счёта
-vs `NFR-05`/M2); исправление `add-feed` под `openspec validate --strict` (те же warning
-о `SHALL`/`MUST` в русских требованиях).
+vs `NFR-05`/M2). Дополнительно закрыты RFC 2119-маркеры `MUST` в `add-feed`
+(`openspec validate add-feed --strict` зелёный).
 
 **Следующий шаг:** сессия кода тонкого скелета по exit-критериям `STATE.md`: ledger-адаптер
 в разрезе `accountId`, `feed-csv`, `PaperVenueAdapter`, replay.

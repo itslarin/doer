@@ -3,3 +3,5 @@ databaseChangeLog:
       file: db/changelog/infra/2026-12-14-modulith-event-publication.sql
   - include:
       file: db/changelog/ledger/2026-12-14-init-ledger.sql
+  - include:
+      file: db/changelog/ledger/2026-12-18-accounts.sql

@@ -1,23 +1,26 @@
 // src/main/kotlin/com/example/doer/staking/StakingPort.kt
 package com.example.doer.staking
 
+import com.example.doer.shared.AccountId
 import com.example.doer.shared.Assessment
 import com.example.doer.shared.Money
 import java.math.BigDecimal
 
 /**
- * Контекст портфеля на момент решения. Только уже рассчитанные позиции —
- * незакрытые исходы сюда не попадают.
+ * Контекст портфеля счёта на момент решения. Только уже рассчитанные позиции
+ * этого счёта — незакрытые исходы сюда не попадают.
  *
  * Поля существуют намеренно: ADR-0007 не ограничивает класс политик сайзинга,
  * включая мартингейл-семейство. Ограничение накладывается не запретом класса,
  * а допуском по сертификату и конституцией поверх политики.
  *
- * @param available средства площадки за вычетом резерва под несматченные заявки
- * @param losingStreak длина текущей серии убытков, 0 если последняя позиция выиграла
- * @param drawdown текущая просадка от пика банкролла, доля
+ * @param accountId счёт — граница изоляции; контекст строится только по его проекциям
+ * @param available средства счёта за вычетом резерва под несматченные заявки
+ * @param losingStreak длина текущей серии убытков счёта, 0 если последняя позиция выиграла
+ * @param drawdown текущая просадка счёта от пика банкролла, доля
  */
 data class StakingContext(
+    val accountId: AccountId,
     val available: Money,
     val losingStreak: Int,
     val drawdown: BigDecimal,
@@ -31,8 +34,9 @@ data class StakingDescriptor(
 /**
  * Сколько поставить. Не знает лимитов: обрезка и отказ — ответственность risk.
  *
- * Работает от [StakingContext.available], а не от общего банкролла и не от баланса,
- * о котором сообщает площадка.
+ * Работает от [StakingContext.available] и прочих проекций своего счёта
+ * ([StakingContext.accountId]), а не от общего банкролла системы, баланса площадки
+ * или средств других счетов (ADR-0017).
  */
 interface StakingPort {
     val descriptor: StakingDescriptor

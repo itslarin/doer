@@ -3,39 +3,39 @@
 База путей: `src/main/kotlin/com/example/doer/`
 
 ## Словарь и порты — REQ-LEDGER-001…005, REQ-RISK-001…003, REQ-STAKING-001…002, REQ-EXEC-001…002
-- [ ] `shared/Model.kt`: `AccountId`; `LedgerEvent.accountId`; `EnvelopeOpened` с `accountId`;
+- [x] `shared/Model.kt`: `AccountId`; `LedgerEvent.accountId`; `EnvelopeOpened` с `accountId`;
   `VenueLedgerEvent` с `accountId`; `BundleIntent.accountId`; `OrderRequest.accountId`;
   ID-поля с суффиксом `Id` (`venueId`, `fixtureId`, `orderId`, `bundleId`)
-- [ ] `ledger/LedgerPort.kt`: `events(accountId)`, `bankroll(accountId)`,
+- [x] `ledger/LedgerPort.kt`: `events(accountId)`, `bankroll(accountId)`,
   `available(accountId, venueId)`, `reserved(accountId, venueId)`,
   `exposure(accountId, fixtureId)`, `portfolio(accountId)`;
   `append(event)` принимает событие с `accountId`
-- [ ] `risk/RiskPort.kt`: `constitutionVersion(accountId)`; `decide(intent, available)` в разрезе
+- [x] `risk/RiskPort.kt`: `constitutionVersion(accountId)`; `decide(intent, available)` в разрезе
   счёта из `intent.accountId`
-- [ ] `staking/StakingPort.kt`: `StakingContext.accountId`; контекст только своего счёта
-- [ ] `exec/VenuePort.kt`: `venueId`, `fees(accountId)`, `reportedBalance(accountId)`; заявка через
+- [x] `staking/StakingPort.kt`: `StakingContext.accountId`; контекст только своего счёта
+- [x] `exec/VenuePort.kt`: `venueId`, `fees(accountId)`, `reportedBalance(accountId)`; заявка через
   `OrderRequest.accountId`
-- [ ] `feed/PricePort.kt`, `feed/HistoryPort.kt`, `strategy/StrategyPort.kt`: ID-параметры
+- [x] `feed/PricePort.kt`, `feed/HistoryPort.kt`, `strategy/StrategyPort.kt`: ID-параметры
   с суффиксом `Id` (`venueId`, `fixtureId`)
 
 ## Схема БД — REQ-LEDGER-002, REQ-LEDGER-004, REQ-LEDGER-005
-- [ ] `db/changelog/ledger/2026-12-18-accounts.sql`: таблица `account` (uuidv7 PK, без денежных полей);
+- [x] `db/changelog/ledger/2026-12-18-accounts.sql`: таблица `account` (uuidv7 PK, без денежных полей);
   `ledger_event.account_id NOT NULL` + FK; `ledger_envelope_anchor` — строка на счёт;
   удалить глобальный `ux_ledger_event_envelope_opened`; создать уникальный индекс
   `(account_id) WHERE event_type = 'ENVELOPE_OPENED'`; индексы с ведущим `account_id`
-- [ ] `db/changelog/db.changelog-master.yaml`: подключить новую миграцию
+- [x] `db/changelog/db.changelog-master.yaml`: подключить новую миграцию
 - [ ] Миграция применяется на чистом Postgres (`mvn test` / Liquibase)
 
 ## Тесты
-- [ ] `shared/AccountModelTest.kt`: `accountId` обязателен для `BundleIntent`, `OrderRequest`,
+- [x] `shared/AccountModelTest.kt`: `accountId` обязателен для `BundleIntent`, `OrderRequest`,
   `EnvelopeOpened`, `VenueLedgerEvent`; Id-поля имеют суффикс `Id`
-- [ ] `ModularityTest.kt`: правила ArchUnit остаются зелёными (`@GeneratedValue` запрещён)
+- [x] `ModularityTest.kt`: правила ArchUnit остаются зелёными (`@GeneratedValue` запрещён)
 - [ ] Проверка изоляции/уникальности genesis и порядка на уровне схемы/репозитория — по мере
   появления ledger-адаптера в следующем срезе
-- [ ] `mvn test` зелёный
+- [x] `mvn test` зелёный
 
 ## Закрытие
-- [ ] `ADR-0017` → `accepted`, заполнить «Где реализовано/обеспечено»; `ADR-0006` → `superseded-by`
-- [ ] `ADR-0016` уточнён ссылкой на `ADR-0017` (счёт, якорь, порядок `commit_seq`)
-- [ ] `openspec validate add-accounts --strict` зелёный
+- [x] `ADR-0017` → `accepted`, заполнить «Где реализовано/обеспечено»; `ADR-0006` → `superseded-by`
+- [x] `ADR-0016` уточнён ссылкой на `ADR-0017` (счёт, якорь, порядок `commit_seq`)
+- [x] `openspec validate add-accounts --strict` зелёный
 - [ ] `STATE.md`, `docs/sessions/2026-12-18-05-multi-account.md`

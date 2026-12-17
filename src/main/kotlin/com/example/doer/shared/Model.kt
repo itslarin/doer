@@ -4,6 +4,8 @@ import java.math.BigDecimal
 import java.time.Instant
 
 // ---------- идентичность ----------
+/** Счёт — изолированный закрытый банкролл (ADR-0017). */
+@JvmInline value class AccountId(val value: String)
 @JvmInline value class VenueId(val value: String)
 @JvmInline value class FixtureId(val value: String)
 @JvmInline value class BundleId(val value: String)
@@ -51,8 +53,8 @@ enum class RiskReject {
 
 // ---------- данные рынка ----------
 data class Quote(
-    val venue: VenueId,
-    val fixture: FixtureId,
+    val venueId: VenueId,
+    val fixtureId: FixtureId,
     val market: Market,
     val selection: Selection,
     val snapshot: Snapshot,
@@ -67,7 +69,7 @@ data class Quote(
 )
 
 data class MatchResult(
-    val fixture: FixtureId,
+    val fixtureId: FixtureId,
     val status: ResultStatus,
     val goalsHome: Int? = null,
     val goalsAway: Int? = null,
@@ -86,15 +88,15 @@ data class MatchResult(
 
 // ---------- решение ----------
 data class Assessment(
-    val fixture: FixtureId,
+    val fixtureId: FixtureId,
     val selection: Selection,
     val fairProb: BigDecimal,
     val edge: BigDecimal,
 )
 
 data class LegIntent(
-    val venue: VenueId,
-    val fixture: FixtureId,
+    val venueId: VenueId,
+    val fixtureId: FixtureId,
     val market: Market,
     val selection: Selection,
     val stake: Money,
@@ -102,7 +104,11 @@ data class LegIntent(
 )
 
 /** Одиночная ставка = bundle из одной ноги. Арбитраж = bundle из N (ADR-0014). */
-data class BundleIntent(val id: BundleId, val legs: List<LegIntent>) {
+data class BundleIntent(
+    val bundleId: BundleId,
+    val accountId: AccountId,
+    val legs: List<LegIntent>,
+) {
     init { require(legs.isNotEmpty()) { "bundle без ног" } }
 }
 
@@ -112,57 +118,120 @@ sealed interface BundleDecision {
     data class Rejected(val code: RiskReject, val detail: String?): BundleDecision
 }
 
-data class OrderRequest(val venue: VenueId, val leg: LegIntent, val bundle: BundleId)
-@JvmInline value class OrderHandle(val id: OrderId)
+data class OrderRequest(
+    val accountId: AccountId,
+    val venueId: VenueId,
+    val leg: LegIntent,
+    val bundleId: BundleId,
+)
+@JvmInline value class OrderHandle(val orderId: OrderId)
 
 data class Exposure(val net: Money, val gross: Money)
 
 // ---------- учёт ----------
 /**
- * Append-only. Типа DEPOSIT не существует — закрытый конверт (ADR-0006)
- * обеспечивается отсутствием события, а не проверкой в коде.
- * Порядок фиксации — глобальный commit_seq (ADR-0016), не поле события.
+ * Append-only. Типа DEPOSIT не существует — закрытый конверт каждого счёта
+ * обеспечивается отсутствием события пополнения (ADR-0006 в редакции ADR-0017).
+ * Каждое событие принадлежит ровно одному счёту (ADR-0017).
+ * Порядок фиксации — глобальный commit_seq (ADR-0016), порядок коммитов
+ * гарантируется в пределах потока счёта; кросс-счётных проекций нет.
  */
 sealed interface LedgerEvent {
     val occurredAt: Instant
+    val accountId: AccountId
 
-    /** Глобальное событие genesis: конверт один на систему, площадки не имеет (ADR-0006). */
-    data class EnvelopeOpened(override val occurredAt: Instant,
-                              val amount: Money) : LedgerEvent
+    /** Глобальное событие genesis в пределах счёта: ровно один на счёт (ADR-0017). */
+    data class EnvelopeOpened(
+        override val occurredAt: Instant,
+        override val accountId: AccountId,
+        val amount: Money,
+    ) : LedgerEvent
 }
 
-/** Событие, привязанное к площадке (ADR-0014: балансы — per venue). */
+/** Событие, привязанное к площадке (ADR-0014: балансы — per venue) и счёту. */
 sealed interface VenueLedgerEvent : LedgerEvent {
-    val venue: VenueId
+    val venueId: VenueId
 
-    data class FundsReserved(override val occurredAt: Instant, override val venue: VenueId,
-                             val order: OrderId, val amount: Money) : VenueLedgerEvent
-    data class FundsReleased(override val occurredAt: Instant, override val venue: VenueId,
-                             val order: OrderId, val amount: Money) : VenueLedgerEvent
-    data class OrderPlaced(override val occurredAt: Instant, override val venue: VenueId,
-                           val order: OrderId, val bundle: BundleId, val leg: LegIntent) : VenueLedgerEvent
-    data class OrderPartiallyFilled(override val occurredAt: Instant, override val venue: VenueId,
-                                    val order: OrderId, val filled: Money, val odds: BigDecimal) : VenueLedgerEvent
-    data class OrderFilled(override val occurredAt: Instant, override val venue: VenueId,
-                           val order: OrderId, val filled: Money, val odds: BigDecimal) : VenueLedgerEvent
-    data class OrderCancelled(override val occurredAt: Instant, override val venue: VenueId,
-                              val order: OrderId) : VenueLedgerEvent
-    data class OrderExpired(override val occurredAt: Instant, override val venue: VenueId,
-                            val order: OrderId) : VenueLedgerEvent
-    data class PositionSettled(override val occurredAt: Instant, override val venue: VenueId,
-                               val order: OrderId, val payout: Money, val profit: Money) : VenueLedgerEvent
-    data class PositionVoided(override val occurredAt: Instant, override val venue: VenueId,
-                              val order: OrderId, val returned: Money) : VenueLedgerEvent
-    data class Fee(override val occurredAt: Instant, override val venue: VenueId,
-                   val order: OrderId?, val amount: Money) : VenueLedgerEvent
-    /** Переток средств конверта на площадку (ADR-0006: сумму конверта не меняет). */
-    data class FundsAllocated(override val occurredAt: Instant, override val venue: VenueId,
-                              val amount: Money) : VenueLedgerEvent
-    /** Обратный переток с площадки в неиспользуемый остаток конверта. */
-    data class FundsReturned(override val occurredAt: Instant, override val venue: VenueId,
-                             val amount: Money) : VenueLedgerEvent
-    data class Withdrawal(override val occurredAt: Instant, override val venue: VenueId,
-                          val amount: Money) : VenueLedgerEvent
+    data class FundsReserved(
+        override val occurredAt: Instant,
+        override val accountId: AccountId,
+        override val venueId: VenueId,
+        val orderId: OrderId, val amount: Money,
+    ) : VenueLedgerEvent
+    data class FundsReleased(
+        override val occurredAt: Instant,
+        override val accountId: AccountId,
+        override val venueId: VenueId,
+        val orderId: OrderId, val amount: Money,
+    ) : VenueLedgerEvent
+    data class OrderPlaced(
+        override val occurredAt: Instant,
+        override val accountId: AccountId,
+        override val venueId: VenueId,
+        val orderId: OrderId, val bundleId: BundleId, val leg: LegIntent,
+    ) : VenueLedgerEvent
+    data class OrderPartiallyFilled(
+        override val occurredAt: Instant,
+        override val accountId: AccountId,
+        override val venueId: VenueId,
+        val orderId: OrderId, val filled: Money, val odds: BigDecimal,
+    ) : VenueLedgerEvent
+    data class OrderFilled(
+        override val occurredAt: Instant,
+        override val accountId: AccountId,
+        override val venueId: VenueId,
+        val orderId: OrderId, val filled: Money, val odds: BigDecimal,
+    ) : VenueLedgerEvent
+    data class OrderCancelled(
+        override val occurredAt: Instant,
+        override val accountId: AccountId,
+        override val venueId: VenueId,
+        val orderId: OrderId,
+    ) : VenueLedgerEvent
+    data class OrderExpired(
+        override val occurredAt: Instant,
+        override val accountId: AccountId,
+        override val venueId: VenueId,
+        val orderId: OrderId,
+    ) : VenueLedgerEvent
+    data class PositionSettled(
+        override val occurredAt: Instant,
+        override val accountId: AccountId,
+        override val venueId: VenueId,
+        val orderId: OrderId, val payout: Money, val profit: Money,
+    ) : VenueLedgerEvent
+    data class PositionVoided(
+        override val occurredAt: Instant,
+        override val accountId: AccountId,
+        override val venueId: VenueId,
+        val orderId: OrderId, val returned: Money,
+    ) : VenueLedgerEvent
+    data class Fee(
+        override val occurredAt: Instant,
+        override val accountId: AccountId,
+        override val venueId: VenueId,
+        val orderId: OrderId?, val amount: Money,
+    ) : VenueLedgerEvent
+    /** Переток средств счёта на площадку (ADR-0017: сумму счёта не меняет). */
+    data class FundsAllocated(
+        override val occurredAt: Instant,
+        override val accountId: AccountId,
+        override val venueId: VenueId,
+        val amount: Money,
+    ) : VenueLedgerEvent
+    /** Обратный переток с площадки в неиспользуемый остаток счёта. */
+    data class FundsReturned(
+        override val occurredAt: Instant,
+        override val accountId: AccountId,
+        override val venueId: VenueId,
+        val amount: Money,
+    ) : VenueLedgerEvent
+    data class Withdrawal(
+        override val occurredAt: Instant,
+        override val accountId: AccountId,
+        override val venueId: VenueId,
+        val amount: Money,
+    ) : VenueLedgerEvent
 }
 
 // ---------- время ----------

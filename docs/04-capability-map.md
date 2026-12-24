@@ -4,7 +4,7 @@ status: draft
 maturity: L1-outlined
 updated: 2026-12-25
 sources: [DOMAIN, RES-01, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023]
-open_questions: [Q-0022, Q-0038]
+open_questions: [Q-0022, Q-0038, Q-0039]
 ---
 
 # Карта capability
@@ -80,6 +80,10 @@ track record и отчётность; проекции всех capability — �
 - `Q-0038` — открыт: числовые значения параметров барьеров открытия (`max_openings`,
   `opening_window`, `min_interval`, `post_stop_delay`, `min_genesis_amount`); блокирует
   live/gate M1, не текущий срез.
+- `Q-0039` — открыт: семантика свёртки Ledger для событий исполнения (`filled`
+  инкремент/итог, резерв при fill/отмене, `available(venue)` при `FUNDS_ALLOCATED`,
+  `Exposure.net`); в тонком скелете — явная модель `LedgerFold`; блокирует Gate 1
+  `CAP-LEDGER`/`CAP-EXEC`, не текущий срез.
 
 ## Отсутствие capability «интерфейс»
 Намеренно. Поверхности распределены: пересылка и уточнение данных — INTAKE,

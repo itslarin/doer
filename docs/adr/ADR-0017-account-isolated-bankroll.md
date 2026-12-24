@@ -2,7 +2,7 @@
 id: ADR-0017
 status: accepted
 maturity: L2-specified
-updated: 2026-12-24
+updated: 2026-12-25
 sources: [Q-0031, ADR-0006, ADR-0007, ADR-0016, ADR-0018, ADR-0020]
 supersedes: [ADR-0006]
 ---
@@ -68,10 +68,19 @@ supersedes: [ADR-0006]
 - Порты в разрезе счёта: `ledger/LedgerPort.kt`, `risk/RiskPort.kt`,
   `staking/StakingPort.kt`, `exec/VenuePort.kt`; ID-параметры в `feed/PricePort.kt`,
   `feed/HistoryPort.kt`, `strategy/StrategyPort.kt`.
+- Адаптер и свёртка: `src/main/kotlin/com/example/doer/ledger/adapter/out/jdbc/JdbcLedgerAdapter.kt`
+  (append под `FOR UPDATE` якоря счёта, `events` по `commit_seq`, проекции из fold),
+  `src/main/kotlin/com/example/doer/ledger/adapter/out/jdbc/LedgerEventCodec.kt`,
+  `src/main/kotlin/com/example/doer/ledger/domain/LedgerFold.kt` (проекции счёта;
+  семантика свёртки тонкого скелета — `Q-0039`).
 - Тесты: `src/test/kotlin/com/example/doer/shared/AccountModelTest.kt` (accountId
   обязателен, суффиксы `Id`, отсутствие событий пополнения/переводов),
-  `ModularityTest.kt`; `mvn test` зелёный.
+  `ModularityTest.kt`, `ledger/domain/LedgerFoldTest.kt`,
+  `ledger/adapter/out/jdbc/JdbcLedgerAdapterTest.kt` (миграции на чистом Postgres через
+  Testcontainers, изоляция событий/проекций, уникальность genesis по счёту, порядок и
+  сериализация на якоре); `mvn test` зелёный.
 - Требования: `openspec/changes/add-accounts/` (дельты ledger, risk, staking, exec,
   control, report; proposal, tasks).
-- Не реализовано (вне среза): ledger-адаптер и тесты изоляции на уровне схемы/repository
-  — появятся со следующим срезом; `Q-0032` закрыт `ADR-0018`; `Q-0033` закрыт `ADR-0020`.
+- Не реализовано (вне среза): `Q-0032` закрыт `ADR-0018`; `Q-0033` закрыт `ADR-0020`;
+  сервисная транзакция check-and-reserve (`Q-0022`) и семантика свёртки исполнения
+  (`Q-0039`) — до Gate 1 capability.

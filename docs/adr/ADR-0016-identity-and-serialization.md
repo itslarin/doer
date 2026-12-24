@@ -2,7 +2,7 @@
 id: ADR-0016
 status: accepted
 maturity: L2-specified
-updated: 2026-12-18
+updated: 2026-12-25
 sources: [Q-0022, Q-0030, ADR-0006, ADR-0017, 03-domain-model, 2026-12-14-init-ledger.sql, 2026-12-18-accounts.sql]
 supersedes: []
 ---
@@ -75,4 +75,8 @@ SERIALIZABLE, гэпы допустимы) остаётся в силе.
 уточнение по счетам — `db/changelog/ledger/2026-12-18-accounts.sql` (якорь на счёт,
 уникальность genesis по `account_id`, индексы с ведущим `account_id`) и
 `src/main/kotlin/com/example/doer/shared/Model.kt` (`accountId` у всех событий);
-закрыты части Q-0022 (ledger-половина), Q-0030.
+путь append под `FOR UPDATE` якоря счёта и чтение по `commit_seq` реализованы в
+`src/main/kotlin/com/example/doer/ledger/adapter/out/jdbc/JdbcLedgerAdapter.kt`;
+проверено `src/test/kotlin/com/example/doer/ledger/adapter/out/jdbc/JdbcLedgerAdapterTest.kt`
+(Testcontainers Postgres: уникальность genesis, сериализация на якоре, отсутствие
+общего лока между счетами); закрыты части Q-0022 (ledger-половина), Q-0030.

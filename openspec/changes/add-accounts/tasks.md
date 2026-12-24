@@ -24,7 +24,8 @@
   удалить глобальный `ux_ledger_event_envelope_opened`; создать уникальный индекс
   `(account_id) WHERE event_type = 'ENVELOPE_OPENED'`; индексы с ведущим `account_id`
 - [x] `db/changelog/db.changelog-master.yaml`: подключить новую миграцию
-- [ ] Миграция применяется на чистом Postgres (`mvn test` / Liquibase)
+- [x] Миграция применяется на чистом Postgres (`mvn test` / Liquibase; Testcontainers
+  `postgres:14.5` в `JdbcLedgerAdapterTest`)
 
 ## Тесты
 - [x] `shared/AccountModelTest.kt`: `accountId` обязателен для `BundleIntent`, `OrderRequest`,
@@ -33,9 +34,21 @@
   по `account_id`; нет singleton-якоря и глобального лимита числа счетов (`ADR-0018`,
   REQ-LEDGER-006)
 - [x] `ModularityTest.kt`: правила ArchUnit остаются зелёными (`@GeneratedValue` запрещён)
-- [ ] Проверка изоляции/уникальности genesis и порядка на уровне схемы/репозитория — по мере
-  появления ledger-адаптера в следующем срезе
-- [x] `mvn test` зелёный
+- [x] Проверка изоляции/уникальности genesis и порядка на уровне схемы/репозитория:
+  `JdbcLedgerAdapterTest` (изоляция событий/проекций счетов, второй genesis отклоняется,
+  параллельный append сериализуется на якоре счёта, разные счета не делят лок)
+
+## Ledger-адаптер тонкого скелета (`CAP-LEDGER`, Gate 0)
+- [x] `ledger/adapter/out/jdbc/JdbcLedgerAdapter.kt` — `LedgerPort` поверх `ledger_event`:
+  append под `FOR UPDATE` якоря счёта, чтение `events(accountId)` по `commit_seq`,
+  проекции свёрткой без денормализации
+- [x] `ledger/adapter/out/jdbc/LedgerEventCodec.kt` — маппинг всех типов `LedgerEvent`
+  в колонки + JSONB payload и обратно
+- [x] `ledger/domain/LedgerFold.kt` — fold банкролла/резерва/available/экспозиции/портфеля
+  в разрезе `accountId` (семантика свёртки тонкого скелета — `Q-0039`)
+- [x] `LedgerFoldTest`, `JdbcLedgerAdapterTest`; `mvn test` зелёный, Liquibase на чистом Postgres
+- [ ] Семантика свёртки исполнения до Gate 1 (`Q-0039`) и сервисная транзакция
+  check-and-reserve (`Q-0022`) — отдельным решением/спекой
 
 ## Закрытие
 - [x] `ADR-0017` → `accepted`, заполнить «Где реализовано/обеспечено»; `ADR-0006` → `superseded-by`

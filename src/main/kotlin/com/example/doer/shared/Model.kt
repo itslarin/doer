@@ -7,6 +7,8 @@ import java.time.Instant
 /** Счёт — изолированный закрытый банкролл (ADR-0017). */
 @JvmInline value class AccountId(val value: String)
 @JvmInline value class VenueId(val value: String)
+/** Источник котировки (букмекер, биржа или агрегат архива), не площадка исполнения (ADR-0021). */
+@JvmInline value class BookmakerId(val value: String)
 @JvmInline value class FixtureId(val value: String)
 @JvmInline value class BundleId(val value: String)
 @JvmInline value class OrderId(val value: String)
@@ -53,7 +55,7 @@ enum class RiskReject {
 
 // ---------- данные рынка ----------
 data class Quote(
-    val venueId: VenueId,
+    val bookmakerId: BookmakerId,
     val fixtureId: FixtureId,
     val market: Market,
     val selection: Selection,

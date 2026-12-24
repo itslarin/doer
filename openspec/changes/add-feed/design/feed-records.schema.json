@@ -48,7 +48,7 @@
         "selection": { "enum": ["HOME", "DRAW", "AWAY", "OVER", "UNDER"] },
         "bookmaker": {
           "type": "string",
-          "description": "raw-метка источника котировки: PINNACLE, MARKET_AVG, MARKET_MAX, B365, ..."
+          "description": "raw-метка источника котировки: PINNACLE, MARKET_AVG, MARKET_MAX, B365, ...; канонизируется в BookmakerId (ADR-0021)"
         },
         "snapshot": { "enum": ["PREMATCH", "CLOSING"] },
         "decimal_odds": { "type": "number", "exclusiveMinimum": 1.0 },

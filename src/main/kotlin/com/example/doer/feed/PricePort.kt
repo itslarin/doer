@@ -1,10 +1,10 @@
 // src/main/kotlin/com/example/doer/feed/PricePort.kt
 package com.example.doer.feed
 
+import com.example.doer.shared.BookmakerId
 import com.example.doer.shared.Market
 import com.example.doer.shared.FixtureId
 import com.example.doer.shared.Quote
-import com.example.doer.shared.VenueId
 import java.time.Duration
 import java.time.Instant
 
@@ -17,13 +17,16 @@ import java.time.Instant
  * [asOf] обязателен: point-in-time нельзя обойти, не сломав компиляцию (REQ-FEED-005).
  * Снимок CLOSING не возвращается раньше закрытия рынка.
  *
+ * [bookmakerId] — источник котировки (`BookmakerId`, ADR-0021), не площадка исполнения;
+ * площадка задаётся отдельно в `VenuePort`.
+ *
  * [maxAge] — граница устаревания. В пакетном режиме не используется; в live
  * котировка старше границы считается непригодной. Оставлен в контракте сейчас,
  * чтобы потом не менять сигнатуру у всех вызывающих.
  */
 interface PricePort {
     fun latest(
-        venueId: VenueId,
+        bookmakerId: BookmakerId,
         fixtureId: FixtureId,
         market: Market,
         asOf: Instant,

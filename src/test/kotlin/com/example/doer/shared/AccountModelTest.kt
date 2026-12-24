@@ -14,7 +14,8 @@ import kotlin.reflect.full.primaryConstructor
 class AccountModelTest {
 
     private val idTypes: Set<KClass<*>> = setOf(
-        AccountId::class, VenueId::class, FixtureId::class, BundleId::class, OrderId::class,
+        AccountId::class, VenueId::class, BookmakerId::class, FixtureId::class, BundleId::class,
+        OrderId::class,
     )
 
     private val accountScopedClasses: List<KClass<*>> = buildList {
@@ -53,6 +54,18 @@ class AccountModelTest {
                 .map { "${type.simpleName}.${it.name}" }
         }
         assertTrue(violations.isEmpty(), "ID-поля без суффикса Id: $violations")
+    }
+
+    @Test
+    fun `источник котировки — BookmakerId, не VenueId`() {
+        val params = Quote::class.primaryConstructor?.parameters.orEmpty()
+        val bookmaker = params.singleOrNull { it.name == "bookmakerId" }
+        assertTrue(bookmaker != null, "Quote: нет bookmakerId")
+        assertEquals(BookmakerId::class, bookmaker!!.type.classifier, "Quote.bookmakerId не BookmakerId")
+        assertTrue(
+            params.none { it.type.classifier == VenueId::class },
+            "Quote не должен нести VenueId (ADR-0021)",
+        )
     }
 
     @Test

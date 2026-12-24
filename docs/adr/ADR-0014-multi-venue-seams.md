@@ -2,8 +2,8 @@
 id: ADR-0014
 status: accepted
 maturity: L1-outlined
-updated: 2026-12-15
-sources: [sessions/2026-12-15-04-skeleton-infra, RES-01]
+updated: 2026-12-25
+sources: [sessions/2026-12-15-04-skeleton-infra, RES-01, ADR-0021]
 supersedes: []
 ---
 # ADR-0014: мультиплощадочные швы без реализации
@@ -15,7 +15,8 @@ supersedes: []
 
 ## Решение
 В контракты скелета заложены швы, реализация отложена:
-- `VenueId` во всех записях (котировки, заявки, события ledger, балансы);
+- `VenueId` в заявках, событиях ledger и балансах; котировки несут источник
+  `BookmakerId` (`ADR-0021`);
 - `BundleId` у решения: одиночная ставка = bundle из одной ноги, арбитраж = N;
 - `available(venue)` — баланс по площадкам, не единый пул;
 - `Exposure(net, gross)` — арбитраж хеджирован: net ≈ 0 при ненулевом риске ноги;
@@ -28,9 +29,16 @@ supersedes: []
 Швы снижают стоимость переделки, но не делают арбитраж поддерживаемым: тяжёлая часть
 — операционка (время жизни окна, лимиты, фрагментация средств, правила площадок),
 и арбитражные площадки часто конфликтуют с фильтром «без KYC, в долгую».
-Line shopping (H3b) становится доступен раньше арбитража — через те же
-`VenueId` + `PricePort.latest`.
+Line shopping (H3b) становится доступен раньше арбитража — через те же швы
+(`BookmakerId`/`VenueId` + `PricePort.latest`).
+
+## Уточнение ADR-0021 (2026-12-25): источник котировки
+`Q-0037` развёл источник котировки и площадку исполнения: источник котировки —
+`BookmakerId` (`Quote.bookmakerId`, `PricePort.latest(bookmakerId, ...)`),
+`VenueId` остаётся у исполнения, заявок, ledger и балансов. Агрегаты архива
+(`MARKET_AVG`, `MARKET_MAX`) — источники котировок, не площадки исполнения.
 
 ## Где реализовано
 `shared/Model.kt`, `feed/PricePort.kt`, `feed/HistoryPort.kt`, `exec/VenuePort.kt`,
-`ledger/LedgerPort.kt` — порты записаны 2026-12-14.
+`ledger/LedgerPort.kt` — порты записаны 2026-12-14; разделение `BookmakerId`/`VenueId`
+— 2026-12-25 (`ADR-0021`).

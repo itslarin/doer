@@ -2,7 +2,7 @@
 
 База путей: `src/main/kotlin/com/example/doer/`
 
-## Словарь и порты — REQ-LEDGER-001…005, REQ-RISK-001…003, REQ-STAKING-001…002, REQ-EXEC-001…002
+## Словарь и порты — REQ-LEDGER-001…006, REQ-RISK-001…003, REQ-STAKING-001…002, REQ-EXEC-001…002
 - [x] `shared/Model.kt`: `AccountId`; `LedgerEvent.accountId`; `EnvelopeOpened` с `accountId`;
   `VenueLedgerEvent` с `accountId`; `BundleIntent.accountId`; `OrderRequest.accountId`;
   ID-поля с суффиксом `Id` (`venueId`, `fixtureId`, `orderId`, `bundleId`)
@@ -18,7 +18,7 @@
 - [x] `feed/PricePort.kt`, `feed/HistoryPort.kt`, `strategy/StrategyPort.kt`: ID-параметры
   с суффиксом `Id` (`venueId`, `fixtureId`)
 
-## Схема БД — REQ-LEDGER-002, REQ-LEDGER-004, REQ-LEDGER-005
+## Схема БД — REQ-LEDGER-002, REQ-LEDGER-004, REQ-LEDGER-005, REQ-LEDGER-006
 - [x] `db/changelog/ledger/2026-12-18-accounts.sql`: таблица `account` (uuidv7 PK, без денежных полей);
   `ledger_event.account_id NOT NULL` + FK; `ledger_envelope_anchor` — строка на счёт;
   удалить глобальный `ux_ledger_event_envelope_opened`; создать уникальный индекс
@@ -29,6 +29,9 @@
 ## Тесты
 - [x] `shared/AccountModelTest.kt`: `accountId` обязателен для `BundleIntent`, `OrderRequest`,
   `EnvelopeOpened`, `VenueLedgerEvent`; Id-поля имеют суффикс `Id`
+- [x] `ledger/AccountsSchemaTest.kt`: глобальный индекс genesis удалён; genesis уникален
+  по `account_id`; нет singleton-якоря и глобального лимита числа счетов (`ADR-0018`,
+  REQ-LEDGER-006)
 - [x] `ModularityTest.kt`: правила ArchUnit остаются зелёными (`@GeneratedValue` запрещён)
 - [ ] Проверка изоляции/уникальности genesis и порядка на уровне схемы/репозитория — по мере
   появления ledger-адаптера в следующем срезе
@@ -36,6 +39,8 @@
 
 ## Закрытие
 - [x] `ADR-0017` → `accepted`, заполнить «Где реализовано/обеспечено»; `ADR-0006` → `superseded-by`
+- [x] `ADR-0018` → `accepted` (открытие счёта после исчерпания, произвольное число счетов;
+  `Q-0032` → closed, `Q-0035`/`Q-0036` зарегистрированы)
 - [x] `ADR-0016` уточнён ссылкой на `ADR-0017` (счёт, якорь, порядок `commit_seq`)
 - [x] `openspec validate add-accounts --strict` зелёный
 - [x] `STATE.md`, `docs/sessions/2026-12-18-05-multi-account.md`

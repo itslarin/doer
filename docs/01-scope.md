@@ -4,7 +4,7 @@ status: draft
 maturity: L1-outlined
 updated: 2026-12-24
 sources: [VIS, S0, ADR-0017, ADR-0018]
-open_questions: [Q-0001, Q-0004, Q-0005, Q-0007, Q-0008, Q-0033, Q-0035, Q-0036]
+open_questions: [Q-0001, Q-0004, Q-0005, Q-0007, Q-0008, Q-0035, Q-0036]
 ---
 
 # Scope

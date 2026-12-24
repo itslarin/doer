@@ -43,6 +43,8 @@
   `Q-0032` → closed, `Q-0035`/`Q-0036` зарегистрированы)
 - [x] `ADR-0019` → `accepted` (открытие счёта — отдельная роль и граница `NFR-05`/M2;
   `Q-0034` → closed; `REQ-CONTROL-003`)
+- [x] `ADR-0020` → `accepted` (gate M1, `PolicyCertificate` и M4 — на счёт; `Q-0033` →
+  closed; `REQ-RISK-003`, `REQ-REPORT-003`)
 - [x] `ADR-0016` уточнён ссылкой на `ADR-0017` (счёт, якорь, порядок `commit_seq`)
 - [x] `openspec validate add-accounts --strict` зелёный
 - [x] `STATE.md`, `docs/sessions/2026-12-18-05-multi-account.md`

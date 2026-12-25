@@ -172,11 +172,12 @@ paper-единицах. Требуется машиночитаемый конт
 
 ## Где реализовано/обеспечено
 - Требования: основная спека `openspec/specs/report/spec.md` (`REQ-REPORT-001…004`,
-  синхронизирована с дельтой); дельта `openspec/changes/add-report/specs/report/spec.md`
+  синхронизирована с дельтой); дельта
+  `openspec/changes/archive/2026-12-25-add-report/specs/report/spec.md`
   (`REQ-REPORT-001…003`, `REQ-REPORT-004` сохраняется).
-- Контракты: `openspec/changes/add-report/design.md`,
-  `openspec/changes/add-report/design/account-report.schema.json`,
-  `openspec/changes/add-report/design/account-report-summary.schema.json`.
+- Контракты: `openspec/changes/archive/2026-12-25-add-report/design.md`,
+  `openspec/changes/archive/2026-12-25-add-report/design/account-report.schema.json`,
+  `openspec/changes/archive/2026-12-25-add-report/design/account-report-summary.schema.json`.
 - Реализация (сессия 30, `add-report/tasks.md` 13/13):
   - `src/main/kotlin/com/example/doer/shared/Model.kt` (`SourceId`);
   - `report/AccountReport.kt` (`ReportPeriod`, `AccountMetrics`, `M4GoalProgress`,
@@ -197,6 +198,7 @@ paper-единицах. Требуется машиночитаемый конт
   `report/BuildAccountReportSummaryTest.kt`, `report/AccountReportJsonTest.kt`,
   `report/adapter/out/jdbc/TrackRecordStoreIT.kt`, `report/ReportModuleTest.kt`,
   `report/AccountReportTest.kt`, обновлён `control/ControlServiceIT.kt`.
-- Change `add-report` активен (13/13 задач; архивация — следующий шаг).
+- Change `add-report` архивирован (`2026-12-25-add-report`, 13/13 задач).
 - Сессии: `docs/sessions/2026-12-25-29-add-report.md`,
-  `docs/sessions/2026-12-25-30-implement-add-report.md`.
+  `docs/sessions/2026-12-25-30-implement-add-report.md`,
+  `docs/sessions/2026-12-25-31-archive-add-report.md`.

@@ -53,7 +53,7 @@ track record и отчётность; проекции всех capability — �
   `account-report-v1` (метрики счёта, объёмный fill rate, доля авто-разрешения `null`
   без intake), append-only track record `Source`/`Strategy` в разрезе счёта и версии,
   цель M4 и критерии M1 на счёт, справочная сводка (`ADR-0028`); `REQ-REPORT-004`
-  сохраняется; реализация — по `openspec/changes/add-report/tasks.md`.
+  сохраняется; change архивирован (`2026-12-25-add-report`).
 - **MVP-2:** `intake`, `detect` — человек как транспорт.
 - **Live:** реальные exec-адаптеры + принудительный допуск по сертификату.
 

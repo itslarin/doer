@@ -5,10 +5,10 @@ updated: 2026-12-25
 
 # Где мы
 
-**Фаза:** change `add-report` реализован (сессия 30, 13/13 задач; `ADR-0028`):
-основная спека `report` синхронизирована (`L3-implementable`, `--specs --strict`
-зелёный), `mvn verify` — 218 unit + 15 IT, 0 failures/errors; change активен до
-архивации. Реализованы `AccountReport`/`AccountReportJson` (`account-report-v1`,
+**Фаза:** `add-report` архивирован (`2026-12-25-add-report`, 13/13 задач;
+`ADR-0028`): основная спека `report` синхронизирована (`L3-implementable`,
+`--specs --strict` зелёный), `mvn verify` — 218 unit + 15 IT, 0 failures/errors;
+активных change нет. Реализованы `AccountReport`/`AccountReportJson` (`account-report-v1`,
 `account-report-summary-v1`), метрики из Ledger своего счёта
 (`AccountMetricsCalculator`: реализованный P&L, оборот/ROI, просадка, объёмный
 fill rate, `auto_resolution_share=null` без intake, касания=0), M4 по полным
@@ -127,7 +127,7 @@ CLV-метрика (Shin + proportional), отчёт валидации, gate M1
 | `openspec/changes/archive/2026-12-25-add-accounts/` | archived (35/35 задач; delta, design и tasks сохранены) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-25-remove-account-opening-barriers/` | archived (delta `control`/`report`, design, tasks) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-25-add-risk-staking/` | archived (14/14 задач; delta `risk`/`staking`/`control`, design + 2 JSON schema, tasks) | **L3-implementable** |
-| `openspec/changes/add-report/` | active (13/13 задач; Gate 1 сессии 29, реализация/синхронизация сессии 30; delta `report`, design + 2 JSON schema, tasks) | **L3-implementable** |
+| `openspec/changes/archive/2026-12-25-add-report/` | archived (13/13 задач; Gate 1 сессии 29, реализация/синхронизация сессии 30, архивация сессии 31; delta `report`, design + 2 JSON schema, tasks) | **L3-implementable** |
 | `docs/adr/` | 28 файлов, ADR-0001…0028 (`ADR-0006` superseded; `ADR-0023`/`ADR-0018` частично изменены `ADR-0026`) | L1–L3 |
 | код: `shared` (`SourceId`, `AccountStatus`/`AccountStatusReader`), порты, `db/changelog`, `ledger`-адаптер/`LedgerFold`/`LedgerProjections`/`inAccountTransaction`/`OpenOrder`/`openOrders`, `catalog`/`feed` (CSV + PIT, coverage, `seasonMarketClv`, `kickoff_time_missing`, per-market `clvEligible`, `reparse` с lookback, `result` с offset, атрибуция ставки сезон/лига/вероятность/исход), `exec` (`OrderRequest.orderId`, `OrderReservationService` check-and-reserve с `RiskContext`, paper), `risk` (`PolicyTriple`/`PolicyCertificate`/`Stratum`/`CertificateAdmission`, `AccountAdmissionService`, `RiskConstitution`/`RiskContext`, `AccountRiskGate`, `RiskConstitutionJson`, `RiskConstitutionStore`/JDBC, миграция `risk_constitution`), `staking` (`AccountStakingPolicyConfig`, `StakingPolicyConfigJson`, `StakingPolicyRegistry`/`Factory`/`StoreBackedStakingPolicyRegistry`, `StakingPolicyConfigStore`/JDBC, миграция `staking_policy_config`, `FlatStakingPolicy` с явным параметром), `control` (`User`/`AccountMembership`/роли/`AccountOpenAuthority`, `AccountOpeningRules` без количественных барьеров, `ControlService` с атомарным открытием счёта, `configureAccount`, `stopAccount`/`startAccount`, `ConfigChangeClassifier`, `AccountStatusRecord`/`AccountConfigStore`/JDBC, миграции `account_config_version`/`account_status`, `JdbcControlStore`, журнал открытий и ссылка на остановленный счёт), `report` (`AccountReport`/`AccountMetrics`/`TrackRecordModels`/`AccountReportSummary`/`TrackRecordStore`/`AutoResolutionSource`, `AccountMetricsCalculator`/`TrackRecordAggregator`/`M1Criteria`, `BuildAccountReport`/`BuildAccountReportSummary`, `AccountReportJson`, `JdbcTrackRecordStore`, миграция `track_record_entry`, строка открытия отдельно от касаний), `strategy` (заглушка скелета), replay (через `OrderReservationService`), `validate` (контракт/JSON, `MarginRemoval`, `ClvCalculator`, `ClusterBootstrap`, `Strata`/Holm, `Calibration`, `RunSensitivity`, `ValidationReportBuilder`, `RunValidation`, `GateM1`, `ConstitutionThresholds`, `SizingStress`) | есть, собирается, тесты проходят (включая Testcontainers Postgres) | — |
 
@@ -207,15 +207,15 @@ CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидаци�
   `ReplaySmokeIT` 1, `RiskConstitutionStoreIT` 2, `StakingPolicyConfigStoreIT` 2),
   0 failures/errors; `openspec validate --specs --strict` — 8 passed, 0 failed;
   активных change нет.
-- **Реализовано `add-report` (13/13 задач; change активен до архивации):**
+- **Закрыто `add-report` (архивирован `2026-12-25-add-report`, 13/13 задач):**
   `mvn verify` — 218 unit + 15 IT (`AccountConfigStoreIT` 1, `ControlServiceIT` 6,
   `OrderReservationServiceIT` 2, `ReplaySmokeIT` 1, `TrackRecordStoreIT` 1,
   `RiskConstitutionStoreIT` 2, `StakingPolicyConfigStoreIT` 2), 0 failures/errors;
   `openspec validate add-report --strict` — valid; `--specs --strict` — 8 passed,
   0 failed; основная спека `report` синхронизирована; миграция `track_record_entry`
-  проверена на чистом Postgres.
+  проверена на чистом Postgres; активных change нет.
 - **Gate 1 `CAP-REPORT` (пройден 2026-12-25, сессия 29; реализован сессией 30,
-  13/13 задач, change активен до архивации):** `ADR-0028`, основная спека
+  архивирован `2026-12-25-add-report`, 13/13 задач):** `ADR-0028`, основная спека
   `openspec/specs/report/spec.md` (`REQ-REPORT-001…004`, синхронизирована с дельтой;
   `REQ-REPORT-004` сохраняется) — `L3-implementable`;
   блокирующих `Q` нет (`Q-0007` — доля авто-разрешения в MVP-0 без `CAP-INTAKE`
@@ -271,8 +271,11 @@ Gate 1 `CAP-REPORT` пройден; `openspec validate add-report --strict` зе
 `BuildAccountReportSummary`, `AccountReportJson`, `LedgerProjections`, wiring;
 `mvn verify` — 218 unit + 15 IT; основная спека `report` синхронизирована;
 `STATE.md`/сессия/коммит обновлены.
-**Следующая сессия 31:** архивировать change `add-report` (перенос дельты в архив,
-`openspec validate --specs --strict`), затем выбрать следующий срез и Gate 1
-(кандидаты: `CAP-CATALOG`/`CAP-INTAKE` при закрытии `Q-0007`/`Q-0019`/`Q-0004`,
-либо `CAP-DETECT`/`CAP-STRATEGY` после intake; решить в сессии выбора среза).
+**Сессия 31 (закрыта):** change `add-report` перенесён в
+`openspec/changes/archive/2026-12-25-add-report/` (13/13 задач), активных change
+нет, `openspec validate --specs --strict` — 8 passed, 0 failed; `STATE.md`/
+`ADR-0028`/`04-capability-map`/сессия/коммит обновлены.
+**Следующая сессия 32:** выбрать следующий срез и Gate 1 (кандидаты:
+`CAP-CATALOG`/`CAP-INTAKE` при закрытии `Q-0007`/`Q-0019`/`Q-0004`, либо
+`CAP-DETECT`/`CAP-STRATEGY` после intake; решить в сессии выбора среза).
 Режим AL-1 paper, live нет; Gate M1 — целевой критерий.

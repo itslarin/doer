@@ -32,4 +32,10 @@ interface FeedStore {
 
     /** Все сохранённые версии provenance, включая прежние версии парсера. */
     fun sources(): List<SourceFile>
+
+    /**
+     * Активные (последние по каждому файлу) разрешённые события с котировками и
+     * результатами. Нужны отчёту покрытия (REQ-FEED-007); PIT-чтение — через порты.
+     */
+    fun activeFixtures(): List<ResolvedFixture>
 }

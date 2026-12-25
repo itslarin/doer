@@ -121,7 +121,8 @@ class InMemoryFeedStore(
     override fun inPlayHistory(fixtureId: FixtureId, asOf: Instant): InPlayHistory =
         InPlayHistory.Unavailable("гранулярность недоступна")
 
-    private fun activeFixtures(): List<ResolvedFixture> =
+    @Synchronized
+    override fun activeFixtures(): List<ResolvedFixture> =
         activeVersionByFile.values.mapNotNull { versions[it] }.flatMap { it.fixtures }
 
     private fun versionKey(fileId: String, parserVersion: String): String = "$fileId::$parserVersion"

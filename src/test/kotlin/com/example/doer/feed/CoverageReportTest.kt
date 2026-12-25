@@ -1,0 +1,129 @@
+package com.example.doer.feed
+
+import com.example.doer.feed.application.BuildCoverageReport
+import com.example.doer.feed.application.CoverageReport
+import com.example.doer.shared.BookmakerId
+import com.example.doer.shared.Market
+import com.example.doer.shared.Snapshot
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.math.BigDecimal
+import java.nio.file.Path
+import java.time.LocalDate
+
+class CoverageReportTest {
+
+    @TempDir
+    lateinit var tempDir: Path
+
+    private val marketAvg = BookmakerId("MARKET_AVG")
+    private val pinnacle = BookmakerId("PINNACLE")
+
+    private fun loadedEnv(): FeedTestSupport.Env {
+        val env = FeedTestSupport.env(tempDir)
+        FeedTestSupport.registerAvgSample(env.catalog)
+        FeedTestSupport.registerBbSample(env.catalog)
+        env.loader.load(
+            url = "https://example.test/E0-2425.csv",
+            bytes = FeedTestSupport.fixtureBytes("E0-2425-sample.csv"),
+            retrievedAt = FeedTestSupport.T0,
+            leagueCode = "E0",
+            season = "2425",
+        )
+        env.loader.load(
+            url = "https://example.test/E0-1819.csv",
+            bytes = FeedTestSupport.fixtureBytes("E0-1819-sample.csv"),
+            retrievedAt = FeedTestSupport.T0,
+            leagueCode = "E0",
+            season = "1819",
+        )
+        return env
+    }
+
+    private fun assertShare(expected: String, actual: BigDecimal) {
+        assertEquals(0, BigDecimal(expected).compareTo(actual), "ожидалось $expected, получено $actual")
+    }
+
+    private fun CoverageReport.row(
+        season: String,
+        market: Market,
+        bookmaker: BookmakerId,
+        snapshot: Snapshot,
+    ) = rows.single {
+        it.season == season && it.market == market && it.bookmaker == bookmaker && it.snapshot == snapshot
+    }
+
+    @Test
+    fun `отчёт строится по лиге, сезону, рынку, источнику и снимку`() {
+        val env = loadedEnv()
+        val report = BuildCoverageReport(env.store).build()
+
+        assertEquals(7, report.rows.size)
+        assertTrue(report.rows.all { it.leagueCode == "E0" })
+
+        val avgPrematch = report.row("2425", Market.X1X2, marketAvg, Snapshot.PREMATCH)
+        assertEquals(3, avgPrematch.matchesTotal)
+        assertEquals(3, avgPrematch.matchesWithQuote)
+        assertShare("1.0", avgPrematch.share)
+
+        val avgClosing = report.row("2425", Market.X1X2, marketAvg, Snapshot.CLOSING)
+        assertEquals(3, avgClosing.matchesWithQuote)
+        val ouPrematch = report.row("2425", Market.OU_2_5, marketAvg, Snapshot.PREMATCH)
+        assertEquals(3, ouPrematch.matchesWithQuote)
+        val ouClosing = report.row("2425", Market.OU_2_5, marketAvg, Snapshot.CLOSING)
+        assertEquals(3, ouClosing.matchesWithQuote)
+
+        val bbPrematch = report.row("1819", Market.X1X2, marketAvg, Snapshot.PREMATCH)
+        assertEquals(2, bbPrematch.matchesTotal)
+        assertEquals(2, bbPrematch.matchesWithQuote)
+        assertShare("1.0", bbPrematch.share)
+        assertTrue(report.rows.none { it.season == "1819" && it.snapshot == Snapshot.CLOSING })
+        assertTrue(report.rows.none { it.season == "1819" && it.bookmaker == pinnacle })
+    }
+
+    @Test
+    fun `Pinnacle closing - доля покрытия и clv_eligible_share по строке и по сезону`() {
+        val env = loadedEnv()
+        val report = BuildCoverageReport(env.store).build()
+
+        val psl = report.row("2425", Market.X1X2, pinnacle, Snapshot.CLOSING)
+        assertEquals(3, psl.matchesTotal)
+        assertEquals(2, psl.matchesWithQuote)
+        assertShare("0.666667", psl.share)
+        assertShare("0.666667", psl.clvEligibleShare)
+
+        val season2425 = report.seasonClv.single { it.season == "2425" }
+        assertEquals(3, season2425.matchesTotal)
+        assertEquals(2, season2425.matchesClvEligible)
+        assertShare("0.666667", season2425.clvEligibleShare)
+        assertShare("0.333333", season2425.excludedFromClvShare)
+
+        val season1819 = report.seasonClv.single { it.season == "1819" }
+        assertEquals(2, season1819.matchesTotal)
+        assertEquals(0, season1819.matchesClvEligible)
+        assertShare("0.0", season1819.clvEligibleShare)
+        assertShare("1.0", season1819.excludedFromClvShare)
+    }
+
+    @Test
+    fun `матч без Pinnacle closing непригоден для CLV, но остаётся в покрытии ROI`() {
+        val env = loadedEnv()
+        val report = BuildCoverageReport(env.store).build()
+        val ipswich = env.catalog.resolve("E0", LocalDate.of(2024, 8, 10), "Ipswich", "Liverpool")
+        assertNotNull(ipswich)
+
+        val quotes = env.store.quotes(ipswich!!, FeedTestSupport.AFTER_ALL)
+        assertTrue(quotes.isNotEmpty(), "матч без Pinnacle closing остаётся пригодным для ROI")
+        assertFalse(quotes.any { it.clvEligible }, "матч помечен непригодным для CLV")
+        assertTrue(quotes.none { it.bookmakerId == pinnacle })
+
+        val avgRows = report.rows.filter {
+            it.season == "2425" && it.bookmaker == marketAvg && it.matchesWithQuote == 3
+        }
+        assertEquals(4, avgRows.size, "строки покрытия ROI включают все 3 матча сезона")
+    }
+}

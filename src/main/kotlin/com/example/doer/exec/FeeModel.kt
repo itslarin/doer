@@ -23,3 +23,9 @@ interface FeeModel {
     /** Комиссия с прибыли при расчёте. Для убыточной позиции — ноль. */
     fun onWinnings(profit: Money): Money
 }
+
+/** Нулевая модель комиссий тонкого скелета (ADR-0014). */
+object ZeroFeeModel : FeeModel {
+    override fun onStake(stake: Money): Money = Money.ZERO
+    override fun onWinnings(profit: Money): Money = Money.ZERO
+}

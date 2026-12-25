@@ -42,12 +42,12 @@
 - [x] Признак `as_of_known` пробрасывается вызывающей стороне
 
 ## Отчёт — REQ-FEED-007
-- [ ] `feed/application/BuildCoverageReport.kt` — `CoverageRow` по лиге × сезону × рынку × букмекеру × снимку
-- [ ] Флаг `clv_eligible` (наличие Pinnacle closing)
-- [ ] Доля исключённых из CLV **по каждому сезону**
+- [x] `feed/application/BuildCoverageReport.kt` — `CoverageRow` по лиге × сезону × рынку × букмекеру × снимку
+- [x] Флаг `clv_eligible` (наличие Pinnacle closing)
+- [x] Доля исключённых из CLV **по каждому сезону**
 
 ## Replay
-- [ ] `feed/adapter/in/replay/ReplayRunner.kt` — прогон завершённого сезона через `ClockPort`
+- [x] `feed/adapter/in/replay/ReplayRunner.kt` — прогон завершённого сезона через `ClockPort`
 
 ## Тесты
 - [x] `feed/adapter/out/csv/CsvFeedAdapterTest.kt` — оба варианта схемы, BOM, битые строки
@@ -56,7 +56,7 @@
 - [x] `feed/PointInTimeTest.kt` — CLOSING не выдаётся раньше закрытия
 - [x] `feed/QuarantineTest.kt` — все причины, тихих исправлений нет
 - [x] `feed/IdempotencyTest.kt` — повторная загрузка того же sha256
-- [ ] `feed/CoverageReportTest.kt` — покрытие по сезонам, clv_eligible
-- [ ] `feed/FeedModuleTest.kt` — `@ApplicationModuleTest`
-- [ ] `ReplaySmokeIT.kt` — сквозной прогон одного сезона
+- [x] `feed/CoverageReportTest.kt` — покрытие по сезонам, clv_eligible
+- [x] `feed/FeedModuleTest.kt` — `@ApplicationModuleTest`
+- [x] `ReplaySmokeIT.kt` — сквозной прогон одного сезона
 - [x] `src/test/resources/fixtures/E0-2425-sample.csv`, `E0-1819-sample.csv`

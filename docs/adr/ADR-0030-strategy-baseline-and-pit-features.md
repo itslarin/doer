@@ -161,9 +161,9 @@ open_questions: [Q-0043]
 ## Где реализовано/обеспечено
 - Требования: основная спека `openspec/specs/strategy/spec.md`
   (`REQ-STRATEGY-001…007`, синхронизирована с дельтой); дельта
-  `openspec/changes/add-strategy/specs/strategy/spec.md`.
-- Контракты: `openspec/changes/add-strategy/design.md`,
-  `openspec/changes/add-strategy/design/strategy-config.schema.json`
+  `openspec/changes/archive/2026-12-25-add-strategy/specs/strategy/spec.md`.
+- Контракты: `openspec/changes/archive/2026-12-25-add-strategy/design.md`,
+  `openspec/changes/archive/2026-12-25-add-strategy/design/strategy-config.schema.json`
   (`strategy-config-v1`).
 - Реализация (сессия 38, `tasks.md` 11/11):
   - `src/main/kotlin/com/example/doer/strategy/StrategyModels.kt`
@@ -189,6 +189,7 @@ open_questions: [Q-0043]
   `feed/ArchiveFeatureSourceTest.kt`,
   `archive/ArchiveCatalogSeederTest.kt`, `archive/ArchiveRunnerTest.kt`;
   `mvn verify` — 262 unit + 15 IT, 0 failures/errors.
-- Change `add-strategy` активен (11/11 задач; архивация — следующий шаг).
+- Change `add-strategy` архивирован (`2026-12-25-add-strategy`, 11/11 задач).
 - Сессии: `docs/sessions/2026-12-25-37-add-strategy.md`,
-  `docs/sessions/2026-12-25-38-implement-add-strategy.md`.
+  `docs/sessions/2026-12-25-38-implement-add-strategy.md`,
+  `docs/sessions/2026-12-25-39-archive-add-strategy.md`.

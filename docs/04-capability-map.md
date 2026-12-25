@@ -62,7 +62,7 @@ track record и отчётность; проекции всех capability — �
   fuzzy/probabilistic — параметры (`Q-0042`), `catalog-v1` JSON-снимок
   (`ADR-0029`). `CatalogRegistry`/`CatalogService` заменили `ExactMatchCatalog`.
 - **Срез `CAP-STRATEGY`:** change `add-strategy` (сессия 37, Gate 1 пройден;
-  реализован сессией 38, 11/11; архивация — сессия 39) — baseline-стратегия для
+  реализован сессией 38, 11/11; архивирован `2026-12-25-add-strategy`) — baseline-стратегия для
   архивного/paper-прогона одиночных ставок MVP-0: версионируемый контракт
   `StrategyPort`/дескриптор, PIT-фичи архива (Elo, форма, домашний фактор,
   отдых), оценка 1X2 и край, `producesEvidence`, конфиг `strategy-config-v1` без

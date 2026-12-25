@@ -15,6 +15,8 @@ import com.example.doer.shared.Money
 import com.example.doer.shared.Selection
 import com.example.doer.shared.VenueId
 import com.example.doer.staking.StakingContext
+import com.example.doer.staking.StakingPolicyRegistry
+import com.example.doer.staking.StakingPolicyResolution
 import com.example.doer.staking.StakingPort
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -81,7 +83,7 @@ data class SizingStressResult(
  * в коде отсутствует.
  */
 class SizingStress(
-    private val staking: StakingPort,
+    private val stakingPolicies: StakingPolicyRegistry,
     private val risk: RiskPort,
     private val accountId: AccountId,
     private val drawdownThreshold: BigDecimal,
@@ -98,16 +100,21 @@ class SizingStress(
 
     fun run(bets: List<SizingStressBet>, bankroll: BigDecimal): SizingStressResult {
         require(bankroll > BigDecimal.ZERO) { "bankroll должен быть положительным" }
+        val policy = when (val resolution = stakingPolicies.resolve(accountId)) {
+            is StakingPolicyResolution.Configured -> resolution.binding.policy
+            StakingPolicyResolution.NotConfigured -> {
+                val empty = emptyMetrics()
+                return SizingStressResult(
+                    sizing = empty,
+                    stress = listOf(
+                        StressEntry(StressScenario.ROI_0, empty),
+                        StressEntry(StressScenario.ROI_MINUS_2, empty),
+                    ),
+                )
+            }
+        }
         if (bets.isEmpty()) {
-            val empty = SizingMetrics(
-                probRuin = BigDecimal.ZERO,
-                probDrawdownGtThreshold = BigDecimal.ZERO,
-                drawdownThreshold = drawdownThreshold,
-                maxRequiredStake = BigDecimal.ZERO,
-                cvar = BigDecimal.ZERO,
-                nSimulations = simulations,
-                seed = seed,
-            )
+            val empty = emptyMetrics()
             return SizingStressResult(
                 sizing = empty,
                 stress = listOf(
@@ -126,19 +133,29 @@ class SizingStress(
         val events = grouped.keys.sortedBy { it.value }.map { grouped.getValue(it) }
         val samples = sample(eventCount = events.size)
 
-        val sizing = evaluate(events, bankroll, observedRoi, observedRoi, samples)
+        val sizing = evaluate(policy, events, bankroll, observedRoi, observedRoi, samples)
         val stress = listOf(
             StressEntry(
                 StressScenario.ROI_0,
-                evaluate(events, bankroll, observedRoi, BigDecimal.ZERO, samples),
+                evaluate(policy, events, bankroll, observedRoi, BigDecimal.ZERO, samples),
             ),
             StressEntry(
                 StressScenario.ROI_MINUS_2,
-                evaluate(events, bankroll, observedRoi, MINUS_2_PERCENT, samples),
+                evaluate(policy, events, bankroll, observedRoi, MINUS_2_PERCENT, samples),
             ),
         )
         return SizingStressResult(sizing = sizing, stress = stress)
     }
+
+    private fun emptyMetrics() = SizingMetrics(
+        probRuin = BigDecimal.ZERO,
+        probDrawdownGtThreshold = BigDecimal.ZERO,
+        drawdownThreshold = drawdownThreshold,
+        maxRequiredStake = BigDecimal.ZERO,
+        cvar = BigDecimal.ZERO,
+        nSimulations = simulations,
+        seed = seed,
+    )
 
     private fun sample(eventCount: Int): List<IntArray> {
         val random = Random(seed)
@@ -148,6 +165,7 @@ class SizingStress(
     }
 
     private fun evaluate(
+        staking: StakingPort,
         events: List<List<SizingStressBet>>,
         bankroll: BigDecimal,
         observedRoi: BigDecimal,

@@ -9,4 +9,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties
 @ConfigurationProperties(prefix = "doer.control")
 data class ControlProperties(
     val accountOpenUserIds: List<String> = emptyList(),
+    /** Длительность задержки ослабления/старта в секундах (Q-0041); null — fail closed. */
+    val controlChangeDelaySeconds: Long? = null,
 )

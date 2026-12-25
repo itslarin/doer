@@ -21,6 +21,7 @@ import com.example.doer.shared.ReplayClock
 import com.example.doer.shared.VenueId
 import com.example.doer.shared.VenueLedgerEvent
 import com.example.doer.staking.FlatStakingPolicy
+import com.example.doer.staking.fixedStakingRegistry
 import com.example.doer.strategy.StubStrategy
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -129,7 +130,7 @@ class ReplaySmokeIT {
         val runner = ReplayRunner(
             history = store,
             strategy = StubStrategy(),
-            staking = FlatStakingPolicy(),
+            stakingPolicies = fixedStakingRegistry(account, FlatStakingPolicy(java.math.BigDecimal("0.015"))),
             risk = MinimalRiskGate(),
             venue = paper,
             ledger = ledger,

@@ -31,7 +31,8 @@ import com.example.doer.shared.Snapshot
 import com.example.doer.shared.selections
 import com.example.doer.shared.VenueLedgerEvent
 import com.example.doer.staking.StakingContext
-import com.example.doer.staking.StakingPort
+import com.example.doer.staking.StakingPolicyRegistry
+import com.example.doer.staking.StakingPolicyResolution
 import com.example.doer.strategy.StrategyPort
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -53,7 +54,7 @@ import java.time.Instant
 class ReplayRunner(
     private val history: HistoryPort,
     private val strategy: StrategyPort,
-    private val staking: StakingPort,
+    private val stakingPolicies: StakingPolicyRegistry,
     private val risk: RiskPort,
     private val venue: VenuePort,
     private val ledger: LedgerPort,
@@ -203,7 +204,11 @@ class ReplayRunner(
             losingStreak = portfolio.losingStreak,
             drawdown = portfolio.drawdown,
         )
-        val stake = staking.size(assessment, context)
+        val policy = when (val resolution = stakingPolicies.resolve(accountId)) {
+            is StakingPolicyResolution.Configured -> resolution.binding.policy
+            StakingPolicyResolution.NotConfigured -> return
+        }
+        val stake = policy.size(assessment, context)
         if (!stake.isPositive) return
 
         val leg = LegIntent(

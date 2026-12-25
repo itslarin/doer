@@ -1,9 +1,12 @@
 package com.example.doer.control.application
 
+import com.example.doer.control.AccountConfigStore
+import com.example.doer.control.AccountConfigVersion
 import com.example.doer.control.AccountMembership
 import com.example.doer.control.AccountOpenAuthority
 import com.example.doer.control.AccountOpening
 import com.example.doer.control.AccountOperation
+import com.example.doer.control.ConfigKind
 import com.example.doer.control.ControlReject
 import com.example.doer.control.ControlResult
 import com.example.doer.control.ControlStore
@@ -12,8 +15,12 @@ import com.example.doer.control.Role
 import com.example.doer.control.TransactionRunner
 import com.example.doer.control.User
 import com.example.doer.control.domain.AccountOpeningRules
+import com.example.doer.control.domain.ConfigChange
+import com.example.doer.control.domain.ConfigChangeClassifier
 import com.example.doer.control.domain.OpeningDecision
 import com.example.doer.ledger.LedgerPort
+import com.example.doer.risk.RiskConstitution
+import com.example.doer.risk.RiskConstitutionJson
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.ClockPort
 import com.example.doer.shared.Ids
@@ -21,6 +28,7 @@ import com.example.doer.shared.LedgerEvent
 import com.example.doer.shared.Money
 import com.example.doer.shared.OpeningId
 import com.example.doer.shared.UserId
+import java.time.Duration
 
 /**
  * Граница CAP-CONTROL: роли/членство и холодное открытие счёта (ADR-0022,
@@ -39,7 +47,14 @@ class ControlService(
     private val clock: ClockPort,
     private val openAuthority: AccountOpenAuthority,
     private val transactions: TransactionRunner,
+    private val configStore: AccountConfigStore,
+    private val controlChangeDelay: Duration? = null,
 ) {
+    init {
+        require(controlChangeDelay == null || controlChangeDelay > Duration.ZERO) {
+            "controlChangeDelay должен быть положительным"
+        }
+    }
     fun createUser(userId: UserId): User =
         transactions.inTransaction { store.createUser(userId) }
 
@@ -129,6 +144,83 @@ class ControlService(
         }
         store.deleteMembership(accountId, targetUserId)
         ControlResult.Ok(target)
+    }
+
+    /**
+     * Холодная операция изменения конфигурации счёта (REQ-CONTROL-001/002,
+     * ADR-0004, ADR-0027). `RISK_CONSTITUTION` классифицируется по лимитам
+     * (`ConfigChangeClassifier`): ужесточение мгновенно (и отменяет ожидающие
+     * ослабления), ослабление — с задержкой; смешанное/несравнимое —
+     * `MIXED_CONFIG_CHANGE`. Остальные виды всегда отложены (потенциальное
+     * ослабление). Без `control_change_delay` отложенная операция отклоняется
+     * `CONTROL_DELAY_NOT_CONFIGURED` (fail closed, `Q-0041`). Отказ не пишет версий.
+     */
+    fun configureAccount(
+        actorId: UserId,
+        accountId: AccountId,
+        kind: ConfigKind,
+        version: String,
+        payload: String,
+    ): ControlResult<AccountConfigVersion> = transactions.inTransaction {
+        denial(actorId, accountId, AccountOperation.CONFIGURE)?.let { code ->
+            return@inTransaction ControlResult.Rejected(
+                code,
+                "менять конфигурацию может только WORK/OWNER счёта ${accountId.value}",
+            )
+        }
+        require(version.isNotBlank()) { "версия конфигурации не может быть пустой" }
+        require(payload.isNotBlank()) { "payload конфигурации не может быть пустым" }
+        val now = clock.now()
+        val immediate = when (kind) {
+            ConfigKind.RISK_CONSTITUTION -> {
+                val next = decodeConstitution(accountId, version, payload)
+                val active = configStore.activeAt(accountId, kind, now)
+                val previous = active?.let { decodeConstitution(accountId, it.version, it.payload) }
+                when (ConfigChangeClassifier.classifyRiskConstitution(previous, next)) {
+                    ConfigChange.TIGHTENING -> true
+                    ConfigChange.LOOSENING -> false
+                    ConfigChange.MIXED -> return@inTransaction ControlResult.Rejected(
+                        ControlReject.MIXED_CONFIG_CHANGE,
+                        "изменение конституции счёта ${accountId.value} смешивает ужесточение и ослабление",
+                    )
+                }
+            }
+
+            ConfigKind.STRATEGY, ConfigKind.STAKING_POLICY, ConfigKind.DETECTOR -> false
+        }
+        val effectiveAt = if (immediate) {
+            now
+        } else {
+            val delay = controlChangeDelay ?: return@inTransaction ControlResult.Rejected(
+                ControlReject.CONTROL_DELAY_NOT_CONFIGURED,
+                "control_change_delay не задан: отложенная операция отклонена (fail closed)",
+            )
+            now.plus(delay)
+        }
+        if (immediate) {
+            configStore.cancelPending(accountId, now)
+        }
+        val stored = AccountConfigVersion(
+            accountId = accountId,
+            kind = kind,
+            version = version,
+            payload = payload,
+            createdAt = now,
+            effectiveAt = effectiveAt,
+        )
+        configStore.append(stored)
+        ControlResult.Ok(stored)
+    }
+
+    private fun decodeConstitution(accountId: AccountId, version: String, payload: String): RiskConstitution {
+        val decoded = RiskConstitutionJson.decode(payload)
+        require(decoded.accountId == accountId) {
+            "payload конституции относится к счёту ${decoded.accountId.value}, а не ${accountId.value}"
+        }
+        require(decoded.version == version) {
+            "версия в payload (${decoded.version}) не совпадает с версией операции ($version)"
+        }
+        return decoded
     }
 
     /**

@@ -9,7 +9,7 @@ import com.example.doer.shared.AccountId
 import com.example.doer.shared.FixtureId
 import com.example.doer.shared.Money
 import com.example.doer.shared.VenueId
-import com.example.doer.staking.StakingPort
+import com.example.doer.staking.StakingPolicyRegistry
 import com.example.doer.validate.domain.ConstitutionThresholds
 import com.example.doer.validate.domain.MarginMethod
 import com.example.doer.validate.domain.SizingStress
@@ -67,7 +67,7 @@ class RunValidation(
     private val offsetGrid: List<Int> = listOf(24, 48, 72, 120),
     private val conservativeHours: Int = 120,
     private val builder: ValidationReportBuilder = ValidationReportBuilder(),
-    private val staking: StakingPort,
+    private val stakingPolicies: StakingPolicyRegistry,
     private val risk: RiskPort,
     private val sizingSimulations: Int = 1_000,
     private val sizingVenue: VenueId = VenueId("SIM"),
@@ -97,7 +97,7 @@ class RunValidation(
         ).run(seasons, request.missingTimeFixtures)
 
         val sizingResult = SizingStress(
-            staking = staking,
+            stakingPolicies = stakingPolicies,
             risk = risk,
             accountId = request.accountId,
             drawdownThreshold = request.thresholds?.drawdownThreshold ?: paperDrawdownThreshold,

@@ -3,6 +3,7 @@ package com.example.doer.report
 import com.example.doer.control.AccountOpenAuthority
 import com.example.doer.control.ControlResult
 import com.example.doer.control.DirectTransactions
+import com.example.doer.control.InMemoryAccountConfigStore
 import com.example.doer.control.InMemoryControlStore
 import com.example.doer.control.application.ControlService
 import com.example.doer.ledger.InMemoryLedgerPort
@@ -22,6 +23,7 @@ class AccountReportTest {
     private val opener = UserId("0190f5e0-0000-7000-8000-000000000011")
     private val owner = UserId("0190f5e0-0000-7000-8000-000000000012")
     private val store = InMemoryControlStore()
+    private val configStore = InMemoryAccountConfigStore()
     private val ledger = InMemoryLedgerPort()
     private val clock = ReplayClock(Instant.parse("2026-12-25T12:00:00Z"))
 
@@ -31,6 +33,7 @@ class AccountReportTest {
         clock = clock,
         openAuthority = AccountOpenAuthority { it == opener },
         transactions = DirectTransactions,
+        configStore = configStore,
     )
 
     @Test

@@ -23,6 +23,7 @@ class ControlServiceTest {
     private val stranger = UserId("0190f5e0-0000-7000-8000-000000000005")
 
     private val store = InMemoryControlStore()
+    private val configStore = InMemoryAccountConfigStore()
     private val ledger = InMemoryLedgerPort()
     private val clock = ReplayClock(Instant.parse("2026-12-25T10:00:00Z"))
     private val openRight = mutableSetOf(opener)
@@ -33,6 +34,7 @@ class ControlServiceTest {
         clock = clock,
         openAuthority = AccountOpenAuthority { it in openRight },
         transactions = DirectTransactions,
+        configStore = configStore,
     )
 
     private fun seedUsers() {

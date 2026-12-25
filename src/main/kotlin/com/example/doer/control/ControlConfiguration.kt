@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.support.TransactionTemplate
+import java.time.Duration
 import java.time.Instant
 
 /** Проводка CAP-CONTROL: bootstrap-право открытия, транзакции и cold-сервис. */
@@ -39,11 +40,15 @@ class ControlConfiguration {
         clock: ClockPort,
         openAuthority: AccountOpenAuthority,
         transactions: TransactionRunner,
+        configStore: AccountConfigStore,
+        properties: ControlProperties,
     ): ControlService = ControlService(
         store = store,
         ledger = ledger,
         clock = clock,
         openAuthority = openAuthority,
         transactions = transactions,
+        configStore = configStore,
+        controlChangeDelay = properties.controlChangeDelaySeconds?.let { Duration.ofSeconds(it) },
     )
 }

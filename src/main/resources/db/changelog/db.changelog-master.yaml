@@ -8,4 +8,8 @@ databaseChangeLog:
   - include:
       file: db/changelog/control/2026-12-25-control.sql
   - include:
+      file: db/changelog/control/2026-12-26-config-stop.sql
+  - include:
       file: db/changelog/risk/2026-12-26-risk-constitution.sql
+  - include:
+      file: db/changelog/staking/2026-12-26-staking-policy.sql

@@ -6,19 +6,21 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 
 /**
- * Плоский сайзинг тонкого скелета (ADR-0015): фиксированная доля `available` счёта.
- * Значение по умолчанию 1.5% — допущение SCOPE («средняя ставка ~1.5% банкролла»),
- * параметр конфигурации скелета, а не решение о политике.
+ * Плоский сайзинг: фиксированная доля `available` счёта (REQ-STAKING-001/002,
+ * ADR-0027). Доля — явный параметр политики, значение по умолчанию в коде не
+ * подставляется; изменение доли/версии создаёт новую версию политики счёта.
  */
 class FlatStakingPolicy(
-    private val fractionOfAvailable: BigDecimal = BigDecimal("0.015"),
+    private val fractionOfAvailable: BigDecimal,
+    version: String = "v0",
 ) : StakingPort {
     init {
         require(fractionOfAvailable > BigDecimal.ZERO) { "доля сайзинга должна быть положительной" }
         require(fractionOfAvailable <= BigDecimal.ONE) { "доля сайзинга не может превышать available" }
+        require(version.isNotBlank()) { "версия политики не может быть пустой" }
     }
 
-    override val descriptor = StakingDescriptor(name = "flat-fraction", version = "v0")
+    override val descriptor = StakingDescriptor(name = "flat-fraction", version = version)
 
     override fun size(assessment: Assessment, context: StakingContext): Money {
         if (!context.available.isPositive) return Money.ZERO

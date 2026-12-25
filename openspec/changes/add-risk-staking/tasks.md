@@ -26,19 +26,19 @@
   на новый контракт; integration-тест check-and-reserve на Postgres
 
 ## CAP-STAKING: per-account политика
-- [ ] 4.1 `AccountStakingPolicyConfig` (Kotlin + JSON-кодек + JSON Schema), хранилище
+- [x] 4.1 `AccountStakingPolicyConfig` (Kotlin + JSON-кодек + JSON Schema), хранилище
   append-only `staking_policy_config`, `StakingPolicyRegistry`/`StakingPolicyFactory`;
   миграция; `FlatStakingPolicy` с обязательным `fractionOfAvailable` (без дефолта);
   тесты параметров/версий
-- [ ] 4.2 Разрешение политики по `accountId` в `ReplayRunner`/`RunValidation`/`SizingStress`;
+- [x] 4.2 Разрешение политики по `accountId` в `ReplayRunner`/`RunValidation`/`SizingStress`;
   отсутствие политики — `POLICY_NOT_CONFIGURED` (ставка не предлагается); тесты
 
 ## CAP-CONTROL: версии, стоп/старт, сертификат
-- [ ] 5.1 `AccountConfigStore` + миграция `control/2026-12-26-config-stop.sql`
+- [x] 5.1 `AccountConfigStore` + миграция `control/2026-12-26-config-stop.sql`
   (`account_config_version`: append-only по `(account_id, kind, version)`, `effective_at`,
   `cancelled_at`, JSON-контент); `ConfigKind` (`STRATEGY`, `STAKING_POLICY`,
   `RISK_CONSTITUTION`, `DETECTOR`); активная версия на `at`
-- [ ] 5.2 Холодная операция `configureAccount`: классификация ужесточение/ослабление
+- [x] 5.2 Холодная операция `configureAccount`: классификация ужесточение/ослабление
   (`RISK_CONSTITUTION` — по полям; иные виды — отложенно), `MIXED_CONFIG_CHANGE`,
   `control_change_delay` из cold-конфигурации (`CONTROL_DELAY_NOT_CONFIGURED` без
   значения), отмена ожидающих ослаблений ужесточением; тесты

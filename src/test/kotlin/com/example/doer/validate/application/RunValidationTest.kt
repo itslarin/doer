@@ -14,6 +14,7 @@ import com.example.doer.shared.Money
 import com.example.doer.shared.ReplayClock
 import com.example.doer.shared.VenueId
 import com.example.doer.staking.FlatStakingPolicy
+import com.example.doer.staking.fixedStakingRegistry
 import com.example.doer.strategy.StubStrategy
 import com.example.doer.validate.ValidateFixtures
 import com.example.doer.validate.ValidateFixtures.bet
@@ -74,7 +75,7 @@ class RunValidationTest {
         val validation = RunValidation(
             source = source,
             coverage = { ValidateFixtures.fullCoverage() },
-            staking = FlatStakingPolicy(),
+            stakingPolicies = fixedStakingRegistry(account, FlatStakingPolicy(BigDecimal("0.015"))),
             risk = MinimalRiskGate(),
         )
 
@@ -146,7 +147,7 @@ class RunValidationTest {
         val validation = RunValidation(
             source = source,
             coverage = { ValidateFixtures.fullCoverage() },
-            staking = FlatStakingPolicy(BigDecimal.ONE),
+            stakingPolicies = fixedStakingRegistry(account, FlatStakingPolicy(BigDecimal.ONE)),
             risk = MinimalRiskGate(maxStakeFractionOfAvailable = BigDecimal.ONE),
             sizingSimulations = 20,
         )
@@ -189,7 +190,7 @@ class RunValidationTest {
         val validation = RunValidation(
             source = source,
             coverage = { ValidateFixtures.fullCoverage() },
-            staking = FlatStakingPolicy(),
+            stakingPolicies = fixedStakingRegistry(account, FlatStakingPolicy(BigDecimal("0.015"))),
             risk = MinimalRiskGate(),
         )
 
@@ -222,7 +223,7 @@ class RunValidationTest {
             val runner = ReplayRunner(
                 history = env.store,
                 strategy = StubStrategy(),
-                staking = FlatStakingPolicy(),
+                stakingPolicies = fixedStakingRegistry(account, FlatStakingPolicy(BigDecimal("0.015"))),
                 risk = MinimalRiskGate(),
                 venue = paper,
                 ledger = ledger,
@@ -237,7 +238,7 @@ class RunValidationTest {
         val validation = RunValidation(
             source = source,
             coverage = { BuildCoverageReport(env.store).build() },
-            staking = FlatStakingPolicy(),
+            stakingPolicies = fixedStakingRegistry(account, FlatStakingPolicy(BigDecimal("0.015"))),
             risk = MinimalRiskGate(),
         )
 

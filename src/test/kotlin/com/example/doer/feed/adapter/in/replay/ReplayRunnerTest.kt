@@ -14,6 +14,7 @@ import com.example.doer.shared.Selection
 import com.example.doer.shared.VenueId
 import com.example.doer.shared.VenueLedgerEvent
 import com.example.doer.staking.FlatStakingPolicy
+import com.example.doer.staking.fixedStakingRegistry
 import com.example.doer.strategy.StubStrategy
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -69,7 +70,7 @@ class ReplayRunnerTest {
     private fun runner(f: Fixture, risk: MinimalRiskGate = MinimalRiskGate()) = ReplayRunner(
         history = f.env.store,
         strategy = StubStrategy(),
-        staking = FlatStakingPolicy(),
+        stakingPolicies = fixedStakingRegistry(account, FlatStakingPolicy(BigDecimal("0.015"))),
         risk = risk,
         venue = f.paper,
         ledger = f.ledger,
@@ -144,6 +145,29 @@ class ReplayRunnerTest {
         val events = f.ledger.events(account).toList()
         assertEquals(1, events.size, "отказ гейта не оставляет побочных событий в ledger")
         assertTrue(events.single() is LedgerEvent.EnvelopeOpened)
+    }
+
+    @Test
+    fun `без активной StakingPolicy ставки не предлагаются - POLICY_NOT_CONFIGURED`() {
+        val f = loaded()
+        val runner = ReplayRunner(
+            history = f.env.store,
+            strategy = StubStrategy(),
+            stakingPolicies = com.example.doer.staking.FixedStakingPolicyRegistry(account, null),
+            risk = MinimalRiskGate(),
+            venue = f.paper,
+            ledger = f.ledger,
+            clock = f.clock,
+            accountId = account,
+            quoteBookmaker = marketAvg,
+        )
+
+        val report = runner.replay("2425", "E0")
+
+        assertEquals(0, report.betsPlaced)
+        assertMoney("0", report.turnover)
+        assertMoney("300000", f.ledger.bankroll(account))
+        assertEquals(1, f.ledger.events(account).toList().size, "только genesis, без побочных событий")
     }
 
     @Test

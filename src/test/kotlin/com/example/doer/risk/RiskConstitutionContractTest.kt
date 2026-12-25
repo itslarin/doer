@@ -1,6 +1,5 @@
 package com.example.doer.risk
 
-import com.example.doer.risk.adapter.out.json.RiskConstitutionJson
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.Market
 import com.example.doer.shared.VenueId

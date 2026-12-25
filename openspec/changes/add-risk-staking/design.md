@@ -54,7 +54,8 @@
   используется risk-гейтом (`CONCURRENT_ORDERS`) и стопом (отмена незавершённых).
 
 ### 2. `RiskConstitution` и `AccountRiskGate`
-- Контракт — `design/risk-constitution.schema.json`; Kotlin:
+- Контракт — `design/risk-constitution.schema.json`; JSON-кодек
+  `com.example.doer.risk.RiskConstitutionJson`; Kotlin:
   ```kotlin
   data class RiskConstitution(
       val accountId: AccountId,

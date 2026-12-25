@@ -133,8 +133,19 @@ open_questions: [Q-0014, Q-0041]
   `src/main/resources/db/changelog/risk/2026-12-26-risk-constitution.sql`,
   `ledger/LedgerPort.kt` (`OpenOrder`, `openOrders`), `LedgerFold`; тесты
   `AccountRiskGateTest`, `RiskConstitutionContractTest`, `RiskConstitutionStoreIT`,
-  `LedgerFoldTest`. Остаётся: per-account `StakingPolicy`, версии конфигурации/стоп/
-  старт, активная проверка сертификата в потоке (задачи 3.3–6.2); заглушки
-  `MinimalRiskGate`/`FlatStakingPolicy` ещё в коде.
+  `LedgerFoldTest`. Реализовано (сессия 25): `staking/StakingModels.kt`
+  (`AccountStakingPolicyConfig`, `StakingPolicyRegistry`/`Factory`, `StoreBackedStakingPolicyRegistry`),
+  `staking/StakingPolicyConfigJson.kt`, `StakingPolicyConfigStore`/`JdbcStakingPolicyConfigStore`,
+  миграция `db/changelog/staking/2026-12-26-staking-policy.sql`,
+  `FlatStakingPolicy` с обязательным `fractionOfAvailable`; `ReplayRunner`/`RunValidation`/
+  `SizingStress` разрешают политику по `accountId`; `control/AccountConfigModels.kt`
+  (`ConfigKind`, `AccountConfigVersion`, `AccountConfigStore`), `JdbcAccountConfigStore`,
+  `ConfigChangeClassifier`, `ControlService.configureAccount` (`control_change_delay`
+  в `ControlProperties`), миграция `db/changelog/control/2026-12-26-config-stop.sql`;
+  тесты `StakingPolicyConfigTest`, `StakingPolicyRegistryTest`,
+  `StakingPolicyConfigStoreIT`, `ControlConfigServiceTest`, `AccountConfigStoreIT`.
+  Остаётся: статус счёта/стоп-старт, активная проверка сертификата в потоке,
+  синхронизация `configureAccount` с типовыми read-моделями (задачи 3.3, 5.3–6.2);
+  заглушка `MinimalRiskGate` ещё в коде.
 - Сессии: `docs/sessions/2026-12-25-22-choose-risk-staking-slice.md`,
   `docs/sessions/2026-12-25-23-add-risk-staking.md`.

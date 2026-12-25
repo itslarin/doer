@@ -1,8 +1,8 @@
 package com.example.doer.risk.adapter.out.jdbc
 
 import com.example.doer.risk.RiskConstitution
+import com.example.doer.risk.RiskConstitutionJson
 import com.example.doer.risk.RiskConstitutionStore
-import com.example.doer.risk.adapter.out.json.RiskConstitutionJson
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.Ids
 import org.springframework.jdbc.core.simple.JdbcClient

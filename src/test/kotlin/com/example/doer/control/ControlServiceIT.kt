@@ -72,6 +72,9 @@ class ControlServiceIT {
     lateinit var transactions: TransactionRunner
 
     @Autowired
+    lateinit var configStore: AccountConfigStore
+
+    @Autowired
     lateinit var report: BuildAccountReport
 
     @Autowired
@@ -85,6 +88,8 @@ class ControlServiceIT {
         clock = clock,
         openAuthority = AccountOpenAuthority(openRight),
         transactions = transactions,
+        configStore = configStore,
+        controlChangeDelay = Duration.ofHours(1),
     )
 
     private fun jdbc() = JdbcClient.create(dataSource)

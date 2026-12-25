@@ -16,6 +16,7 @@ import com.example.doer.shared.Money
 import com.example.doer.shared.ReplayClock
 import com.example.doer.shared.VenueId
 import com.example.doer.staking.FlatStakingPolicy
+import com.example.doer.staking.fixedStakingRegistry
 import com.example.doer.strategy.StubStrategy
 import com.example.doer.validate.ValidateFixtures
 import com.example.doer.validate.ValidateFixtures.bet
@@ -67,7 +68,7 @@ class ValidationReportBuilderTest {
         val runner = ReplayRunner(
             history = env.store,
             strategy = StubStrategy(),
-            staking = FlatStakingPolicy(),
+            stakingPolicies = fixedStakingRegistry(account, FlatStakingPolicy(BigDecimal("0.015"))),
             risk = MinimalRiskGate(),
             venue = paper,
             ledger = ledger,

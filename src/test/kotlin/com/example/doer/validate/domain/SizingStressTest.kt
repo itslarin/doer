@@ -6,6 +6,7 @@ import com.example.doer.shared.FixtureId
 import com.example.doer.shared.Market
 import com.example.doer.shared.Selection
 import com.example.doer.staking.FlatStakingPolicy
+import com.example.doer.staking.fixedStakingRegistry
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -38,7 +39,7 @@ class SizingStressTest {
         threshold: BigDecimal = BigDecimal("0.10"),
         seed: Long = 42,
     ) = SizingStress(
-        staking = FlatStakingPolicy(stakingFraction),
+        stakingPolicies = fixedStakingRegistry(account, FlatStakingPolicy(stakingFraction)),
         risk = MinimalRiskGate(maxStakeFractionOfAvailable = riskCap),
         accountId = account,
         drawdownThreshold = threshold,

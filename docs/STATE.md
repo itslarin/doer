@@ -137,6 +137,7 @@ CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидаци�
 
 ## Gate и exit criteria
 - **Gate 1 `CAP-VALIDATE`:** пройден и архивирован (`2026-12-25-add-validate`) — спека
+
   `openspec/specs/validate/spec.md` `L3-implementable`, блокирующих
   `Q` нет (`Q-0025`/`Q-0028`/`Q-0029`/`Q-0040` закрыты `ADR-0024`; `Q-0014` — пороги из
   конституции счёта, параметр), у каждого требования `REQ-VALIDATE-001…007` сценарии и
@@ -153,6 +154,22 @@ CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидаци�
   (`ADR-0010`), `PolicyCertificate` для тройки счёта (`ADR-0020`) и чисел в `05-nfr.md`
   (`Q-0005`, `Q-0014` и др.); `Q-0038` закрыт `ADR-0026` (количественных барьеров
   открытия нет), блокировкой live остаётся `Q-0024` (execution haircut) и числа `05-nfr.md`.
+- **Gate 1 следующего среза `CAP-RISK`/`CAP-STAKING` + `CAP-CONTROL` (выбран 2026-12-25,
+  сессия 22):** спеки `risk`/`staking` и `control` (`REQ-CONTROL-001…002`) —
+  `L3-implementable`; блокирующих `Q` нет (`Q-0014` — параметр порогов конституции,
+  допустимо незаданное значение в paper по решению change, в live — отказ; `Q-0015` —
+  `Exposure.net = gross` по `ADR-0025`; `Q-0011` — граница cold-операции, детектор вне
+  среза; `Q-0020`/`Q-0021` — вне среза); у каждого требования `REQ-RISK-001…003`,
+  `REQ-STAKING-001…002`, `REQ-CONTROL-001…002` сценарии и источник; контракты
+  машиночитаемы (Kotlin-типы, порты, схема БД/JSON), `TBD` в `accepted` нет,
+  `openspec validate --strict` зелёный.
+  **Exit criteria:** change `add-risk-staking` архивирован; реализованы per-account
+  `RiskConstitution`/`StakingPolicy` с версиями, `RiskPort.decide` и сайзинг только от
+  проекций своего счёта, активная проверка `PolicyCertificate`, независимые версии
+  конфигурации и стоп/старт с асимметрией `ADR-0004`; миграции и тесты (unit +
+  Testcontainers) зелёные; `mvn verify` и `openspec validate --specs --strict` зелёные;
+  `STATE.md`/сессия/коммит обновлены. Режим AL-1 paper, live-адаптеров нет (`ADR-0013`);
+  Gate M1 не меняется.
 - **Закрыто `add-accounts`:** 35/35 задач; 6 дельт синхронизированы в основные спеки;
   `design.md` добавлен; `mvn verify` — 154 unit + 9 IT (`ControlServiceIT` 6,
   `OrderReservationServiceIT` 2, `ReplaySmokeIT` 1), 0 failures/errors;
@@ -179,13 +196,18 @@ check-and-reserve), **Q-0039** (семантика свёртки исполне
 **Q-0020** (S2.5), **Q-0021** (экспрессы).
 
 ## Следующая сессия
-**Срез (кандидат):** `CAP-RISK`/`CAP-STAKING` — per-account конституция и политика
-(`RiskConstitution`/`StakingPolicy` с версиями, `MinimalRiskGate`/`FlatStakingPolicy`
-сейчас заглушки скелета), стоп/старт и `PolicyCertificate` как активное ограничение
-(`REQ-RISK-001…003`, `REQ-STAKING-001…002`, `REQ-CONTROL-001…002`). Альтернативы —
-`CAP-INTAKE`/`CAP-CATALOG` (MVP-2) или `CAP-REPORT`/`CAP-EXEC` следующий срез.
-Активных change нет; все основные спеки синхронизированы (`--specs --strict` зелёный).
-Gate M1 — целевой критерий, live нет; режим AL-1 paper.
-**Цель:** выбрать и зафиксировать следующий срез с Gate 1/exit criteria.
-**Exit:** срез и его exit criteria в `STATE.md`, `openspec validate --strict` зелёный,
+**Срез (выбран, сессия 22):** `CAP-RISK`/`CAP-STAKING` + `CAP-CONTROL` (стоп/старт и
+версии конфигурации) — per-account конституция и политика (`RiskConstitution`/
+`StakingPolicy` с версиями, замена заглушек `MinimalRiskGate`/`FlatStakingPolicy`),
+`PolicyCertificate` как активное ограничение, независимые версии конфигурации счёта и
+стоп/старт с асимметрией `ADR-0004` (`REQ-RISK-001…003`, `REQ-STAKING-001…002`,
+`REQ-CONTROL-001…002`). Альтернативы отклонены: `CAP-INTAKE`/`CAP-CATALOG` блокируются
+`Q-0007`/`Q-0019`/`Q-0004`; `CAP-EXEC` live недоступен (`ADR-0013`); `CAP-REPORT` —
+следующим срезом. Активных change нет; все основные спеки синхронизированы
+(`--specs --strict` зелёный). Gate 1 и exit criteria среза — в разделе «Gate и exit
+criteria». Режим AL-1 paper, live нет; Gate M1 — целевой критерий.
+**Цель сессии 23:** change `add-risk-staking` — ADR/дельты спек и машиночитаемые
+контракты среза, довести `openspec validate --strict` до зелёного.
+**Exit сессии 23:** change `add-risk-staking` с proposal, delta-спеками `risk`/`staking`/
+`control`, design и tasks; Gate 1 среза пройден; `openspec validate --strict` зелёный;
 `STATE.md`/сессия/коммит обновлены.

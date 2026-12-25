@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CAP-STRATEGY baseline config",
+  "description": "Машиночитаемая конфигурация baseline-стратегии (REQ-STRATEGY-004, ADR-0030). Все параметры обязательны и явны; числовых дефолтов нет (Q-0043). produces_evidence не задаётся конфигом — свойство реализации стратегии (REQ-STRATEGY-005).",
+  "$defs": {
+    "DecimalString": {
+      "type": "string",
+      "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+    },
+    "PositiveDecimal": {
+      "type": "string",
+      "pattern": "^[0-9]*\\.[0-9]*[1-9][0-9]*$|^[1-9][0-9]*(\\.[0-9]+)?$"
+    },
+    "NonNegativeDecimal": {
+      "type": "string",
+      "pattern": "^[0-9]+(\\.[0-9]+)?$"
+    },
+    "OpenUnitInterval": {
+      "type": "string",
+      "pattern": "^0\\.[0-9]*[1-9][0-9]*$"
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "account_id", "descriptor", "params"],
+  "properties": {
+    "schema_version": { "const": "strategy-config-v1" },
+    "account_id": { "type": "string", "minLength": 1 },
+    "descriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "const": "baseline-elo-form" },
+        "version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "params": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "elo_initial_rating",
+        "elo_k_factor",
+        "elo_home_advantage",
+        "form_window",
+        "form_weight",
+        "rest_days_cap",
+        "rest_weight",
+        "draw_probability",
+        "min_edge",
+        "quote_bookmaker"
+      ],
+      "properties": {
+        "elo_initial_rating": { "$ref": "#/$defs/PositiveDecimal" },
+        "elo_k_factor": { "$ref": "#/$defs/PositiveDecimal" },
+        "elo_home_advantage": { "$ref": "#/$defs/NonNegativeDecimal" },
+        "form_window": { "type": "integer", "minimum": 1 },
+        "form_weight": { "$ref": "#/$defs/NonNegativeDecimal" },
+        "rest_days_cap": { "type": "integer", "minimum": 1 },
+        "rest_weight": { "$ref": "#/$defs/NonNegativeDecimal" },
+        "draw_probability": { "$ref": "#/$defs/OpenUnitInterval" },
+        "min_edge": { "$ref": "#/$defs/NonNegativeDecimal" },
+        "quote_bookmaker": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

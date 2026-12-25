@@ -3,7 +3,7 @@ id: DOMAIN
 status: draft
 maturity: L1-outlined
 updated: 2026-12-25
-sources: [GLOSSARY, S1, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029]
+sources: [GLOSSARY, S1, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030]
 open_questions: [Q-0015, Q-0019, Q-0020, Q-0021]
 ---
 
@@ -51,6 +51,16 @@ SignalAssessment (по каждому Signal, независимо)
 карантин (`R-08`), произвольный выбор запрещён. Пороги fuzzy/probabilistic —
 параметры без дефолта (`Q-0042`); без них остаются exact/alias. `CAP-FEED` получает
 `FixtureId` только через каталог (`REQ-FEED-006`).
+
+`CAP-STRATEGY` (`ADR-0030`): baseline-стратегия `baseline-elo-form` — версионируемая
+реализация `StrategyPort` без размера ставки/лимитов/ордеров. Её `FixtureFeatures`
+(Elo, форма, дни отдыха; домашний фактор — параметр модели) — PIT-снимок на `asOf`
+только из завершённых матчей архива, результат которых известен к `asOf`; внешние
+фиды и результаты текущего/будущих матчей недоступны. Baseline оценивает одиночную
+1X2-ставку (`pHome/pDraw/pAway`, `edge = fairProb * odds − 1` по полному рынку
+выбранного `BookmakerId`), параметры — явные, без дефолтов (`Q-0043`);
+`producesEvidence=true` — свойство реализации, не конфига; допуск всё равно даёт
+`GateM1`. OU 2.5, композиция/экспрессы и сигналы intake — вне baseline.
 
 Track record `Source`/`Strategy` — append-only записи атрибуции в разрезе счёта
 (`TrackRecordRecord`): `sourceId` (`SourceId`), версия `Strategy` счёта, исход

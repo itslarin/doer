@@ -61,14 +61,14 @@ track record и отчётность; проекции всех capability — �
   fuzzy → probabilistic), карантин при неуверенности (`R-08`), пороги
   fuzzy/probabilistic — параметры (`Q-0042`), `catalog-v1` JSON-снимок
   (`ADR-0029`). `CatalogRegistry`/`CatalogService` заменили `ExactMatchCatalog`.
-- **Срез `CAP-STRATEGY`:** change `add-strategy` (сессия 37, Gate 1 пройден) —
-  baseline-стратегия для архивного/paper-прогона одиночных ставок MVP-0:
-  версионируемый контракт `StrategyPort`/дескриптор, PIT-фичи архива (Elo, форма,
-  домашний фактор, отдых), оценка 1X2 и край, `producesEvidence`, конфиг
-  `strategy-config-v1` без дефолтов (`Q-0043`), интеграция в `ReplayRunner`/
-  `RunValidation`, операционный слой `archive` (сидер каталога из CSV + раннер);
-  полные `SignalAssessment`/композиция из intake — после `CAP-INTAKE` (`ADR-0030`);
-  реализация — по `openspec/changes/add-strategy/tasks.md`.
+- **Срез `CAP-STRATEGY`:** change `add-strategy` (сессия 37, Gate 1 пройден;
+  реализован сессией 38, 11/11; архивация — сессия 39) — baseline-стратегия для
+  архивного/paper-прогона одиночных ставок MVP-0: версионируемый контракт
+  `StrategyPort`/дескриптор, PIT-фичи архива (Elo, форма, домашний фактор,
+  отдых), оценка 1X2 и край, `producesEvidence`, конфиг `strategy-config-v1` без
+  дефолтов (`Q-0043`), интеграция в `ReplayRunner`/`RunValidation`, операционный
+  слой архивного прогона (`ArchiveCatalogSeeder`/`ArchiveFeedSession`/`ArchiveRunner`);
+  полные `SignalAssessment`/композиция из intake — после `CAP-INTAKE` (`ADR-0030`).
 - **MVP-2:** `intake`, `detect` — человек как транспорт.
 - **Live:** реальные exec-адаптеры + принудительный допуск по сертификату.
 

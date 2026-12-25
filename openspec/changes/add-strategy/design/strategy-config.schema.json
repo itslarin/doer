@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "CAP-STRATEGY baseline config",
-  "description": "Машиночитаемая конфигурация baseline-стратегии (REQ-STRATEGY-004, ADR-0030). Все параметры обязательны и явны; числовых дефолтов нет (Q-0043). produces_evidence не задаётся конфигом — свойство реализации стратегии (REQ-STRATEGY-005).",
+  "description": "Машиночитаемая конфигурация baseline-стратегии (REQ-STRATEGY-004, ADR-0030). Все параметры обязательны и явны; числовых дефолтов нет (Q-0043). Признак доказательности задаётся реализацией стратегии (REQ-STRATEGY-005), не конфигурацией.",
   "$defs": {
     "DecimalString": {
       "type": "string",

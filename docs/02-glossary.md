@@ -100,4 +100,6 @@ open_questions: [Q-0004, Q-0011, Q-0019, Q-0042, Q-0043]
 `report/TrackRecordModels.kt`, `report/TrackRecordStore.kt`, `ADR-0028`), записи
 атрибуции наполняет будущий `CAP-INTAKE`/стратегия. Каталог: `TeamId` в
 `shared/Model.kt`, `CatalogRegistry`/`CatalogService`/`CatalogSnapshotJson` в
-`catalog` (`ADR-0029`); `ExactMatchCatalog` заменён ими.
+`catalog` (`ADR-0029`); `ExactMatchCatalog` заменён ими. Стратегия: `strategy`
+(`FeatureSource`/`FixtureFeatures`/`BaselineStrategy`/`BaselineStrategyConfigJson`),
+PIT-фичи `feed/ArchiveFeatureSource` (`ADR-0030`).

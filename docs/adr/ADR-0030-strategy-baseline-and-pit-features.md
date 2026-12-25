@@ -33,7 +33,11 @@ open_questions: [Q-0043]
    `TeamFeatures(elo, form?, restDays?)`,
    `FixtureFeatures(fixtureId, asOf, homeTeamId, awayTeamId, home, away)`,
    `FeatureSource.features(fixtureId, asOf): FixtureFeatures?`.
-   `ArchiveFeatureSource(history, catalog, settlementOffsetHours)` берёт событие/
+   Сама реализация `ArchiveFeatureSource` размещена в `feed` (root-пакет
+   `com.example.doer.feed`), а не в `strategy`: `HistoryPort`/`CatalogRegistry` —
+   публичные root-типы `feed`/`catalog`, а `feed` уже зависит от `strategy`;
+   размещение в `strategy` создало бы цикл `feed ↔ strategy` и нарушило бы
+   Modulith. `ArchiveFeatureSource(history, catalog, params, settlementOffsetHours)` берёт событие/
    команды из `CatalogRegistry`, перечисляет прошлые матчи через
    `HistoryPort.seasons()/fixtures()` и запрашивает результаты только через
    `history.result(other, asOf, offset)`, дополнительно требуя
@@ -69,11 +73,12 @@ open_questions: [Q-0043]
 4. **Конфигурация `strategy-config-v1`.** `BaselineStrategyConfig(schemaVersion,
    accountId, descriptor{name,version}, params)`; JSON-схема
    `design/strategy-config.schema.json` (`additionalProperties: false`, все поля
-   обязательны, decimal-строки/целые); `BaselineStrategyConfigJson` —
-   детерминированный `encode`/`decode` с проверкой диапазонов. Имя baseline —
-   `baseline-elo-form`; `produces_evidence` в схеме отсутствует — флаг нельзя
-   включить конфигом. Значения `Q-0043` не зашиваются; без явной валидной
-   конфигурации стратегия не запускается (fail closed).
+   обязательны, decimal-строки/целые); `BaselineStrategyConfigJson`
+   (root-пакет `strategy`) — детерминированный `encode`/`decode` с проверкой
+   диапазонов. Имя baseline — `baseline-elo-form`; поля признака
+   доказательности в схеме нет — флаг нельзя включить конфигом. Значения
+   `Q-0043` не зашиваются; без явной валидной конфигурации стратегия не
+   запускается (fail closed).
 
 5. **Честный `producesEvidence`.** Флаг — свойство реализации, не
    пользовательская настройка: `StubStrategy` — `false`, `BaselineStrategy` —
@@ -90,22 +95,30 @@ open_questions: [Q-0043]
    раннер/интеграция передают его явно. `StubStrategy` сохраняется для
    smoke/совместимости.
 
-7. **Операционный слой архивного прогона (`archive`).** Новый пакет/модуль
-   `com.example.doer.archive` (не импортируется денежными модулями, циклов нет):
-   - `ArchiveCatalogSeeder` — разбирает CSV-файлы архива существующим
-     `CsvFeedAdapter` (только идентификационные поля), регистрирует команды/
-     события в `CatalogRegistry` с детерминированными UUID от нормализованного
-     ключа (идемпотентно) и возвращает `CatalogSnapshot`/число отклонённых строк;
-     карантин `LoadArchive` не подменяется;
-   - `ArchiveRunner`/`ArchiveRunCli` — путь/байты CSV, сезоны/лиги, явные
-     `BaselineStrategyConfig`, `FlatStakingPolicy`/реестр, `RiskPort` (paper
-     `MinimalRiskGate` либо настроенный `AccountRiskGate`), accountId/genesis,
-     lookback/offset; шаги: сидер каталога → `LoadArchive` в `InMemoryFeedStore` +
-     `SourceFileStore` → `BuildCoverageReport` → `ReplayRunner`/`RunValidation` с
-     baseline → `ReplayReport`/`ValidationReport` JSON и сводка карантина.
+7. **Операционный слой архивного прогона.** Отдельный модуль `archive` не
+   вводится: его импорты внутренних адаптеров feed/validate/exec нарушили бы
+   границы Spring Modulith. Вместо этого:
+   - в `feed` (root-пакет `com.example.doer.feed`) — `ArchiveCsvFile`,
+     `CatalogSeedResult`, `ArchiveCatalogSeeder` (разбор CSV существующим
+     `CsvFeedAdapter`, регистрация команд/событий в `CatalogRegistry` с
+     детерминированными UUID от нормализованного ключа, идемпотентно, снимок
+     `catalog-v1`, число отклонённых строк; карантин `LoadArchive` не
+     подменяется), `ArchiveFeedSession` (сидер → `LoadArchive` в
+     `InMemoryFeedStore`/`SourceFileStore` → `BuildCoverageReport` → фабрика
+     `featureSource`/`replay`) и `ArchiveFeatureSource`;
+   - в `exec` (root) — публичная фабрика `PaperVenues.create`;
+   - в `ledger` (root) — `InMemoryLedger` для воспроизводимого paper-прогона;
+   - в `validate` (root) — `ArchiveRunner`/`ArchiveRunCli`/`ArchiveRunRequest`/
+     `ArchiveRunResult`: путь/байты CSV, сезоны/лиги, явные
+     `BaselineStrategyConfig`, `FlatStakingPolicy`/реестр, paper `MinimalRiskGate`,
+     accountId/genesis, lookback/offset; шаги: `ArchiveFeedSession` → baseline →
+     `ReplayRunner`/`RunValidation` → `ReplayReport`/`ValidationReport` и сводка
+     карантина/покрытия; CLI пишет `replay-summary.json`.
    Полные 70 архивных CSV (27 997 матчей) в репозиторий не входят — тест
-   использует sample-фикстуры, реальный прогон требует внешнего пути; 25/26 не
-   может быть единственным основанием допуска (ограниченное покрытие Pinnacle).
+   использует sample/синтетические фикстуры, реальный прогон требует внешнего
+   пути; 25/26 не может быть единственным основанием допуска (ограниченное
+   покрытие Pinnacle). `spring-boot-maven-plugin` явно фиксирует `DoerApplicationKt`
+   как mainClass, чтобы CLI архивного прогона не конфликтовал при repackage.
    Альтернатива «оставить только тестовые фикстуры без раннера» отвергнута:
    без воспроизводимого запуска exit criteria архива не проверяемы. Альтернатива
    «сразу БД/CLI с персистентным store» отвергнута как лишняя для MVP-0
@@ -120,8 +133,11 @@ open_questions: [Q-0043]
   closed), зато нет скрытых дефолтов; значения появляются в версии конфигурации.
 - Полные CSV отсутствуют в репозитории: нужно предоставить внешние файлы;
   sample-тест проверяет только сквозной контур.
-- `archive` зависит от многих модулей; это операционный композитор, а не новая
-  денежная capability; циклов нет, так как денежные модули его не импортируют.
+- Операционный слой распределён по root-API существующих модулей (`feed`/
+  `exec`/`ledger`/`validate`), чтобы не нарушать границы Spring Modulith; это
+  композитор, а не новая денежная capability; циклов нет (`validate` уже зависит
+  от `feed`/`exec`/`ledger`/`risk`/`staking`; `feed` root не зависит от
+  `validate`).
 - Одиночная 1X2 в baseline: OU 2.5/экспрессы откладываются в новую версию/
   плагин; для первых прогонов это приемлемо.
 
@@ -130,8 +146,11 @@ open_questions: [Q-0043]
   существующие `StrategyPort`, `StubStrategy`, `ReplayRunner`, `RunValidation`
   остаются совместимыми. Миграций БД нет, денежные модули не меняются.
 - `StubStrategy` не удаляется; baseline включается явной конфигурацией.
-- Откат: удалить новый модуль/классы стратегии и вернуть `StubStrategy` в вызовах;
-  состояние ledger/счетов не затрагивается.
+- Откат: удалить новые классы стратегии/операционного слоя и вернуть
+  `StubStrategy` в вызовах; состояние ledger/счетов не затрагивается.
+- Изменения в существующих модулях: `feed` root получил операционные классы,
+  `exec` root — `PaperVenues`, `ledger` root — `InMemoryLedger`, `pom.xml` —
+  явный `mainClass`; поведение существующих типов не меняется.
 
 ## Открытые вопросы
 - `Q-0043` — числовые гиперпараметры/пороги baseline: параметры без дефолта,
@@ -140,21 +159,36 @@ open_questions: [Q-0043]
   `Q-0041`/`Q-0024`/`Q-0005`/`Q-0008` — вне среза/параметры.
 
 ## Где реализовано/обеспечено
-- Требования: `openspec/changes/add-strategy/specs/strategy/spec.md`
-  (`REQ-STRATEGY-001…007`); после архивации — `openspec/specs/strategy/spec.md`.
+- Требования: основная спека `openspec/specs/strategy/spec.md`
+  (`REQ-STRATEGY-001…007`, синхронизирована с дельтой); дельта
+  `openspec/changes/add-strategy/specs/strategy/spec.md`.
 - Контракты: `openspec/changes/add-strategy/design.md`,
   `openspec/changes/add-strategy/design/strategy-config.schema.json`
   (`strategy-config-v1`).
-- Существующие точки: `src/main/kotlin/com/example/doer/strategy/StrategyPort.kt`,
-  `src/main/kotlin/com/example/doer/strategy/StubStrategy.kt`,
-  `src/main/kotlin/com/example/doer/feed/HistoryPort.kt`,
-  `src/main/kotlin/com/example/doer/feed/adapter/in/replay/ReplayRunner.kt`,
-  `src/main/kotlin/com/example/doer/validate/application/RunValidation.kt`,
-  `src/main/kotlin/com/example/doer/catalog/CatalogRegistry.kt`,
-  `src/main/kotlin/com/example/doer/catalog/CatalogSnapshot.kt`.
-- Реализация кода — по `openspec/changes/add-strategy/tasks.md` (сессия 37 —
-  планирование; `ArchiveFeatureSource`, `BaselineStrategy`,
-  `BaselineStrategyConfigJson`, `ArchiveCatalogSeeder`, `ArchiveRunner` на момент
-  сессии 37 ещё не созданы); синхронизация основной спеки и архивация — по
-  задачам change.
-- Сессия: `docs/sessions/2026-12-25-37-add-strategy.md`.
+- Реализация (сессия 38, `tasks.md` 11/11):
+  - `src/main/kotlin/com/example/doer/strategy/StrategyModels.kt`
+    (`TeamFeatures`, `FixtureFeatures`, `FeatureSource`,
+    `BaselineStrategyParams`, `BaselineStrategyConfig`),
+    `BaselineStrategy.kt`, `BaselineStrategyConfigJson.kt`;
+  - `src/main/kotlin/com/example/doer/feed/ArchiveFeatureSource.kt`
+    (PIT-фичи), `ArchiveCatalogSeeder.kt` (`ArchiveCsvFile`, `CatalogSeedResult`,
+    `ArchiveCatalogSeeder`), `ArchiveFeedSession.kt` (загрузка/карантин/coverage/
+    replay-фабрика в root-API `feed`);
+  - `src/main/kotlin/com/example/doer/validate/ArchiveRunner.kt`
+    (`ArchiveRunRequest`, `ArchiveRunResult`, `ArchiveRunner`),
+    `ArchiveRunCli.kt`; `src/main/kotlin/com/example/doer/exec/PaperVenues.kt`;
+    `src/main/kotlin/com/example/doer/ledger/InMemoryLedger.kt`;
+    `pom.xml` — явный `mainClass=DoerApplicationKt`;
+  - существующие `strategy/StrategyPort.kt`, `strategy/StubStrategy.kt`,
+    `feed/HistoryPort.kt`, `feed/adapter/in/replay/ReplayRunner.kt`,
+    `validate/application/RunValidation.kt` используются без изменения поведения.
+- Тесты: `strategy/StrategyModelsTest.kt`,
+  `strategy/BaselineStrategyConfigJsonTest.kt`,
+  `strategy/BaselineStrategyTest.kt`,
+  `strategy/BaselineStrategyIntegrationTest.kt`,
+  `feed/ArchiveFeatureSourceTest.kt`,
+  `archive/ArchiveCatalogSeederTest.kt`, `archive/ArchiveRunnerTest.kt`;
+  `mvn verify` — 262 unit + 15 IT, 0 failures/errors.
+- Change `add-strategy` активен (11/11 задач; архивация — следующий шаг).
+- Сессии: `docs/sessions/2026-12-25-37-add-strategy.md`,
+  `docs/sessions/2026-12-25-38-implement-add-strategy.md`.

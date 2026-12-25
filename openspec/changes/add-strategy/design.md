@@ -174,34 +174,42 @@ CLV/ROI/стресс и вправе отказать. Конфигурация 
 явно помечается в `ReplayReport`/`ValidationReport` и блокируется `GateM1`
 (`NOT_EVIDENCE`).
 
-### 6. Операционный слой архивного прогона (`archive`)
+### 6. Операционный слой архивного прогона
 
-Новый модуль/пакет `com.example.doer.archive` (зависит от catalog/feed/strategy/
-staking/risk/exec/ledger/validate; обратных зависимостей нет):
+Отдельный модуль `archive` не вводится: импорт внутренних адаптеров
+feed/validate/exec нарушил бы границы Spring Modulith. Операционный слой
+распределён по публичным root-API существующих модулей:
 
-- `ArchiveCatalogSeeder`: читает CSV-файлы архива через существующий
-  `CsvFeedAdapter` (только разбор строк для извлечения `league/date/home/away`),
-  регистрирует команды/события в `CatalogRegistry` с детерминированными id
-  (UUID от нормализованного ключа; повтор идемпотентен), возвращает снимок
-  `catalog-v1` и число отклонённых строк; не подменяет `LoadArchive`-карантин.
-  Для полного архива это устраняет `IDENTITY_UNRESOLVED` без ручного справочника.
-- `ArchiveRunner`: вход — путь/байты CSV-файлов, сезоны/лиги, явные
-  `BaselineStrategyConfig`, `FlatStakingPolicy`/`StakingPolicyRegistry`,
-  `RiskPort` (paper `MinimalRiskGate` по умолчанию, либо настроенный
-  `AccountRiskGate`), accountId/genesis и параметры lookback/offset; шаги:
-  каталог-сидер → `LoadArchive` по каждому файлу в `InMemoryFeedStore` +
-  `SourceFileStore` → `BuildCoverageReport` → `ReplayRunner`/`RunValidation` с
-  baseline-стратегией → `ReplayReport`/`ValidationReport` (JSON) и сводка
-  карантина/покрытия. Полные 70 архивных CSV в репозиторий не входят; тест
-  использует sample-фикстуры, полный запуск — по пути к внешнему архиву.
-- `ArchiveRunCli` — тонкая обёртка `main` для запуска по путям/JSON-конфигам;
-  in-memory ledger/реестры и paper venue, никаких live-адаптеров (`ADR-0013`).
+- `feed` (root `com.example.doer.feed`): `ArchiveCsvFile`, `CatalogSeedResult`,
+  `ArchiveCatalogSeeder` (разбор CSV существующим `CsvFeedAdapter` — только
+  идентификационные поля, регистрация команд/событий в `CatalogRegistry` с
+  детерминированными UUID от нормализованного ключа, идемпотентно, снимок
+  `catalog-v1`, число отклонённых строк; `LoadArchive`-карантин не подменяется),
+  `ArchiveFeedSession` (сидер → `LoadArchive` по каждому файлу в
+  `InMemoryFeedStore`/`SourceFileStore` → `BuildCoverageReport` → фабрики
+  `featureSource`/`replay`) и `ArchiveFeatureSource` (PIT-фичи; размещён в `feed`,
+  чтобы `feed ↔ strategy` не образовали цикл).
+- `exec` (root): `PaperVenues.create(venueId, clock)` — публичная фабрика paper
+  venue поверх внутреннего `PaperVenueAdapter`.
+- `ledger` (root): `InMemoryLedger` — in-memory реализация `LedgerPort` для
+  воспроизводимого прогона (та же свёртка `LedgerFold`).
+- `validate` (root `com.example.doer.validate`): `ArchiveRunner`,
+  `ArchiveRunCli`, `ArchiveRunRequest`/`ArchiveRunResult`. Вход — CSV-файлы,
+  сезоны/лиги, явные `BaselineStrategyConfig`, `FlatStakingPolicy`/реестр, paper
+  `MinimalRiskGate`, accountId/genesis, lookback/offset; шаги:
+  `ArchiveFeedSession.load` → `BaselineStrategy`/`ArchiveFeatureSource` →
+  `ReplayRunner`/`RunValidation` → `ReplayReport`/`ValidationReport` и сводка
+  карантина/покрытия. CLI пишет `replay-summary.json`; `pom.xml` фиксирует
+  `DoerApplicationKt` как `mainClass`, чтобы CLI не конфликтовал при repackage.
+- Полные 70 архивных CSV (27 997 матчей) в репозиторий не входят — тесты
+  используют sample/синтетические фикстуры, реальный запуск требует внешнего
+  файла/пути.
 
 ### 7. Тесты и контракты
 
 - `BaselineStrategyConfigJsonTest`: round-trip, схема `strategy-config.schema.json`,
-  отказ без обязательного параметра, отказ диапазонов, отсутствие
-  `produces_evidence` в схеме.
+  отказ без обязательного параметра, отказ диапазонов, в схеме нет поля
+  признака доказательности.
 - `ArchiveFeatureSourceTest`: PIT (результат текущего/будущего матча не входит),
   хронологический Elo/форма/отдых, детерминизм, отсутствие истории/каталога → `null`.
 - `BaselineStrategyTest`: полный/неполный рынок, выбор максимального края,
@@ -210,9 +218,9 @@ staking/risk/exec/ledger/validate; обратных зависимостей н�
 - `BaselineStrategyIntegrationTest`: `ReplayRunner`/`RunValidation` с baseline,
   `ReplayReport.strategy`, `ValidationReport.input.strategyVersion`, `GateM1`
   `NOT_EVIDENCE` для заглушки и проверка метрик для baseline.
-- `ArchiveCatalogSeederTest`/`ArchiveRunnerTest`: sample-архив → каталог →
-  `LoadArchive` → store → baseline → отчёт; карантин/идемпотентность; полный
-  архив — внешние файлы.
+- `ArchiveCatalogSeederTest`/`ArchiveRunnerTest`: sample/синтетический архив →
+  каталог → `LoadArchive` → store → baseline → `ReplayReport`/`ValidationReport`;
+  карантин/идемпотентность/воспроизводимость; полный архив — внешние файлы.
 
 ## Risks / Trade-offs
 
@@ -225,9 +233,10 @@ staking/risk/exec/ledger/validate; обратных зависимостей н�
   работает (fail closed); это осознанно, значения появятся в конфигурации версии.
 - Полные архивные CSV отсутствуют в репо: `ArchiveRunner` проверяется на sample,
   реальный прогон требует внешних данных; 25/26 ограничен по покрытию Pinnacle.
-- Новый модуль `archive` добавляет зависимости от многих модулей, но не создаёт
-  циклов (остальные модули его не импортируют); это операционный слой, не новая
-  денежная capability.
+- Операционный слой встроен в публичные root-API существующих модулей
+  (`feed`/`exec`/`ledger`/`validate`), а не в отдельный `archive`-модуль: композитор
+  не ломает границы Modulith и циклов не создаёт (`validate` уже зависит от
+  `feed`/`exec`/`ledger`/`risk`/`staking`; `feed` root не зависит от `validate`).
 
 ## Migration Plan
 
@@ -238,14 +247,16 @@ staking/risk/exec/ledger/validate; обратных зависимостей н�
 3. `ArchiveFeatureSource` (PIT) + `BaselineStrategy` + тесты; проверка
    `producesEvidence`/`StubStrategy`.
 4. Тесты интеграции `ReplayRunner`/`RunValidation` с baseline.
-5. Модуль `archive`: `ArchiveCatalogSeeder`, `ArchiveRunner`, `ArchiveRunCli`;
-   тест на sample-фикстурах; внешние CSV — по пути.
+5. Операционный слой: `ArchiveCatalogSeeder`/`ArchiveFeedSession`/
+   `ArchiveFeatureSource` в `feed` root, `PaperVenues` в `exec` root,
+   `InMemoryLedger` в `ledger` root, `ArchiveRunner`/`ArchiveRunCli` в `validate`
+   root; тесты на sample/синтетических фикстурах; внешние CSV — по пути.
 6. `mvn verify`, `openspec validate --specs --strict`, синхронизация основной
    спеки `strategy`, документы/`STATE.md`, архивация change, сессия/коммит.
 
-Откат: изменения локальны (`strategy`, `archive`, тесты); существующие
-`StubStrategy`/`ReplayRunner`/`RunValidation` сохраняют совместимость; ledger/risk/
-staking/control/report/catalog не меняются, миграций БД нет.
+Откат: изменения локальны (`strategy`/`feed`/`validate`/`exec`/`ledger`, `pom.xml`,
+тесты); существующие `StubStrategy`/`ReplayRunner`/`RunValidation` сохраняют
+совместимость; денежные модули/схемы БД не меняются, миграций БД нет.
 
 ## Open Questions
 

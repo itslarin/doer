@@ -1,0 +1,55 @@
+# Архив данных (football-data.co.uk)
+
+Полный архив для paper-прогонов `CAP-STRATEGY`/`CAP-VALIDATE` (`ADR-0032`).
+Ранее архив считался внешними данными; с сессии 41 он хранится в репозитории.
+
+## Источник и состав
+
+- **Источник:** `https://www.football-data.co.uk/mmz4281/{season}/{league}.csv`
+- **Лиги:** `E0, E1, E2, E3, SP1, I1, D1, F1, N1, P1` (10 лиг).
+- **Сезоны:** `1920, 2021, 2122, 2223, 2324, 2425, 2526` (7 сезонов).
+- **Объём:** 70 CSV-файлов, 13 261 070 байт, 27 972 загружаемых матча
+  (25 строк уходят в карантин `LoadArchive`).
+- **Раскладка:** `data/archive/<season>/<league>.csv`.
+- **Точность:** `sha256sums.txt` (sha256 каждого файла, порядок по пути).
+
+Сырьё считается неизменяемым (`NFR-01`): повторный прогон без сети использует эти
+файлы; `SourceFileStore` пишет sha256/provenance в `source/` результата.
+
+## Проверка целостности
+
+```bash
+cd data/archive
+sha256sum -c sha256sums.txt
+```
+
+## Запуск прогона
+
+```powershell
+java "-Dloader.main=com.example.doer.validate.ArchiveRunCli" `
+  -cp target/doer-0.1.0-SNAPSHOT.jar `
+  org.springframework.boot.loader.launch.PropertiesLauncher `
+  --archive-dir data/archive `
+  --output-dir "C:\temp\doer-archive-run" `
+  --strategy-config strategy-config.json `
+  --generated-at "2026-12-25T20:00:00Z" `
+  --report-id "archive-full-2026-12-25" `
+  --seasons "1920,2021,2122,2223,2324,2425,2526" `
+  --account-id "0190f5e0-0000-7000-8000-000000000001" `
+  --genesis-at "2019-07-01T00:00:00Z" `
+  --bankroll 300000 --staking-fraction 0.015 `
+  --lookback-hours 72 --settlement-offset-hours 48 `
+  --policy-version flat-archive-v1 --constitution-version minimal-v1 `
+  --seed 0 --replicates 1000
+```
+
+`strategy-config.json` (`strategy-config-v1`) передаётся явно: числовые параметры
+baseline остаются параметрами `Q-0043` (§`ADR-0030`), без дефолтов в коде. Один
+из прогонов сессии 40 (exploratory, не сертификат и не значения по умолчанию):
+`quote_bookmaker=MARKET_AVG`, `min_edge=0.05`, Elo 1500/K20/home60, форма 5/0.3,
+отдых 7/0.1, ничья 0.25.
+
+Артефакты прогона (в `--output-dir`): `replay-summary.json`,
+`validation-report.json` (`validate-report-v1`), `coverage-report.json`
+(`coverage-report-v1`), `source/`. Результаты прогона сессии 40 — в
+`docs/sessions/2026-12-25-40-full-archive-run.md`.

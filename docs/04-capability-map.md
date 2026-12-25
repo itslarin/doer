@@ -75,7 +75,8 @@ track record и отчётность; проекции всех capability — �
   артефакты `replay-summary.json`/`validation-report.json` (`validate-report-v1`)/
   `coverage-report.json` (`coverage-report-v1`) + `source/`, агрегация сезонов,
   индексация фич/store/catalog/ledger без изменения PIT-семантики; полный архив
-  70 CSV прогнан (27 972 матча, `REFUSED`; CSV не в репо). `REQ-STRATEGY-008`.
+  70 CSV прогнан (27 972 матча, `REFUSED`; CSV хранятся в `data/archive/`,
+  `ADR-0032`). `REQ-STRATEGY-008`.
 - **MVP-2:** `intake`, `detect` — человек как транспорт.
 - **Live:** реальные exec-адаптеры + принудительный допуск по сертификату.
 

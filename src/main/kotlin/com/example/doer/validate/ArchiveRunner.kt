@@ -8,8 +8,8 @@ import com.example.doer.risk.MinimalRiskGate
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.Money
 import com.example.doer.shared.VenueId
-import com.example.doer.staking.FlatStakingPolicy
-import com.example.doer.staking.StakingDescriptor
+import com.example.doer.staking.AccountStakingPolicyConfig
+import com.example.doer.staking.DefaultStakingPolicyFactory
 import com.example.doer.staking.StakingPolicyBinding
 import com.example.doer.staking.StakingPolicyRegistry
 import com.example.doer.staking.StakingPolicyResolution
@@ -33,7 +33,7 @@ data class ArchiveRunRequest(
     val genesisAt: Instant,
     val bankroll: Money,
     val strategyConfig: BaselineStrategyConfig,
-    val stakingFraction: BigDecimal,
+    val stakingPolicy: AccountStakingPolicyConfig,
     val lookbackHours: Int,
     val settlementOffsetHours: Int,
     val reportId: String,
@@ -58,6 +58,9 @@ data class ArchiveRunRequest(
         require(strategyConfig.accountId == accountId) {
             "strategyConfig относится к другому счёту"
         }
+        require(stakingPolicy.accountId == accountId) {
+            "stakingPolicy относится к другому счёту"
+        }
         require(bankroll.isPositive) { "bankroll должен быть положительным" }
     }
 }
@@ -80,6 +83,9 @@ data class ArchiveRunResult(
  */
 class ArchiveRunner {
     fun run(request: ArchiveRunRequest): ArchiveRunResult {
+        // Политика создаётся до загрузки архива: неизвестное имя/неверные
+        // параметры отклоняются сразу, без многосекундного парсинга CSV.
+        val staking = fixedStaking(request.stakingPolicy)
         val session = ArchiveFeedSession.load(
             files = request.files,
             lookbackHours = request.lookbackHours,
@@ -90,7 +96,6 @@ class ArchiveRunner {
             session.featureSource(request.strategyConfig.params, request.settlementOffsetHours),
             request.strategyConfig,
         )
-        val staking = fixedStaking(request.stakingFraction)
         val risk = MinimalRiskGate()
         val params = request.strategyConfig.params
 
@@ -161,17 +166,23 @@ class ArchiveRunner {
         )
     }
 
-    private fun fixedStaking(fraction: BigDecimal): StakingPolicyRegistry =
-        object : StakingPolicyRegistry {
+    private fun fixedStaking(config: AccountStakingPolicyConfig): StakingPolicyRegistry {
+        val policy = DefaultStakingPolicyFactory().create(config)
+        return object : StakingPolicyRegistry {
             override fun resolve(accountId: AccountId): StakingPolicyResolution =
-                StakingPolicyResolution.Configured(
-                    StakingPolicyBinding(
-                        accountId = accountId,
-                        descriptor = StakingDescriptor("flat-fraction", "archive"),
-                        policy = FlatStakingPolicy(fraction, version = "archive"),
-                    ),
-                )
+                if (accountId != config.accountId) {
+                    StakingPolicyResolution.NotConfigured
+                } else {
+                    StakingPolicyResolution.Configured(
+                        StakingPolicyBinding(
+                            accountId = accountId,
+                            descriptor = config.descriptor,
+                            policy = policy,
+                        ),
+                    )
+                }
         }
+    }
 
     private fun mergeReplays(reports: List<ReplayReport>): ReplayReport {
         require(reports.isNotEmpty()) { "нет replay-отчётов для объединения" }

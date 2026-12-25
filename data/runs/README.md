@@ -15,7 +15,7 @@
 | `validation-report.json` | полный отчёт `validate-report-v1` (`ValidationReportJson`) |
 | `coverage-report.json` | отчёт покрытия `coverage-report-v1` (`CoverageReportJson`) |
 | `strategy-config.json` | точная входная конфигурация `strategy-config-v1` (без BOM) |
-| `run-manifest.json` | `archive-run-manifest-v1`: параметры, сезоны, sha256 входов, список выходов |
+| `run-manifest.json` | `archive-run-manifest-v2`: `strategy`, `staking_policy{name,version,params}`, параметры, сезоны, sha256 входов, выходы (в исторических v1-версиях — `staking_fraction`) |
 
 Raw-сырьё в версию не копируется: архив и его sha256 лежат в `data/archive/`
 (`sha256sums.txt`); манифест фиксирует sha256 каждого входного CSV.
@@ -41,12 +41,17 @@ java "-Dloader.main=com.example.doer.validate.ArchiveRunCli" `
   --seasons "1920,2021,2122,2223,2324,2425,2526" `
   --account-id "0190f5e0-0000-7000-8000-000000000001" `
   --genesis-at "2019-07-01T00:00:00Z" `
-  --bankroll 300000 --staking-fraction 0.015 `
+  --bankroll 300000 `
+  --staking-policy flat-fraction --staking-version archive-v1 `
+  --staking-param fraction_of_available=0.015 `
   --lookback-hours 72 --settlement-offset-hours 48 `
   --policy-version flat-archive-v1 --constitution-version minimal-v1 `
   --seed 0 --replicates 1000
 ```
 
 `strategy-config.json` передаётся явно (`Q-0043`, без дефолтов в коде); его
-копия сохраняется в версии. Политика хранения/очистки старых версий пока не
-ограничена (`Q-0044`, deferred): все версии сохраняются.
+копия сохраняется в версии. `StakingPolicy` задаётся по имени:
+`--staking-policy <name>` (сейчас `flat-fraction`), `--staking-version <ver>`
+(по умолчанию `archive`) и повторяемыми `--staking-param key=value`
+(`ADR-0035`); `--staking-fraction` удалён. Политика хранения/очистки старых
+версий пока не ограничена (`Q-0044`, deferred): все версии сохраняются.

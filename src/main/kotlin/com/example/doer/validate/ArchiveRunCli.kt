@@ -5,6 +5,10 @@ import com.example.doer.feed.CoverageReportJson
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.Ids
 import com.example.doer.shared.Money
+import com.example.doer.staking.AccountStakingPolicyConfig
+import com.example.doer.staking.DefaultStakingPolicyFactory
+import com.example.doer.staking.StakingDescriptor
+import com.example.doer.strategy.BaselineStrategyConfig
 import com.example.doer.strategy.BaselineStrategyConfigJson
 import com.example.doer.validate.adapter.out.json.ValidationReportJson
 import java.math.BigDecimal
@@ -18,8 +22,9 @@ import java.time.temporal.ChronoUnit
 
 /**
  * Тонкий CLI архивного paper-прогона (`ADR-0030`, `ADR-0031`, `ADR-0033`):
- * читает CSV-файлы архива, `strategy-config-v1` JSON и явные параметры прогона,
- * пишет `replay-summary.json`, `validation-report.json` и `coverage-report.json`.
+ * читает CSV-файлы архива, `strategy-config-v1` JSON, явные параметры
+ * `StakingPolicy` и прогона, пишет `replay-summary.json`,
+ * `validation-report.json` и `coverage-report.json`.
  *
  * Режимы входа:
  * - `--season <id>` — плоский каталог `--archive-dir` с CSV (один сезон);
@@ -31,10 +36,14 @@ import java.time.temporal.ChronoUnit
  *   суффикс `-2`, `-3`, …), в нём — отчёты, копия `strategy-config.json` и
  *   `run-manifest.json`; сырьё не дублируется (архив и sha256 — в репо).
  * Время генерации всегда системное (`Instant.now()`); `--generated-at` удалён.
+ * StakingPolicy задаётся по имени: `--staking-policy <name>`,
+ * `--staking-version <ver>` (опционально, по умолчанию `archive`) и повторяемые
+ * `--staking-param key=value`; политика создаётся штатной
+ * `DefaultStakingPolicyFactory` и валидируется до загрузки архива.
  * Полные архивные CSV предоставляются пользователем.
  */
 object ArchiveRunCli {
-    const val RUN_MANIFEST_SCHEMA = "archive-run-manifest-v1"
+    const val RUN_MANIFEST_SCHEMA = "archive-run-manifest-v2"
     private val RUN_DIR_TIME: DateTimeFormatter =
         DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH-mm-ss'Z'").withZone(ZoneOffset.UTC)
 
@@ -44,32 +53,26 @@ object ArchiveRunCli {
         require("generated-at" !in values) {
             "--generated-at удалён: время генерации берётся системное (UTC)"
         }
-        val archiveDirValue = values.getValue("archive-dir")
+        require("staking-fraction" !in values) {
+            "--staking-fraction удалён: используйте --staking-policy flat-fraction " +
+                "--staking-param fraction_of_available=<доля>"
+        }
+        val archiveDirValue = values.required("archive-dir")
         val archiveDir = Path.of(archiveDirValue)
         // Время фиксируется один раз на прогон: отчёты, retrievedAt, манифест и
         // имя каталога версии используют одно и то же системное UTC-время.
         val generatedAt = Instant.now().truncatedTo(ChronoUnit.SECONDS)
-        val outputDirArg = values["output-dir"]
-        val runsDirArg = values["runs-dir"]
+        val outputDirArg = values.single("output-dir")
+        val runsDirArg = values.single("runs-dir")
         require((outputDirArg == null) != (runsDirArg == null)) {
             "укажите ровно один из --output-dir или --runs-dir"
         }
-        val runsMode = runsDirArg != null
-        val outputDir: Path
-        if (runsMode) {
-            val runsDir = Path.of(runsDirArg!!)
-            Files.createDirectories(runsDir)
-            outputDir = createRunDir(runsDir, generatedAt)
-        } else {
-            outputDir = Path.of(outputDirArg!!)
-            Files.createDirectories(outputDir)
-        }
-        val configPath = Path.of(values.getValue("strategy-config"))
+        val configPath = Path.of(values.required("strategy-config"))
         val configText = Files.readString(configPath).removePrefix("\uFEFF")
         val config = BaselineStrategyConfigJson.decode(configText)
-        val league = values["league"]
-        val seasonArg = values["season"]
-        val seasonsArg = values["seasons"]
+        val league = values.single("league")
+        val seasonArg = values.single("season")
+        val seasonsArg = values.single("seasons")
         require((seasonArg == null) != (seasonsArg == null)) {
             "укажите ровно один из --season или --seasons"
         }
@@ -100,9 +103,27 @@ object ArchiveRunCli {
                 csvFiles.map { fileFor(it, season, league, generatedAt) }
             }
         }
-        val reportId = values["report-id"] ?: Ids.newId().toString()
-        val seed = values["seed"]?.toLong() ?: 0L
-        val replicates = values["replicates"]?.toInt() ?: 30
+        val accountId = AccountId(values.required("account-id"))
+        val stakingPolicy = stakingPolicy(
+            values = values,
+            accountId = accountId,
+        )
+        // Fail fast до создания каталога версии и загрузки архива.
+        DefaultStakingPolicyFactory().create(stakingPolicy)
+
+        val reportId = values.single("report-id") ?: Ids.newId().toString()
+        val seed = values.single("seed")?.toLong() ?: 0L
+        val replicates = values.single("replicates")?.toInt() ?: 30
+        val runsMode = runsDirArg != null
+        val outputDir: Path
+        if (runsMode) {
+            val runsDir = Path.of(runsDirArg!!)
+            Files.createDirectories(runsDir)
+            outputDir = createRunDir(runsDir, generatedAt)
+        } else {
+            outputDir = Path.of(outputDirArg!!)
+            Files.createDirectories(outputDir)
+        }
         val sourceDir = if (runsMode) {
             Files.createTempDirectory("doer-archive-source-")
         } else {
@@ -112,17 +133,17 @@ object ArchiveRunCli {
             files = files,
             seasons = seasons,
             leagueCode = league,
-            accountId = AccountId(values.getValue("account-id")),
-            genesisAt = Instant.parse(values.getValue("genesis-at")),
-            bankroll = Money(BigDecimal(values.getValue("bankroll"))),
+            accountId = accountId,
+            genesisAt = Instant.parse(values.required("genesis-at")),
+            bankroll = Money(BigDecimal(values.required("bankroll"))),
             strategyConfig = config,
-            stakingFraction = BigDecimal(values.getValue("staking-fraction")),
-            lookbackHours = values.getValue("lookback-hours").toInt(),
-            settlementOffsetHours = values.getValue("settlement-offset-hours").toInt(),
+            stakingPolicy = stakingPolicy,
+            lookbackHours = values.required("lookback-hours").toInt(),
+            settlementOffsetHours = values.required("settlement-offset-hours").toInt(),
             reportId = reportId,
             generatedAt = generatedAt,
-            policyVersion = values.getValue("policy-version"),
-            constitutionVersion = values.getValue("constitution-version"),
+            policyVersion = values.required("policy-version"),
+            constitutionVersion = values.required("constitution-version"),
             sourceFilesDir = sourceDir,
             bootstrapSeed = seed,
             bootstrapReplicates = replicates,
@@ -143,6 +164,8 @@ object ArchiveRunCli {
             appendLine("  \"quarantined\": ${result.loadQuarantined},")
             appendLine("  \"strategy\": ${quote(result.replay.strategy.name)},")
             appendLine("  \"strategy_version\": ${quote(result.replay.strategy.version)},")
+            appendLine("  \"staking_policy\": ${quote(stakingPolicy.descriptor.name)},")
+            appendLine("  \"staking_policy_version\": ${quote(stakingPolicy.descriptor.version)},")
             appendLine("  \"produces_evidence\": ${result.replay.producesEvidence},")
             appendLine("  \"bets_placed\": ${result.replay.betsPlaced},")
             appendLine("  \"bets_settled\": ${result.replay.betsSettled},")
@@ -177,6 +200,7 @@ object ArchiveRunCli {
                     seasons = seasons,
                     league = league,
                     config = config,
+                    stakingPolicy = stakingPolicy,
                     values = values,
                     files = files,
                     seed = seed,
@@ -185,6 +209,35 @@ object ArchiveRunCli {
             )
         }
         println(summary)
+    }
+
+    private fun stakingPolicy(
+        values: Map<String, List<String>>,
+        accountId: AccountId,
+    ): AccountStakingPolicyConfig {
+        val name = values.required("staking-policy").trim()
+        val version = values.single("staking-version")?.trim() ?: "archive"
+        val rawParams = values["staking-param"].orEmpty()
+        val params = LinkedHashMap<String, String>()
+        for (raw in rawParams) {
+            require(raw.contains('=')) {
+                "--staking-param должен быть key=value: '$raw'"
+            }
+            val key = raw.substringBefore('=').trim()
+            val value = raw.substringAfter('=').trim()
+            require(key.isNotEmpty() && value.isNotEmpty()) {
+                "--staking-param должен быть key=value: '$raw'"
+            }
+            require(!params.containsKey(key)) {
+                "--staking-param '$key' указан несколько раз"
+            }
+            params[key] = value
+        }
+        return AccountStakingPolicyConfig(
+            accountId = accountId,
+            descriptor = StakingDescriptor(name = name, version = version),
+            params = params,
+        )
     }
 
     private fun createRunDir(runsDir: Path, generatedAt: Instant): Path {
@@ -207,8 +260,9 @@ object ArchiveRunCli {
         archiveDir: String,
         seasons: List<String>,
         league: String?,
-        config: com.example.doer.strategy.BaselineStrategyConfig,
-        values: Map<String, String>,
+        config: BaselineStrategyConfig,
+        stakingPolicy: AccountStakingPolicyConfig,
+        values: Map<String, List<String>>,
         files: List<ArchiveCsvFile>,
         seed: Long,
         replicates: Int,
@@ -226,15 +280,25 @@ object ArchiveRunCli {
         appendLine("    \"config_schema_version\": ${quote(config.schemaVersion)},")
         appendLine("    \"config_file\": ${quote("strategy-config.json")}")
         appendLine("  },")
+        appendLine("  \"staking_policy\": {")
+        appendLine("    \"name\": ${quote(stakingPolicy.descriptor.name)},")
+        appendLine("    \"version\": ${quote(stakingPolicy.descriptor.version)},")
+        appendLine("    \"params\": {")
+        val paramEntries = stakingPolicy.params.toSortedMap().entries.toList()
+        paramEntries.forEachIndexed { index, (key, value) ->
+            val comma = if (index == paramEntries.lastIndex) "" else ","
+            appendLine("      ${quote(key)}: ${quote(value)}$comma")
+        }
+        appendLine("    }")
+        appendLine("  },")
         appendLine("  \"parameters\": {")
-        appendLine("    \"account_id\": ${quote(values.getValue("account-id"))},")
-        appendLine("    \"genesis_at\": ${quote(values.getValue("genesis-at"))},")
-        appendLine("    \"bankroll\": ${quote(values.getValue("bankroll"))},")
-        appendLine("    \"staking_fraction\": ${quote(values.getValue("staking-fraction"))},")
-        appendLine("    \"lookback_hours\": ${values.getValue("lookback-hours").toInt()},")
-        appendLine("    \"settlement_offset_hours\": ${values.getValue("settlement-offset-hours").toInt()},")
-        appendLine("    \"policy_version\": ${quote(values.getValue("policy-version"))},")
-        appendLine("    \"constitution_version\": ${quote(values.getValue("constitution-version"))},")
+        appendLine("    \"account_id\": ${quote(values.required("account-id"))},")
+        appendLine("    \"genesis_at\": ${quote(values.required("genesis-at"))},")
+        appendLine("    \"bankroll\": ${quote(values.required("bankroll"))},")
+        appendLine("    \"lookback_hours\": ${values.required("lookback-hours").toInt()},")
+        appendLine("    \"settlement_offset_hours\": ${values.required("settlement-offset-hours").toInt()},")
+        appendLine("    \"policy_version\": ${quote(values.required("policy-version"))},")
+        appendLine("    \"constitution_version\": ${quote(values.required("constitution-version"))},")
         appendLine("    \"bootstrap_seed\": $seed,")
         appendLine("    \"bootstrap_replicates\": $replicates")
         appendLine("  },")
@@ -314,16 +378,25 @@ object ArchiveRunCli {
         append('"')
     }
 
-    private fun parseArgs(args: Array<String>): Map<String, String> {
-        val result = LinkedHashMap<String, String>()
+    private fun parseArgs(args: Array<String>): Map<String, List<String>> {
+        val result = LinkedHashMap<String, MutableList<String>>()
         var index = 0
         while (index < args.size) {
             val key = args[index]
             require(key.startsWith("--")) { "ожидался флаг --key, получено $key" }
             require(index + 1 < args.size) { "нет значения для $key" }
-            result[key.removePrefix("--")] = args[index + 1]
+            result.getOrPut(key.removePrefix("--")) { mutableListOf() } += args[index + 1]
             index += 2
         }
         return result
     }
+
+    private fun Map<String, List<String>>.single(key: String): String? {
+        val list = this[key] ?: return null
+        require(list.size == 1) { "флаг --$key указан несколько раз" }
+        return list.single()
+    }
+
+    private fun Map<String, List<String>>.required(key: String): String =
+        single(key) ?: throw IllegalArgumentException("не передан обязательный флаг --$key")
 }

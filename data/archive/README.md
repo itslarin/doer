@@ -36,7 +36,9 @@ java "-Dloader.main=com.example.doer.validate.ArchiveRunCli" `
   --seasons "1920,2021,2122,2223,2324,2425,2526" `
   --account-id "0190f5e0-0000-7000-8000-000000000001" `
   --genesis-at "2019-07-01T00:00:00Z" `
-  --bankroll 300000 --staking-fraction 0.015 `
+  --bankroll 300000 `
+  --staking-policy flat-fraction --staking-version archive-v1 `
+  --staking-param fraction_of_available=0.015 `
   --lookback-hours 72 --settlement-offset-hours 48 `
   --policy-version flat-archive-v1 --constitution-version minimal-v1 `
   --seed 0 --replicates 1000

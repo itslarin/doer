@@ -7,6 +7,8 @@ import com.example.doer.validate.ArchiveRunner
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.BookmakerId
 import com.example.doer.shared.Money
+import com.example.doer.staking.AccountStakingPolicyConfig
+import com.example.doer.staking.StakingDescriptor
 import com.example.doer.strategy.BaselineStrategyConfig
 import com.example.doer.strategy.BaselineStrategyParams
 import com.example.doer.strategy.StrategyDescriptor
@@ -73,7 +75,11 @@ class ArchiveRunnerTest {
         genesisAt = Instant.parse("2024-07-01T00:00:00Z"),
         bankroll = Money.of("300000"),
         strategyConfig = config(),
-        stakingFraction = BigDecimal("0.015"),
+        stakingPolicy = AccountStakingPolicyConfig(
+            accountId = account,
+            descriptor = StakingDescriptor("flat-fraction", "archive"),
+            params = mapOf("fraction_of_available" to "0.015"),
+        ),
         lookbackHours = 72,
         settlementOffsetHours = 48,
         reportId = "archive-report-1",

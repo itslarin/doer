@@ -76,7 +76,9 @@ class ArchiveRunCliTest {
                 "--account-id", accountId,
                 "--genesis-at", "2018-07-01T00:00:00Z",
                 "--bankroll", "300000",
-                "--staking-fraction", "0.015",
+                "--staking-policy", "flat-fraction",
+                "--staking-version", "archive-v1",
+                "--staking-param", "fraction_of_available=0.015",
                 "--lookback-hours", "72",
                 "--settlement-offset-hours", "48",
                 "--policy-version", "flat-archive-v1",
@@ -176,8 +178,14 @@ class ArchiveRunCliTest {
         )
 
         val manifest = Files.readString(first.resolve("run-manifest.json"))
-        assertEquals("archive-run-manifest-v1", JsonPath.read<String>(manifest, "$.schema_version"))
+        assertEquals("archive-run-manifest-v2", JsonPath.read<String>(manifest, "$.schema_version"))
         assertEquals(listOf("1819", "2425"), JsonPath.read<List<String>>(manifest, "$.seasons"))
+        assertEquals("flat-fraction", JsonPath.read<String>(manifest, "$.staking_policy.name"))
+        assertEquals("archive-v1", JsonPath.read<String>(manifest, "$.staking_policy.version"))
+        assertEquals(
+            "0.015",
+            JsonPath.read<String>(manifest, "$.staking_policy.params.fraction_of_available"),
+        )
         assertEquals(2, JsonPath.read<List<Any>>(manifest, "$.inputs").size)
         assertEquals(
             listOf("coverage-report.json", "replay-summary.json", "strategy-config.json", "validation-report.json"),
@@ -206,7 +214,8 @@ class ArchiveRunCliTest {
                     "--account-id", accountId,
                     "--genesis-at", "2018-07-01T00:00:00Z",
                     "--bankroll", "300000",
-                    "--staking-fraction", "0.015",
+                    "--staking-policy", "flat-fraction",
+                    "--staking-param", "fraction_of_available=0.015",
                     "--lookback-hours", "72",
                     "--settlement-offset-hours", "48",
                     "--policy-version", "flat-archive-v1",
@@ -215,5 +224,58 @@ class ArchiveRunCliTest {
             )
         }
         assertTrue(error.message.orEmpty().contains("--generated-at"))
+    }
+
+    private fun stakingArgs(
+        archive: Path,
+        config: Path,
+        policy: String,
+        params: List<String>,
+    ): Array<String> = buildList {
+        addAll(
+            listOf(
+                "--archive-dir", archive.toString(),
+                "--output-dir", tempDir.resolve("staking-out").toString(),
+                "--strategy-config", config.toString(),
+                "--seasons", "2425",
+                "--account-id", accountId,
+                "--genesis-at", "2018-07-01T00:00:00Z",
+                "--bankroll", "300000",
+                "--staking-policy", policy,
+                "--lookback-hours", "72",
+                "--settlement-offset-hours", "48",
+                "--policy-version", "flat-archive-v1",
+                "--constitution-version", "minimal-v1",
+            ),
+        )
+        params.forEach { add("--staking-param"); add(it) }
+    }.toTypedArray()
+
+    @Test
+    fun `staking policy задаётся по имени, неизвестная политика и невалидные параметры отклоняются`() {
+        val archive = prepareArchive()
+        val config = tempDir.resolve("strategy-config.json")
+        writeConfig(config)
+
+        val unknown = assertThrows(IllegalArgumentException::class.java) {
+            ArchiveRunCli.main(stakingArgs(archive, config, "martingale", listOf("multiplier=2.0")))
+        }
+        assertTrue(unknown.message.orEmpty().contains("неизвестная StakingPolicy"))
+
+        val invalid = assertThrows(IllegalArgumentException::class.java) {
+            ArchiveRunCli.main(
+                stakingArgs(archive, config, "flat-fraction", listOf("fraction_of_available=1.5")),
+            )
+        }
+        assertTrue(invalid.message.orEmpty().contains("fraction_of_available"))
+
+        val oldFlag = assertThrows(IllegalArgumentException::class.java) {
+            ArchiveRunCli.main(
+                stakingArgs(archive, config, "flat-fraction", emptyList()) +
+                    arrayOf("--staking-fraction", "0.015"),
+            )
+        }
+        assertTrue(oldFlag.message.orEmpty().contains("--staking-fraction"))
+        assertTrue(Files.notExists(tempDir.resolve("staking-out")), "неудачный запуск не создаёт output-dir")
     }
 }

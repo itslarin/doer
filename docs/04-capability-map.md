@@ -85,6 +85,13 @@ track record и отчётность; проекции всех capability — �
   версии `2026-12-25T20-00-00Z` и `2026-12-25T21-00-00Z`. `REQ-STRATEGY-009`,
   `Q-0044` (deferred). Время генерации/`retrievedAt`/имя версии — системное UTC,
   ручной `--generated-at` удалён (`ADR-0034`, сессия 43).
+- **Срез `add-staking-policy-cli`:** change архивирован
+  (`2026-12-25-add-staking-policy-cli`, `ADR-0035`) — `--staking-policy` по имени,
+  `--staking-version`, повторяемые `--staking-param key=value`;
+  `--staking-fraction` удалён; `ArchiveRunner` создаёт политику через
+  `DefaultStakingPolicyFactory` до загрузки архива; манифест
+  `archive-run-manifest-v2` (`staking_policy{name,version,params}`).
+  `REQ-STRATEGY-010`.
 - **MVP-2:** `intake`, `detect` — человек как транспорт.
 - **Live:** реальные exec-адаптеры + принудительный допуск по сертификату.
 

@@ -3,8 +3,8 @@ id: CAPMAP
 status: draft
 maturity: L1-outlined
 updated: 2026-12-25
-sources: [DOMAIN, RES-01, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-24-risk-contract-ledger-open-orders, sessions/2026-12-25-25-staking-policy-config-versions, sessions/2026-12-25-26-stop-start-admission, sessions/2026-12-25-27-archive-add-risk-staking, sessions/2026-12-25-28-choose-report-slice, sessions/2026-12-25-29-add-report]
-open_questions: []
+sources: [DOMAIN, RES-01, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-24-risk-contract-ledger-open-orders, sessions/2026-12-25-25-staking-policy-config-versions, sessions/2026-12-25-26-stop-start-admission, sessions/2026-12-25-27-archive-add-risk-staking, sessions/2026-12-25-28-choose-report-slice, sessions/2026-12-25-29-add-report, sessions/2026-12-25-30-implement-add-report, sessions/2026-12-25-31-archive-add-report, sessions/2026-12-25-32-choose-catalog-slice]
+open_questions: [Q-0042]
 ---
 
 # Карта capability
@@ -54,6 +54,11 @@ track record и отчётность; проекции всех capability — �
   без intake), append-only track record `Source`/`Strategy` в разрезе счёта и версии,
   цель M4 и критерии M1 на счёт, справочная сводка (`ADR-0028`); `REQ-REPORT-004`
   сохраняется; change архивирован (`2026-12-25-add-report`).
+- **Следующий срез `CAP-CATALOG` (выбран сессией 32):** идентичность
+  `Event`/`Market`/`Selection`, алиасы, venue-specific типы рынков, примитивы
+  сопоставления (детерминированное/fuzzy/вероятностное), карантин при неуверенности
+  (`R-08`); Gate 1/exit criteria — в `STATE.md`; спека и change `add-catalog` —
+  сессия 33. `ExactMatchCatalog` — текущая минимальная заглушка тонкого скелета.
 - **MVP-2:** `intake`, `detect` — человек как транспорт.
 - **Live:** реальные exec-адаптеры + принудительный допуск по сертификату.
 

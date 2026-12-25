@@ -8,7 +8,8 @@ updated: 2026-12-25
 **Фаза:** `add-report` архивирован (`2026-12-25-add-report`, 13/13 задач;
 `ADR-0028`): основная спека `report` синхронизирована (`L3-implementable`,
 `--specs --strict` зелёный), `mvn verify` — 218 unit + 15 IT, 0 failures/errors;
-активных change нет. Реализованы `AccountReport`/`AccountReportJson` (`account-report-v1`,
+активных change нет. Выбран следующий срез `CAP-CATALOG` (сессия 32), Gate 1 и
+exit criteria — в разделе «Gate и exit criteria». Реализованы `AccountReport`/`AccountReportJson` (`account-report-v1`,
 `account-report-summary-v1`), метрики из Ledger своего счёта
 (`AccountMetricsCalculator`: реализованный P&L, оборот/ROI, просадка, объёмный
 fill rate, `auto_resolution_share=null` без intake, касания=0), M4 по полным
@@ -239,6 +240,26 @@ CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидаци�
   и `openspec validate --specs --strict` зелёные; `STATE.md`/сессия/коммит
   обновлены. Режим AL-1 paper, live-адаптеров нет (`ADR-0013`); Gate M1 не
   меняется.
+- **Gate 1 следующего среза `CAP-CATALOG` (выбран 2026-12-25, сессия 32):**
+  новая спека `openspec/specs/catalog/spec.md` (`REQ-CATALOG-001…`, требования
+  идентичности `Event`/`Market`/`Selection`, алиасов, venue-specific типов рынков,
+  примитивов сопоставления и карантина) — `L3-implementable`; блокирующих `Q` нет
+  (`Q-0003` закрыт: цепочка адаптер → fuzzy → вероятностно → оператор, TTL —
+  `CAP-INTAKE`; `Q-0004`/`Q-0007`/`Q-0019` — `CAP-INTAKE`; `Q-0042` — deferred-параметр
+  порогов fuzzy/probabilistic сопоставления, без значения неоднозначность не
+  разрешается (карантин/fail closed), не блокирует Gate 1; `Q-0015`, `Q-0014`/`Q-0041`,
+  `Q-0024` — вне среза); у каждого требования сценарии и источник; контракты
+  машиночитаемы (Kotlin-типы/порты/JSON-схема при необходимости), `TBD` в
+  `accepted` нет, `openspec validate add-catalog --strict` зелёный. `Catalog` —
+  владелец идентичности; `CAP-FEED` не подставляет своё сопоставление
+  (`REQ-FEED-006`), цены/результаты каталогу не принадлежат.
+  **Exit criteria:** change `add-catalog` архивирован; реализованы идентичность
+  `Event`/`Market`/`Selection` с алиасами и venue-specific типами рынков,
+  примитивы сопоставления (детерминированное/fuzzy/вероятностное), карантин при
+  неуверенности (`R-08`), граница с `CAP-FEED` (`REQ-FEED-006`) без владения
+  ценами/результатами; тесты (unit + Testcontainers при необходимости) зелёные;
+  `mvn verify` и `openspec validate --specs --strict` зелёные; `STATE.md`/сессия/коммит
+  обновлены. Режим AL-1 paper, live-адаптеров нет (`ADR-0013`); Gate M1 не меняется.
 
 ## Открытые вопросы (реестр в `questions.md`)
 Блокеров текущего среза нет. Закрыт 2026-12-25 в `ADR-0026`: **Q-0038** (количественных
@@ -252,7 +273,8 @@ check-and-reserve), **Q-0039** (семантика свёртки исполне
 **Q-0024** — execution haircut для live. Deferred: **Q-0001** (S2.5), **Q-0004**
 (CAP-INTAKE), **Q-0011** (холодное состояние), **Q-0014** (пороги конституции),
 **Q-0020** (S2.5), **Q-0021** (экспрессы), **Q-0041** (длительность задержки
-ослабления/старта, `ADR-0027`).
+ослабления/старта, `ADR-0027`), **Q-0042** (пороги fuzzy/probabilistic сопоставления
+`CAP-CATALOG`; параметр без дефолта, не блокирует Gate 1).
 
 ## Следующая сессия
 **Срез (выбран, сессия 28):** `CAP-REPORT` — per-account отчёт (P&L, ROI на оборот,
@@ -275,7 +297,14 @@ Gate 1 `CAP-REPORT` пройден; `openspec validate add-report --strict` зе
 `openspec/changes/archive/2026-12-25-add-report/` (13/13 задач), активных change
 нет, `openspec validate --specs --strict` — 8 passed, 0 failed; `STATE.md`/
 `ADR-0028`/`04-capability-map`/сессия/коммит обновлены.
-**Следующая сессия 32:** выбрать следующий срез и Gate 1 (кандидаты:
-`CAP-CATALOG`/`CAP-INTAKE` при закрытии `Q-0007`/`Q-0019`/`Q-0004`, либо
-`CAP-DETECT`/`CAP-STRATEGY` после intake; решить в сессии выбора среза).
+**Сессия 32 (закрыта):** выбран следующий срез `CAP-CATALOG` (MVP-0):
+идентичность `Event`/`Market`/`Selection`, алиасы, venue-specific типы рынков,
+примитивы сопоставления и карантин (`R-08`); Gate 1/exit criteria — в разделе
+«Gate и exit criteria»; зарегистрирован `Q-0042` (deferred, пороги
+fuzzy/probabilistic); альтернативы (`CAP-INTAKE`, `CAP-STRATEGY`, `CAP-DETECT`,
+`CAP-EXEC` live) отклонены/отложены с трейд-оффами в сессии 32.
+**Следующая сессия 33:** change `add-catalog` — ADR/новая спека `catalog`
+(`REQ-CATALOG-…`: идентичность, алиасы, venue-specific рынки, сопоставление,
+карантин), машиночитаемые контракты, design и tasks; довести
+`openspec validate add-catalog --strict` до зелёного (Gate 1 среза).
 Режим AL-1 paper, live нет; Gate M1 — целевой критерий.

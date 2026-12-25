@@ -1,6 +1,7 @@
 package com.example.doer.ledger.adapter.out.jdbc
 
 import com.example.doer.ledger.LedgerPort
+import com.example.doer.ledger.LedgerTransaction
 import com.example.doer.ledger.PortfolioSnapshot
 import com.example.doer.ledger.domain.LedgerFold
 import com.example.doer.shared.AccountId
@@ -14,7 +15,6 @@ import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Component
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.support.TransactionTemplate
-import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.util.UUID
@@ -30,6 +30,10 @@ import javax.sql.DataSource
  *
  * Проекции не хранятся: каждый вызов сворачивает поток событий счёта по
  * `commit_seq` (NFR-03, REQ-LEDGER-003).
+ *
+ * [inAccountTransaction] расширяет тот же путь до транзакции check-and-reserve
+ * (ADR-0025, Q-0022): лок якоря → свёртка → блок приложения (решение гейта) →
+ * append резерва в той же транзакции.
  */
 @Component
 class JdbcLedgerAdapter(
@@ -42,41 +46,45 @@ class JdbcLedgerAdapter(
 
     override fun append(event: LedgerEvent) {
         val accountUuid = accountUuid(event.accountId)
-        val row = LedgerEventCodec.encode(event)
         tx.executeWithoutResult {
-            val locked = jdbc.sql(
-                "SELECT account_id FROM ledger_envelope_anchor WHERE account_id = :accountId FOR UPDATE",
-            )
-                .param("accountId", accountUuid)
-                .query { rs, _ -> rs.getObject(1, UUID::class.java) }
-                .optional()
-            check(locked.isPresent) {
-                "счёт не провижинен: нет якоря ledger_envelope_anchor для ${event.accountId.value}"
-            }
-            jdbc.sql(
-                """
-                INSERT INTO ledger_event
-                    (id, event_type, account_id, occurred_at, venue_id, order_id, bundle_id, payload)
-                VALUES
-                    (:id, :eventType, :accountId, :occurredAt, :venueId, :orderId, :bundleId,
-                     CAST(:payload AS jsonb))
-                """.trimIndent(),
-            )
-                .param("id", Ids.newId())
-                .param("eventType", row.eventType)
-                .param("accountId", accountUuid)
-                .param("occurredAt", OffsetDateTime.ofInstant(event.occurredAt, ZoneOffset.UTC))
-                .param("venueId", row.venueId)
-                .param("orderId", row.orderId)
-                .param("bundleId", row.bundleId)
-                .param("payload", row.payload)
-                .update()
+            lockAnchor(accountUuid, event.accountId)
+            insertEvent(event)
         }
     }
 
-    override fun events(accountId: AccountId): Sequence<LedgerEvent> {
+    override fun <T> inAccountTransaction(
+        accountId: AccountId,
+        block: (LedgerTransaction) -> T,
+    ): T {
         val accountUuid = accountUuid(accountId)
-        val events = jdbc.sql(
+        @Suppress("UNCHECKED_CAST")
+        return tx.execute {
+            lockAnchor(accountUuid, accountId)
+            val state = LedgerFold.fold(readEvents(accountId).toList())
+            val view = object : LedgerTransaction {
+                override fun bankroll(): Money = state.bankroll()
+                override fun available(venueId: VenueId): Money = state.available(venueId)
+                override fun reserved(venueId: VenueId): Money = state.reserved(venueId)
+                override fun exposure(fixtureId: FixtureId): Exposure = state.exposure(fixtureId)
+                override fun portfolio(): PortfolioSnapshot = state.portfolio()
+
+                override fun append(event: LedgerEvent) {
+                    require(event.accountId == accountId) {
+                        "событие счёта ${event.accountId.value} нельзя записать в транзакцию счёта ${accountId.value}"
+                    }
+                    insertEvent(event)
+                }
+            }
+            block(view)
+        } as T
+    }
+
+    override fun events(accountId: AccountId): Sequence<LedgerEvent> =
+        readEvents(accountId).asSequence()
+
+    private fun readEvents(accountId: AccountId): List<LedgerEvent> {
+        val accountUuid = accountUuid(accountId)
+        return jdbc.sql(
             """
             SELECT event_type, occurred_at, account_id, venue_id, order_id, bundle_id, payload
             FROM ledger_event
@@ -97,7 +105,41 @@ class JdbcLedgerAdapter(
                 )
             }
             .list()
-        return events.asSequence()
+    }
+
+    private fun lockAnchor(accountUuid: UUID, accountId: AccountId) {
+        val locked = jdbc.sql(
+            "SELECT account_id FROM ledger_envelope_anchor WHERE account_id = :accountId FOR UPDATE",
+        )
+            .param("accountId", accountUuid)
+            .query { rs, _ -> rs.getObject(1, UUID::class.java) }
+            .optional()
+        check(locked.isPresent) {
+            "счёт не провижинен: нет якоря ledger_envelope_anchor для ${accountId.value}"
+        }
+    }
+
+    private fun insertEvent(event: LedgerEvent) {
+        val accountUuid = accountUuid(event.accountId)
+        val row = LedgerEventCodec.encode(event)
+        jdbc.sql(
+            """
+            INSERT INTO ledger_event
+                (id, event_type, account_id, occurred_at, venue_id, order_id, bundle_id, payload)
+            VALUES
+                (:id, :eventType, :accountId, :occurredAt, :venueId, :orderId, :bundleId,
+                 CAST(:payload AS jsonb))
+            """.trimIndent(),
+        )
+            .param("id", Ids.newId())
+            .param("eventType", row.eventType)
+            .param("accountId", accountUuid)
+            .param("occurredAt", OffsetDateTime.ofInstant(event.occurredAt, ZoneOffset.UTC))
+            .param("venueId", row.venueId)
+            .param("orderId", row.orderId)
+            .param("bundleId", row.bundleId)
+            .param("payload", row.payload)
+            .update()
     }
 
     override fun bankroll(accountId: AccountId): Money =
@@ -115,7 +157,7 @@ class JdbcLedgerAdapter(
     override fun portfolio(accountId: AccountId): PortfolioSnapshot =
         state(accountId).portfolio()
 
-    private fun state(accountId: AccountId) = LedgerFold.fold(events(accountId).toList())
+    private fun state(accountId: AccountId) = LedgerFold.fold(readEvents(accountId))
 
     private fun accountUuid(accountId: AccountId): UUID = try {
         UUID.fromString(accountId.value)

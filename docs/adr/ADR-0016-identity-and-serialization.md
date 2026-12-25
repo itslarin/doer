@@ -38,7 +38,8 @@ supersedes: []
 4. SERIALIZABLE изоляция для этого отвергнута: SSI гарантирует отсутствие аномалий,
    а не исполнение в порядке, платит abort'ами (ретраи у писателей) и раздувается на
    read-сете fold'а — ложные конфликты. Pessimistic lock в одной точке даёт очередь
-   как проектное свойство и совпадает с требованием атомарности Q-0022.
+   как проектное свойство и совпадает с требованием атомарности Q-0022 (граница
+   check-and-reserve зафиксирована `ADR-0025`).
 5. Гэпы commit_seq допустимы и не дефект: непрерывность не нужна для свёртки,
    нужен порядок.
 6. В `ledger_event` частичный уникальный индекс
@@ -79,4 +80,5 @@ SERIALIZABLE, гэпы допустимы) остаётся в силе.
 `src/main/kotlin/com/example/doer/ledger/adapter/out/jdbc/JdbcLedgerAdapter.kt`;
 проверено `src/test/kotlin/com/example/doer/ledger/adapter/out/jdbc/JdbcLedgerAdapterTest.kt`
 (Testcontainers Postgres: уникальность genesis, сериализация на якоре, отсутствие
-общего лока между счетами); закрыты части Q-0022 (ledger-половина), Q-0030.
+общего лока между счетами); закрыты Q-0022 (`ADR-0025`: `LedgerPort.inAccountTransaction`,
+`OrderReservationService.checkAndReserve`), Q-0030.

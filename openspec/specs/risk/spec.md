@@ -1,4 +1,9 @@
-## ADDED Requirements
+# risk Specification
+
+## Purpose
+Лимиты и единый risk-гейт в разрезе счёта: конституция, решение по намерению и `PolicyCertificate` действуют только на свой счёт и не переносятся между счетами.
+
+## Requirements
 
 ### Requirement: REQ-RISK-001 Конституция и лимиты счёта
 Нормативность: MUST.

@@ -12,12 +12,36 @@ import com.example.doer.shared.VenueId
 class InMemoryLedgerPort : LedgerPort {
     private val streams = LinkedHashMap<AccountId, MutableList<LedgerEvent>>()
 
+    @Synchronized
     override fun append(event: LedgerEvent) {
         streams.getOrPut(event.accountId) { mutableListOf() } += event
     }
 
+    @Synchronized
+    override fun <T> inAccountTransaction(
+        accountId: AccountId,
+        block: (LedgerTransaction) -> T,
+    ): T {
+        val state = state(accountId)
+        val view = object : LedgerTransaction {
+            override fun bankroll(): Money = state.bankroll()
+            override fun available(venueId: VenueId): Money = state.available(venueId)
+            override fun reserved(venueId: VenueId): Money = state.reserved(venueId)
+            override fun exposure(fixtureId: FixtureId): Exposure = state.exposure(fixtureId)
+            override fun portfolio(): PortfolioSnapshot = state.portfolio()
+
+            override fun append(event: LedgerEvent) {
+                require(event.accountId == accountId) {
+                    "событие счёта ${event.accountId.value} нельзя записать в транзакцию счёта ${accountId.value}"
+                }
+                this@InMemoryLedgerPort.append(event)
+            }
+        }
+        return block(view)
+    }
+
     override fun events(accountId: AccountId): Sequence<LedgerEvent> =
-        (streams[accountId] ?: emptyList()).asSequence()
+        synchronized(this) { (streams[accountId] ?: emptyList()).toList().asSequence() }
 
     private fun state(accountId: AccountId) = LedgerFold.fold(events(accountId).toList())
 
@@ -32,6 +56,5 @@ class InMemoryLedgerPort : LedgerPort {
     override fun exposure(accountId: AccountId, fixtureId: FixtureId): Exposure =
         state(accountId).exposure(fixtureId)
 
-    override fun portfolio(accountId: AccountId): PortfolioSnapshot =
-        state(accountId).portfolio()
+    override fun portfolio(accountId: AccountId): PortfolioSnapshot = state(accountId).portfolio()
 }

@@ -1,5 +1,7 @@
 package com.example.doer.feed.adapter.`in`.replay
 
+import com.example.doer.exec.OrderReservationService
+import com.example.doer.exec.ReservationDecision
 import com.example.doer.exec.VenuePort
 import com.example.doer.feed.BetOutcome
 import com.example.doer.feed.ClvSkeleton
@@ -10,7 +12,6 @@ import com.example.doer.ledger.LedgerPort
 import com.example.doer.risk.RiskPort
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.BookmakerId
-import com.example.doer.shared.BundleDecision
 import com.example.doer.shared.BundleId
 import com.example.doer.shared.BundleIntent
 import com.example.doer.shared.FixtureId
@@ -62,6 +63,8 @@ class ReplayRunner(
     private val prematchLookbackHours: Int = 72,
     private val settlementOffsetHours: Int = 48,
 ) {
+    private val reservations = OrderReservationService(ledger, risk, clock)
+
     init {
         require(prematchLookbackHours >= 0) { "prematchLookbackHours не может быть отрицательным" }
         require(settlementOffsetHours >= 0) { "settlementOffsetHours не может быть отрицательным" }
@@ -216,14 +219,14 @@ class ReplayRunner(
             accountId = accountId,
             legs = listOf(leg),
         )
-        val decision = risk.decide(bundle, mapOf(venue.venueId to available))
-        if (decision !is BundleDecision.Accepted) return
+        val orderId = OrderId(Ids.newId().toString())
+        val reservation = reservations.checkAndReserve(bundle, orderId)
+        if (reservation !is ReservationDecision.Reserved) return
 
-        val handle = venue.place(OrderRequest(accountId, venue.venueId, leg, bundle.bundleId))
-        val view = venue.view(handle)
-        ledger.append(
-            VenueLedgerEvent.FundsReserved(step.at, accountId, venue.venueId, handle.orderId, stake),
+        val handle = venue.place(
+            OrderRequest(accountId, venue.venueId, leg, bundle.bundleId, orderId),
         )
+        val view = venue.view(handle)
         ledger.append(
             VenueLedgerEvent.OrderPlaced(
                 step.at, accountId, venue.venueId, handle.orderId, bundle.bundleId, leg,

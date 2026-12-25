@@ -178,4 +178,108 @@ class LedgerFoldTest {
         assertMoney("50", state.exposure(otherFixture).gross)
         assertMoney("0", state.exposure(FixtureId("f-3")).gross)
     }
+
+    @Test
+    fun `частичный fill и ORDER_FILLED складываются как инкременты`() {
+        val events = listOf(
+            opened("1000"),
+            reserved("o-1", "100"),
+            placed("o-1"),
+            VenueLedgerEvent.OrderPartiallyFilled(
+                now, account, venue, OrderId("o-1"), Money.of("40"), BigDecimal("2.0"),
+            ),
+            filled("o-1", "60"),
+        )
+        val state = LedgerFold.fold(events)
+        assertMoney("900", state.bankroll())
+        assertMoney("0", state.reserved(venue))
+        assertMoney("900", state.available(venue))
+        assertMoney("100", state.exposure(fixture).gross)
+        assertMoney("100", state.exposure(fixture).net)
+    }
+
+    @Test
+    fun `ORDER_FILLED освобождает избыточный остаток резерва`() {
+        val state = LedgerFold.fold(
+            listOf(
+                opened("1000"),
+                reserved("o-1", "120"),
+                placed("o-1"),
+                filled("o-1", "100"),
+            ),
+        )
+        assertMoney("900", state.bankroll())
+        assertMoney("0", state.reserved(venue))
+        assertMoney("900", state.available(venue))
+        assertMoney("100", state.exposure(fixture).gross)
+    }
+
+    @Test
+    fun `отмена после частичного исполнения освобождает остаток резерва`() {
+        val cancelled = LedgerFold.fold(
+            listOf(
+                opened("1000"),
+                reserved("o-1", "100"),
+                placed("o-1"),
+                VenueLedgerEvent.OrderPartiallyFilled(
+                    now, account, venue, OrderId("o-1"), Money.of("40"), BigDecimal("2.0"),
+                ),
+                VenueLedgerEvent.OrderCancelled(now, account, venue, OrderId("o-1")),
+            ),
+        )
+        assertMoney("960", cancelled.bankroll())
+        assertMoney("0", cancelled.reserved(venue))
+        assertMoney("960", cancelled.available(venue))
+        assertMoney("40", cancelled.exposure(fixture).gross)
+    }
+
+    @Test
+    fun `истечение ордера освобождает остаток резерва`() {
+        val expired = LedgerFold.fold(
+            listOf(
+                opened("1000"),
+                reserved("o-1", "100"),
+                placed("o-1"),
+                VenueLedgerEvent.OrderExpired(now, account, venue, OrderId("o-1")),
+            ),
+        )
+        assertMoney("1000", expired.bankroll())
+        assertMoney("0", expired.reserved(venue))
+        assertMoney("1000", expired.available(venue))
+        assertMoney("0", expired.exposure(fixture).gross)
+    }
+
+    @Test
+    fun `available по площадкам - единый пул счёта, перетоки его не меняют`() {
+        val venue2 = VenueId("OTHER")
+        val state = LedgerFold.fold(
+            listOf(
+                opened("1000"),
+                reserved("o-1", "100"),
+                VenueLedgerEvent.FundsAllocated(now, account, venue2, Money.of("500")),
+                VenueLedgerEvent.FundsReturned(now, account, venue2, Money.of("200")),
+            ),
+        )
+        assertMoney("1000", state.bankroll())
+        assertMoney("100", state.reserved(venue))
+        assertMoney("0", state.reserved(venue2))
+        assertMoney("900", state.available(venue))
+        assertMoney("900", state.available(venue2))
+    }
+
+    @Test
+    fun `Exposure net равен gross по открытым matched-позициям события`() {
+        val state = LedgerFold.fold(
+            listOf(
+                opened("1000"),
+                placed("o-1", fixture),
+                filled("o-1", "100"),
+                placed("o-2", fixture),
+                filled("o-2", "50"),
+            ),
+        )
+        val exposure = state.exposure(fixture)
+        assertMoney("150", exposure.gross)
+        assertMoney("150", exposure.net)
+    }
 }

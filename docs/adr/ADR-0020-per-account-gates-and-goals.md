@@ -53,9 +53,9 @@ open_questions: []
 - Документы: `docs/00-vision.md` (M1/M4), `docs/02-glossary.md`
   (`PolicyCertificate`), `docs/03-domain-model.md`, `docs/04-capability-map.md`,
   `docs/05-nfr.md` (`NFR-07`), `docs/journeys/J-07-validation-admission.md`.
-- Требования: `openspec/changes/add-accounts/specs/risk/spec.md` (`REQ-RISK-003`),
-  `openspec/changes/add-accounts/specs/report/spec.md` (`REQ-REPORT-003`),
-  `openspec/changes/add-accounts/specs/staking/spec.md` (`REQ-STAKING-002`).
+- Требования: `openspec/specs/risk/spec.md` (`REQ-RISK-003`),
+  `openspec/specs/report/spec.md` (`REQ-REPORT-003`),
+  `openspec/specs/staking/spec.md` (`REQ-STAKING-002`).
 - Код: `src/main/kotlin/com/example/doer/risk/RiskPort.kt` — версия конституции и
   решение по `accountId`; комментарий приведён к `ADR-0020`.
 - Не реализовано (вне среза): тип `PolicyCertificate` и gate M1 в коде — появятся

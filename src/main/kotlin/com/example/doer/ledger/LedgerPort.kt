@@ -18,6 +18,21 @@ data class PortfolioSnapshot(
 )
 
 /**
+ * Снимок проекций счёта под локом его якоря в одной транзакции (ADR-0025, Q-0022).
+ * [append] пишет событие в ту же транзакцию; снимок проекций обновляется только
+ * повторным вызовом/новой транзакцией, а не после [append].
+ * Внешние вызовы (площадка, сеть) внутри блока запрещены.
+ */
+interface LedgerTransaction {
+    fun bankroll(): Money
+    fun available(venueId: VenueId): Money
+    fun reserved(venueId: VenueId): Money
+    fun exposure(fixtureId: FixtureId): Exposure
+    fun portfolio(): PortfolioSnapshot
+    fun append(event: LedgerEvent)
+}
+
+/**
  * Append-only учёт в разрезе счёта. Методов изменения и удаления нет намеренно:
  * неизменяемость обеспечивается отсутствием операций, а не проверкой внутри реализации.
  *
@@ -35,6 +50,16 @@ data class PortfolioSnapshot(
 interface LedgerPort {
     /** Событие несёт accountId; запись без счёта невыразима. */
     fun append(event: LedgerEvent)
+
+    /**
+     * Одна транзакция БД под локом якоря счёта: `SELECT … FOR UPDATE` якоря →
+     * fold событий счёта по `commit_seq` → [block]. Граница check-and-reserve:
+     * проверка Available/лимитов и append резерва видят одно состояние счёта.
+     */
+    fun <T> inAccountTransaction(
+        accountId: AccountId,
+        block: (LedgerTransaction) -> T,
+    ): T
 
     /** Полный поток событий счёта для пересборки проекций и аудита. */
     fun events(accountId: AccountId): Sequence<LedgerEvent>

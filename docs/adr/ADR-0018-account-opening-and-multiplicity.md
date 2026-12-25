@@ -66,7 +66,7 @@ open_questions: [Q-0038]
   обязателен; нет событий пополнения/переводов); `src/test/kotlin/com/example/doer/ledger/AccountsSchemaTest.kt`
   (в схеме нет глобального ограничения на один genesis и singleton-якоря; genesis
   уникален только в разрезе `account_id`).
-- Требования: `openspec/changes/add-accounts/specs/ledger/spec.md` (`REQ-LEDGER-006`).
+- Требования: `openspec/specs/ledger/spec.md` (`REQ-LEDGER-006`).
 - Не реализовано (вне среза): ledger-адаптер и интеграционные тесты миграций на
   чистом Postgres; холодная конфигурация/проверка барьеров и журнал открытий
   (`ADR-0023`, числа — `Q-0038`); ролевая модель и доступ (`ADR-0022`);

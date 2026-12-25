@@ -41,8 +41,8 @@ replay → чувствительность → отчёт, `producesEvidence=fa
 Строится тонкий сквозной скелет: порты и доменный словарь в коде, схема БД (Liquibase) —
 первый срез. Ledger-адаптер поверх схемы реализован (append под `FOR UPDATE` якоря счёта
 с `commit_seq`, fold проекций по `accountId`); миграции проверены на чистом Postgres
-(Testcontainers). Семантика свёртки исполнения тонкого скелета зафиксирована в
-`LedgerFold` и вынесена в `Q-0039` до Gate 1.
+(Testcontainers). Семантика свёртки исполнения зафиксирована `ADR-0025` (`Q-0039`),
+check-and-reserve — одна транзакция под локом якоря счёта (`Q-0022`).
 
 Срез данных: `ExactMatchCatalog`; `CsvFeedAdapter` (схемы `BB_2015_2019`/`AVG_2019_PLUS`,
 1X2 и OU_2_5, PREMATCH/CLOSING, Pinnacle closing), `SourceFileStore` (sha256 и версии),
@@ -57,20 +57,19 @@ replay → чувствительность → отчёт, `producesEvidence=fa
 CLV-метрика (Shin + proportional), отчёт валидации, gate M1 и `PolicyCertificate`,
 сайзинг/стресс и закрытие среза — реализованы в `add-validate` (все задачи 1.1–8.2).
 
-**Реализован хвост `add-accounts` (`CAP-CONTROL`/`CAP-REPORT`, задачи 26–31):**
-`User`/`AccountMembership` (`OWNER`/`WORK`/`VIEW`, ровно один `OWNER` на счёт индексом
-`ux_account_membership_owner`), `ACCOUNT_OPEN` вне доменной модели (bootstrap-список
-`doer.control.account-open-user-ids`); проверка ролей на границе `ControlService`
-до операции без побочных эффектов; холодная версионируемая конфигурация барьеров
-(`opening_barrier_config`; лимит/окно, интервал, задержка после останова,
-минимальный genesis; fail closed в live); атомарное открытие счёта (`account` +
-якорь + genesis `EnvelopeOpened` + `OWNER` + запись журнала) и append-only журнал
-открытий `account_opening`; отчёт `AccountReport` со строкой открытия отдельно от
-счётчика касаний. Миграция `db/changelog/control/2026-12-25-control.sql`.
-Незакрытая задача `add-accounts` (`34/35`) — задача 18: семантика свёртки Ledger
-(`Q-0039`) и check-and-reserve (`Q-0022`), блокер Gate 1 `CAP-LEDGER`/`CAP-EXEC`.
+**`add-accounts` архивирован (`2026-12-25-add-accounts`):** 35/35 задач, все 6 дельт
+(`control`, `exec`, `ledger`, `report`, `risk`, `staking`) синхронизированы в
+`openspec/specs/` (8 основных спек, `--strict` зелёный); добавлен `design.md`.
+Реализованы: модель множества счетов и ledger в разрезе счёта; `User`/
+`AccountMembership` (`OWNER`/`WORK`/`VIEW`, ровно один `OWNER`), `ACCOUNT_OPEN` вне
+доменной модели; роли/барьеры/журнал открытий/отчёт (`CAP-CONTROL`/`CAP-REPORT`);
+семантика свёртки исполнения `ADR-0025` (`filled` — инкремент, переходы резерва,
+единый пул `Available`, `Exposure.net = gross`) и атомарный check-and-reserve
+(`LedgerPort.inAccountTransaction` + `exec.OrderReservationService`, `Q-0022`);
+`OrderRequest.orderId`; replay идёт через тот же reservation-путь. Миграции
+`ledger/2026-12-18-accounts.sql`, `control/2026-12-25-control.sql`.
 Детектор холодного состояния ждёт `Q-0011`; числа барьеров — `Q-0038`; отложенное
-ослабление параметров — `REQ-CONTROL-001`/`REQ-CONTROL-002` вне задач 26–31.
+ослабление параметров — `REQ-CONTROL-001`/`REQ-CONTROL-002`.
 
 **Продукт:** автономная система ставок на события. Защита = полнота делегирования.
 **Режим:** AL-1 paper. Реальные деньги под gate M1; live-адаптеры физически вне сборки (`ADR-0013`).
@@ -91,9 +90,10 @@ CLV-метрика (Shin + proportional), отчёт валидации, gate M1
 | `openspec/changes/archive/2026-12-25-add-feed/` | archived (37/37 задач; delta и design сохранены) | L2 |
 | `openspec/specs/validate/spec.md` | accepted (7 требований; change `add-validate` архивирован 2026-12-25) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-25-add-validate/` | archived (21/21 задач; delta и design сохранены) | **L3-implementable** |
-| `openspec/changes/add-accounts/` | draft (34/35 задач; спеки + задачи; `--strict` зелёный; `CAP-CONTROL`/`CAP-REPORT` задачи 26–31 закрыты; осталась задача 18 — `Q-0039`/`Q-0022`) | L2 |
-| `docs/adr/` | 24 файла, ADR-0001…0024 (`ADR-0006` superseded) | L1–L3 |
-| код: `shared`, порты, `db/changelog`, `ledger`-адаптер/`LedgerFold`, `catalog`/`feed` (CSV + PIT, coverage, `seasonMarketClv`, `kickoff_time_missing`, per-market `clvEligible`, `reparse` с lookback, `result` с offset, атрибуция ставки сезон/лига/вероятность/исход), `exec` (paper), `control` (`User`/`AccountMembership`/роли/`AccountOpenAuthority`, `OpeningBarriers`, `ControlService` с атомарным открытием счёта, `JdbcControlStore`, cold-конфигурация барьеров, журнал открытий), `report` (`AccountReport` — строка открытия отдельно от касаний), `strategy`/`staking`/`risk` (заглушки скелета), replay, `validate` (контракт/JSON, `MarginRemoval`, `ClvCalculator`, `ClusterBootstrap`, `Strata`/Holm, `Calibration`, `RunSensitivity`, `ValidationReportBuilder`, `RunValidation`, `GateM1`, `PolicyTriple`/`isValidFor`, `ConstitutionThresholds`, `SizingStress`) | есть, собирается, тесты проходят (включая Testcontainers Postgres) | — |
+| `openspec/specs/ledger|exec|risk|staking|control|report/spec.md` | accepted (по 6 спекам; change `add-accounts` архивирован 2026-12-25) | **L3-implementable** (ledger/exec) / L2 |
+| `openspec/changes/archive/2026-12-25-add-accounts/` | archived (35/35 задач; delta, design и tasks сохранены) | **L3-implementable** |
+| `docs/adr/` | 25 файлов, ADR-0001…0025 (`ADR-0006` superseded) | L1–L3 |
+| код: `shared`, порты, `db/changelog`, `ledger`-адаптер/`LedgerFold`/`inAccountTransaction`, `catalog`/`feed` (CSV + PIT, coverage, `seasonMarketClv`, `kickoff_time_missing`, per-market `clvEligible`, `reparse` с lookback, `result` с offset, атрибуция ставки сезон/лига/вероятность/исход), `exec` (`OrderRequest.orderId`, `OrderReservationService` check-and-reserve, paper), `control` (`User`/`AccountMembership`/роли/`AccountOpenAuthority`, `OpeningBarriers`, `ControlService` с атомарным открытием счёта, `JdbcControlStore`, cold-конфигурация барьеров, журнал открытий), `report` (`AccountReport` — строка открытия отдельно от касаний), `strategy`/`staking`/`risk` (заглушки скелета), replay (через `OrderReservationService`), `validate` (контракт/JSON, `MarginRemoval`, `ClvCalculator`, `ClusterBootstrap`, `Strata`/Holm, `Calibration`, `RunSensitivity`, `ValidationReportBuilder`, `RunValidation`, `GateM1`, `PolicyTriple`/`isValidFor`, `ConstitutionThresholds`, `SizingStress`) | есть, собирается, тесты проходят (включая Testcontainers Postgres) | — |
 
 ## Ключевые числа (RES-01)
 27 997 матчей · маржа рынка 5.51%, Pinnacle 3.13% · sd движения линии 0.0765 ·
@@ -120,6 +120,7 @@ CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидаци�
 | ADR-0022 | роли и доступ: `User` + `Role` + `AccountMembership` (`OWNER`/`WORK`/`VIEW`), право `ACCOUNT_OPEN` — глобальное вне членства; закрывает `Q-0036` | accepted (реализовано: `CAP-CONTROL`, задачи 26–27, 31) |
 | ADR-0023 | барьеры открытия счёта — проверяемый механизм + холодная конфигурация, журнал открытий отдельно от касаний; закрывает `Q-0035`, числа — `Q-0038` | accepted (реализовано: `CAP-CONTROL`/`CAP-REPORT`, задачи 26, 28–31) |
 | ADR-0024 | протокол `CAP-VALIDATE`: CLV/Shin+proportional, страты и кластерный bootstrap, gate M1 и `PolicyCertificate`, lookback 72 ч и offset 48 ч с сеткой 24/48/72/120, `LEAK_SUSPECTED`, покрытие Pinnacle, `Europe/London`/23:59; закрывает `Q-0025`/`Q-0028`/`Q-0029`/`Q-0040` | accepted (реализованы все задачи 1.1–8.2, 21/21) |
+| ADR-0025 | семантика свёртки исполнения (`filled` — инкремент, переходы резерва/позиции, единый пул `Available(venue) = Bankroll − Reserved`, `Exposure.net = gross`) и атомарный check-and-reserve (`inAccountTransaction` + `OrderReservationService`); закрывает `Q-0039`/`Q-0022` | accepted (реализовано, `REQ-LEDGER-007`, `REQ-EXEC-003`) |
 
 ## Gate и exit criteria
 - **Gate 1 `CAP-VALIDATE`:** пройден и архивирован (`2026-12-25-add-validate`) — спека
@@ -127,44 +128,46 @@ CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидаци�
   `Q` нет (`Q-0025`/`Q-0028`/`Q-0029`/`Q-0040` закрыты `ADR-0024`; `Q-0014` — пороги из
   конституции счёта, параметр), у каждого требования `REQ-VALIDATE-001…007` сценарии и
   источник, контракт `validate-report.schema.json` машиночитаем, `openspec validate
-  --specs --strict` зелёный (2 passed: `feed`, `validate`).
+  --specs --strict` зелёный (8 passed: `control`, `exec`, `feed`, `ledger`, `report`,
+  `risk`, `staking`, `validate`).
+- **Gate 1 `CAP-LEDGER`/`CAP-EXEC`:** пройден и архивирован
+  (`2026-12-25-add-accounts`) — спеки `openspec/specs/ledger|exec/spec.md`
+  `L3-implementable`, блокирующих `Q` нет (`Q-0022`/`Q-0039` закрыты `ADR-0025`),
+  у каждого требования сценарии и источник (`REQ-LEDGER-007`, `REQ-EXEC-003`),
+  контракты типизированы (`shared/Model.kt`, порты, схема БД), `--specs --strict`
+  зелёный.
 - **Gate M1:** не пройден; live и реальные деньги только после CLV > 0 out-of-sample
   (`ADR-0010`), `PolicyCertificate` для тройки счёта (`ADR-0020`) и чисел в `05-nfr.md`;
-  остаётся блокировка `Q-0038` для live/M1 и `Q-0039` для Gate 1 `CAP-LEDGER`/`CAP-EXEC`.
-- **Закрыто `CAP-CONTROL`/`CAP-REPORT` (`add-accounts`, задачи 26–31):** `User` /
-  `AccountMembership` / ровно один `OWNER` (схема и сервис), `ACCOUNT_OPEN` вне
-  доменной модели; проверка ролей до операции без побочных эффектов; холодная
-  версионируемая конфигурация барьеров и проверка до genesis (fail closed в live);
-  атомарное открытие счёта и append-only журнал открытий; строка отчёта отдельно от
-  касаний; тесты (`ControlServiceTest` 9, `OpeningBarriersTest` 5, `AccountReportTest`
-  1, `ControlServiceIT` 6 на Postgres/Testcontainers). `mvn verify` — 144 unit + 7 IT,
-  0 failures/errors; `openspec validate add-accounts --strict` зелёный.
-  Осталась задача 18 (`Q-0039`/`Q-0022`) — блокер Gate 1 `CAP-LEDGER`/`CAP-EXEC`.
+  остаётся блокировка `Q-0038` (числа барьеров) для live/M1.
+- **Закрыто `add-accounts`:** 35/35 задач; 6 дельт синхронизированы в основные спеки;
+  `design.md` добавлен; `mvn verify` — 154 unit + 9 IT (`ControlServiceIT` 6,
+  `OrderReservationServiceIT` 2, `ReplaySmokeIT` 1), 0 failures/errors;
+  `openspec validate --specs --strict` — 8 passed, 0 failed; активных change нет.
 - **Закрыто `add-validate`:** 21/21 задач; `mvn verify` — 129 unit + `ReplaySmokeIT`,
   0 failures/errors; отчёт валидируется по `validate-report.schema.json` и детерминирован
   при том же seed.
 
 ## Открытые вопросы (реестр в `questions.md`)
-Блокеров текущего среза нет. Закрыты 2026-12-25 в `ADR-0024`: **Q-0025** (выборка без
-Pinnacle), **Q-0028** (lookback/чувствительность), **Q-0029** (момент расчёта
-результата), **Q-0040** (`Europe/London`/пустое `Time`). Ранее закрыты: `Q-0031`
-(`ADR-0017`), `Q-0032` (`ADR-0018`), `Q-0033` (`ADR-0020`), `Q-0034` (`ADR-0019`),
-`Q-0035` (`ADR-0023`), `Q-0036` (`ADR-0022`), `Q-0037` (`ADR-0021`).
+Блокеров текущего среза нет. Закрыты 2026-12-25 в `ADR-0025`: **Q-0022** (граница
+check-and-reserve), **Q-0039** (семантика свёртки исполнения). Ранее закрыты
+2026-12-25 в `ADR-0024`: **Q-0025**, **Q-0028**, **Q-0029**, **Q-0040**; также
+`Q-0031` (`ADR-0017`), `Q-0032` (`ADR-0018`), `Q-0033` (`ADR-0020`), `Q-0034`
+(`ADR-0019`), `Q-0035` (`ADR-0023`), `Q-0036` (`ADR-0022`), `Q-0037` (`ADR-0021`).
 Открыты: **Q-0005** — таблица «Числа, которых здесь нет» в `05-nfr.md`;
-**Q-0014** (deferred) — пороги конституции (P(ruin), просадка), параметр для `validate`;
-**Q-0022** — граница транзакции check-and-reserve (спека `CAP-LEDGER`);
-**Q-0024** — execution haircut для live; **Q-0038** — числовые значения параметров
-барьеров открытия (блокирует live/gate M1, не текущий срез); **Q-0039** — семантика
-свёртки Ledger для событий исполнения (блокирует Gate 1 `CAP-LEDGER`/`CAP-EXEC`).
+**Q-0011** (deferred) — определение холодного состояния; **Q-0014** (deferred) —
+пороги конституции (P(ruin), просадка), параметр для `validate`; **Q-0015**
+(deferred) — модель корреляции для `Exposure.net` (пока `net = gross`); **Q-0024** —
+execution haircut для live; **Q-0038** — числовые значения параметров барьеров
+открытия (блокирует live/gate M1).
 
 ## Следующая сессия
-**Срез (кандидат):** снятие `Q-0039` (семантика свёртки Ledger для событий
-исполнения) и `Q-0022` (граница транзакции check-and-reserve) → Gate 1
-`CAP-LEDGER`/`CAP-EXEC` и закрытие последней задачи `add-accounts` (18) с архивацией
-change. Альтернатива — иной приоритет по `STATE.md` (например, оформить архив
-`add-accounts` с открытым остатком или взяться за `CAP-INTAKE`/`CAP-RISK`).
+**Срез (кандидат):** `CAP-RISK`/`CAP-STAKING` — per-account конституция и политика
+(`RiskConstitution`/`StakingPolicy` с версиями, `MinimalRiskGate`/`FlatStakingPolicy`
+сейчас заглушки скелета), стоп/старт и `PolicyCertificate` как активное ограничение
+(`REQ-RISK-001…003`, `REQ-STAKING-001…002`, `REQ-CONTROL-001…002`). Альтернативы —
+`CAP-INTAKE`/`CAP-CATALOG` (MVP-2) или `CAP-REPORT`/`CAP-EXEC` следующий срез.
+Активных change нет; все основные спеки синхронизированы (`--specs --strict` зелёный).
 Gate M1 — целевой критерий, live нет; режим AL-1 paper.
-**Цель:** зафиксировать решения по `Q-0039`/`Q-0022` (ADR/уточнение спеки) и
-подготовить Gate 1 `CAP-LEDGER`/`CAP-EXEC`; либо выбрать иной срез.
-**Exit:** решение по `Q-0039`/`Q-0022` оформлено ADR/спекой (или зафиксирован иной
-срез), `openspec validate --strict` зелёный, `STATE.md`/сессия/коммит обновлены.
+**Цель:** выбрать и зафиксировать следующий срез с Gate 1/exit criteria.
+**Exit:** срез и его exit criteria в `STATE.md`, `openspec validate --strict` зелёный,
+`STATE.md`/сессия/коммит обновлены.

@@ -1,4 +1,9 @@
-## ADDED Requirements
+# staking Specification
+
+## Purpose
+Сайзинг ставки от проекций своего счёта: политика и её версия принадлежат счёту и не видят средств других счетов.
+
+## Requirements
 
 ### Requirement: REQ-STAKING-001 Сайзинг от Available счёта
 Нормативность: MUST.

@@ -7,7 +7,6 @@ import com.example.doer.exec.VenuePort
 import com.example.doer.exec.ZeroFeeModel
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.ClockPort
-import com.example.doer.shared.Ids
 import com.example.doer.shared.Money
 import com.example.doer.shared.OrderHandle
 import com.example.doer.shared.OrderId
@@ -35,7 +34,8 @@ class PaperVenueAdapter(
 
     @Synchronized
     override fun place(request: OrderRequest): OrderHandle {
-        val orderId = OrderId(Ids.newId().toString())
+        val orderId = request.orderId
+        require(orderId !in orders) { "заявка с OrderId уже существует: ${orderId.value}" }
         val fill = Fill(
             order = orderId,
             amount = request.leg.stake,

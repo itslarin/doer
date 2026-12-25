@@ -3,7 +3,7 @@ id: ADR-0014
 status: accepted
 maturity: L1-outlined
 updated: 2026-12-25
-sources: [sessions/2026-12-15-04-skeleton-infra, RES-01, ADR-0021]
+sources: [sessions/2026-12-15-04-skeleton-infra, RES-01, ADR-0021, ADR-0025]
 supersedes: []
 ---
 # ADR-0014: мультиплощадочные швы без реализации
@@ -43,4 +43,8 @@ Line shopping (H3b) становится доступен раньше арби�
 `ledger/LedgerPort.kt` — порты записаны 2026-12-14; разделение `BookmakerId`/`VenueId`
 — 2026-12-25 (`ADR-0021`). Швы реализованы: `shared/ReplayClock.kt` (replay-часы),
 `exec/FeeModel.kt` (`ZeroFeeModel`), `exec/adapter/out/paper/PaperVenueAdapter.kt`
-(асинхронный seam `place → view → cancel`, paper).
+(асинхронный seam `place → view → cancel`, paper), `exec/OrderReservationService.kt`
+(check-and-reserve под локом якоря счёта, `ADR-0025`). Уточнение `ADR-0025`
+(2026-12-25): до появления второй площадки `available(venue) = Bankroll − суммарный
+Reserved счёта` (единый пул, MVP-0); `reserved(venue)` и `VenueId` сохраняют шов,
+per-venue субсчета `allocated(venue) − reserved(venue)` — отдельное решение позже.

@@ -47,7 +47,7 @@
 - [x] `ledger/domain/LedgerFold.kt` — fold банкролла/резерва/available/экспозиции/портфеля
   в разрезе `accountId` (семантика свёртки тонкого скелета — `Q-0039`)
 - [x] `LedgerFoldTest`, `JdbcLedgerAdapterTest`; `mvn test` зелёный, Liquibase на чистом Postgres
-- [ ] Семантика свёртки исполнения до Gate 1 (`Q-0039`) и сервисная транзакция
+- [x] Семантика свёртки исполнения до Gate 1 (`Q-0039`) и сервисная транзакция
   check-and-reserve (`Q-0022`) — отдельным решением/спекой
 
 ## Закрытие

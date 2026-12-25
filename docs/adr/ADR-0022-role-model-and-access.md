@@ -74,7 +74,7 @@ open_questions: []
   невозможно.
 
 ## Где реализовано/обеспечено
-- Требования: `openspec/changes/add-accounts/specs/control/spec.md`
+- Требования: `openspec/specs/control/spec.md`
   (`REQ-CONTROL-003`, `REQ-CONTROL-004`).
 - Документы: `docs/02-glossary.md` (`User`, `AccountMembership`, `OWNER`, `WORK`,
   `VIEW`, `Роль открытия счёта`), `docs/03-domain-model.md`,

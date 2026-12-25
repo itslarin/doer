@@ -14,23 +14,24 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 
 /**
- * Проекции ledger одного счёта как чистая свёртка потока событий (NFR-03, ADR-0017).
- *
- * Денежная модель тонкого скелета:
+ * Проекции ledger одного счёта как чистая свёртка потока событий (NFR-03, ADR-0017,
+ * семантика исполнения зафиксирована ADR-0025):
  *  * EnvelopeOpened увеличивает Bankroll; второго genesis не бывает (схема).
- *  * FundsReserved/FundsReleased двигают резерв; резерв — не риск, но недоступен.
+ *  * FundsReserved/FundsReleased двигают резерв ордера и venue; резерв — не риск,
+ *    но недоступен; Bankroll не меняют.
  *  * Fill (ORDER_PARTIALLY_FILLED/ORDER_FILLED) переводит filled из резерва в позицию:
- *    Bankroll уменьшается на filled, резерв ордера уменьшается на filled. Поле `filled`
- *    трактуется как объём этого исполнения (инкремент), не накопительный итог.
+ *    Bankroll уменьшается на filled, резерв ордера уменьшается на filled.
+ *    Поле `filled` — инкремент объёма этого исполнения, не накопительный итог.
+ *  * Терминальный ORDER_FILLED освобождает избыточный остаток резерва ордера.
  *  * Отмена/истечение ордера освобождают оставшийся резерв этого ордера; явный
  *    FundsReleased тоже освобождает резерв (идемпотентно не ниже нуля).
- *  * PositionSettled возвращает payout в Bankroll; profit задаёт серию убытков.
- *  * PositionVoided возвращает returned в Bankroll.
+ *  * PositionSettled возвращает payout в Bankroll; profit задаёт серию убытков;
+ *    PositionVoided возвращает returned; оба закрывают экспозицию и остаток резерва.
  *  * Fee/Withdrawal уменьшают Bankroll; FundsAllocated/FundsReturned сумму счёта
  *    не меняют (перетоки между venue-субсчетами, ADR-0017).
  *
- * Available в тонком скелете = Bankroll − весь Reserved счёта (один бумажный пул;
- * per-venue субсчета через FundsAllocated — шов ADR-0014, реализация отложена).
+ * Available(venue) = Bankroll − суммарный Reserved счёта: единый пул счёта на все
+ * площадки (MVP-0; per-venue субсчета — отдельное решение, ADR-0025).
  *
  * Exposure: сумма открытых matched-позиций по событию (net = gross, консервативно;
  * взвешивание корреляций — открытый Q-0015, арбитраж вне MVP-0).
@@ -130,7 +131,10 @@ object LedgerFold {
             // резерва списание всё равно уменьшает Bankroll (консервативно).
             releaseReserved(orderId, event.venueId, filled)
             tracked.matched = tracked.matched.add(filled)
-            if (isFinal) { /* терминальный статус ордера; позиция закрывается расчётом */ }
+            if (isFinal) {
+                // ORDER_FILLED терминален: избыточный остаток резерва не зависает.
+                releaseRemaining(orderId, event.venueId)
+            }
             changeBankroll(filled.negate())
         }
     }

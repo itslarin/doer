@@ -3,8 +3,8 @@ id: CAPMAP
 status: draft
 maturity: L1-outlined
 updated: 2026-12-25
-sources: [DOMAIN, RES-01, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, sessions/2026-12-25-13-add-validate]
-open_questions: [Q-0022, Q-0038, Q-0039]
+sources: [DOMAIN, RES-01, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0025, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-20-execution-fold-reserve]
+open_questions: [Q-0038]
 ---
 
 # Карта capability
@@ -65,9 +65,8 @@ track record и отчётность; проекции всех capability — �
    Калибровка — самый дешёвый ранний стоп-сигнал.
 
 ## Открытые границы
-- `Q-0022` — часть ledger решена: append под `FOR UPDATE` на якорь счёта, `commit_seq`
-  как порядок фиксации в пределах счёта (схема 2026-12-18, `ADR-0016`, уточнён `ADR-0017`).
-  Граница транзакции приложения остаётся открытой.
+- `Q-0022` — закрыт: `ADR-0025` (check-and-reserve — одна транзакция под локом якоря
+  счёта: `LedgerPort.inAccountTransaction` + `OrderReservationService`, `REQ-EXEC-003`).
 - `Q-0023` — закрыт: `ADR-0012` (Shin основной, proportional — контроль).
 - `Q-0032` — закрыт: `ADR-0018` (произвольное число счетов; открытие после исчерпания —
   холодная операция с отдельной ролью открытия и барьерами; `REQ-LEDGER-006`).
@@ -89,10 +88,10 @@ track record и отчётность; проекции всех capability — �
 - `Q-0038` — открыт: числовые значения параметров барьеров открытия (`max_openings`,
   `opening_window`, `min_interval`, `post_stop_delay`, `min_genesis_amount`); блокирует
   live/gate M1, не текущий срез.
-- `Q-0039` — открыт: семантика свёртки Ledger для событий исполнения (`filled`
-  инкремент/итог, резерв при fill/отмене, `available(venue)` при `FUNDS_ALLOCATED`,
-  `Exposure.net`); в тонком скелете — явная модель `LedgerFold`; блокирует Gate 1
-  `CAP-LEDGER`/`CAP-EXEC`, не текущий срез.
+- `Q-0039` — закрыт: `ADR-0025` (`filled` — инкремент; fill переводит исполненное из
+  резерва в matched-позицию, остаток резерва освобождается отменой/истечением/
+  терминальным `ORDER_FILLED`; `Available(venue) = Bankroll − суммарный Reserved`
+  счёта; `Exposure.net = gross` до `Q-0015`; `REQ-LEDGER-007`).
 
 ## Отсутствие capability «интерфейс»
 Намеренно. Поверхности распределены: пересылка и уточнение данных — INTAKE,

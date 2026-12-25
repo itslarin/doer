@@ -52,7 +52,7 @@ open_questions: []
   `docs/01-scope.md` (границы счетов), `docs/02-glossary.md` (`Account`,
   `Роль открытия счёта`, `Роль работы со счётом`), `docs/03-domain-model.md`,
   `docs/04-capability-map.md`, `docs/05-nfr.md` (`NFR-05`), `docs/adr/ADR-0002-human-input-is-data.md`.
-- Требования: `openspec/changes/add-accounts/specs/control/spec.md` (`REQ-CONTROL-003`).
+- Требования: `openspec/specs/control/spec.md` (`REQ-CONTROL-003`).
 - Не реализовано (вне среза): ролевая модель и проверка прав (`ADR-0022`,
   `CAP-CONTROL`), холодная конфигурация/проверка барьеров и журнал открытий
   (`ADR-0023`, числа — `Q-0038`), ledger-адаптер и интеграционные тесты схемы.

@@ -136,6 +136,8 @@ data class OrderRequest(
     val venueId: VenueId,
     val leg: LegIntent,
     val bundleId: BundleId,
+    /** OrderId генерируется приложением (ADR-0016) и связывает резерв с заявкой (ADR-0025). */
+    val orderId: OrderId,
 )
 @JvmInline value class OrderHandle(val orderId: OrderId)
 

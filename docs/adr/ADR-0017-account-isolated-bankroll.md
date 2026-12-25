@@ -72,15 +72,16 @@ supersedes: [ADR-0006]
   (append под `FOR UPDATE` якоря счёта, `events` по `commit_seq`, проекции из fold),
   `src/main/kotlin/com/example/doer/ledger/adapter/out/jdbc/LedgerEventCodec.kt`,
   `src/main/kotlin/com/example/doer/ledger/domain/LedgerFold.kt` (проекции счёта;
-  семантика свёртки тонкого скелета — `Q-0039`).
+  семантика исполнения зафиксирована `ADR-0025`/`Q-0039`).
 - Тесты: `src/test/kotlin/com/example/doer/shared/AccountModelTest.kt` (accountId
   обязателен, суффиксы `Id`, отсутствие событий пополнения/переводов),
   `ModularityTest.kt`, `ledger/domain/LedgerFoldTest.kt`,
   `ledger/adapter/out/jdbc/JdbcLedgerAdapterTest.kt` (миграции на чистом Postgres через
   Testcontainers, изоляция событий/проекций, уникальность genesis по счёту, порядок и
   сериализация на якоре); `mvn test` зелёный.
-- Требования: `openspec/changes/add-accounts/` (дельты ledger, risk, staking, exec,
-  control, report; proposal, tasks).
-- Не реализовано (вне среза): `Q-0032` закрыт `ADR-0018`; `Q-0033` закрыт `ADR-0020`;
-  сервисная транзакция check-and-reserve (`Q-0022`) и семантика свёртки исполнения
-  (`Q-0039`) — до Gate 1 capability.
+- Требования: `openspec/specs/ledger|risk|staking|exec|control|report/spec.md`
+  (change `add-accounts` архивирован в `openspec/changes/archive/2026-12-25-add-accounts/`).
+- Закрыто `ADR-0018`/`ADR-0020`/`ADR-0025`: `Q-0032`, `Q-0033`; сервисная транзакция
+  check-and-reserve (`Q-0022`) — `LedgerPort.inAccountTransaction` и
+  `exec/OrderReservationService.kt`, семантика свёртки исполнения (`Q-0039`) —
+  `LedgerFold.kt`, тесты `OrderReservationServiceIT`, `LedgerFoldTest`.

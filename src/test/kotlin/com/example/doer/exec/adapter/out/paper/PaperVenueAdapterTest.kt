@@ -39,6 +39,7 @@ class PaperVenueAdapterTest {
             minOdds = BigDecimal(odds),
         ),
         bundleId = BundleId("b-1"),
+        orderId = com.example.doer.shared.OrderId(com.example.doer.shared.Ids.newId().toString()),
     )
 
     @Test

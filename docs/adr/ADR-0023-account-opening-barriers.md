@@ -69,9 +69,9 @@ open_questions: [Q-0038]
   ограничиваются частота/задержка/капитал, а не количество счетов.
 
 ## Где реализовано/обеспечено
-- Требования: `openspec/changes/add-accounts/specs/control/spec.md`
+- Требования: `openspec/specs/control/spec.md`
   (`REQ-CONTROL-003`, `REQ-CONTROL-005`, `REQ-CONTROL-006`),
-  `openspec/changes/add-accounts/specs/report/spec.md`
+  `openspec/specs/report/spec.md`
   (`REQ-REPORT-004`).
 - Документы: `docs/02-glossary.md` (`Журнал открытий счетов`, `Барьер открытия
   счёта`), `docs/03-domain-model.md`, `docs/05-nfr.md`, `docs/04-capability-map.md`,

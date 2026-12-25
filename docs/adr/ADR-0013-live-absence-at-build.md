@@ -2,7 +2,7 @@
 id: ADR-0013
 status: accepted
 maturity: L2-specified
-updated: 2026-12-15
+updated: 2026-12-25
 sources: [AGENTS, ADR-0004, sessions/2026-12-15-04-skeleton-infra]
 supersedes: []
 ---
@@ -32,6 +32,6 @@ Live-реализация VenuePort существует только как о�
 - `shared/Model.kt`: `enum Mode { PAPER }` — ветку LIVE не примёт компилятор;
 - `pom.xml`: профиль `live` закомментирован, артефакт `doer-venue-live` не существует —
   проверка «live невозможен» = его отсутствие в `mvn dependency:tree`;
-- `exec/VenuePort.kt` — интерфейс с асинхронной семантикой; **единственная реализация
-  (PaperVenueAdapter) — предмет следующей кодовой сессии**, структура запрета от неё
-  не зависит: живого кода нет на classpath уже сейчас.
+- `exec/VenuePort.kt` — интерфейс с асинхронной семантикой; единственная реализация —
+  `exec/adapter/out/paper/PaperVenueAdapter.kt` (paper, полный fill по `minOdds`,
+  нулевые комиссии); структура запрета от неё не зависит: живого кода нет на classpath.

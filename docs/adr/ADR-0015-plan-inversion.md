@@ -2,7 +2,7 @@
 id: ADR-0015
 status: accepted
 maturity: L2-specified
-updated: 2026-12-15
+updated: 2026-12-25
 sources: [S3, STATE, AGENTS]
 supersedes: []
 ---
@@ -36,3 +36,11 @@ Point-in-time семантика данных (REQ-FEED-005, as_of), append-only
 Меняет редакцию MVP-среза в `04-capability-map.md` (срез «MVP-0 — проверка гипотезы»
 → «тонкий исполнитель + контур валидации») и гейт кодогенерации в `AGENTS.md`
 (Gate 0/1/M1).
+
+## Где реализовано (тонкий скелет, 2026-12-25)
+`catalog/CatalogApi.kt` (`ExactMatchCatalog`); `feed/` (CSV-адаптер, PIT-`InMemoryFeedStore`,
+`BuildCoverageReport`, `ReplayRunner`); `strategy/StubStrategy.kt`
+(`producesEvidence=false`); `staking/FlatStakingPolicy.kt`; `risk/MinimalRiskGate.kt`;
+`exec/adapter/out/paper/PaperVenueAdapter.kt`; `ledger/adapter/out/jdbc/JdbcLedgerAdapter.kt`;
+`shared/ReplayClock.kt`. Полноценные модули `report` и `control` — следующие срезы
+(Gate 1).

@@ -129,9 +129,10 @@ open_questions: [Q-0042]
 ## Где реализовано/обеспечено
 - Требования: основная спека `openspec/specs/catalog/spec.md`
   (`REQ-CATALOG-001…007`, синхронизирована с дельтой); дельта
-  `openspec/changes/add-catalog/specs/catalog/spec.md`.
-- Контракты: `openspec/changes/add-catalog/design.md`,
-  `openspec/changes/add-catalog/design/catalog.schema.json` (`catalog-v1`).
+  `openspec/changes/archive/2026-12-25-add-catalog/specs/catalog/spec.md`.
+- Контракты: `openspec/changes/archive/2026-12-25-add-catalog/design.md`,
+  `openspec/changes/archive/2026-12-25-add-catalog/design/catalog.schema.json`
+  (`catalog-v1`).
 - Реализация (сессия 34, `tasks.md` 11/11):
   - `src/main/kotlin/com/example/doer/shared/Model.kt` (`TeamId`);
   - `src/main/kotlin/com/example/doer/catalog/CatalogModels.kt` (`Team`,
@@ -150,6 +151,7 @@ open_questions: [Q-0042]
   `catalog/CatalogServiceTest.kt`, `catalog/CatalogApiTest.kt`,
   `catalog/adapter/out/json/CatalogSnapshotJsonTest.kt`,
   `feed/CatalogBoundaryTest.kt`; `mvn verify` — 242 unit + 15 IT, 0 failures/errors.
-- Change `add-catalog` активен (11/11 задач; архивация — следующий шаг).
+- Change `add-catalog` архивирован (`2026-12-25-add-catalog`, 11/11 задач).
 - Сессии: `docs/sessions/2026-12-25-33-add-catalog.md`,
-  `docs/sessions/2026-12-25-34-implement-add-catalog.md`.
+  `docs/sessions/2026-12-25-34-implement-add-catalog.md`,
+  `docs/sessions/2026-12-25-35-archive-add-catalog.md`.

@@ -55,7 +55,7 @@ track record и отчётность; проекции всех capability — �
   цель M4 и критерии M1 на счёт, справочная сводка (`ADR-0028`); `REQ-REPORT-004`
   сохраняется; change архивирован (`2026-12-25-add-report`).
 - **Срез `CAP-CATALOG`:** change `add-catalog` (сессия 33, Gate 1 пройден;
-  реализован сессией 34, 11/11, архивация — сессия 35) — идентичность
+  реализован сессией 34, 11/11; архивирован `2026-12-25-add-catalog`) — идентичность
   `Event`/`Market`/`Selection` (`TeamId`, `FixtureId`), алиасы, venue-specific
   типы рынков (`VenueMarketMapping`), примитивы сопоставления (exact → alias →
   fuzzy → probabilistic), карантин при неуверенности (`R-08`), пороги

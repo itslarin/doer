@@ -32,6 +32,13 @@ enum class Market { X1X2, OU_2_5 }
 enum class Selection { HOME, DRAW, AWAY, OVER, UNDER }
 enum class Snapshot { PREMATCH, CLOSING }
 
+/** Полный набор исходов рынка; частичный набор не является рынком для эталона. */
+val Market.selections: Set<Selection>
+    get() = when (this) {
+        Market.X1X2 -> setOf(Selection.HOME, Selection.DRAW, Selection.AWAY)
+        Market.OU_2_5 -> setOf(Selection.OVER, Selection.UNDER)
+    }
+
 /** LIVE отсутствует в сборке (ADR-0013). Не добавлять, пока нет сертификата. */
 enum class Mode { PAPER }
 

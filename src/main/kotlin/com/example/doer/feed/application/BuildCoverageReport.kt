@@ -12,9 +12,9 @@ import java.math.RoundingMode
  * Строка отчёта покрытия (REQ-FEED-007, `feed-records.schema.json#CoverageRow`).
  *
  * [matchesTotal] — число матчей лиги в сезоне; [matchesWithQuote] — из них с котировкой
- * указанного рынка/источника/снимка. [clvEligibleShare] — доля матчей строки, помеченных
- * `clv_eligible` (наличие Pinnacle closing); она одинакова для строк одного сезона и
- * дублирует сезонную сводку [SeasonClvCoverage] для машинного контракта.
+ * указанного рынка/источника/снимка. [clvEligibleShare] — доля матчей строки, у которых
+ * рынок строки помечен `clv_eligible` (полный набор Pinnacle closing именно для этого
+ * рынка, REQ-VALIDATE-006).
  */
 data class CoverageRow(
     val leagueCode: String,
@@ -94,8 +94,6 @@ class BuildCoverageReport(private val store: FeedStore) {
         fixtures: List<ResolvedFixture>,
     ): List<CoverageRow> {
         val total = fixtures.size
-        val clvEligible = fixtures.count { fixture -> fixture.quotes.any { it.clvEligible } }
-        val clvEligibleShare = share(clvEligible, total)
         val dimensions = fixtures
             .flatMap { fixture ->
                 fixture.quotes.map { Triple(it.market, it.bookmakerId, it.snapshot) }
@@ -108,6 +106,9 @@ class BuildCoverageReport(private val store: FeedStore) {
                     it.market == market && it.bookmakerId == bookmaker && it.snapshot == snapshot
                 }
             }
+            val clvEligible = fixtures.count { fixture ->
+                fixture.quotes.any { it.market == market && it.clvEligible }
+            }
             CoverageRow(
                 leagueCode = leagueCode,
                 season = season,
@@ -117,7 +118,7 @@ class BuildCoverageReport(private val store: FeedStore) {
                 matchesTotal = total,
                 matchesWithQuote = withQuote,
                 share = share(withQuote, total),
-                clvEligibleShare = clvEligibleShare,
+                clvEligibleShare = share(clvEligible, total),
             )
         }
     }

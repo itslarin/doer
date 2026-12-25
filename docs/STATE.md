@@ -9,11 +9,15 @@ updated: 2026-12-25
 `openspec/specs/feed/spec.md` (7 требований, `--strict` зелёная). Следующий срез —
 `CAP-VALIDATE`: change `add-validate` создан, все 4 артефакта готовы (`proposal`,
 `specs/validate/spec.md` — 7 требований, `design.md` + `validate-report.schema.json`,
-`tasks.md` — 0/21), `openspec validate add-validate --strict` зелёный. Gate 1
+`tasks.md` — 6/21), `openspec validate add-validate --strict` зелёный. Gate 1
 `CAP-VALIDATE` пройден: спека `L3-implementable`, блокирующих `Q` нет, у каждого
 требования сценарии и источник, контракт отчёта машиночитаем. Решения по `Q-0025`,
-`Q-0028`, `Q-0029`, `Q-0040` зафиксированы в `ADR-0024`; код `CAP-VALIDATE` ещё не
-начинался.
+`Q-0028`, `Q-0029`, `Q-0040` зафиксированы в `ADR-0024`; срез 1 `add-validate`
+реализован (задачи 1.1–2.2): контракт отчёта `ValidationModels`, детерминированный
+`ValidationReportJson` (round-trip и сверка схемы), `kickoff_time_missing` в feed,
+`clvEligible` по `(fixture, market)` и покрытие по рынку, `MarginRemoval`
+(Shin/proportional) и `ClvCalculator`. Осталось 15 задач: статистика/калибровка,
+чувствительность, сборка отчёта, gate M1/сертификат, сайзинг/стресс, закрытие.
 
 Модель множества счетов зафиксирована (`ADR-0017`, `add-accounts`): счёт — изолированный
 закрытый банкролл, словарь/порты/схема переведены в разрез счёта. `Q-0037` закрыт
@@ -58,9 +62,9 @@ CLV-метрика (Shin), gate M1 и отчёт валидации — пред
 | `openspec/specs/feed/spec.md` | accepted (7 требований; change `add-feed` архивирован 2026-12-25) | L2 |
 | `openspec/changes/archive/2026-12-25-add-feed/` | archived (37/37 задач; delta и design сохранены) | L2 |
 | `openspec/changes/add-accounts/` | draft (28/35 задач; спеки + задачи; `--strict` зелёный) | L2 |
-| `openspec/changes/add-validate/` | draft (4/4 артефакта, `--strict` зелёный; 0/21 задач, код не начат) | **L3-implementable** (спека `validate`) |
+| `openspec/changes/add-validate/` | draft (4/4 артефакта, `--strict` зелёный; 6/21 задач — контракт/JSON/временная база/CLV) | **L3-implementable** (спека `validate`) |
 | `docs/adr/` | 24 файла, ADR-0001…0024 (`ADR-0006` superseded) | L1–L3 |
-| код: `shared`, порты, `db/changelog`, `ledger`-адаптер/`LedgerFold`, `catalog`/`feed` (CSV + PIT, coverage), `exec` (paper), `strategy`/`staking`/`risk` (заглушки скелета), replay | есть, собирается, тесты проходят (включая Testcontainers Postgres); `validate` — нет | — |
+| код: `shared`, порты, `db/changelog`, `ledger`-адаптер/`LedgerFold`, `catalog`/`feed` (CSV + PIT, coverage, `kickoff_time_missing`, per-market `clvEligible`), `exec` (paper), `strategy`/`staking`/`risk` (заглушки скелета), replay, `validate` (контракт/JSON, `MarginRemoval`, `ClvCalculator`) | есть, собирается, тесты проходят (включая Testcontainers Postgres) | — |
 
 ## Ключевые числа (RES-01)
 27 997 матчей · маржа рынка 5.51%, Pinnacle 3.13% · sd движения линии 0.0765 ·
@@ -102,7 +106,7 @@ CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидаци�
   `producesEvidence=false`); отчёт валидируется по `validate-report.schema.json` и
   детерминирован при том же seed; чувствительность lookback/offset (4+4 прогона),
   покрытие по сезону/рынку, сайзинг/стресс с порогами из конституции; docs/STATE/сессия
-  обновлены; `openspec validate --strict` зелёный.
+  обновлены; `openspec validate --strict` зелёный. Прогресс: 6/21 (задачи 1.1–2.2).
 
 ## Открытые вопросы (реестр в `questions.md`)
 Блокеров текущего среза нет. Закрыты 2026-12-25 в `ADR-0024`: **Q-0025** (выборка без
@@ -118,11 +122,13 @@ Pinnacle), **Q-0028** (lookback/чувствительность), **Q-0029** (�
 свёртки Ledger для событий исполнения (блокирует Gate 1 `CAP-LEDGER`/`CAP-EXEC`).
 
 ## Следующая сессия
-**Срез:** `CAP-VALIDATE` — реализация `add-validate` по `tasks.md` (Gate 1 пройден;
-Gate M1 — целевой критерий, live нет; режим AL-1 paper).
-**Цель:** реализовать контракт отчёта и модуль `validate`: временная база/покрытие по
-рынку, маржу Shin/proportional и CLV, страты/bootstrap/Holm, калибровку, чувствительность
-lookback/offset, gate M1/`PolicyCertificate`, сайзинг/стресс; закрыть exit criteria выше.
-**Exit:** 21/21 задач, тесты всех сценариев `REQ-VALIDATE-001…007` зелёные, отчёт
-соответствует схеме, `mvn verify` и `openspec validate --strict` зелёные; сессия и
-`STATE.md` обновлены, коммит.
+**Срез:** `CAP-VALIDATE` — продолжение `add-validate` по `tasks.md` (6/21 выполнено;
+Gate 1 пройден; Gate M1 — целевой критерий, live нет; режим AL-1 paper).
+**Цель:** статистика, калибровка и чувствительность: `ClusterBootstrap` (события,
+seed, 95% CI), `Strata`/Holm-Bonferroni, `Calibration` (log-loss vs Pinnacle baseline),
+`RunSensitivity` (lookback 24/48/72/120, offset 24/48/72/120, `LEAK_SUSPECTED`),
+PIT результата по `settlement_offset` и чувствительность без `kickoff_time_missing`
+(задачи 3.1–4.3).
+**Exit:** 12/21 задач отмечены, тесты сценариев `REQ-VALIDATE-002`/`004`/`005` зелёные,
+`mvn verify` и `openspec validate --strict` зелёные; сессия и `STATE.md` обновлены,
+коммит.

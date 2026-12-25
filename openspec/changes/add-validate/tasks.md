@@ -6,31 +6,31 @@
 
 ## 1. Контракт отчёта и временная база
 
-- [ ] 1.1 `validate/domain/ValidationModels.kt`: типы `ValidationReport`, `Stratum`,
+- [x] 1.1 `validate/domain/ValidationModels.kt`: типы `ValidationReport`, `Stratum`,
   `MetricSummary`, `CalibrationEntry`, `ClvEntry`, `RoiEntry`, `CoverageEntry`,
   `SensitivityReport`, `SizingMetrics`, `StressEntry`, `RefusalReason`,
   `PolicyCertificate`, `ValidationDecision` (immutable, без Spring). Проверка:
   компиляция + unit-тест инвариантов (непустые обязательные поля, `BigDecimal`-строки).
-- [ ] 1.2 `validate/adapter/out/json/ValidationReportJson.kt`: детерминированная
+- [x] 1.2 `validate/adapter/out/json/ValidationReportJson.kt`: детерминированная
   сериализация в контракт `design/validate-report.schema.json` (порядок строк,
   `schema_version=validate-report-v1`, `seed`, `Europe/London`). Проверка: тест
   round-trip и сверка обязательных полей JSON со схемой; `openspec validate` не требуется.
-- [ ] 1.3 `feed`: добавить признак `kickoff_time_missing` в `ParsedRow`/`ResolvedFixture`
+- [x] 1.3 `feed`: добавить признак `kickoff_time_missing` в `ParsedRow`/`ResolvedFixture`
   и пробросить в отчёт (`input.missing_time_fixtures`); пустое `Time` = 23:59
   `Europe/London`, DST через `ZonedDateTime`. Проверка: `CsvFeedAdapterTest` —
   пустое время, летняя/зимняя дата, дата не переносится.
-- [ ] 1.4 `CsvFeedAdapter`/`BuildCoverageReport`: `clvEligible` только для рынка с
+- [x] 1.4 `CsvFeedAdapter`/`BuildCoverageReport`: `clvEligible` только для рынка с
   полным набором Pinnacle closing (не на все котировки матча); OU_2_5 без Pinnacle
   остаётся вне CLV. Проверка: тест `clvEligible` по `(fixture, market)` и покрытие
   по рынку.
 
 ## 2. Снятие маржи и CLV — REQ-VALIDATE-001
 
-- [ ] 2.1 `validate/domain/MarginRemoval.kt`: proportional (`q_i / Σq`) и Shin
+- [x] 2.1 `validate/domain/MarginRemoval.kt`: proportional (`q_i / Σq`) и Shin
   (`p_i(z)=(sqrt(z²+4(1−z)q_i²/S)−z)/(2(1−z))`, `z` из `Σp_i=1`, бисекция до `1e-12`,
   отказ при невалидном корне/неполном наборе исходов). Проверка: unit-тесты на
   известных векторах, `Σp=1`, неполный набор → нет эталона.
-- [ ] 2.2 `validate/domain/ClvCalculator.kt`: `clv = odds_taken × p_fair − 1`,
+- [x] 2.2 `validate/domain/ClvCalculator.kt`: `clv = odds_taken × p_fair − 1`,
   среднее равновесное по ставкам, отдельно Shin и proportional; отсутствие эталона
   не даёт `0`. Проверка: unit-тесты ставки с эталоном, без эталона, расхождение
   знака методов → отказ вывода.

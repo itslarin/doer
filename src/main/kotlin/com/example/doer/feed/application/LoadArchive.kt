@@ -171,6 +171,7 @@ class LoadArchive(
                         leagueCode = row.leagueCode,
                         season = season ?: row.season,
                         kickoff = row.kickoff,
+                        kickoffTimeMissing = row.kickoffTimeMissing,
                         quotes = quotes,
                         result = result,
                     )

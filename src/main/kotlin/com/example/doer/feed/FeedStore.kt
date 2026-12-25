@@ -12,6 +12,8 @@ data class ResolvedFixture(
     val leagueCode: String,
     val season: String?,
     val kickoff: Instant,
+    /** `Time` отсутствовал в строке архива; kickoff = 23:59 `Europe/London` (Q-0040). */
+    val kickoffTimeMissing: Boolean = false,
     val quotes: List<Quote>,
     val result: MatchResult,
 )

@@ -96,6 +96,14 @@ class CoverageReportTest {
         assertShare("0.666667", psl.share)
         assertShare("0.666667", psl.clvEligibleShare)
 
+        val ouAvg = report.row("2425", Market.OU_2_5, marketAvg, Snapshot.CLOSING)
+        assertShare("1.0", ouAvg.share)
+        assertShare("0.0", ouAvg.clvEligibleShare)
+        assertTrue(ouAvg.clvEligibleShare.compareTo(BigDecimal.ZERO) == 0)
+
+        val x1x2Avg = report.row("2425", Market.X1X2, marketAvg, Snapshot.CLOSING)
+        assertShare("0.666667", x1x2Avg.clvEligibleShare)
+
         val season2425 = report.seasonClv.single { it.season == "2425" }
         assertEquals(3, season2425.matchesTotal)
         assertEquals(2, season2425.matchesClvEligible)

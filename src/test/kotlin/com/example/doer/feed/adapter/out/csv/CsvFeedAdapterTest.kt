@@ -10,12 +10,16 @@ import com.example.doer.shared.Market
 import com.example.doer.shared.Selection
 import com.example.doer.shared.Snapshot
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.math.BigDecimal
 import java.nio.file.Path
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZonedDateTime
 
 class CsvFeedAdapterTest {
 
@@ -46,7 +50,8 @@ class CsvFeedAdapterTest {
         val manUtd = fixtureId(env, LocalDate.of(2024, 8, 10), "Man United", "Fulham")
         val manQuotes = env.store.quotes(manUtd, FeedTestSupport.AFTER_ALL)
         assertEquals(13, manQuotes.size)
-        assertTrue(manQuotes.all { it.clvEligible })
+        assertTrue(manQuotes.filter { it.market == Market.X1X2 }.all { it.clvEligible })
+        assertTrue(manQuotes.filter { it.market == Market.OU_2_5 }.none { it.clvEligible })
         assertEquals(
             setOf(
                 Market.X1X2 to Snapshot.PREMATCH,
@@ -101,6 +106,55 @@ class CsvFeedAdapterTest {
         assertTrue(quotes.all { it.bookmakerId == BookmakerId("MARKET_AVG") })
         assertTrue(quotes.none { it.clvEligible })
         assertEquals(setOf(Selection.HOME, Selection.DRAW, Selection.AWAY, Selection.OVER, Selection.UNDER), quotes.map { it.selection }.toSet())
+    }
+
+    @Test
+    fun `пустое Time - 23 - 59 Europe London, признак и летнее-зимнее смещение без переноса даты`() {
+        val env = FeedTestSupport.env(tempDir)
+        val zone = ZoneId.of("Europe/London")
+        val summerDate = LocalDate.of(2024, 8, 10)
+        val winterDate = LocalDate.of(2025, 1, 10)
+        env.catalog.register("E0", summerDate, "Summer Home", "Summer Away")
+        env.catalog.register("E0", winterDate, "Winter Home", "Winter Away")
+        env.catalog.register("E0", winterDate, "Timed Home", "Timed Away")
+
+        val header = "Div,Date,Time,HomeTeam,AwayTeam,FTHG,FTAG,FTR,AvgH,AvgD,AvgA,AvgCH,AvgCD,AvgCA,Avg>2.5,Avg<2.5,AvgC>2.5,AvgC<2.5,PSCH,PSCD,PSCA"
+        val odds = "1,0,H,2.00,3.50,4.00,2.10,3.40,3.80,1.90,1.90,1.95,1.85,2.05,3.50,4.00"
+        val bytes = FeedTestSupport.csv(
+            header,
+            "E0,10/08/24,,Summer Home,Summer Away,$odds",
+            "E0,10/01/25,,Winter Home,Winter Away,$odds",
+            "E0,10/01/25,15:00,Timed Home,Timed Away,$odds",
+        )
+
+        val result = env.loader.load(
+            url = "https://example.test/E0-time.csv",
+            bytes = bytes,
+            retrievedAt = FeedTestSupport.T0,
+            leagueCode = "E0",
+            season = "2425",
+        )
+        assertEquals(LoadStatus.LOADED, result.status)
+        assertEquals(3, result.acceptedFixtures)
+
+        fun fixture(league: String, date: LocalDate, home: String, away: String) =
+            env.store.activeFixtures().single {
+                it.fixtureId == env.catalog.resolve(league, date, home, away)
+            }
+
+        val summerMissing = fixture("E0", summerDate, "Summer Home", "Summer Away")
+        assertTrue(summerMissing.kickoffTimeMissing)
+        assertEquals(Instant.parse("2024-08-10T22:59:00Z"), summerMissing.kickoff) // BST
+        assertEquals(summerDate, ZonedDateTime.ofInstant(summerMissing.kickoff, zone).toLocalDate())
+
+        val winterMissing = fixture("E0", winterDate, "Winter Home", "Winter Away")
+        assertTrue(winterMissing.kickoffTimeMissing)
+        assertEquals(Instant.parse("2025-01-10T23:59:00Z"), winterMissing.kickoff) // GMT
+        assertEquals(winterDate, ZonedDateTime.ofInstant(winterMissing.kickoff, zone).toLocalDate())
+
+        val winterTimed = fixture("E0", winterDate, "Timed Home", "Timed Away")
+        assertFalse(winterTimed.kickoffTimeMissing)
+        assertEquals(Instant.parse("2025-01-10T15:00:00Z"), winterTimed.kickoff) // GMT
     }
 
     @Test

@@ -9,6 +9,7 @@ import com.example.doer.shared.Market
 import com.example.doer.shared.ResultStatus
 import com.example.doer.shared.Selection
 import com.example.doer.shared.Snapshot
+import com.example.doer.shared.selections
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVRecord
@@ -50,6 +51,8 @@ data class ParsedRow(
     val season: String?,
     val date: LocalDate,
     val kickoff: Instant,
+    /** В строке архива отсутствовал `Time`; kickoff взят как 23:59 `Europe/London` (Q-0040). */
+    val kickoffTimeMissing: Boolean = false,
     val home: String,
     val away: String,
     val quoteSeeds: List<QuoteSeed>,
@@ -128,6 +131,7 @@ class CsvFeedAdapter(private val properties: FeedProperties = FeedProperties()) 
         val date = parseDate(rawDate)
             ?: return rejected(rowRef, QuarantineReason.DATE_UNPARSEABLE, "дата '$rawDate' не разобрана")
         val rawTime = raw(structure.time)
+        val kickoffTimeMissing = rawTime == null
         val time = if (rawTime == null) {
             LocalTime.of(23, 59) // консервативный конец дня, Q-0040
         } else {
@@ -185,11 +189,16 @@ class CsvFeedAdapter(private val properties: FeedProperties = FeedProperties()) 
             acceptedGroups += AcceptedGroup(group, odds)
         }
 
-        val clvEligible = acceptedGroups.any { accepted ->
-            accepted.group.bookmakerId == PINNACLE &&
-                accepted.group.snapshot == Snapshot.CLOSING &&
-                accepted.group.market == Market.X1X2
-        }
+        // CLV-пригодность — по рынку, а не по матчу целиком: эталон есть только для
+        // рынка с полным набором закрывающих котировок Pinnacle (REQ-VALIDATE-006).
+        val clvEligibleMarkets = acceptedGroups
+            .filter { accepted ->
+                accepted.group.bookmakerId == PINNACLE &&
+                    accepted.group.snapshot == Snapshot.CLOSING &&
+                    accepted.odds.keys == accepted.group.market.selections
+            }
+            .map { it.group.market }
+            .toSet()
         val seeds = acceptedGroups.flatMap { accepted ->
             val group = accepted.group
             val asOf = when (group.snapshot) {
@@ -198,6 +207,7 @@ class CsvFeedAdapter(private val properties: FeedProperties = FeedProperties()) 
             }
             val asOfKnown = group.snapshot == Snapshot.CLOSING
             val appliedLookback = if (group.snapshot == Snapshot.PREMATCH) lookbackHours else null
+            val clvEligible = group.market in clvEligibleMarkets
             accepted.odds.map { (selection, odds) ->
                 QuoteSeed(
                     bookmakerId = group.bookmakerId,
@@ -221,6 +231,7 @@ class CsvFeedAdapter(private val properties: FeedProperties = FeedProperties()) 
                 season = source.season,
                 date = date,
                 kickoff = kickoff,
+                kickoffTimeMissing = kickoffTimeMissing,
                 home = home,
                 away = away,
                 quoteSeeds = seeds,

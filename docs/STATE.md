@@ -19,8 +19,9 @@ updated: 2026-12-25
 репликах; полные CSV перенесены в `data/archive/` (`ADR-0032`, сессия 41:
 70 файлов, `sha256sums.txt`, README). Результаты прогонов версионируются в
 `data/runs/<UTC timestamp>/` (`--runs-dir`, `ADR-0033`, сессия 42; версии
-`2026-12-25T20-00-00Z`, `2026-12-25T21-00-00Z` и `2026-12-25T19-29-53Z` —
-fixed-flat 1%, сессия 46, `run-manifest.json`,
+`2026-12-25T20-00-00Z`, `2026-12-25T21-00-00Z`, `2026-12-25T19-29-53Z` —
+fixed-flat 1%, сессия 46, и `2026-12-25T22-54-35Z` — lower-fixed-flat 1%,
+сессия 48, `run-manifest.json`,
 без дублирования raw); время генерации/имя версии — системное UTC, ручной
 `--generated-at` удалён (`ADR-0034`, сессия 43); `StakingPolicy` задаётся в CLI
 по имени и параметрам (`--staking-policy`/`--staking-version`/`--staking-param`,
@@ -182,7 +183,7 @@ CLV-метрика (Shin + proportional), отчёт валидации, gate M1
 | `openspec/changes/archive/2026-12-25-add-fixed-flat-staking/` | archived (5/5 задач; proposal, дельта `staking` `MODIFIED REQ-STAKING-001` + `ADDED REQ-STAKING-003`, design + `staking-policy-config.schema.json`, tasks) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-25-add-lower-upper-fixed-flat-staking/` | archived (5/5 задач; proposal, дельта `staking` `ADDED REQ-STAKING-004`, design + `staking-policy-config.schema.json`, tasks) | **L3-implementable** |
 | `data/archive/` | архив (70 CSV football-data.co.uk, `sha256sums.txt`, `README.md`; `ADR-0032`) | L3 (сырьё) |
-| `data/runs/` | версии результатов прогонов (3 каталога с датой/временем, `README.md`; `ADR-0033`, системное время — `ADR-0034`, `staking_policy` — v2/`ADR-0035`, `fixed-flat-fraction` — `ADR-0036`, lower/upper — `ADR-0037`, прогон 1% — сессия 46) | L3 (результаты) |
+| `data/runs/` | версии результатов прогонов (4 каталога с датой/временем, `README.md`; `ADR-0033`, системное время — `ADR-0034`, `staking_policy` — v2/`ADR-0035`, `fixed-flat-fraction` — `ADR-0036`, lower/upper — `ADR-0037`, прогоны 1% — сессии 46/48) | L3 (результаты) |
 | `docs/adr/` | 37 файлов, ADR-0001…0037 (`ADR-0006` superseded; `ADR-0023`/`ADR-0018` частично изменены `ADR-0026`; `ADR-0030`/`ADR-0031` — `ADR-0032`; `ADR-0033` уточнён `ADR-0034`) | L1–L3 |
 | код: `shared` (`SourceId`, `TeamId`, `AccountStatus`/`AccountStatusReader`), порты, `db/changelog`, `ledger`-адаптер/`LedgerFold`/`LedgerProjections`/`inAccountTransaction`/`OpenOrder`/`openOrders`, `catalog` (`Team`/`CatalogEvent`/`CatalogAlias`/`VenueMarketMapping`, `CatalogNormalizer`, `CatalogRegistry`, `CatalogService`, `CatalogSnapshotJson`, `CatalogApi`), `feed` (CSV + PIT, `LoadArchive` через `resolveEvent` и карантин `IDENTITY_UNRESOLVED`, coverage, `seasonMarketClv`, `kickoff_time_missing`, per-market `clvEligible`, `reparse` с lookback, `result` с offset, атрибуция ставки сезон/лига/вероятность/исход), `exec` (`OrderRequest.orderId`, `OrderReservationService` check-and-reserve с `RiskContext`, `PaperVenues`, paper), `risk` (`PolicyTriple`/`PolicyCertificate`/`Stratum`/`CertificateAdmission`, `AccountAdmissionService`, `RiskConstitution`/`RiskContext`, `AccountRiskGate`, `RiskConstitutionJson`, `RiskConstitutionStore`/JDBC, миграция `risk_constitution`), `staking` (`AccountStakingPolicyConfig`, `StakingPolicyConfigJson`, `StakingPolicyRegistry`/`Factory`/`StoreBackedStakingPolicyRegistry`, `StakingPolicyConfigStore`/JDBC, миграция `staking_policy_config`, `FlatStakingPolicy` с явным параметром), `control` (`User`/`AccountMembership`/роли/`AccountOpenAuthority`, `AccountOpeningRules` без количественных барьеров, `ControlService` с атомарным открытием счёта, `configureAccount`, `stopAccount`/`startAccount`, `ConfigChangeClassifier`, `AccountStatusRecord`/`AccountConfigStore`/JDBC, миграции `account_config_version`/`account_status`, `JdbcControlStore`, журнал открытий и ссылка на остановленный счёт), `report` (`AccountReport`/`AccountMetrics`/`TrackRecordModels`/`AccountReportSummary`/`TrackRecordStore`/`AutoResolutionSource`, `AccountMetricsCalculator`/`TrackRecordAggregator`/`M1Criteria`, `BuildAccountReport`/`BuildAccountReportSummary`, `AccountReportJson`, `JdbcTrackRecordStore`, миграция `track_record_entry`, строка открытия отдельно от касаний), `strategy` (`StrategyModels`, `BaselineStrategyParams`/`BaselineStrategyConfig`/`BaselineStrategyConfigJson`, `BaselineStrategy` `baseline-elo-form`, `StubStrategy`), `feed` (`ArchiveFeatureSource`, `ArchiveCatalogSeeder`/`ArchiveCsvFile`, `ArchiveFeedSession`), replay (через `OrderReservationService`), `validate` (контракт/JSON, `MarginRemoval`, `ClvCalculator`, `ClusterBootstrap`, `Strata`/Holm, `Calibration`, `RunSensitivity`, `ValidationReportBuilder`, `RunValidation`, `GateM1`, `ConstitutionThresholds`, `SizingStress`, `ArchiveRunner`/`ArchiveRunCli`), `ledger.InMemoryLedger` | есть, собирается, тесты проходят (включая Testcontainers Postgres) | — |
 
@@ -559,10 +560,15 @@ turnover 17 223 000, P&L −1 633 650, `REFUSED` (`CALIBRATION_FAILED`), CLV/ROI
 staking; `mvn verify` — 274 unit + 15 IT; README/глоссарий/`STATE.md`/
 `04-capability-map`/сессия/коммит обновлены; полные прогоны lower/upper не
 запускались.
-**Следующая сессия 48:** выбрать следующий срез/шаг и Gate 1 (кандидаты:
+**Сессия 48 (закрыта):** полный архивный прогон `lower-fixed-flat-fraction`
+1% (версия `data/runs/2026-12-25T22-54-35Z/`): 21 876 ставок (больше, чем 5 741
+у fixed-flat 1%), turnover 16 909 984.64, P&L −1 865 788.37, `REFUSED`
+(`CALIBRATION_FAILED`), CLV/ROI отрицательные, `prob_ruin=1.0`, `cvar≈−1.0`;
+`data/runs/README.md`/`STATE.md`/сессия/коммит обновлены; код не менялся.
+**Следующая сессия 49:** выбрать следующий срез/шаг и Gate 1 (кандидаты:
 итерация baseline/калибровки с явной версией конфига `Q-0043` (значения
 deferred, текущий конфиг — exploratory); `CAP-INTAKE` — требует закрытия
 `Q-0007`/`Q-0019`/`Q-0004`; `CAP-DETECT` (MVP-2); полная `CAP-STRATEGY` с
-intake — после `CAP-INTAKE`; либо прогон lower/upper на архиве через
-`--runs-dir data/runs`; решить в сессии выбора среза).
+intake — после `CAP-INTAKE`; либо прогон `upper-fixed-flat-fraction`; решить в
+сессии выбора среза).
 Режим AL-1 paper, live нет; Gate M1 — целевой критерий.

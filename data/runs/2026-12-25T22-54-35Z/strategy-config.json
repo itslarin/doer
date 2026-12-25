@@ -1,0 +1,17 @@
+{
+  "schema_version": "strategy-config-v1",
+  "account_id": "0190f5e0-0000-7000-8000-000000000001",
+  "descriptor": { "name": "baseline-elo-form", "version": "v-archive-2026-12-25" },
+  "params": {
+    "elo_initial_rating": "1500",
+    "elo_k_factor": "20",
+    "elo_home_advantage": "60",
+    "form_window": 5,
+    "form_weight": "0.3",
+    "rest_days_cap": 7,
+    "rest_weight": "0.1",
+    "draw_probability": "0.25",
+    "min_edge": "0.05",
+    "quote_bookmaker": "MARKET_AVG"
+  }
+}

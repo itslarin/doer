@@ -1,0 +1,52 @@
+# Результаты архивных прогонов
+
+Версионируемые результаты paper-прогонов `ArchiveRunCli` (`ADR-0033`,
+`REQ-STRATEGY-009`). Каждая версия — отдельный каталог
+`data/runs/<UTC timestamp>/`; имя содержит дату и время (`generatedAt` в формате
+`uuuu-MM-dd'T'HH-mm-ss'Z'`). При совпадении имени добавляется суффикс `-2`,
+`-3`, …; прошлые версии не перезаписываются.
+
+## Состав версии
+
+| Файл | Что это |
+|---|---|
+| `replay-summary.json` | сводка прогона (`seasons`, fixtures, strategy, bets, turnover, P&L, validation_status) |
+| `validation-report.json` | полный отчёт `validate-report-v1` (`ValidationReportJson`) |
+| `coverage-report.json` | отчёт покрытия `coverage-report-v1` (`CoverageReportJson`) |
+| `strategy-config.json` | точная входная конфигурация `strategy-config-v1` (без BOM) |
+| `run-manifest.json` | `archive-run-manifest-v1`: параметры, сезоны, sha256 входов, список выходов |
+
+Raw-сырьё в версию не копируется: архив и его sha256 лежат в `data/archive/`
+(`sha256sums.txt`); манифест фиксирует sha256 каждого входного CSV.
+
+## Версии в репозитории
+
+- `2026-12-25T20-00-00Z/` — полный прогон сессии 40 (перенесён из temp; манифест
+  содержит фактический temp-путь `archive_dir`, хеши входов совпадают с
+  `data/archive/`).
+- `2026-12-25T21-00-00Z/` — повторный полный прогон из `data/archive/` новым CLI
+  (`--runs-dir data/runs`); метрики совпадают с версией `20-00-00Z`.
+
+## Запуск с сохранением версии в репо
+
+```powershell
+java "-Dloader.main=com.example.doer.validate.ArchiveRunCli" `
+  -cp target/doer-0.1.0-SNAPSHOT.jar `
+  org.springframework.boot.loader.launch.PropertiesLauncher `
+  --archive-dir data/archive `
+  --runs-dir data/runs `
+  --strategy-config strategy-config.json `
+  --generated-at "2026-12-25T21:00:00Z" `
+  --report-id "archive-full-2026-12-25-repo" `
+  --seasons "1920,2021,2122,2223,2324,2425,2526" `
+  --account-id "0190f5e0-0000-7000-8000-000000000001" `
+  --genesis-at "2019-07-01T00:00:00Z" `
+  --bankroll 300000 --staking-fraction 0.015 `
+  --lookback-hours 72 --settlement-offset-hours 48 `
+  --policy-version flat-archive-v1 --constitution-version minimal-v1 `
+  --seed 0 --replicates 1000
+```
+
+`strategy-config.json` передаётся явно (`Q-0043`, без дефолтов в коде); его
+копия сохраняется в версии. Политика хранения/очистки старых версий пока не
+ограничена (`Q-0044`, deferred): все версии сохраняются.

@@ -3,8 +3,8 @@ id: CAPMAP
 status: draft
 maturity: L1-outlined
 updated: 2026-12-25
-sources: [DOMAIN, RES-01, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0031, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-24-risk-contract-ledger-open-orders, sessions/2026-12-25-25-staking-policy-config-versions, sessions/2026-12-25-26-stop-start-admission, sessions/2026-12-25-27-archive-add-risk-staking, sessions/2026-12-25-28-choose-report-slice, sessions/2026-12-25-29-add-report, sessions/2026-12-25-30-implement-add-report, sessions/2026-12-25-31-archive-add-report, sessions/2026-12-25-32-choose-catalog-slice, sessions/2026-12-25-33-add-catalog, sessions/2026-12-25-34-implement-add-catalog, sessions/2026-12-25-35-archive-add-catalog, sessions/2026-12-25-36-choose-strategy-slice, sessions/2026-12-25-37-add-strategy, sessions/2026-12-25-40-full-archive-run]
-open_questions: [Q-0042, Q-0043]
+sources: [DOMAIN, RES-01, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0031, ADR-0032, ADR-0033, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-24-risk-contract-ledger-open-orders, sessions/2026-12-25-25-staking-policy-config-versions, sessions/2026-12-25-26-stop-start-admission, sessions/2026-12-25-27-archive-add-risk-staking, sessions/2026-12-25-28-choose-report-slice, sessions/2026-12-25-29-add-report, sessions/2026-12-25-30-implement-add-report, sessions/2026-12-25-31-archive-add-report, sessions/2026-12-25-32-choose-catalog-slice, sessions/2026-12-25-33-add-catalog, sessions/2026-12-25-34-implement-add-catalog, sessions/2026-12-25-35-archive-add-catalog, sessions/2026-12-25-36-choose-strategy-slice, sessions/2026-12-25-37-add-strategy, sessions/2026-12-25-40-full-archive-run, sessions/2026-12-25-41-archive-in-repo, sessions/2026-12-25-42-run-results-in-repo]
+open_questions: [Q-0042, Q-0043, Q-0044]
 ---
 
 # Карта capability
@@ -77,6 +77,13 @@ track record и отчётность; проекции всех capability — �
   индексация фич/store/catalog/ledger без изменения PIT-семантики; полный архив
   70 CSV прогнан (27 972 матча, `REFUSED`; CSV хранятся в `data/archive/`,
   `ADR-0032`). `REQ-STRATEGY-008`.
+- **Срез `add-run-history`:** change архивирован (`2026-12-25-add-run-history`,
+  `ADR-0033`) — `ArchiveRunCli --runs-dir` пишет каждую версию результатов в
+  новый каталог `data/runs/<UTC timestamp>/` (дата/время в имени, суффикс `-2`
+  при совпадении): отчёты + `strategy-config.json` + `run-manifest.json`
+  (`archive-run-manifest-v1`, sha256 входов); raw не дублируется; сохранены
+  версии `2026-12-25T20-00-00Z` и `2026-12-25T21-00-00Z`. `REQ-STRATEGY-009`,
+  `Q-0044` (deferred).
 - **MVP-2:** `intake`, `detect` — человек как транспорт.
 - **Live:** реальные exec-адаптеры + принудительный допуск по сертификату.
 

@@ -17,9 +17,12 @@ updated: 2026-12-25
 21 876 ставок, turnover 17 778 715.86, P&L −1 960 647.51, Gate M1 — `REFUSED`
 (`CALIBRATION_FAILED`, CLV/ROI отрицательные, sizing/stress), ~142 с при 1000
 репликах; полные CSV перенесены в `data/archive/` (`ADR-0032`, сессия 41:
-70 файлов, `sha256sums.txt`, README). `mvn verify` — 262 unit + 15 IT,
-0 failures/errors; `openspec validate --specs --strict` — 10 passed; активных
-change нет. Ранее `add-strategy` архивирован
+70 файлов, `sha256sums.txt`, README). Результаты прогонов версионируются в
+`data/runs/<UTC timestamp>/` (`--runs-dir`, `ADR-0033`, сессия 42; две версии
+`2026-12-25T20-00-00Z` и `2026-12-25T21-00-00Z`, `run-manifest.json`,
+без дублирования raw). `mvn verify` — 263 unit + 15 IT, 0 failures/errors;
+`openspec validate --specs --strict` — 10 passed; активных change нет. Ранее
+`add-strategy` архивирован
 (`2026-12-25-add-strategy`, 11/11 задач; `ADR-0030`): основная спека `strategy`
 синхронизирована (`L3-implementable`, `--specs --strict` зелёный); реализованы
 `TeamFeatures`/`FixtureFeatures`/`FeatureSource`, `BaselineStrategyParams`/
@@ -161,11 +164,13 @@ CLV-метрика (Shin + proportional), отчёт валидации, gate M1
 | `openspec/changes/archive/2026-12-25-add-report/` | archived (13/13 задач; Gate 1 сессии 29, реализация/синхронизация сессии 30, архивация сессии 31; delta `report`, design + 2 JSON schema, tasks) | **L3-implementable** |
 | `openspec/specs/catalog/spec.md` | accepted (7 требований; синхронизирована сессией 34 с change `add-catalog`) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-25-add-catalog/` | archived (11/11 задач; Gate 1 сессии 33, реализация/синхронизация сессии 34, архивация сессии 35; спека `catalog`, design + JSON schema, tasks) | **L3-implementable** |
-| `openspec/specs/strategy/spec.md` | accepted (8 требований; `REQ-STRATEGY-008` синхронизировано с change `refine-archive-run` сессией 40) | **L3-implementable** |
+| `openspec/specs/strategy/spec.md` | accepted (9 требований; `REQ-STRATEGY-008` — сессия 40, `REQ-STRATEGY-009` — сессия 42) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-25-add-strategy/` | archived (11/11 задач; Gate 1 сессии 37, реализация/синхронизация сессии 38, архивация сессии 39; спека `strategy`, design + JSON schema, tasks) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-25-refine-archive-run/` | archived (13/13 задач; proposal, дельта `strategy` `REQ-STRATEGY-008`, design + `coverage-report.schema.json`, tasks) | **L3-implementable** |
+| `openspec/changes/archive/2026-12-25-add-run-history/` | archived (5/5 задач; proposal, дельта `strategy` `REQ-STRATEGY-009`, design + `run-manifest.schema.json`, tasks) | **L3-implementable** |
 | `data/archive/` | архив (70 CSV football-data.co.uk, `sha256sums.txt`, `README.md`; `ADR-0032`) | L3 (сырьё) |
-| `docs/adr/` | 32 файла, ADR-0001…0032 (`ADR-0006` superseded; `ADR-0023`/`ADR-0018` частично изменены `ADR-0026`; `ADR-0030`/`ADR-0031` — `ADR-0032`) | L1–L3 |
+| `data/runs/` | версии результатов прогонов (2 каталога с датой/временем, `README.md`; `ADR-0033`) | L3 (результаты) |
+| `docs/adr/` | 33 файла, ADR-0001…0033 (`ADR-0006` superseded; `ADR-0023`/`ADR-0018` частично изменены `ADR-0026`; `ADR-0030`/`ADR-0031` — `ADR-0032`) | L1–L3 |
 | код: `shared` (`SourceId`, `TeamId`, `AccountStatus`/`AccountStatusReader`), порты, `db/changelog`, `ledger`-адаптер/`LedgerFold`/`LedgerProjections`/`inAccountTransaction`/`OpenOrder`/`openOrders`, `catalog` (`Team`/`CatalogEvent`/`CatalogAlias`/`VenueMarketMapping`, `CatalogNormalizer`, `CatalogRegistry`, `CatalogService`, `CatalogSnapshotJson`, `CatalogApi`), `feed` (CSV + PIT, `LoadArchive` через `resolveEvent` и карантин `IDENTITY_UNRESOLVED`, coverage, `seasonMarketClv`, `kickoff_time_missing`, per-market `clvEligible`, `reparse` с lookback, `result` с offset, атрибуция ставки сезон/лига/вероятность/исход), `exec` (`OrderRequest.orderId`, `OrderReservationService` check-and-reserve с `RiskContext`, `PaperVenues`, paper), `risk` (`PolicyTriple`/`PolicyCertificate`/`Stratum`/`CertificateAdmission`, `AccountAdmissionService`, `RiskConstitution`/`RiskContext`, `AccountRiskGate`, `RiskConstitutionJson`, `RiskConstitutionStore`/JDBC, миграция `risk_constitution`), `staking` (`AccountStakingPolicyConfig`, `StakingPolicyConfigJson`, `StakingPolicyRegistry`/`Factory`/`StoreBackedStakingPolicyRegistry`, `StakingPolicyConfigStore`/JDBC, миграция `staking_policy_config`, `FlatStakingPolicy` с явным параметром), `control` (`User`/`AccountMembership`/роли/`AccountOpenAuthority`, `AccountOpeningRules` без количественных барьеров, `ControlService` с атомарным открытием счёта, `configureAccount`, `stopAccount`/`startAccount`, `ConfigChangeClassifier`, `AccountStatusRecord`/`AccountConfigStore`/JDBC, миграции `account_config_version`/`account_status`, `JdbcControlStore`, журнал открытий и ссылка на остановленный счёт), `report` (`AccountReport`/`AccountMetrics`/`TrackRecordModels`/`AccountReportSummary`/`TrackRecordStore`/`AutoResolutionSource`, `AccountMetricsCalculator`/`TrackRecordAggregator`/`M1Criteria`, `BuildAccountReport`/`BuildAccountReportSummary`, `AccountReportJson`, `JdbcTrackRecordStore`, миграция `track_record_entry`, строка открытия отдельно от касаний), `strategy` (`StrategyModels`, `BaselineStrategyParams`/`BaselineStrategyConfig`/`BaselineStrategyConfigJson`, `BaselineStrategy` `baseline-elo-form`, `StubStrategy`), `feed` (`ArchiveFeatureSource`, `ArchiveCatalogSeeder`/`ArchiveCsvFile`, `ArchiveFeedSession`), replay (через `OrderReservationService`), `validate` (контракт/JSON, `MarginRemoval`, `ClvCalculator`, `ClusterBootstrap`, `Strata`/Holm, `Calibration`, `RunSensitivity`, `ValidationReportBuilder`, `RunValidation`, `GateM1`, `ConstitutionThresholds`, `SizingStress`, `ArchiveRunner`/`ArchiveRunCli`), `ledger.InMemoryLedger` | есть, собирается, тесты проходят (включая Testcontainers Postgres) | — |
 
 ## Ключевые числа (RES-01)
@@ -201,6 +206,7 @@ CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидаци�
 | ADR-0030 | контракт `CAP-STRATEGY`: версионируемый `StrategyPort`/дескриптор, PIT-фичи архива (`FixtureFeatures`: Elo/форма/отдых, домашний фактор), baseline `baseline-elo-form` (1X2, `edge=fairProb*odds−1`), `strategy-config-v1` без дефолтов (`Q-0043`), честный `producesEvidence`, единый код replay/validation, операционный слой архивного прогона | accepted (реализовано, 11/11; `REQ-STRATEGY-001…007`; change архивирован) |
 | ADR-0031 | пакетный архивный прогон: `--seasons` (подкаталоги сезонов) + прежний `--season`, артефакты `replay-summary.json`/`validation-report.json`/`coverage-report.json` (`coverage-report-v1`), индексация фич/store/catalog/ledger без изменения PIT-семантики | accepted (реализовано; `REQ-STRATEGY-008`; change архивирован `2026-12-25-refine-archive-run`) |
 | ADR-0032 | полный архив 70 CSV хранится в репозитории `data/archive/` (+ `sha256sums.txt`, README); заменяет пункты `ADR-0030`/`ADR-0031` об отсутствии CSV в репо; Gate M1/AL-1 не меняются | accepted (реализовано, сессия 41) |
+| ADR-0033 | версионируемые результаты прогонов: `--runs-dir <dir>` → новый каталог `<UTC timestamp>` (суффикс `-2`, …), три отчёта + `strategy-config.json` + `run-manifest.json` (`archive-run-manifest-v1`), raw не дублируется; `data/runs/`; `Q-0044` (deferred) | accepted (реализовано, сессия 42) |
 
 ## Gate и exit criteria
 - **Gate 1 `CAP-VALIDATE`:** пройден и архивирован (`2026-12-25-add-validate`) — спека
@@ -309,6 +315,14 @@ CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидаци�
   ценами/результатами; тесты (unit + Testcontainers при необходимости) зелёные;
   `mvn verify` и `openspec validate --specs --strict` зелёные; `STATE.md`/сессия/коммит
   обновлены. Режим AL-1 paper, live-адаптеров нет (`ADR-0013`); Gate M1 не меняется.
+- **Закрыто `add-run-history` (архивирован `2026-12-25-add-run-history`,
+  5/5 задач; расширение операционного слоя `L3` спеки `strategy`):**
+  `ADR-0033`, `REQ-STRATEGY-009`; `ArchiveRunCli --runs-dir` создаёт уникальные
+  каталоги с датой/временем в имени (`2026-12-25T20-00-00Z`,
+  `2026-12-25T21-00-00Z`), пишет три отчёта + `strategy-config.json` +
+  `run-manifest.json` (`archive-run-manifest-v1`), raw не дублирует;
+  `mvn verify` — 263 unit + 15 IT, 0 failures/errors; `openspec validate
+  --specs --strict` — 10 passed; `Q-0044` (deferred); активных change нет.
 - **Закрыто `refine-archive-run` (архивирован `2026-12-25-refine-archive-run`,
   13/13 задач; Gate 1 не требовался — расширение операционного слоя `L3`
   спеки `strategy`):** `ADR-0031`, `REQ-STRATEGY-008`; пакетный `--seasons`,
@@ -366,7 +380,9 @@ check-and-reserve), **Q-0039** (семантика свёртки исполне
 ослабления/старта, `ADR-0027`), **Q-0042** (пороги fuzzy/probabilistic сопоставления
 `CAP-CATALOG`; параметр без дефолта, не блокирует Gate 1), **Q-0043**
 (гиперпараметры/пороги baseline-стратегии `CAP-STRATEGY`; параметр без дефолта,
-fail closed, не блокирует Gate 1).
+fail closed, не блокирует Gate 1), **Q-0044** (лимит/политика хранения и очистки
+версий результатов прогонов `data/runs/`; `ADR-0033`, пока храним все версии,
+не блокирует текущий срез).
 
 ## Следующая сессия
 **Срез (выбран, сессия 28):** `CAP-REPORT` — per-account отчёт (P&L, ROI на оборот,
@@ -449,7 +465,15 @@ temp; `STATE.md`/`04-capability-map`/сессия/коммит обновлен�
 (70 CSV, `sha256sums.txt`, `README.md`); `ADR-0032` заменяет пункты
 `ADR-0030`/`ADR-0031` об отсутствии CSV в репо; `STATE.md`/`04-capability-map`/
 сессия/коммит обновлены; код не менялся.
-**Следующая сессия 42:** выбрать следующий срез/шаг и Gate 1 (кандидаты:
+**Сессия 42 (закрыта):** change `add-run-history` создан и архивирован
+(`2026-12-25-add-run-history`, 5/5 задач): `ADR-0033`, `REQ-STRATEGY-009`;
+`ArchiveRunCli --runs-dir` (каталог `<UTC timestamp>`, суффикс `-2` при
+совпадении; отчёты + `strategy-config.json` + `run-manifest.json`
+`archive-run-manifest-v1`; raw не дублируется); `data/runs/README.md` и две
+версии результатов `2026-12-25T20-00-00Z`/`2026-12-25T21-00-00Z` (метрики
+совпадают); `Q-0044` (deferred, политика хранения/очистки); `mvn verify` —
+263 unit + 15 IT; `STATE.md`/`04-capability-map`/сессия/коммит обновлены.
+**Следующая сессия 43:** выбрать следующий срез/шаг и Gate 1 (кандидаты:
 итерация baseline/калибровки с явной версией конфига `Q-0043` (значения
 deferred, текущий конфиг — exploratory); `CAP-INTAKE` — требует закрытия
 `Q-0007`/`Q-0019`/`Q-0004`; `CAP-DETECT` (MVP-2); полная `CAP-STRATEGY` с

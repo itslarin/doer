@@ -55,11 +55,16 @@ class ArchiveRunCliTest {
         return archive
     }
 
-    private fun runCli(archive: Path, output: Path, config: Path) {
+    private fun runCli(
+        archive: Path,
+        output: Path,
+        config: Path,
+        outputFlag: String = "--output-dir",
+    ) {
         ArchiveRunCli.main(
             arrayOf(
                 "--archive-dir", archive.toString(),
-                "--output-dir", output.toString(),
+                outputFlag, output.toString(),
                 "--strategy-config", config.toString(),
                 "--generated-at", "2026-12-25T12:00:00Z",
                 "--report-id", "archive-report-1",
@@ -114,5 +119,47 @@ class ArchiveRunCliTest {
 
         val rawFiles = Files.list(out1.resolve("source/raw")).use { it.toList() }
         assertEquals(2, rawFiles.size)
+    }
+
+    @Test
+    fun `режим runs-dir создаёт уникальные версии с датой и временем в имени`() {
+        val archive = prepareArchive()
+        val config = tempDir.resolve("strategy-config.json")
+        writeConfig(config)
+        val runsDir = tempDir.resolve("runs")
+
+        runCli(archive, runsDir, config, outputFlag = "--runs-dir")
+        runCli(archive, runsDir, config, outputFlag = "--runs-dir")
+
+        val dirs = Files.list(runsDir).use { stream ->
+            stream.filter { Files.isDirectory(it) }
+                .map { it.fileName.toString() }
+                .sorted()
+                .toList()
+        }
+        assertEquals(listOf("2026-12-25T12-00-00Z", "2026-12-25T12-00-00Z-2"), dirs)
+        val first = runsDir.resolve("2026-12-25T12-00-00Z")
+        val second = runsDir.resolve("2026-12-25T12-00-00Z-2")
+        listOf(
+            "replay-summary.json",
+            "validation-report.json",
+            "coverage-report.json",
+            "strategy-config.json",
+            "run-manifest.json",
+        ).forEach { name ->
+            assertTrue(Files.exists(first.resolve(name)), "нет $name в первой версии")
+            assertTrue(Files.exists(second.resolve(name)), "нет $name во второй версии")
+        }
+        assertTrue(Files.notExists(first.resolve("source")), "raw-сырьё не дублируется в runs-dir")
+        assertEquals(
+            Files.readString(first.resolve("validation-report.json")),
+            Files.readString(second.resolve("validation-report.json")),
+        )
+
+        val manifest = Files.readString(first.resolve("run-manifest.json"))
+        assertEquals("archive-run-manifest-v1", JsonPath.read<String>(manifest, "$.schema_version"))
+        assertEquals(listOf("1819", "2425"), JsonPath.read<List<String>>(manifest, "$.seasons"))
+        assertEquals(2, JsonPath.read<List<Any>>(manifest, "$.inputs").size)
+        assertEquals(listOf("coverage-report.json", "replay-summary.json", "strategy-config.json", "validation-report.json"), JsonPath.read<List<String>>(manifest, "$.outputs"))
     }
 }

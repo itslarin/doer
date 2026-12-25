@@ -1,0 +1,17 @@
+{
+  "seasons": ["1920", "2021", "2122", "2223", "2324", "2425", "2526"],
+  "seeded_fixtures": 27972,
+  "seeded_teams": 269,
+  "seeded_rejected_rows": 25,
+  "loaded_fixtures": 27972,
+  "quarantined": 25,
+  "strategy": "baseline-elo-form",
+  "strategy_version": "v-archive-2026-12-25",
+  "produces_evidence": true,
+  "bets_placed": 21876,
+  "bets_settled": 21876,
+  "turnover": "17778715.86",
+  "pnl": "-1960647.5134",
+  "validation_status": "REFUSED",
+  "validation_strategy_version": "v-archive-2026-12-25"
+}

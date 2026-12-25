@@ -30,7 +30,7 @@ java "-Dloader.main=com.example.doer.validate.ArchiveRunCli" `
   -cp target/doer-0.1.0-SNAPSHOT.jar `
   org.springframework.boot.loader.launch.PropertiesLauncher `
   --archive-dir data/archive `
-  --output-dir "C:\temp\doer-archive-run" `
+  --runs-dir data/runs `
   --strategy-config strategy-config.json `
   --generated-at "2026-12-25T20:00:00Z" `
   --report-id "archive-full-2026-12-25" `
@@ -49,7 +49,10 @@ baseline остаются параметрами `Q-0043` (§`ADR-0030`), без
 `quote_bookmaker=MARKET_AVG`, `min_edge=0.05`, Elo 1500/K20/home60, форма 5/0.3,
 отдых 7/0.1, ничья 0.25.
 
-Артефакты прогона (в `--output-dir`): `replay-summary.json`,
+Артефакты прогона (`--runs-dir data/runs` создаёт версию с датой и временем в
+имени; см. `data/runs/README.md`, `ADR-0033`): `replay-summary.json`,
 `validation-report.json` (`validate-report-v1`), `coverage-report.json`
-(`coverage-report-v1`), `source/`. Результаты прогона сессии 40 — в
-`docs/sessions/2026-12-25-40-full-archive-run.md`.
+(`coverage-report-v1`), `strategy-config.json`, `run-manifest.json`. Сырьё в
+версию не дублируется. Результаты прогона сессии 40 —
+`docs/sessions/2026-12-25-40-full-archive-run.md` и
+`data/runs/2026-12-25T20-00-00Z/`.

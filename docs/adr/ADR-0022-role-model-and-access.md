@@ -1,9 +1,9 @@
 ---
 id: ADR-0022
 status: accepted
-maturity: L2-specified
+maturity: L3-implementable
 updated: 2026-12-25
-sources: [Q-0036, ADR-0019, ADR-0018, ADR-0002]
+sources: [Q-0036, ADR-0019, ADR-0018, ADR-0002, sessions/2026-12-25-19-control-roles-barriers-journal]
 open_questions: []
 ---
 # ADR-0022: Ролевая модель и доступ — User, Role, AccountMembership
@@ -79,6 +79,27 @@ open_questions: []
 - Документы: `docs/02-glossary.md` (`User`, `AccountMembership`, `OWNER`, `WORK`,
   `VIEW`, `Роль открытия счёта`), `docs/03-domain-model.md`,
   `docs/04-capability-map.md`, `docs/journeys/J-06-bankroll-exhaustion.md`.
-- Код и схема: не реализовано (вне среза) — появятся с `CAP-CONTROL` (`MVP-1`);
-  текущие порты `LedgerPort`/`RiskPort`/`StakingPort`/`VenuePort` остаются в
-  разрезе `accountId` без ролей.
+- Код и схема (реализованы задачи 26–27, 31 `add-accounts`, срез `CAP-CONTROL`):
+  - словарь и порты — `src/main/kotlin/com/example/doer/shared/Model.kt` (`UserId`),
+    `src/main/kotlin/com/example/doer/control/ControlModels.kt` (`Role`, `User`,
+    `AccountMembership`, `AccountOperation`, `ControlReject`),
+    `src/main/kotlin/com/example/doer/control/ControlPorts.kt` (`AccountOpenAuthority`,
+    `ControlStore`), `src/main/kotlin/com/example/doer/control/ControlProperties.kt`
+    (bootstrap-список `doer.control.account-open-user-ids`, по умолчанию пуст — fail closed);
+  - граница и проверка ролей до операции —
+    `src/main/kotlin/com/example/doer/control/application/ControlService.kt`
+    (`authorize`, `grantMembership`, `revokeMembership`; отказ без записи);
+    `ControlConfiguration.kt` — проводка бинов;
+  - схема — `src/main/resources/db/changelog/control/2026-12-25-control.sql`
+    (`control_user`, `account_membership`, частичный уникальный индекс
+    `ux_account_membership_owner` — ровно один `OWNER` на счёт), подключена в
+    `db/changelog/db.changelog-master.yaml`;
+  - адаптер — `src/main/kotlin/com/example/doer/control/adapter/out/jdbc/JdbcControlStore.kt`;
+  - тесты — `src/test/kotlin/com/example/doer/control/ControlServiceTest.kt`,
+    `ControlServiceIT.kt` (Postgres, Testcontainers), `shared/AccountModelTest.kt`.
+  - В ledger-события роли не записываются; порты `LedgerPort`/`RiskPort`/`StakingPort`/
+    `VenuePort` остаются в разрезе `accountId` без ролей.
+  - Bootstrap начального владельца/стартового счёта (п. 5) в срезе задаётся вызовом
+    `openAccount` с явным `ownerId`; автоматического provisioning из конфигурации
+    развёртывания ещё нет.
+- Сессия: `docs/sessions/2026-12-25-19-control-roles-barriers-journal.md`.

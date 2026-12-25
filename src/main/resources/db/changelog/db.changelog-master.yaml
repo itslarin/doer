@@ -5,3 +5,5 @@ databaseChangeLog:
       file: db/changelog/ledger/2026-12-14-init-ledger.sql
   - include:
       file: db/changelog/ledger/2026-12-18-accounts.sql
+  - include:
+      file: db/changelog/control/2026-12-25-control.sql

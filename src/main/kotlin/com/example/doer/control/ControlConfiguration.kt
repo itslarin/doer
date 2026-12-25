@@ -1,0 +1,49 @@
+package com.example.doer.control
+
+import com.example.doer.control.application.ControlService
+import com.example.doer.ledger.LedgerPort
+import com.example.doer.shared.ClockPort
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.support.TransactionTemplate
+import java.time.Instant
+
+/** Проводка CAP-CONTROL: bootstrap-право открытия, транзакции и cold-сервис. */
+@Configuration
+class ControlConfiguration {
+    @Bean
+    fun accountOpenAuthority(properties: ControlProperties): AccountOpenAuthority =
+        AccountOpenAuthority { userId -> userId.value in properties.accountOpenUserIds }
+
+    @Bean
+    fun controlTransactionRunner(transactionManager: PlatformTransactionManager): TransactionRunner =
+        object : TransactionRunner {
+            private val template = TransactionTemplate(transactionManager)
+
+            override fun <T> inTransaction(block: () -> T): T {
+                @Suppress("UNCHECKED_CAST")
+                return template.execute { block() } as T
+            }
+        }
+
+    @Bean
+    fun controlClock(): ClockPort = object : ClockPort {
+        override fun now(): Instant = Instant.now()
+    }
+
+    @Bean
+    fun controlService(
+        store: ControlStore,
+        ledger: LedgerPort,
+        clock: ClockPort,
+        openAuthority: AccountOpenAuthority,
+        transactions: TransactionRunner,
+    ): ControlService = ControlService(
+        store = store,
+        ledger = ledger,
+        clock = clock,
+        openAuthority = openAuthority,
+        transactions = transactions,
+    )
+}

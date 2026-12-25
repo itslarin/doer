@@ -14,8 +14,8 @@ import kotlin.reflect.full.primaryConstructor
 class AccountModelTest {
 
     private val idTypes: Set<KClass<*>> = setOf(
-        AccountId::class, VenueId::class, BookmakerId::class, FixtureId::class, BundleId::class,
-        OrderId::class,
+        AccountId::class, UserId::class, OpeningId::class, VenueId::class, BookmakerId::class,
+        FixtureId::class, BundleId::class, OrderId::class,
     )
 
     private val accountScopedClasses: List<KClass<*>> = buildList {
@@ -46,6 +46,9 @@ class AccountModelTest {
             Quote::class, MatchResult::class, Assessment::class, LegIntent::class,
             BundleIntent::class, OrderRequest::class, OrderHandle::class,
             LedgerEvent.EnvelopeOpened::class,
+            com.example.doer.control.AccountMembership::class,
+            com.example.doer.control.AccountOpening::class,
+            com.example.doer.control.AccountStop::class,
         ) + VenueLedgerEvent::class.sealedSubclasses
         val violations = classes.flatMap { type ->
             type.primaryConstructor?.parameters.orEmpty()

@@ -6,6 +6,10 @@ import java.time.Instant
 // ---------- идентичность ----------
 /** Счёт — изолированный закрытый банкролл (ADR-0017). */
 @JvmInline value class AccountId(val value: String)
+/** Пользователь — субъект доступа (ADR-0022). */
+@JvmInline value class UserId(val value: String)
+/** Запись append-only журнала открытий счёта (ADR-0023). */
+@JvmInline value class OpeningId(val value: String)
 @JvmInline value class VenueId(val value: String)
 /** Источник котировки (букмекер, биржа или агрегат архива), не площадка исполнения (ADR-0021). */
 @JvmInline value class BookmakerId(val value: String)

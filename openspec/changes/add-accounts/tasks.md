@@ -63,12 +63,12 @@
 - [x] `STATE.md`, `docs/sessions/2026-12-18-05-multi-account.md`
 
 ## Ролевая модель и барьеры открытия — REQ-CONTROL-003…006, REQ-REPORT-004 (`CAP-CONTROL`/`CAP-REPORT`, MVP-1)
-- [ ] `User`, `AccountMembership` (`OWNER`/`WORK`/`VIEW`), ограничение «ровно один `OWNER` на счёт»; `ACCOUNT_OPEN` — вне доменной модели (bootstrap-конфигурация)
-- [ ] Проверка ролей на границе `CAP-CONTROL` до выполнения операции; отказ без побочных эффектов
-- [ ] Холодная версионируемая конфигурация барьеров открытия (`max_openings`, `opening_window`, `min_interval`, `post_stop_delay`, `min_genesis_amount`), проверка до genesis; fail closed в live; значения — `Q-0038`
-- [ ] Append-only журнал открытий (`accountId`, `actorId`, `ownerId`, время, сумма genesis, снимок параметров, ссылка на исчерпанный/остановленный счёт)
-- [ ] Отчёт: строка открытия счёта отдельно от счётчика касаний (`REQ-REPORT-004`)
-- [ ] Тесты: право открытия ≠ право работы; второй `OWNER` отклоняется; отказ по барьеру не создаёт счёт/genesis/запись; незаданный параметр в live — отказ
+- [x] `User`, `AccountMembership` (`OWNER`/`WORK`/`VIEW`), ограничение «ровно один `OWNER` на счёт»; `ACCOUNT_OPEN` — вне доменной модели (bootstrap-конфигурация)
+- [x] Проверка ролей на границе `CAP-CONTROL` до выполнения операции; отказ без побочных эффектов
+- [x] Холодная версионируемая конфигурация барьеров открытия (`max_openings`, `opening_window`, `min_interval`, `post_stop_delay`, `min_genesis_amount`), проверка до genesis; fail closed в live; значения — `Q-0038`
+- [x] Append-only журнал открытий (`accountId`, `actorId`, `ownerId`, время, сумма genesis, снимок параметров, ссылка на исчерпанный/остановленный счёт)
+- [x] Отчёт: строка открытия счёта отдельно от счётчика касаний (`REQ-REPORT-004`)
+- [x] Тесты: право открытия ≠ право работы; второй `OWNER` отклоняется; отказ по барьеру не создаёт счёт/genesis/запись; незаданный параметр в live — отказ
 - [x] `ADR-0022` → `accepted` (`Q-0036` → closed; `REQ-CONTROL-003` обновлён, `REQ-CONTROL-004` добавлен)
 - [x] `ADR-0023` → `accepted` (`Q-0035` → closed; `Q-0038` зарегистрирован; `REQ-CONTROL-005`, `REQ-CONTROL-006`, `REQ-REPORT-004`)
 - [x] `openspec validate add-accounts --strict` зелёный

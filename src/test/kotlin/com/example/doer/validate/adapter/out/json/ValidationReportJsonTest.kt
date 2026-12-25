@@ -12,7 +12,7 @@ import java.nio.file.Path
 class ValidationReportJsonTest {
 
     private val schemaText: String =
-        Files.readString(Path.of("openspec/changes/add-validate/design/validate-report.schema.json"))
+        Files.readString(Path.of("openspec/changes/archive/2026-12-25-add-validate/design/validate-report.schema.json"))
 
     @Suppress("UNCHECKED_CAST")
     private fun readObject(json: String, path: String): Map<String, Any?> =

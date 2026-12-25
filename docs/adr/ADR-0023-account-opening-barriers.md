@@ -1,9 +1,9 @@
 ---
 id: ADR-0023
 status: accepted
-maturity: L2-specified
+maturity: L3-implementable
 updated: 2026-12-25
-sources: [Q-0035, ADR-0018, ADR-0019, ADR-0004, ADR-0002, R-12]
+sources: [Q-0035, ADR-0018, ADR-0019, ADR-0004, ADR-0002, R-12, sessions/2026-12-25-19-control-roles-barriers-journal]
 open_questions: [Q-0038]
 ---
 # ADR-0023: Барьеры открытия счёта — механизм и холодная конфигурация
@@ -76,6 +76,33 @@ open_questions: [Q-0038]
 - Документы: `docs/02-glossary.md` (`Журнал открытий счетов`, `Барьер открытия
   счёта`), `docs/03-domain-model.md`, `docs/05-nfr.md`, `docs/04-capability-map.md`,
   `docs/journeys/J-06-bankroll-exhaustion.md`.
-- Код и схема: не реализовано (вне среза) — холодная конфигурация, проверка
-  барьеров и журнал открытий появятся с `CAP-CONTROL`/`CAP-REPORT` (`MVP-1`);
-  числовые значения параметров — `Q-0038`.
+- Код и схема (реализованы задачи 26, 28–31 `add-accounts`, срез `CAP-CONTROL`/`CAP-REPORT`):
+  - модель и порт — `src/main/kotlin/com/example/doer/control/ControlModels.kt`
+    (`OpeningBarrierParams`, `BarrierConfig`, `BarrierProfile`, `AccountOpening`,
+    `AccountStop`), `src/main/kotlin/com/example/doer/control/ControlPorts.kt`
+    (`ControlStore`), `src/main/kotlin/com/example/doer/control/ControlProperties.kt`
+    (`account-open-user-ids` — bootstrap-право `ACCOUNT_OPEN`, не в доменной модели);
+  - проверка барьеров до genesis — чистая
+    `src/main/kotlin/com/example/doer/control/domain/OpeningBarriers.kt` (право,
+    fail closed в live по незаданному параметру, лимит/частота/интервал, задержка
+    после останова/исчерпания, минимальный genesis; в paper незаданные пропускаются);
+  - оркестрация и атомарность — `src/main/kotlin/com/example/doer/control/application/ControlService.kt`
+    (`openAccount`: `account` + якорь + genesis `EnvelopeOpened` + членство `OWNER` +
+    запись журнала в одной транзакции; отказ не создаёт ничего; `configureBarriers` —
+    холодные версии конфигурации, снимок пишется в журнал);
+  - схема — `src/main/resources/db/changelog/control/2026-12-25-control.sql`
+    (`opening_barrier_config`, append-only `account_opening` со снимком параметров и
+    ссылкой `related_stopped_account_id`, `account_stop` для `post_stop_delay`),
+    подключена в `db/changelog/db.changelog-master.yaml`;
+  - адаптер — `src/main/kotlin/com/example/doer/control/adapter/out/jdbc/JdbcControlStore.kt`;
+  - отчёт — `src/main/kotlin/com/example/doer/report/AccountReport.kt`,
+    `src/main/kotlin/com/example/doer/report/application/BuildAccountReport.kt`
+    (строка открытия отдельно от счётчика касаний `NFR-05`/M2), `ReportConfiguration.kt`;
+  - тесты — `src/test/kotlin/com/example/doer/control/ControlServiceTest.kt`,
+    `control/domain/OpeningBarriersTest.kt`, `ControlServiceIT.kt` (Postgres,
+    Testcontainers), `report/AccountReportTest.kt`.
+  - Числовые значения параметров — `Q-0038` (не заданы; в paper при незаданных
+    действуют право и холодная операция, в live — отказ). Детектор холодного
+    состояния ждёт `Q-0011`. Отложенное ослабление параметров (ADR-0004) остаётся
+    в `REQ-CONTROL-001`/`REQ-CONTROL-002` вне задач 26–31.
+- Сессия: `docs/sessions/2026-12-25-19-control-roles-barriers-journal.md`.

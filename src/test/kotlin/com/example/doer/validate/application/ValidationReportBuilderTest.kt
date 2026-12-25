@@ -157,7 +157,7 @@ class ValidationReportBuilderTest {
 
         val json = ValidationReportJson.encode(report)
         assertEquals(report, ValidationReportJson.decode(json))
-        val schema = Files.readString(Path.of("openspec/changes/add-validate/design/validate-report.schema.json"))
+        val schema = Files.readString(Path.of("openspec/changes/archive/2026-12-25-add-validate/design/validate-report.schema.json"))
         val schemaKeys = (JsonPath.read<Any>(schema, "$.properties") as Map<*, *>).keys
         val reportKeys = (JsonPath.read<Any>(json, "$") as Map<*, *>).keys
         assertEquals(schemaKeys, reportKeys)

@@ -1,5 +1,6 @@
 package com.example.doer.ledger.domain
 
+import com.example.doer.ledger.OpenOrder
 import com.example.doer.ledger.PortfolioSnapshot
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.Exposure
@@ -42,6 +43,7 @@ class LedgerState internal constructor(
     private val losingStreakValue: Int,
     private val reservedByVenue: Map<VenueId, BigDecimal>,
     private val openExposureByFixture: Map<FixtureId, BigDecimal>,
+    private val openOrdersValue: List<OpenOrder>,
 ) {
     private val totalReserved: BigDecimal =
         reservedByVenue.values.fold(BigDecimal.ZERO, BigDecimal::add)
@@ -69,6 +71,9 @@ class LedgerState internal constructor(
         },
         losingStreak = losingStreakValue,
     )
+
+    /** Незавершённые ордера счёта в детерминированном порядке. */
+    fun openOrders(): List<OpenOrder> = openOrdersValue
 }
 
 object LedgerFold {
@@ -80,6 +85,8 @@ object LedgerFold {
         var reserved: BigDecimal = ZERO,
         var matched: BigDecimal = ZERO,
         var settled: Boolean = false,
+        var placed: Boolean = false,
+        var terminal: Boolean = false,
     )
 
     private class Accumulator {
@@ -149,12 +156,23 @@ object LedgerFold {
                 exposureByFixture.merge(leg.fixtureId, order.matched, BigDecimal::add)
             }
         }
+        val openOrders = state.orders.mapNotNull { (orderId, order) ->
+            if (order.terminal || order.settled) return@mapNotNull null
+            if (!order.placed && order.reserved.signum() <= 0) return@mapNotNull null
+            OpenOrder(
+                orderId = orderId,
+                venueId = order.venueId,
+                remainingReserved = Money(order.reserved),
+                matched = Money(order.matched),
+            )
+        }.sortedBy { it.orderId.value }
         return LedgerState(
             bankrollValue = state.bankroll,
             peakValue = state.peak,
             losingStreakValue = state.losingStreak,
             reservedByVenue = state.reservedByVenue.toMap(),
             openExposureByFixture = exposureByFixture.toMap(),
+            openOrdersValue = openOrders,
         )
     }
 
@@ -168,15 +186,22 @@ object LedgerFold {
             is VenueLedgerEvent.OrderPlaced -> {
                 val tracked = order(event.orderId, event.venueId)
                 tracked.leg = event.leg
+                tracked.placed = true
             }
             is VenueLedgerEvent.OrderPartiallyFilled ->
                 fill(event, event.orderId, event.filled.units, isFinal = false)
-            is VenueLedgerEvent.OrderFilled ->
+            is VenueLedgerEvent.OrderFilled -> {
                 fill(event, event.orderId, event.filled.units, isFinal = true)
-            is VenueLedgerEvent.OrderCancelled ->
+                order(event.orderId, event.venueId).terminal = true
+            }
+            is VenueLedgerEvent.OrderCancelled -> {
                 releaseRemaining(event.orderId, event.venueId)
-            is VenueLedgerEvent.OrderExpired ->
+                orders[event.orderId]?.terminal = true
+            }
+            is VenueLedgerEvent.OrderExpired -> {
                 releaseRemaining(event.orderId, event.venueId)
+                orders[event.orderId]?.terminal = true
+            }
             is VenueLedgerEvent.PositionSettled -> {
                 order(event.orderId, event.venueId).settled = true
                 releaseRemaining(event.orderId, event.venueId)

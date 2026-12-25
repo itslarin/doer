@@ -64,6 +64,8 @@ enum class ControlReject {
     MEMBERSHIP_NOT_FOUND,
     ALREADY_MEMBER,
     OPEN_RIGHT_MISSING,
+    MIXED_CONFIG_CHANGE,
+    CONTROL_DELAY_NOT_CONFIGURED,
 }
 
 sealed interface ControlResult<out T> {

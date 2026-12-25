@@ -5,17 +5,15 @@ import com.example.doer.shared.BundleDecision
 import com.example.doer.shared.BundleIntent
 import com.example.doer.shared.Money
 import com.example.doer.shared.RiskReject
-import com.example.doer.shared.VenueId
 import java.math.BigDecimal
 
 /**
  * Минимальная конституция тонкого скелета (ADR-0015): единый количественный гейт
  * для всех режимов (ADR-0001). Проверяет положительность ставки, допустимость
- * площадки, потолок ставки от `available` и достаточность `available` счёта.
+ * коэффициента, потолок ставки от `available` и достаточность `available` счёта.
  *
- * Числа — параметры скелета, а не значения конституции счёта: окончательные лимиты
- * ждут Q-0014 и холодной конфигурации. Версия конституции одинакова для счетов
- * скелета; per-account конфигурация и сертификат — зона Gate 1 CAP-RISK.
+ * Заглушка скелета: окончательная per-account конституция — `AccountRiskGate`
+ * (REQ-RISK-001/002, ADR-0027); используется в тестах/валидации до перевода.
  */
 class MinimalRiskGate(
     private val version: String = "minimal-v1",
@@ -31,14 +29,10 @@ class MinimalRiskGate(
 
     override fun decide(
         intent: BundleIntent,
-        available: Map<VenueId, Money>,
+        context: RiskContext,
     ): BundleDecision {
-        val venueIds = intent.legs.map { it.venueId }.distinct()
-        venueIds.firstOrNull { it !in available }?.let { venue ->
-            return BundleDecision.Rejected(
-                RiskReject.VENUE_NOT_ALLOWED,
-                "площадка $venue не задана в available счёта ${intent.accountId.value}",
-            )
+        require(context.accountId == intent.accountId) {
+            "RiskContext счёта ${context.accountId.value} не подходит для намерения счёта ${intent.accountId.value}"
         }
         if (intent.legs.any { !it.stake.isPositive }) {
             return BundleDecision.Rejected(RiskReject.STAKE_CAP, "ставка должна быть положительной")
@@ -50,18 +44,18 @@ class MinimalRiskGate(
             )
         }
         val totalStake = intent.legs.fold(Money.ZERO) { acc, leg -> acc + leg.stake }
-        val totalAvailable = venueIds.fold(Money.ZERO) { acc, venue -> acc + available.getValue(venue) }
-        if (totalStake > totalAvailable) {
+        if (totalStake > context.available) {
             return BundleDecision.Rejected(
                 RiskReject.INSUFFICIENT_AVAILABLE,
-                "ставка $totalStake больше available $totalAvailable",
+                "ставка ${totalStake.units.toPlainString()} больше available " +
+                    context.available.units.toPlainString(),
             )
         }
-        val cap = Money(totalAvailable.units.multiply(maxStakeFractionOfAvailable))
+        val cap = Money(context.available.units.multiply(maxStakeFractionOfAvailable))
         if (totalStake > cap) {
             return BundleDecision.Rejected(
                 RiskReject.STAKE_CAP,
-                "ставка $totalStake больше потолка $cap",
+                "ставка ${totalStake.units.toPlainString()} больше потолка ${cap.units.toPlainString()}",
             )
         }
         return BundleDecision.Accepted(intent)

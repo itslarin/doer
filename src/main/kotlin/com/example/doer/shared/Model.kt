@@ -62,6 +62,8 @@ enum class RiskReject {
     MARKET_NOT_ALLOWED,
     INSUFFICIENT_AVAILABLE,
     MIN_ODDS_UNMET,
+    CONSTITUTION_INCOMPLETE,
+    ACCOUNT_STOPPED,
 }
 
 // ---------- данные рынка ----------

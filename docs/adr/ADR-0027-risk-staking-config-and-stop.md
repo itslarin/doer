@@ -123,7 +123,18 @@ open_questions: [Q-0014, Q-0041]
   `src/main/kotlin/com/example/doer/staking/StakingPort.kt`,
   `src/main/kotlin/com/example/doer/ledger/LedgerPort.kt`,
   `src/main/kotlin/com/example/doer/control/ControlModels.kt`.
-- Реализация кода/схемы — по `tasks.md` change `add-risk-staking` (не реализовано на
-  момент сессии 23; заглушки `MinimalRiskGate`/`FlatStakingPolicy` ещё в коде).
+- Реализация кода/схемы — по `tasks.md` change `add-risk-staking`. Частично
+  реализовано (сессия 24): `risk/PolicyContract.kt` (`PolicyTriple`,
+  `PolicyCertificate`, `Stratum`, `CertificateAdmission`),
+  `risk/RiskModels.kt` (`RiskConstitution`, `RiskContext`),
+  `risk/RiskConstitutionStore.kt`, `risk/AccountRiskGate.kt`,
+  `risk/adapter/out/json/RiskConstitutionJson.kt`,
+  `risk/adapter/out/jdbc/JdbcRiskConstitutionStore.kt`,
+  `src/main/resources/db/changelog/risk/2026-12-26-risk-constitution.sql`,
+  `ledger/LedgerPort.kt` (`OpenOrder`, `openOrders`), `LedgerFold`; тесты
+  `AccountRiskGateTest`, `RiskConstitutionContractTest`, `RiskConstitutionStoreIT`,
+  `LedgerFoldTest`. Остаётся: per-account `StakingPolicy`, версии конфигурации/стоп/
+  старт, активная проверка сертификата в потоке (задачи 3.3–6.2); заглушки
+  `MinimalRiskGate`/`FlatStakingPolicy` ещё в коде.
 - Сессии: `docs/sessions/2026-12-25-22-choose-risk-staking-slice.md`,
   `docs/sessions/2026-12-25-23-add-risk-staking.md`.

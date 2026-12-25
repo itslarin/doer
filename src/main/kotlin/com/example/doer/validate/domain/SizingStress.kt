@@ -1,5 +1,7 @@
 package com.example.doer.validate.domain
 
+import com.example.doer.ledger.PortfolioSnapshot
+import com.example.doer.risk.RiskContext
 import com.example.doer.risk.RiskPort
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.Assessment
@@ -210,7 +212,19 @@ class SizingStress(
                             ),
                         ),
                     )
-                    val decision = risk.decide(bundle, mapOf(venueId to Money(cash)))
+                    val riskContext = RiskContext(
+                        accountId = accountId,
+                        available = Money(cash),
+                        portfolio = PortfolioSnapshot(
+                            bankroll = Money(cash),
+                            peak = Money(peak),
+                            drawdown = drawdown,
+                            losingStreak = losingStreak,
+                        ),
+                        exposureByFixture = emptyMap(),
+                        openOrders = 0,
+                    )
+                    val decision = risk.decide(bundle, riskContext)
                     if (decision !is BundleDecision.Accepted) {
                         continue
                     }

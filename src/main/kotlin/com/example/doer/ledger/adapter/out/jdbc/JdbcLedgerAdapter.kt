@@ -2,6 +2,7 @@ package com.example.doer.ledger.adapter.out.jdbc
 
 import com.example.doer.ledger.LedgerPort
 import com.example.doer.ledger.LedgerTransaction
+import com.example.doer.ledger.OpenOrder
 import com.example.doer.ledger.PortfolioSnapshot
 import com.example.doer.ledger.domain.LedgerFold
 import com.example.doer.shared.AccountId
@@ -67,6 +68,7 @@ class JdbcLedgerAdapter(
                 override fun reserved(venueId: VenueId): Money = state.reserved(venueId)
                 override fun exposure(fixtureId: FixtureId): Exposure = state.exposure(fixtureId)
                 override fun portfolio(): PortfolioSnapshot = state.portfolio()
+                override fun openOrders(): List<OpenOrder> = state.openOrders()
 
                 override fun append(event: LedgerEvent) {
                     require(event.accountId == accountId) {

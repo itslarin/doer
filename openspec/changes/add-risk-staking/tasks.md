@@ -6,18 +6,18 @@
   `openspec validate add-risk-staking --strict` зелёный
 
 ## Канонические типы и ledger-проекции
-- [ ] 2.1 Перенести `PolicyTriple`/`PolicyCertificate` в `risk` (импорт из `validate`),
+- [x] 2.1 Перенести `PolicyTriple`/`PolicyCertificate` в `risk` (импорт из `validate`),
   добавить `RiskReject.CONSTITUTION_INCOMPLETE`, `RiskReject.ACCOUNT_STOPPED`,
   типы `CertificateAdmission` (`Admitted`/`CertificateMissing`/`CertificateStale`),
   `POLICY_NOT_CONFIGURED`, `MIXED_CONFIG_CHANGE`, `CONTROL_DELAY_NOT_CONFIGURED`
-- [ ] 2.2 `ledger`: `OpenOrder`, `LedgerTransaction.openOrders()`, `LedgerState.openOrders()`
+- [x] 2.2 `ledger`: `OpenOrder`, `LedgerTransaction.openOrders()`, `LedgerState.openOrders()`
   (orderId, venueId, remainingReserved, matched) в `LedgerFold`; тесты `LedgerFoldTest`
 
 ## CAP-RISK: конституция и гейт
-- [ ] 3.1 `RiskConstitution` (Kotlin + JSON-кодек по `risk-constitution.schema.json`),
+- [x] 3.1 `RiskConstitution` (Kotlin + JSON-кодек по `risk-constitution.schema.json`),
   `RiskConstitutionStore` (JDBC + in-memory), миграция `risk_constitution` (append-only,
   уникальная версия на счёт); тесты валидации/контракта
-- [ ] 3.2 `AccountRiskGate : RiskPort.decide(intent, RiskContext)` — все лимиты и коды,
+- [x] 3.2 `AccountRiskGate : RiskPort.decide(intent, RiskContext)` — все лимиты и коды,
   `CONSTITUTION_INCOMPLETE` без конституции, `Exposure.gross`, отказ без событий;
   юнит-тесты по каждому коду и изоляции счетов
 - [ ] 3.3 `RiskContext` в `OrderReservationService` (из `LedgerTransaction` под локом

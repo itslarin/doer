@@ -29,6 +29,7 @@ class InMemoryLedgerPort : LedgerPort {
             override fun reserved(venueId: VenueId): Money = state.reserved(venueId)
             override fun exposure(fixtureId: FixtureId): Exposure = state.exposure(fixtureId)
             override fun portfolio(): PortfolioSnapshot = state.portfolio()
+            override fun openOrders(): List<OpenOrder> = state.openOrders()
 
             override fun append(event: LedgerEvent) {
                 require(event.accountId == accountId) {

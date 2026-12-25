@@ -1,6 +1,7 @@
 ﻿package com.example.doer.exec
 
 import com.example.doer.ledger.LedgerPort
+import com.example.doer.risk.RiskContext
 import com.example.doer.risk.RiskPort
 import com.example.doer.shared.BundleDecision
 import com.example.doer.shared.BundleIntent
@@ -46,7 +47,15 @@ class OrderReservationService(
         val leg = bundle.legs.single()
         return ledger.inAccountTransaction(bundle.accountId) { transaction ->
             val available = transaction.available(leg.venueId)
-            when (val decision = risk.decide(bundle, mapOf(leg.venueId to available))) {
+            val context = RiskContext(
+                accountId = bundle.accountId,
+                available = available,
+                portfolio = transaction.portfolio(),
+                exposureByFixture = bundle.legs.map { it.fixtureId }.distinct()
+                    .associateWith { transaction.exposure(it) },
+                openOrders = transaction.openOrders().size,
+            )
+            when (val decision = risk.decide(bundle, context)) {
                 is BundleDecision.Rejected ->
                     ReservationDecision.Rejected(decision.code, decision.detail)
                 is BundleDecision.Accepted -> {

@@ -149,6 +149,40 @@ class LedgerFoldTest {
     }
 
     @Test
+    fun `openOrders содержит незавершённые ордера и снимает терминальные`() {
+        val unmatched = LedgerFold.fold(listOf(opened("1000"), reserved("o-1", "100"), placed("o-1")))
+        assertEquals(
+            listOf(com.example.doer.ledger.OpenOrder(OrderId("o-1"), venue, Money.of("100"), Money.ZERO)),
+            unmatched.openOrders(),
+        )
+
+        val partiallyFilled = LedgerFold.fold(
+            listOf(
+                opened("1000"), reserved("o-1", "100"), placed("o-1"),
+                VenueLedgerEvent.OrderPartiallyFilled(now, account, venue, OrderId("o-1"), Money.of("40"), BigDecimal("2.0")),
+            ),
+        )
+        assertEquals(
+            listOf(com.example.doer.ledger.OpenOrder(OrderId("o-1"), venue, Money.of("60"), Money.of("40"))),
+            partiallyFilled.openOrders(),
+        )
+
+        val filled = LedgerFold.fold(listOf(opened("1000"), reserved("o-1", "100"), placed("o-1"), filled("o-1", "100")))
+        assertEquals(emptyList<com.example.doer.ledger.OpenOrder>(), filled.openOrders())
+
+        val cancelled = LedgerFold.fold(
+            listOf(
+                opened("1000"), reserved("o-1", "100"), placed("o-1"),
+                VenueLedgerEvent.OrderCancelled(now, account, venue, OrderId("o-1")),
+            ),
+        )
+        assertEquals(emptyList<com.example.doer.ledger.OpenOrder>(), cancelled.openOrders())
+
+        val settled = LedgerFold.fold(listOf(opened("1000"), reserved("o-1", "100"), placed("o-1"), filled("o-1", "100"), settled("o-1", "0", "-100")))
+        assertEquals(emptyList<com.example.doer.ledger.OpenOrder>(), settled.openOrders())
+    }
+
+    @Test
     fun `fee, withdrawal и перетоки между площадками`() {
         val state = LedgerFold.fold(
             listOf(

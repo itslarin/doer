@@ -26,7 +26,7 @@ import com.example.doer.validate.domain.DecisionStatus
 import com.example.doer.validate.domain.MarginMethod
 import com.example.doer.validate.domain.RefusalCode
 import com.example.doer.validate.domain.RoiScope
-import com.example.doer.validate.domain.Stratum
+import com.example.doer.risk.Stratum
 import com.example.doer.validate.domain.ValidationConfiguration
 import com.example.doer.validate.domain.ValidationInput
 import com.jayway.jsonpath.JsonPath

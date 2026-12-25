@@ -22,7 +22,7 @@ import com.example.doer.validate.domain.MetricSummary
 import com.example.doer.validate.domain.RoiEntry
 import com.example.doer.validate.domain.RoiScope
 import com.example.doer.validate.domain.SizingMetrics
-import com.example.doer.validate.domain.Stratum
+import com.example.doer.risk.Stratum
 import com.example.doer.validate.domain.StressEntry
 import com.example.doer.validate.domain.ValidationConfiguration
 import com.example.doer.validate.domain.ValidationInput

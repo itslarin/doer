@@ -10,14 +10,14 @@ import com.example.doer.validate.domain.LookbackSensitivityEntry
 import com.example.doer.validate.domain.MarginMethod
 import com.example.doer.validate.domain.MetricSummary
 import com.example.doer.validate.domain.OffsetSensitivityEntry
-import com.example.doer.validate.domain.PolicyCertificate
+import com.example.doer.risk.PolicyCertificate
+import com.example.doer.risk.Stratum
 import com.example.doer.validate.domain.RefusalCode
 import com.example.doer.validate.domain.RefusalReason
 import com.example.doer.validate.domain.RoiEntry
 import com.example.doer.validate.domain.RoiScope
 import com.example.doer.validate.domain.SensitivityReport
 import com.example.doer.validate.domain.SizingMetrics
-import com.example.doer.validate.domain.Stratum
 import com.example.doer.validate.domain.StressEntry
 import com.example.doer.validate.domain.StressScenario
 import com.example.doer.validate.domain.ValidationConfiguration

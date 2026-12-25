@@ -6,6 +6,7 @@ import com.example.doer.shared.Exposure
 import com.example.doer.shared.FixtureId
 import com.example.doer.shared.LedgerEvent
 import com.example.doer.shared.Money
+import com.example.doer.shared.OrderId
 import com.example.doer.shared.VenueId
 import java.math.BigDecimal
 
@@ -15,6 +16,17 @@ data class PortfolioSnapshot(
     val peak: Money,
     val drawdown: BigDecimal,
     val losingStreak: Int,
+)
+
+/**
+ * Незавершённый ордер счёта (не терминальный и не расчитанный): используется
+ * risk-гейтом (`CONCURRENT_ORDERS`) и стопом счёта (ADR-0027).
+ */
+data class OpenOrder(
+    val orderId: OrderId,
+    val venueId: VenueId,
+    val remainingReserved: Money,
+    val matched: Money,
 )
 
 /**
@@ -29,6 +41,7 @@ interface LedgerTransaction {
     fun reserved(venueId: VenueId): Money
     fun exposure(fixtureId: FixtureId): Exposure
     fun portfolio(): PortfolioSnapshot
+    fun openOrders(): List<OpenOrder>
     fun append(event: LedgerEvent)
 }
 

@@ -31,6 +31,11 @@ data class StakingDescriptor(
     val version: String,
 )
 
+/** Типизированные отказы сайзинга (REQ-STAKING-001, ADR-0027). */
+enum class StakingReject {
+    POLICY_NOT_CONFIGURED,
+}
+
 /**
  * Сколько поставить. Не знает лимитов: обрезка и отказ — ответственность risk.
  *

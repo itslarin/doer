@@ -29,8 +29,8 @@
 ## Decisions
 
 ### 1. Канонические типы и модули
-- `PolicyTriple`, `PolicyCertificate` переносятся в `com.example.doer.risk`
-  (`PolicyContract.kt`/`RiskModels.kt`); `validate` импортирует их. `PolicyCertificate.isValidFor`
+- `PolicyTriple`, `PolicyCertificate` (и вложенный `Stratum`) переносятся в
+  `com.example.doer.risk` (`PolicyContract.kt`); `validate` импортирует их. `PolicyCertificate.isValidFor`
   не меняет семантику. `CertificateAdmission` (чистая функция) возвращает
   `Admitted | CertificateMissing | CertificateStale`; коды — часть типизированного
   результата. В paper (`AL-1`, `ADR-0007`) сертификат не требуется, но
@@ -76,10 +76,10 @@
   3) `allowedVenues` (`VENUE_NOT_ALLOWED`), `allowedMarkets` (`MARKET_NOT_ALLOWED`);
   4) `openOrders >= maxConcurrentOrders` (`CONCURRENT_ORDERS`);
   5) `portfolio.drawdown >= maxDrawdownFraction` (`DRAWDOWN_CAP`);
-  6) по каждой ноге `exposureByFixture[fixture].gross + stake <= portfolio.bankroll * maxEventExposureFraction`
-     (`EVENT_EXPOSURE`; `net = gross` до `Q-0015`);
+  6) сумма ставок bundle `<= available` (`INSUFFICIENT_AVAILABLE`);
   7) сумма ставок bundle `<= available * maxStakeFractionOfAvailable` (`STAKE_CAP`);
-  8) сумма ставок `<= available` (`INSUFFICIENT_AVAILABLE`).
+  8) по каждой ноге `exposureByFixture[fixture].gross + stake <= portfolio.bankroll * maxEventExposureFraction`
+     (`EVENT_EXPOSURE`; `net = gross` до `Q-0015`).
   Отказ не пишет событий; в `OrderReservationService` проверка статуса счёта
   (`ACCOUNT_STOPPED`) делается до `RiskPort.decide` под тем же локом.
 - `RiskReject` дополняется `CONSTITUTION_INCOMPLETE` и `ACCOUNT_STOPPED`; существующие

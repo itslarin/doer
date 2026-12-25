@@ -1,5 +1,7 @@
 package com.example.doer.validate.domain
 
+import com.example.doer.risk.PolicyCertificate
+import com.example.doer.risk.Stratum
 import com.example.doer.shared.Market
 import java.math.BigDecimal
 import java.math.RoundingMode

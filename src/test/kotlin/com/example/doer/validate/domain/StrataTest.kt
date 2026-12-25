@@ -1,5 +1,6 @@
 package com.example.doer.validate.domain
 
+import com.example.doer.risk.Stratum
 import com.example.doer.shared.Market
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse

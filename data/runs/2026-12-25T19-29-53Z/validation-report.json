@@ -1,0 +1,886 @@
+{
+  "schema_version": "validate-report-v1",
+  "report_id": "archive-full-fixed-flat-1pct",
+  "generated_at": "2026-12-25T19:29:53Z",
+  "configuration": {
+    "lookback_hours": 72,
+    "settlement_offset_hours": 48,
+    "bootstrap_seed": 0,
+    "bootstrap_replicates": 1000
+  },
+  "input": {
+    "account_id": "0190f5e0-0000-7000-8000-000000000001",
+    "policy_version": "flat-archive-v1",
+    "constitution_version": "minimal-v1",
+    "bankroll": "300000",
+    "strategy_version": "v-archive-2026-12-25",
+    "seasons": [
+      "1920",
+      "2021",
+      "2122",
+      "2223",
+      "2324",
+      "2425",
+      "2526"
+    ],
+    "timezone": "Europe/London",
+    "missing_time_fixtures": 0
+  },
+  "produces_evidence": true,
+  "notice": "прогон с доказательством (producesEvidence=true)",
+  "calibration": [
+    {
+      "market": "X1X2",
+      "league": "D1",
+      "strategy_log_loss": "0.5317414966",
+      "market_log_loss": "0.5046157199",
+      "n_bets": 507,
+      "calibration_failed": true
+    },
+    {
+      "market": "X1X2",
+      "league": "E0",
+      "strategy_log_loss": "0.5593651939",
+      "market_log_loss": "0.5099691267",
+      "n_bets": 591,
+      "calibration_failed": true
+    },
+    {
+      "market": "X1X2",
+      "league": "E1",
+      "strategy_log_loss": "0.6018542248",
+      "market_log_loss": "0.5619088243",
+      "n_bets": 998,
+      "calibration_failed": true
+    },
+    {
+      "market": "X1X2",
+      "league": "E2",
+      "strategy_log_loss": "0.5895512546",
+      "market_log_loss": "0.5453478123",
+      "n_bets": 820,
+      "calibration_failed": true
+    },
+    {
+      "market": "X1X2",
+      "league": "E3",
+      "strategy_log_loss": "0.6175689002",
+      "market_log_loss": "0.6033798609",
+      "n_bets": 828,
+      "calibration_failed": true
+    },
+    {
+      "market": "X1X2",
+      "league": "F1",
+      "strategy_log_loss": "0.5365130629",
+      "market_log_loss": "0.4975821742",
+      "n_bets": 393,
+      "calibration_failed": true
+    },
+    {
+      "market": "X1X2",
+      "league": "I1",
+      "strategy_log_loss": "0.5273428249",
+      "market_log_loss": "0.4978956949",
+      "n_bets": 375,
+      "calibration_failed": true
+    },
+    {
+      "market": "X1X2",
+      "league": "N1",
+      "strategy_log_loss": "0.5340129089",
+      "market_log_loss": "0.5113342831",
+      "n_bets": 326,
+      "calibration_failed": true
+    },
+    {
+      "market": "X1X2",
+      "league": "P1",
+      "strategy_log_loss": "0.5073265568",
+      "market_log_loss": "0.4574274046",
+      "n_bets": 327,
+      "calibration_failed": true
+    },
+    {
+      "market": "X1X2",
+      "league": "SP1",
+      "strategy_log_loss": "0.5527943108",
+      "market_log_loss": "0.5283175959",
+      "n_bets": 472,
+      "calibration_failed": true
+    }
+  ],
+  "clv": [
+    {
+      "market": "X1X2",
+      "league": "D1",
+      "method": "SHIN",
+      "summary": {
+        "mean": "-0.0743037404",
+        "ci_low": "-0.0834146404",
+        "ci_high": "-0.0648069722",
+        "n_bets": 507,
+        "n_events": 507
+      },
+      "coverage_limited": true
+    },
+    {
+      "market": "X1X2",
+      "league": "D1",
+      "method": "PROPORTIONAL",
+      "summary": {
+        "mean": "-0.0552930989",
+        "ci_low": "-0.0636681790",
+        "ci_high": "-0.0464693786",
+        "n_bets": 507,
+        "n_events": 507
+      },
+      "coverage_limited": true
+    },
+    {
+      "market": "X1X2",
+      "league": "E0",
+      "method": "SHIN",
+      "summary": {
+        "mean": "-0.0541276955",
+        "ci_low": "-0.0632024746",
+        "ci_high": "-0.0448805367",
+        "n_bets": 591,
+        "n_events": 591
+      },
+      "coverage_limited": true
+    },
+    {
+      "market": "X1X2",
+      "league": "E0",
+      "method": "PROPORTIONAL",
+      "summary": {
+        "mean": "-0.0353008532",
+        "ci_low": "-0.0436705793",
+        "ci_high": "-0.0268960149",
+        "n_bets": 591,
+        "n_events": 591
+      },
+      "coverage_limited": true
+    },
+    {
+      "market": "X1X2",
+      "league": "E1",
+      "method": "SHIN",
+      "summary": {
+        "mean": "-0.0720337282",
+        "ci_low": "-0.0777419052",
+        "ci_high": "-0.0659377965",
+        "n_bets": 998,
+        "n_events": 998
+      },
+      "coverage_limited": true
+    },
+    {
+      "market": "X1X2",
+      "league": "E1",
+      "method": "PROPORTIONAL",
+      "summary": {
+        "mean": "-0.0648386383",
+        "ci_low": "-0.0703572512",
+        "ci_high": "-0.0590128184",
+        "n_bets": 998,
+        "n_events": 998
+      },
+      "coverage_limited": true
+    },
+    {
+      "market": "X1X2",
+      "league": "E2",
+      "method": "SHIN",
+      "summary": {
+        "mean": "-0.0883277553",
+        "ci_low": "-0.0956175556",
+        "ci_high": "-0.0811951577",
+        "n_bets": 820,
+        "n_events": 820
+      },
+      "coverage_limited": true
+    },
+    {
+      "market": "X1X2",
+      "league": "E2",
+      "method": "PROPORTIONAL",
+      "summary": {
+        "mean": "-0.0800237008",
+        "ci_low": "-0.0867289730",
+        "ci_high": "-0.0733272612",
+        "n_bets": 820,
+        "n_events": 820
+      },
+      "coverage_limited": true
+    },
+    {
+      "market": "X1X2",
+      "league": "E3",
+      "method": "SHIN",
+      "summary": {
+        "mean": "-0.0774980599",
+        "ci_low": "-0.0836671343",
+        "ci_high": "-0.0712622421",
+        "n_bets": 828,
+        "n_events": 828
+      },
+      "coverage_limited": true
+    },
+    {
+      "market": "X1X2",
+      "league": "E3",
+      "method": "PROPORTIONAL",
+      "summary": {
+        "mean": "-0.0718176985",
+        "ci_low": "-0.0777326786",
+        "ci_high": "-0.0659337254",
+        "n_bets": 828,
+        "n_events": 828
+      },
+      "coverage_limited": true
+    },
+    {
+      "market": "X1X2",
+      "league": "F1",
+      "method": "SHIN",
+      "summary": {
+        "mean": "-0.0841921010",
+        "ci_low": "-0.0956933949",
+        "ci_high": "-0.0728594958",
+        "n_bets": 393,
+        "n_events": 393
+      },
+      "coverage_limited": true
+    },
+    {
+      "market": "X1X2",
+      "league": "F1",
+      "method": "PROPORTIONAL",
+      "summary": {
+        "mean": "-0.0684373773",
+        "ci_low": "-0.0792772569",
+        "ci_high": "-0.0572880863",
+        "n_bets": 393,
+        "n_events": 393
+      },
+      "coverage_limited": true
+    },
+    {
+      "market": "X1X2",
+      "league": "I1",
+      "method": "SHIN",
+      "summary": {
+        "mean": "-0.0856869334",
+        "ci_low": "-0.0957695306",
+        "ci_high": "-0.0745351188",
+        "n_bets": 375,
+        "n_events": 375
+      },
+      "coverage_limited": true
+    },
+    {
+      "market": "X1X2",
+      "league": "I1",
+      "method": "PROPORTIONAL",
+      "summary": {
+        "mean": "-0.0712053652",
+        "ci_low": "-0.0807019364",
+        "ci_high": "-0.0610639310",
+        "n_bets": 375,
+        "n_events": 375
+      },
+      "coverage_limited": true
+    },
+    {
+      "market": "X1X2",
+      "league": "N1",
+      "method": "SHIN",
+      "summary": {
+        "mean": "-0.1057110492",
+        "ci_low": "-0.1199170520",
+        "ci_high": "-0.0914130239",
+        "n_bets": 326,
+        "n_events": 326
+      },
+      "coverage_limited": true
+    },
+    {
+      "market": "X1X2",
+      "league": "N1",
+      "method": "PROPORTIONAL",
+      "summary": {
+        "mean": "-0.0762134772",
+        "ci_low": "-0.0893485598",
+        "ci_high": "-0.0637572433",
+        "n_bets": 326,
+        "n_events": 326
+      },
+      "coverage_limited": true
+    },
+    {
+      "market": "X1X2",
+      "league": "P1",
+      "method": "SHIN",
+      "summary": {
+        "mean": "-0.1232893364",
+        "ci_low": "-0.1371175328",
+        "ci_high": "-0.1096840614",
+        "n_bets": 327,
+        "n_events": 327
+      },
+      "coverage_limited": true
+    },
+    {
+      "market": "X1X2",
+      "league": "P1",
+      "method": "PROPORTIONAL",
+      "summary": {
+        "mean": "-0.0979548046",
+        "ci_low": "-0.1099562676",
+        "ci_high": "-0.0858300364",
+        "n_bets": 327,
+        "n_events": 327
+      },
+      "coverage_limited": true
+    },
+    {
+      "market": "X1X2",
+      "league": "SP1",
+      "method": "SHIN",
+      "summary": {
+        "mean": "-0.0840017172",
+        "ci_low": "-0.0939105426",
+        "ci_high": "-0.0741360189",
+        "n_bets": 472,
+        "n_events": 472
+      },
+      "coverage_limited": true
+    },
+    {
+      "market": "X1X2",
+      "league": "SP1",
+      "method": "PROPORTIONAL",
+      "summary": {
+        "mean": "-0.0707788761",
+        "ci_low": "-0.0802808479",
+        "ci_high": "-0.0615283950",
+        "n_bets": 472,
+        "n_events": 472
+      },
+      "coverage_limited": true
+    }
+  ],
+  "roi": [
+    {
+      "market": null,
+      "league": null,
+      "scope": "ALL_MATCHES",
+      "roi_net": "-0.0948528131",
+      "turnover": "17223000.00",
+      "pnl": "-1633650.0000",
+      "n_bets": 5741,
+      "reference_only": true
+    },
+    {
+      "market": "X1X2",
+      "league": "D1",
+      "scope": "ALL_MATCHES",
+      "roi_net": "-0.0617322835",
+      "turnover": "1524000.00",
+      "pnl": "-94080.0000",
+      "n_bets": 508,
+      "reference_only": false
+    },
+    {
+      "market": "X1X2",
+      "league": "D1",
+      "scope": "CLV_COVERED",
+      "roi_net": "-0.0598816568",
+      "turnover": "1521000.00",
+      "pnl": "-91080.0000",
+      "n_bets": 507,
+      "reference_only": false
+    },
+    {
+      "market": "X1X2",
+      "league": "E0",
+      "scope": "ALL_MATCHES",
+      "roi_net": "-0.0451607445",
+      "turnover": "1773000.00",
+      "pnl": "-80070.0000",
+      "n_bets": 591,
+      "reference_only": false
+    },
+    {
+      "market": "X1X2",
+      "league": "E0",
+      "scope": "CLV_COVERED",
+      "roi_net": "-0.0451607445",
+      "turnover": "1773000.00",
+      "pnl": "-80070.0000",
+      "n_bets": 591,
+      "reference_only": false
+    },
+    {
+      "market": "X1X2",
+      "league": "E1",
+      "scope": "ALL_MATCHES",
+      "roi_net": "-0.1002826511",
+      "turnover": "3078000.00",
+      "pnl": "-308670.0000",
+      "n_bets": 1026,
+      "reference_only": false
+    },
+    {
+      "market": "X1X2",
+      "league": "E1",
+      "scope": "CLV_COVERED",
+      "roi_net": "-0.1023346693",
+      "turnover": "2994000.00",
+      "pnl": "-306390.0000",
+      "n_bets": 998,
+      "reference_only": false
+    },
+    {
+      "market": "X1X2",
+      "league": "E2",
+      "scope": "ALL_MATCHES",
+      "roi_net": "-0.1680260047",
+      "turnover": "2538000.00",
+      "pnl": "-426450.0000",
+      "n_bets": 846,
+      "reference_only": false
+    },
+    {
+      "market": "X1X2",
+      "league": "E2",
+      "scope": "CLV_COVERED",
+      "roi_net": "-0.1679268293",
+      "turnover": "2460000.00",
+      "pnl": "-413100.0000",
+      "n_bets": 820,
+      "reference_only": false
+    },
+    {
+      "market": "X1X2",
+      "league": "E3",
+      "scope": "ALL_MATCHES",
+      "roi_net": "-0.0349010477",
+      "turnover": "2577000.00",
+      "pnl": "-89940.0000",
+      "n_bets": 859,
+      "reference_only": false
+    },
+    {
+      "market": "X1X2",
+      "league": "E3",
+      "scope": "CLV_COVERED",
+      "roi_net": "-0.0208091787",
+      "turnover": "2484000.00",
+      "pnl": "-51690.0000",
+      "n_bets": 828,
+      "reference_only": false
+    },
+    {
+      "market": "X1X2",
+      "league": "F1",
+      "scope": "ALL_MATCHES",
+      "roi_net": "-0.1249747475",
+      "turnover": "1188000.00",
+      "pnl": "-148470.0000",
+      "n_bets": 396,
+      "reference_only": false
+    },
+    {
+      "market": "X1X2",
+      "league": "F1",
+      "scope": "CLV_COVERED",
+      "roi_net": "-0.1182951654",
+      "turnover": "1179000.00",
+      "pnl": "-139470.0000",
+      "n_bets": 393,
+      "reference_only": false
+    },
+    {
+      "market": "X1X2",
+      "league": "I1",
+      "scope": "ALL_MATCHES",
+      "roi_net": "-0.1839050132",
+      "turnover": "1137000.00",
+      "pnl": "-209100.0000",
+      "n_bets": 379,
+      "reference_only": false
+    },
+    {
+      "market": "X1X2",
+      "league": "I1",
+      "scope": "CLV_COVERED",
+      "roi_net": "-0.1752000000",
+      "turnover": "1125000.00",
+      "pnl": "-197100.0000",
+      "n_bets": 375,
+      "reference_only": false
+    },
+    {
+      "market": "X1X2",
+      "league": "N1",
+      "scope": "ALL_MATCHES",
+      "roi_net": "0.0201807229",
+      "turnover": "996000.00",
+      "pnl": "20100.0000",
+      "n_bets": 332,
+      "reference_only": false
+    },
+    {
+      "market": "X1X2",
+      "league": "N1",
+      "scope": "CLV_COVERED",
+      "roi_net": "0.0250920245",
+      "turnover": "978000.00",
+      "pnl": "24540.0000",
+      "n_bets": 326,
+      "reference_only": false
+    },
+    {
+      "market": "X1X2",
+      "league": "P1",
+      "scope": "ALL_MATCHES",
+      "roi_net": "-0.2102121212",
+      "turnover": "990000.00",
+      "pnl": "-208110.0000",
+      "n_bets": 330,
+      "reference_only": false
+    },
+    {
+      "market": "X1X2",
+      "league": "P1",
+      "scope": "CLV_COVERED",
+      "roi_net": "-0.2029663609",
+      "turnover": "981000.00",
+      "pnl": "-199110.0000",
+      "n_bets": 327,
+      "reference_only": false
+    },
+    {
+      "market": "X1X2",
+      "league": "SP1",
+      "scope": "ALL_MATCHES",
+      "roi_net": "-0.0624894515",
+      "turnover": "1422000.00",
+      "pnl": "-88860.0000",
+      "n_bets": 474,
+      "reference_only": false
+    },
+    {
+      "market": "X1X2",
+      "league": "SP1",
+      "scope": "CLV_COVERED",
+      "roi_net": "-0.0675423729",
+      "turnover": "1416000.00",
+      "pnl": "-95640.0000",
+      "n_bets": 472,
+      "reference_only": false
+    }
+  ],
+  "coverage": [
+    {
+      "season": "1920",
+      "market": "X1X2",
+      "matches_total": 3649,
+      "matches_clv_eligible": 3647,
+      "clv_eligible_share": "0.999452",
+      "excluded_from_clv_share": "0.000548",
+      "limited_coverage": true
+    },
+    {
+      "season": "1920",
+      "market": "OU_2_5",
+      "matches_total": 3649,
+      "matches_clv_eligible": 0,
+      "clv_eligible_share": "0.000000",
+      "excluded_from_clv_share": "1.000000",
+      "limited_coverage": true
+    },
+    {
+      "season": "2021",
+      "market": "X1X2",
+      "matches_total": 4093,
+      "matches_clv_eligible": 4085,
+      "clv_eligible_share": "0.998045",
+      "excluded_from_clv_share": "0.001955",
+      "limited_coverage": true
+    },
+    {
+      "season": "2021",
+      "market": "OU_2_5",
+      "matches_total": 4093,
+      "matches_clv_eligible": 0,
+      "clv_eligible_share": "0.000000",
+      "excluded_from_clv_share": "1.000000",
+      "limited_coverage": true
+    },
+    {
+      "season": "2122",
+      "market": "X1X2",
+      "matches_total": 4093,
+      "matches_clv_eligible": 4093,
+      "clv_eligible_share": "1.000000",
+      "excluded_from_clv_share": "0.000000",
+      "limited_coverage": false
+    },
+    {
+      "season": "2122",
+      "market": "OU_2_5",
+      "matches_total": 4093,
+      "matches_clv_eligible": 0,
+      "clv_eligible_share": "0.000000",
+      "excluded_from_clv_share": "1.000000",
+      "limited_coverage": true
+    },
+    {
+      "season": "2223",
+      "market": "X1X2",
+      "matches_total": 4093,
+      "matches_clv_eligible": 4093,
+      "clv_eligible_share": "1.000000",
+      "excluded_from_clv_share": "0.000000",
+      "limited_coverage": false
+    },
+    {
+      "season": "2223",
+      "market": "OU_2_5",
+      "matches_total": 4093,
+      "matches_clv_eligible": 0,
+      "clv_eligible_share": "0.000000",
+      "excluded_from_clv_share": "1.000000",
+      "limited_coverage": true
+    },
+    {
+      "season": "2324",
+      "market": "X1X2",
+      "matches_total": 4020,
+      "matches_clv_eligible": 4020,
+      "clv_eligible_share": "1.000000",
+      "excluded_from_clv_share": "0.000000",
+      "limited_coverage": false
+    },
+    {
+      "season": "2324",
+      "market": "OU_2_5",
+      "matches_total": 4020,
+      "matches_clv_eligible": 0,
+      "clv_eligible_share": "0.000000",
+      "excluded_from_clv_share": "1.000000",
+      "limited_coverage": true
+    },
+    {
+      "season": "2425",
+      "market": "X1X2",
+      "matches_total": 4020,
+      "matches_clv_eligible": 4020,
+      "clv_eligible_share": "1.000000",
+      "excluded_from_clv_share": "0.000000",
+      "limited_coverage": false
+    },
+    {
+      "season": "2425",
+      "market": "OU_2_5",
+      "matches_total": 4020,
+      "matches_clv_eligible": 0,
+      "clv_eligible_share": "0.000000",
+      "excluded_from_clv_share": "1.000000",
+      "limited_coverage": true
+    },
+    {
+      "season": "2526",
+      "market": "X1X2",
+      "matches_total": 4004,
+      "matches_clv_eligible": 1791,
+      "clv_eligible_share": "0.447303",
+      "excluded_from_clv_share": "0.552697",
+      "limited_coverage": true
+    },
+    {
+      "season": "2526",
+      "market": "OU_2_5",
+      "matches_total": 4004,
+      "matches_clv_eligible": 0,
+      "clv_eligible_share": "0.000000",
+      "excluded_from_clv_share": "1.000000",
+      "limited_coverage": true
+    }
+  ],
+  "sensitivity": {
+    "lookback": [
+      {
+        "hours": 24,
+        "clv_shin": {
+          "mean": "-0.0781754314",
+          "ci_low": "-0.0813306052",
+          "ci_high": "-0.0751938671",
+          "n_bets": 4590,
+          "n_events": 4590
+        },
+        "clv_proportional": {
+          "mean": "-0.0660414651",
+          "ci_low": "-0.0691808696",
+          "ci_high": "-0.0632950946",
+          "n_bets": 4590,
+          "n_events": 4590
+        },
+        "roi_net": "-0.1203915276",
+        "leak_suspected": true,
+        "baseline": false,
+        "conservative": false
+      },
+      {
+        "hours": 48,
+        "clv_shin": {
+          "mean": "-0.0800422429",
+          "ci_low": "-0.0828141225",
+          "ci_high": "-0.0771150612",
+          "n_bets": 4773,
+          "n_events": 4773
+        },
+        "clv_proportional": {
+          "mean": "-0.0673858250",
+          "ci_low": "-0.0700656989",
+          "ci_high": "-0.0646679286",
+          "n_bets": 4773,
+          "n_events": 4773
+        },
+        "roi_net": "-0.1169484152",
+        "leak_suspected": true,
+        "baseline": false,
+        "conservative": false
+      },
+      {
+        "hours": 72,
+        "clv_shin": {
+          "mean": "-0.0812124533",
+          "ci_low": "-0.0838713039",
+          "ci_high": "-0.0785400787",
+          "n_bets": 5637,
+          "n_events": 5637
+        },
+        "clv_proportional": {
+          "mean": "-0.0678680505",
+          "ci_low": "-0.0704379730",
+          "ci_high": "-0.0654376846",
+          "n_bets": 5637,
+          "n_events": 5637
+        },
+        "roi_net": "-0.0948528131",
+        "leak_suspected": true,
+        "baseline": true,
+        "conservative": false
+      },
+      {
+        "hours": 120,
+        "clv_shin": {
+          "mean": "0",
+          "ci_low": "0",
+          "ci_high": "0",
+          "n_bets": 0,
+          "n_events": 0
+        },
+        "clv_proportional": {
+          "mean": "0",
+          "ci_low": "0",
+          "ci_high": "0",
+          "n_bets": 0,
+          "n_events": 0
+        },
+        "roi_net": "0",
+        "leak_suspected": true,
+        "baseline": false,
+        "conservative": true
+      }
+    ],
+    "settlement_offset": [
+      {
+        "hours": 24,
+        "roi_net": "-0.1127609776",
+        "pnl": "-1633230.0000",
+        "pending_bets": 0,
+        "leak_suspected": false,
+        "baseline": false,
+        "conservative": false
+      },
+      {
+        "hours": 48,
+        "roi_net": "-0.0948528131",
+        "pnl": "-1633650.0000",
+        "pending_bets": 0,
+        "leak_suspected": false,
+        "baseline": true,
+        "conservative": false
+      },
+      {
+        "hours": 72,
+        "roi_net": "-0.1307821229",
+        "pnl": "-1685520.0000",
+        "pending_bets": 0,
+        "leak_suspected": false,
+        "baseline": false,
+        "conservative": false
+      },
+      {
+        "hours": 120,
+        "roi_net": "-0.1591824611",
+        "pnl": "-1688130.0000",
+        "pending_bets": 0,
+        "leak_suspected": false,
+        "baseline": false,
+        "conservative": true
+      }
+    ]
+  },
+  "sizing": {
+    "prob_ruin": "0.000000",
+    "prob_drawdown_gt_threshold": "0.000000",
+    "drawdown_threshold": "1",
+    "max_required_stake": "3000.0000000000",
+    "cvar": "-0.8097720000",
+    "n_simulations": 1000,
+    "seed": 0
+  },
+  "stress": [
+    {
+      "scenario": "ROI_0",
+      "metrics": {
+        "prob_ruin": "0.000000",
+        "prob_drawdown_gt_threshold": "0.000000",
+        "drawdown_threshold": "1",
+        "max_required_stake": "3000.0000000000",
+        "cvar": "-0.8084991646",
+        "n_simulations": 1000,
+        "seed": 0
+      }
+    },
+    {
+      "scenario": "ROI_MINUS_2",
+      "metrics": {
+        "prob_ruin": "0.000000",
+        "prob_drawdown_gt_threshold": "0.000000",
+        "drawdown_threshold": "1",
+        "max_required_stake": "3000.0000000000",
+        "cvar": "-0.8088669409",
+        "n_simulations": 1000,
+        "seed": 0
+      }
+    }
+  ],
+  "decision": {
+    "status": "REFUSED",
+    "reasons": [
+      {
+        "code": "CALIBRATION_FAILED",
+        "detail": "калибровка X1X2/D1: log-loss стратегии 0.5317414966 > рынка 0.5046157199 (n=507); калибровка X1X2/E0: log-loss стратегии 0.5593651939 > рынка 0.5099691267 (n=591); калибровка X1X2/E1: log-loss стратегии 0.6018542248 > рынка 0.5619088243 (n=998); калибровка X1X2/E2: log-loss стратегии 0.5895512546 > рынка 0.5453478123 (n=820); калибровка X1X2/E3: log-loss стратегии 0.6175689002 > рынка 0.6033798609 (n=828); калибровка X1X2/F1: log-loss стратегии 0.5365130629 > рынка 0.4975821742 (n=393); калибровка X1X2/I1: log-loss стратегии 0.5273428249 > рынка 0.4978956949 (n=375); калибровка X1X2/N1: log-loss стратегии 0.5340129089 > рынка 0.5113342831 (n=326); калибровка X1X2/P1: log-loss стратегии 0.5073265568 > рынка 0.4574274046 (n=327); калибровка X1X2/SP1: log-loss стратегии 0.5527943108 > рынка 0.5283175959 (n=472)"
+      }
+    ],
+    "certificate": null
+  }
+}

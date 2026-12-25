@@ -16,6 +16,12 @@ updated: 2026-12-25
 счёта, fold проекций по `accountId`); миграции проверены на чистом Postgres
 (Testcontainers). Семантика свёртки исполнения тонкого скелета зафиксирована в
 `LedgerFold` и вынесена в `Q-0039` до Gate 1.
+Срез данных: `ExactMatchCatalog`; `CsvFeedAdapter` (схемы `BB_2015_2019`/`AVG_2019_PLUS`,
+1X2 и OU_2_5, PREMATCH/CLOSING, Pinnacle closing), `SourceFileStore` (sha256 и версии),
+`LoadArchive` (резолв через CATALOG, карантин, идемпотентность, повторный разбор),
+`InMemoryFeedStore` (`PricePort`/`HistoryPort`, PIT). Время архива — `Europe/London`,
+пустой `Time` — консервативно 23:59 (допущение, `Q-0040`). Отчёт покрытия и replay —
+следующий срез.
 **Продукт:** автономная система ставок на события. Защита = полнота делегирования.
 **Режим:** AL-1 paper. Реальные деньги под gate M1; live-адаптеры физически вне сборки (`ADR-0013`).
 **Стек:** Kotlin + Spring Boot 4 + Modulith, Postgres, Liquibase. Тест границ зелёный.
@@ -31,11 +37,11 @@ updated: 2026-12-25
 | `04-capability-map.md` | draft | L1 |
 | `05-nfr.md` | draft | L1 (числа ждут Q-0005, Q-0038 и др.) |
 | `research/venue-economics.md` | accepted | L2 |
-| `openspec/changes/add-feed/` | draft (requirements + контракт) | L2 |
+| `openspec/changes/add-feed/` | draft (30/37 задач; срез данных реализован) | L2 |
 | `openspec/changes/add-accounts/` | draft (спеки + задачи; `--strict` зелёный) | L2 |
 | `openspec/specs/` | пусто (feed/spec.md появится при архивации change) | — |
 | `docs/adr/` | 23 файла, ADR-0001…0023 (`ADR-0006` superseded) | L1–L2 |
-| код: `shared`, порты, `db/changelog`, `ledger`-адаптер/`LedgerFold` | есть, собирается в разрезе счёта, тесты проходят (включая Testcontainers Postgres) | — |
+| код: `shared`, порты, `db/changelog`, `ledger`-адаптер/`LedgerFold`, `catalog`/`feed` (CSV + PIT) | есть, собирается, тесты проходят (включая Testcontainers Postgres) | — |
 
 ## Ключевые числа (RES-01)
 27 997 матчей · маржа рынка 5.51%, Pinnacle 3.13% · sd движения линии 0.0765 ·
@@ -64,7 +70,9 @@ CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидаци�
 ## Открытые вопросы (реестр в `questions.md`)
 Блокеров текущего среза нет. Приближаются: **Q-0028/29/25** — спека `CAP-VALIDATE`;
 **Q-0005** — таблица «Числа, которых здесь нет» в `05-nfr.md` (каркас создан 2026-12-15);
-**Q-0022** — граница транзакции check-and-reserve (спека `CAP-LEDGER`).
+**Q-0022** — граница транзакции check-and-reserve (спека `CAP-LEDGER`);
+**Q-0040** — часовой пояс и пустое `Time` архива (в скелете `Europe/London` и 23:59;
+проверка до Gate 1 `CAP-VALIDATE`/live, не текущий срез).
 По модели счетов: **Q-0035** закрыт (`ADR-0023`; механизм барьеров и холодная
 конфигурация; числа — **Q-0038**), **Q-0036** закрыт (`ADR-0022`; `User` + `Role` +
 `AccountMembership`). Открыт **Q-0038** — числовые значения параметров барьеров
@@ -76,7 +84,9 @@ CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидаци�
 (`ADR-0018`), `Q-0033` (`ADR-0020`), `Q-0034` (`ADR-0019`), `Q-0037` (`ADR-0021`).
 
 ## Следующая сессия
-**Цель:** довести тонкий скелет до первого прогона: `catalog`-резолв, `feed-csv` адаптер,
-`PaperVenueAdapter`, replay завершённого сезона (ledger-адаптер готов).
-**Exit:** `mvn test` зелёный; replay одного сезона даёт отчёт (ставки, P&L, ROI/CLV-скелет)
-с явной пометкой «стратегия-заглушка, не доказательство».
+**Цель:** закрыть срез данных отчётом покрытия (`BuildCoverageReport`, `CoverageReportTest`)
+и довести тонкий скелет до первого прогона: `PaperVenueAdapter`, `ReplayRunner`,
+`FeedModuleTest`, replay завершённого сезона.
+**Exit:** `mvn test` зелёный; отчёт покрытия даёт долю исключённых из CLV по каждому
+сезону; replay одного сезона даёт отчёт (ставки, P&L, ROI/CLV-скелет) с явной пометкой
+«стратегия-заглушка, не доказательство»; `openspec validate add-feed --strict` зелёный.

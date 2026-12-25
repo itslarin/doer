@@ -6,6 +6,12 @@ import com.example.doer.shared.MatchResult
 import com.example.doer.shared.Quote
 import java.time.Instant
 
+/** Внутриигровая история в архиве отсутствует: гранулярность недоступна (REQ-FEED-003). */
+sealed interface InPlayHistory {
+    data class Unavailable(val reason: String) : InPlayHistory
+    data class Available(val quotes: List<Quote>) : InPlayHistory
+}
+
 /**
  * История для replay. Тот же код решений, что и в live: меняются только часы
  * и адаптер площадки, не логика.
@@ -37,4 +43,11 @@ interface HistoryPort {
      * Открытая неопределённость — Q-0029.
      */
     fun result(fixtureId: FixtureId, asOf: Instant): MatchResult?
+
+    /**
+     * Внутриигровая история цены: архив её не содержит, промежуточные значения
+     * не интерполируются. Возвращается явный отказ с причиной.
+     */
+    fun inPlayHistory(fixtureId: FixtureId, asOf: Instant): InPlayHistory =
+        InPlayHistory.Unavailable("гранулярность недоступна")
 }

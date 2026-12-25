@@ -1,0 +1,148 @@
+package com.example.doer.feed.adapter.out.csv
+
+import com.example.doer.feed.FeedTestSupport
+import com.example.doer.feed.FeedTestSupport.Env
+import com.example.doer.feed.QuarantineReason
+import com.example.doer.feed.application.LoadStatus
+import com.example.doer.shared.BookmakerId
+import com.example.doer.shared.FixtureId
+import com.example.doer.shared.Market
+import com.example.doer.shared.Selection
+import com.example.doer.shared.Snapshot
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.math.BigDecimal
+import java.nio.file.Path
+import java.time.LocalDate
+
+class CsvFeedAdapterTest {
+
+    @TempDir
+    lateinit var tempDir: Path
+
+    private fun fixtureId(env: Env, date: LocalDate, home: String, away: String): FixtureId =
+        env.catalog.resolve("E0", date, home, away)
+            ?: error("фикстура не зарегистрирована: $home — $away")
+
+    @Test
+    fun `AVG схема - 1X2 и OU 2_5, PREMATCH и CLOSING, Pinnacle closing`() {
+        val env = FeedTestSupport.env(tempDir)
+        FeedTestSupport.registerAvgSample(env.catalog)
+
+        val result = env.loader.load(
+            url = "https://example.test/E0.csv",
+            bytes = FeedTestSupport.fixtureBytes("E0-2425-sample.csv"),
+            retrievedAt = FeedTestSupport.T0,
+            leagueCode = "E0",
+            season = "2425",
+        )
+
+        assertEquals(LoadStatus.LOADED, result.status)
+        assertEquals(3, result.acceptedFixtures)
+        assertEquals(0, result.quarantined)
+
+        val manUtd = fixtureId(env, LocalDate.of(2024, 8, 10), "Man United", "Fulham")
+        val manQuotes = env.store.quotes(manUtd, FeedTestSupport.AFTER_ALL)
+        assertEquals(13, manQuotes.size)
+        assertTrue(manQuotes.all { it.clvEligible })
+        assertEquals(
+            setOf(
+                Market.X1X2 to Snapshot.PREMATCH,
+                Market.X1X2 to Snapshot.CLOSING,
+                Market.OU_2_5 to Snapshot.PREMATCH,
+                Market.OU_2_5 to Snapshot.CLOSING,
+            ),
+            manQuotes.filter { it.bookmakerId == BookmakerId("MARKET_AVG") }
+                .map { it.market to it.snapshot }.toSet(),
+        )
+        assertEquals(
+            3,
+            manQuotes.count {
+                it.bookmakerId == BookmakerId("PINNACLE") && it.market == Market.X1X2 &&
+                    it.snapshot == Snapshot.CLOSING
+            },
+        )
+        val homePrematch = manQuotes.single {
+            it.bookmakerId == BookmakerId("MARKET_AVG") && it.market == Market.X1X2 &&
+                it.snapshot == Snapshot.PREMATCH && it.selection == Selection.HOME
+        }
+        assertEquals(0, BigDecimal("2.00").compareTo(homePrematch.odds))
+
+        val ipswich = fixtureId(env, LocalDate.of(2024, 8, 10), "Ipswich", "Liverpool")
+        val ipswichQuotes = env.store.quotes(ipswich, FeedTestSupport.AFTER_ALL)
+        assertEquals(10, ipswichQuotes.size)
+        assertTrue(ipswichQuotes.none { it.bookmakerId == BookmakerId("PINNACLE") })
+        assertTrue(ipswichQuotes.none { it.clvEligible })
+    }
+
+    @Test
+    fun `BB схема - только PREMATCH, без closing и CLV`() {
+        val env = FeedTestSupport.env(tempDir)
+        FeedTestSupport.registerBbSample(env.catalog)
+
+        val result = env.loader.load(
+            url = "https://example.test/E0-1819.csv",
+            bytes = FeedTestSupport.fixtureBytes("E0-1819-sample.csv"),
+            retrievedAt = FeedTestSupport.T0,
+            leagueCode = "E0",
+            season = "1819",
+        )
+
+        assertEquals(LoadStatus.LOADED, result.status)
+        assertEquals(2, result.acceptedFixtures)
+        assertEquals(0, result.quarantined)
+
+        val arsenal = env.catalog.resolve("E0", LocalDate.of(2018, 8, 11), "Arsenal", "Man City")!!
+        val quotes = env.store.quotes(arsenal, FeedTestSupport.AFTER_ALL)
+        assertEquals(5, quotes.size)
+        assertTrue(quotes.all { it.snapshot == Snapshot.PREMATCH })
+        assertTrue(quotes.all { it.bookmakerId == BookmakerId("MARKET_AVG") })
+        assertTrue(quotes.none { it.clvEligible })
+        assertEquals(setOf(Selection.HOME, Selection.DRAW, Selection.AWAY, Selection.OVER, Selection.UNDER), quotes.map { it.selection }.toSet())
+    }
+
+    @Test
+    fun `BOM и битая строка - BOM читается, битая строка в карантин без тихого исправления`() {
+        val env = FeedTestSupport.env(tempDir)
+        FeedTestSupport.registerAvgSample(env.catalog)
+        val validWithBom = FeedTestSupport.withBom(FeedTestSupport.fixtureBytes("E0-2425-sample.csv"))
+
+        val withBom = env.loader.load(
+            url = "https://example.test/E0-bom.csv",
+            bytes = validWithBom,
+            retrievedAt = FeedTestSupport.T0,
+            leagueCode = "E0",
+            season = "2425",
+        )
+        assertEquals(LoadStatus.LOADED, withBom.status)
+        assertEquals(3, withBom.acceptedFixtures)
+
+        val envBroken = FeedTestSupport.env(tempDir.resolve("broken"))
+        FeedTestSupport.registerAvgSample(envBroken.catalog)
+        val header = "Div,Date,Time,HomeTeam,AwayTeam,FTHG,FTAG,FTR,AvgH,AvgD,AvgA,AvgCH,AvgCD,AvgCA,Avg>2.5,Avg<2.5,AvgC>2.5,AvgC<2.5,PSCH,PSCD,PSCA"
+        val row = "E0,10/08/24,15:00,Man United,Fulham,1,0,H,2.00,3.50,4.00,2.10,3.40,3.80,1.90,1.90,1.95,1.85,2.05,3.50,4.00"
+        val truncated = "E0,18/08/24,15:00,Chelsea,Everton"
+        val bytes = FeedTestSupport.csv(header, row, truncated).let(FeedTestSupport::withBom)
+
+        val result = envBroken.loader.load(
+            url = "https://example.test/E0-broken.csv",
+            bytes = bytes,
+            retrievedAt = FeedTestSupport.T0,
+            leagueCode = "E0",
+            season = "2425",
+        )
+
+        assertEquals(LoadStatus.LOADED, result.status)
+        assertEquals(1, result.acceptedFixtures)
+        assertEquals(1, result.quarantined)
+        val entry = envBroken.quarantine.entries().single()
+        assertEquals("row-3", entry.rowRef)
+        assertEquals(QuarantineReason.MISSING_SELECTION, entry.reason)
+        assertEquals(
+            listOf(fixtureId(envBroken, LocalDate.of(2024, 8, 10), "Man United", "Fulham")),
+            envBroken.store.fixtures("2425"),
+        )
+    }
+}

@@ -65,5 +65,9 @@ supersedes: []
 - Документы: `docs/02-glossary.md` (`Bookmaker`, коллизия `Venue` ≠ `Bookmaker`),
   `docs/adr/ADR-0014-multi-venue-seams.md` (уточнение), `docs/questions.md`
   (`Q-0037` closed).
-- Не реализовано (вне среза): `feed-csv` адаптер и канонизация `bookmaker` →
-  `BookmakerId` — следующий срез.
+- Канонизация `bookmaker` → `BookmakerId`: `feed/adapter/out/csv/ColumnMapping.kt`,
+  `CsvFeedAdapter.kt` (`MARKET_AVG`, `PINNACLE`), `LoadArchive.kt`; сырьё и provenance —
+  `feed/domain/SourceFile.kt` + `SourceFileStore.kt`; тесты
+  `CsvFeedAdapterTest`, `PointInTimeTest`, `ConservativeAsOfTest`.
+- Осталось вне среза: подключение живых адаптеров площадок (отдельный артефакт,
+  `ADR-0013`); отчёт покрытия — `BuildCoverageReport`.

@@ -3,7 +3,7 @@ id: QUESTIONS
 status: reviewed
 maturity: L2-specified
 updated: 2026-12-25
-sources: [S0, S1, S2a, ADR-0012, ADR-0017, ADR-0018, ADR-0021, ADR-0022, ADR-0023, S3, sessions/2026-12-15-04-skeleton-infra, sessions/2026-12-25-08-roles-and-barriers, sessions/2026-12-25-09-ledger-adapter]
+sources: [S0, S1, S2a, ADR-0012, ADR-0017, ADR-0018, ADR-0021, ADR-0022, ADR-0023, S3, sessions/2026-12-15-04-skeleton-infra, sessions/2026-12-25-08-roles-and-barriers, sessions/2026-12-25-09-ledger-adapter, sessions/2026-12-25-10-feed-adapter]
 ---
 
 # Реестр вопросов
@@ -52,6 +52,7 @@ sources: [S0, S1, S2a, ADR-0012, ADR-0017, ADR-0018, ADR-0021, ADR-0022, ADR-002
 | Q-0037 | Источник котировки в `Quote`: `bookmaker` из `feed-records.schema.json` vs `VenueId` в `Model.kt` | closed | — | Выбор 2026-12-25: вариант B → `ADR-0021` (отдельный `BookmakerId`: `Quote.bookmakerId`, `PricePort.latest(bookmakerId, ...)`; `VenueId` остаётся исполнению, ledger и балансам; `bookmaker` в feed-контракте канонизируется в `BookmakerId`). `Model.kt`, `PricePort`, `AccountModelTest`, глоссарий; `ADR-0014` уточнён |
 | Q-0038 | Числовые значения параметров барьеров открытия счёта: `max_openings`, `opening_window`, `min_interval`, `post_stop_delay`, `min_genesis_amount` (в единицах счёта) | open | live, gate M1 (числа в `05-nfr.md`), холодная конфигурация `ADR-0023` | Механизм — `ADR-0023`; значения хранятся в холодной конфигурации и до ответа не вводятся; в AL-1 paper параметры могут быть незаданы, в live незаданный параметр = отказ |
 | Q-0039 | Семантика свёртки Ledger для событий исполнения: `filled` в `ORDER_PARTIALLY_FILLED`/`ORDER_FILLED` — инкремент или накопительный итог; как fill/отмена/истечение меняют `Reserved`; формула `available(venue)` при `FUNDS_ALLOCATED`; состав `Exposure.net` (связан с `Q-0015`) | open | `CAP-LEDGER`/`CAP-EXEC` Gate 1 (тонкий скелет — Gate 0) | В тонком скелете зафиксировано `LedgerFold`: `filled` — инкремент; fill переводит резерв ордера в позицию; отмена/истечение освобождают остаток резерва; `available = Bankroll − Reserved` счёта; `Exposure.net = gross` — сумма открытых matched-позиций; требует подтверждения до Gate 1 (`LedgerFoldTest`, `JdbcLedgerAdapterTest`) |
+| Q-0040 | Часовой пояс и отсутствующее время в архиве: как трактовать `Date`/`Time` при расчёте `kickoff`, `as_of` и момента закрытия | open | Gate 1 `CAP-VALIDATE`/live (не текущий срез) | В скелете: время архива — `Europe/London`; при пустом `Time` — консервативный конец дня 23:59; влияет на PIT/CLV, проверить чувствительностью (связано с `Q-0028`/`Q-0029`) |
 
 ## Закрыто в S0 без отдельного Q
 | Решение | Где зафиксировано |

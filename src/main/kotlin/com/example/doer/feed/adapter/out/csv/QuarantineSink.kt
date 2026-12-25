@@ -1,0 +1,16 @@
+package com.example.doer.feed.adapter.out.csv
+
+import com.example.doer.feed.QuarantineEntry
+import com.example.doer.feed.QuarantineSink
+import java.util.concurrent.CopyOnWriteArrayList
+
+/** In-memory приёмник карантина для тонкого скелета и тестов. */
+class InMemoryQuarantineSink : QuarantineSink {
+    private val entries = CopyOnWriteArrayList<QuarantineEntry>()
+
+    override fun record(entry: QuarantineEntry) {
+        entries += entry
+    }
+
+    fun entries(): List<QuarantineEntry> = entries.toList()
+}

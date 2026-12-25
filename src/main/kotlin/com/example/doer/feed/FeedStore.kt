@@ -1,0 +1,35 @@
+package com.example.doer.feed
+
+import com.example.doer.feed.domain.SourceFile
+import com.example.doer.shared.FixtureId
+import com.example.doer.shared.MatchResult
+import com.example.doer.shared.Quote
+import java.time.Instant
+
+/** Разрешённое через CAP-CATALOG событие и его производные записи. */
+data class ResolvedFixture(
+    val fixtureId: FixtureId,
+    val leagueCode: String,
+    val season: String?,
+    val kickoff: Instant,
+    val quotes: List<Quote>,
+    val result: MatchResult,
+)
+
+enum class SaveStatus {
+    STORED,
+    IDEMPOTENT,
+}
+
+/**
+ * Хранилище производных записей FEED. Идемпотентно по (file_id, parser_version);
+ * прежние версии разбора сохраняются, активной для запросов считается последняя.
+ */
+interface FeedStore {
+    fun has(fileId: String, parserVersion: String): Boolean
+
+    fun save(source: SourceFile, fixtures: List<ResolvedFixture>): SaveStatus
+
+    /** Все сохранённые версии provenance, включая прежние версии парсера. */
+    fun sources(): List<SourceFile>
+}

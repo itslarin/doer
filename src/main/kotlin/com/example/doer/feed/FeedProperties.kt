@@ -1,0 +1,20 @@
+package com.example.doer.feed
+
+import org.springframework.boot.context.properties.ConfigurationProperties
+
+/**
+ * Параметры чтения архива. Значения по умолчанию — консервативные допущения скелета:
+ * lookback 72ч (`Q-0026`), settlement offset 48ч (`Q-0029`, до калибровки в CAP-VALIDATE).
+ */
+@ConfigurationProperties(prefix = "doer.feed")
+data class FeedProperties(
+    val prematchLookbackHours: Int = 72,
+    val settlementOffsetHours: Int = 48,
+    val parserVersion: String = "feed-csv-v1",
+) {
+    init {
+        require(prematchLookbackHours >= 0) { "prematchLookbackHours не может быть отрицательным" }
+        require(settlementOffsetHours >= 0) { "settlementOffsetHours не может быть отрицательным" }
+        require(parserVersion.isNotBlank()) { "parserVersion обязателен" }
+    }
+}

@@ -8,7 +8,8 @@ updated: 2026-12-25
 **Фаза:** `add-catalog` архивирован (`2026-12-25-add-catalog`, 11/11 задач;
 `ADR-0029`): основная спека `catalog` синхронизирована (`L3-implementable`,
 `--specs --strict` зелёный), `mvn verify` — 242 unit + 15 IT, 0 failures/errors;
-активных change нет. Реализованы `TeamId`, типы каталога, `CatalogNormalizer`,
+активных change нет. Выбран следующий срез `CAP-STRATEGY` (сессия 36), Gate 1 и
+exit criteria — в разделе «Gate и exit criteria». Реализованы `TeamId`, типы каталога, `CatalogNormalizer`,
 `CatalogRegistry`, `CatalogService` (exact → alias → fuzzy → probabilistic,
 `MatchingConfig`/`EventSimilarityScorer`, `Resolved`/`Ambiguous`/`NotFound`),
 `CatalogSnapshotJson` (`catalog-v1`), интеграция `LoadArchive` с карантином
@@ -276,6 +277,32 @@ CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидаци�
   ценами/результатами; тесты (unit + Testcontainers при необходимости) зелёные;
   `mvn verify` и `openspec validate --specs --strict` зелёные; `STATE.md`/сессия/коммит
   обновлены. Режим AL-1 paper, live-адаптеров нет (`ADR-0013`); Gate M1 не меняется.
+- **Gate 1 следующего среза `CAP-STRATEGY` (выбран 2026-12-25, сессия 36):**
+  новая спека `openspec/specs/strategy/spec.md` (baseline-стратегия для
+  архивного/paper-прогона одиночных ставок MVP-0: версионируемый контракт
+  `StrategyPort`/дескриптор, оценка вероятности и края по фичам архива с
+  PIT-дисциплиной, `producesEvidence`, границы ответственности) —
+  `L3-implementable`; блокирующих `Q` нет (`Q-0007`/`Q-0019`/`Q-0004` —
+  `CAP-INTAKE`; `Q-0021` — экспрессы вне MVP-0; `Q-0015` — экспозиция/риск;
+  `Q-0043` — deferred-параметры baseline-стратегии без дефолта, fail closed,
+  не блокирует Gate 1; `Q-0042` — каталог уже реализован; `Q-0014`/`Q-0041`,
+  `Q-0024`, `Q-0005`, `Q-0008` — вне среза); у каждого требования сценарии и
+  источник; контракты машиночитаемы (Kotlin-типы/порты/JSON-схема при
+  необходимости), `TBD` в `accepted` нет, `openspec validate add-strategy
+  --strict` зелёный. Полные `SignalAssessment`/композиция из intake — после
+  `CAP-INTAKE`; в срезе — одиночные ставки. Для воспроизводимого прогона на
+  архиве нужны сами архивные CSV (в репо только sample-фикстуры), импорт
+  справочника каталога из архива и раннер/CLI; они входят в exit criteria как
+  проверяемый операционный слой, без изменения денежных capability.
+  **Exit criteria:** change `add-strategy` архивирован; реализованы
+  версионируемая baseline-стратегия и её контракт (вероятность/край по фичам
+  архива, PIT без утечки результатов, честный `producesEvidence`), интеграция в
+  `ReplayRunner`/`RunValidation`; воспроизводимый прогон на архивных данных
+  (CSV → импорт каталога/карантин → store → стратегия → отчёт) с отчётом
+  покрытия и `ValidationReport`; тесты (unit + Testcontainers при необходимости)
+  зелёные; `mvn verify` и `openspec validate --specs --strict` зелёные;
+  `STATE.md`/сессия/коммит обновлены. Режим AL-1 paper, live-адаптеров нет
+  (`ADR-0013`); Gate M1 не меняется.
 
 ## Открытые вопросы (реестр в `questions.md`)
 Блокеров текущего среза нет. Закрыт 2026-12-25 в `ADR-0026`: **Q-0038** (количественных
@@ -290,7 +317,9 @@ check-and-reserve), **Q-0039** (семантика свёртки исполне
 (CAP-INTAKE), **Q-0011** (холодное состояние), **Q-0014** (пороги конституции),
 **Q-0020** (S2.5), **Q-0021** (экспрессы), **Q-0041** (длительность задержки
 ослабления/старта, `ADR-0027`), **Q-0042** (пороги fuzzy/probabilistic сопоставления
-`CAP-CATALOG`; параметр без дефолта, не блокирует Gate 1).
+`CAP-CATALOG`; параметр без дефолта, не блокирует Gate 1), **Q-0043**
+(гиперпараметры/пороги baseline-стратегии `CAP-STRATEGY`; параметр без дефолта,
+fail closed, не блокирует Gate 1).
 
 ## Следующая сессия
 **Срез (выбран, сессия 28):** `CAP-REPORT` — per-account отчёт (P&L, ROI на оборот,
@@ -335,6 +364,17 @@ fuzzy/probabilistic); альтернативы (`CAP-INTAKE`, `CAP-STRATEGY`, `C
 `openspec/changes/archive/2026-12-25-add-catalog/` (11/11 задач), активных change
 нет, `openspec validate --specs --strict` — 9 passed, 0 failed; `STATE.md`/
 `ADR-0029`/`04-capability-map`/сессия/коммит обновлены.
-**Следующая сессия 36:** выбрать следующий срез и Gate 1 (кандидаты:
-`CAP-STRATEGY`/`CAP-INTAKE`/`CAP-DETECT`; решить в сессии выбора среза).
+**Сессия 36 (закрыта):** выбран следующий срез `CAP-STRATEGY` (baseline для
+архивного/paper-прогона одиночных ставок MVP-0: версионируемый контракт
+`StrategyPort`, фичи архива с PIT, `producesEvidence`, интеграция в
+`ReplayRunner`/`RunValidation` и воспроизводимый прогон на архиве); Gate 1/exit
+criteria — в разделе «Gate и exit criteria»; зарегистрирован `Q-0043` (deferred,
+параметры baseline-стратегии); альтернативы (`CAP-INTAKE`, `CAP-DETECT`,
+операционный smoke-раннер без стратегии) отклонены/отложены с трейд-оффами в
+сессии 36.
+**Следующая сессия 37:** change `add-strategy` — ADR/новая спека `strategy`
+(`REQ-STRATEGY-…`: контракт стратегии/версии, фичи архива и PIT, оценка
+одиночной ставки, `producesEvidence`, границы), машиночитаемые контракты,
+design и tasks; довести `openspec validate add-strategy --strict` до зелёного
+(Gate 1 среза).
 Режим AL-1 paper, live нет; Gate M1 — целевой критерий.

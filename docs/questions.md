@@ -3,7 +3,7 @@ id: QUESTIONS
 status: reviewed
 maturity: L2-specified
 updated: 2026-12-25
-sources: [S0, S1, S2a, ADR-0012, ADR-0017, ADR-0018, ADR-0021, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, S3, sessions/2026-12-15-04-skeleton-infra, sessions/2026-12-25-08-roles-and-barriers, sessions/2026-12-25-09-ledger-adapter, sessions/2026-12-25-10-feed-adapter, sessions/2026-12-25-11-coverage-replay, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-17-validate-sizing-stress, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-29-add-report, sessions/2026-12-25-32-choose-catalog-slice, sessions/2026-12-25-33-add-catalog]
+sources: [S0, S1, S2a, ADR-0012, ADR-0017, ADR-0018, ADR-0021, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, S3, sessions/2026-12-15-04-skeleton-infra, sessions/2026-12-25-08-roles-and-barriers, sessions/2026-12-25-09-ledger-adapter, sessions/2026-12-25-10-feed-adapter, sessions/2026-12-25-11-coverage-replay, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-17-validate-sizing-stress, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-29-add-report, sessions/2026-12-25-32-choose-catalog-slice, sessions/2026-12-25-33-add-catalog, sessions/2026-12-25-36-choose-strategy-slice]
 ---
 
 # Реестр вопросов
@@ -55,6 +55,7 @@ sources: [S0, S1, S2a, ADR-0012, ADR-0017, ADR-0018, ADR-0021, ADR-0022, ADR-002
 | Q-0040 | Часовой пояс и отсутствующее время в архиве: как трактовать `Date`/`Time` при расчёте `kickoff`, `as_of` и момента закрытия | closed | — | Выбор 2026-12-25 → `ADR-0024`: время архива — `Europe/London` с DST; пустое `Time` — 23:59 местного дня без переноса даты; признак `kickoff_time_missing` и чувствительность без таких матчей; изменение знака/вердикта → `LEAK_SUSPECTED`. В скелете уже `Europe/London`/23:59 (`CsvFeedAdapter`), признак и отчёт — следующий срез (`REQ-VALIDATE-004`) |
 | Q-0041 | Числовая длительность задержки ослабления лимитов и старта счёта (`control_change_delay`) | deferred | live (параметр; не текущий срез) | `ADR-0027`: параметр холодной конфигурации, значение до live не задаётся; в paper/тестах задаётся явно; без значения отложенные ослабление/старт отклоняются (fail closed) |
 | Q-0042 | Числовые пороги fuzzy/probabilistic сопоставления в `CAP-CATALOG` (сходство/уверенность) и поведение при неоднозначности | deferred | live (параметр; не текущий срез) | `ADR-0029`: числа отсутствуют; пороги и `ambiguityMargin` — параметры cold-конфигурации без дефолта; в paper/тестах задаются явно; без значения fuzzy/probabilistic не выполняются (fail closed), неоднозначное — `Ambiguous`/карантин; не блокирует Gate 1 |
+| Q-0043 | Числовые гиперпараметры и пороги baseline-стратегии `CAP-STRATEGY` (веса фич Elo/форма/дом/отдых, минимальный edge, калибровка) | deferred | live (параметр; не текущий срез) | В артефактах числа отсутствуют; параметры — cold-конфигурация версии `Strategy` без дефолтов; в paper/тестах задаются явно; без значения стратегия не выдаёт assessment (fail closed); контракт — ADR сессии 37; не блокирует Gate 1 |
 
 ## Закрыто в S0 без отдельного Q
 | Решение | Где зафиксировано |

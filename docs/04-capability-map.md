@@ -3,8 +3,8 @@ id: CAPMAP
 status: draft
 maturity: L1-outlined
 updated: 2026-12-25
-sources: [DOMAIN, RES-01, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-24-risk-contract-ledger-open-orders, sessions/2026-12-25-25-staking-policy-config-versions, sessions/2026-12-25-26-stop-start-admission, sessions/2026-12-25-27-archive-add-risk-staking, sessions/2026-12-25-28-choose-report-slice, sessions/2026-12-25-29-add-report, sessions/2026-12-25-30-implement-add-report, sessions/2026-12-25-31-archive-add-report, sessions/2026-12-25-32-choose-catalog-slice, sessions/2026-12-25-33-add-catalog]
-open_questions: [Q-0042]
+sources: [DOMAIN, RES-01, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-24-risk-contract-ledger-open-orders, sessions/2026-12-25-25-staking-policy-config-versions, sessions/2026-12-25-26-stop-start-admission, sessions/2026-12-25-27-archive-add-risk-staking, sessions/2026-12-25-28-choose-report-slice, sessions/2026-12-25-29-add-report, sessions/2026-12-25-30-implement-add-report, sessions/2026-12-25-31-archive-add-report, sessions/2026-12-25-32-choose-catalog-slice, sessions/2026-12-25-33-add-catalog, sessions/2026-12-25-34-implement-add-catalog, sessions/2026-12-25-35-archive-add-catalog, sessions/2026-12-25-36-choose-strategy-slice]
+open_questions: [Q-0042, Q-0043]
 ---
 
 # Карта capability
@@ -61,6 +61,13 @@ track record и отчётность; проекции всех capability — �
   fuzzy → probabilistic), карантин при неуверенности (`R-08`), пороги
   fuzzy/probabilistic — параметры (`Q-0042`), `catalog-v1` JSON-снимок
   (`ADR-0029`). `CatalogRegistry`/`CatalogService` заменили `ExactMatchCatalog`.
+- **Следующий срез `CAP-STRATEGY` (выбран сессией 36):** baseline-стратегия для
+  архивного/paper-прогона одиночных ставок MVP-0 — версионируемый контракт
+  `StrategyPort`, оценка вероятности/края по фичам архива (Elo, форма, домашний
+  фактор, отдых) с PIT-дисциплиной, `producesEvidence`, интеграция в
+  `ReplayRunner`/`RunValidation` и воспроизводимый прогон на архиве; полные
+  `SignalAssessment`/композиция из intake — после `CAP-INTAKE`. Gate 1/exit
+  criteria — в `STATE.md`; спека и change `add-strategy` — сессия 37.
 - **MVP-2:** `intake`, `detect` — человек как транспорт.
 - **Live:** реальные exec-адаптеры + принудительный допуск по сертификату.
 

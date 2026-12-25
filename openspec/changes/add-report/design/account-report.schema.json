@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CAP-REPORT account report",
+  "description": "Машиночитаемый отчёт счёта за окно [from, to) (REQ-REPORT-001..004, ADR-0028). Деньги и доли — строки BigDecimal (paper-единицы до Q-0008), null явный; массивы упорядочены канонически.",
+  "$defs": {
+    "DecimalString": {
+      "type": "string",
+      "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+    },
+    "Period": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to"],
+      "properties": {
+        "from": { "type": "string", "format": "date-time" },
+        "to": { "type": "string", "format": "date-time" }
+      }
+    },
+    "TrackRecordCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["won", "lost", "not_actionable", "unresolved"],
+      "properties": {
+        "won": { "type": "integer", "minimum": 0 },
+        "lost": { "type": "integer", "minimum": 0 },
+        "not_actionable": { "type": "integer", "minimum": 0 },
+        "unresolved": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "SourceTrackRecordRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_id", "counts", "total"],
+      "properties": {
+        "source_id": { "type": "string", "minLength": 1 },
+        "counts": { "$ref": "#/$defs/TrackRecordCounts" },
+        "total": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "StrategyTrackRecordRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "strategy_version",
+        "recommendations",
+        "composed",
+        "refused",
+        "counts",
+        "turnover",
+        "realized_pnl",
+        "roi"
+      ],
+      "properties": {
+        "strategy_version": { "type": "string", "minLength": 1 },
+        "recommendations": { "type": "integer", "minimum": 0 },
+        "composed": { "type": "integer", "minimum": 0 },
+        "refused": { "type": "integer", "minimum": 0 },
+        "counts": { "$ref": "#/$defs/TrackRecordCounts" },
+        "turnover": { "$ref": "#/$defs/DecimalString" },
+        "realized_pnl": { "$ref": "#/$defs/DecimalString" },
+        "roi": {
+          "oneOf": [
+            { "$ref": "#/$defs/DecimalString" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "TrackRecordReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sources", "strategies"],
+      "properties": {
+        "sources": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/SourceTrackRecordRow" }
+        },
+        "strategies": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/StrategyTrackRecordRow" }
+        }
+      }
+    },
+    "AccountMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opening_bankroll",
+        "closing_bankroll",
+        "realized_pnl",
+        "turnover",
+        "roi",
+        "max_drawdown",
+        "fill_rate",
+        "placed_volume",
+        "filled_volume",
+        "orders_placed",
+        "auto_resolution_share"
+      ],
+      "properties": {
+        "opening_bankroll": { "$ref": "#/$defs/DecimalString" },
+        "closing_bankroll": { "$ref": "#/$defs/DecimalString" },
+        "realized_pnl": { "$ref": "#/$defs/DecimalString" },
+        "turnover": { "$ref": "#/$defs/DecimalString" },
+        "roi": {
+          "oneOf": [
+            { "$ref": "#/$defs/DecimalString" },
+            { "type": "null" }
+          ]
+        },
+        "max_drawdown": { "$ref": "#/$defs/DecimalString" },
+        "fill_rate": {
+          "oneOf": [
+            { "$ref": "#/$defs/DecimalString" },
+            { "type": "null" }
+          ]
+        },
+        "placed_volume": { "$ref": "#/$defs/DecimalString" },
+        "filled_volume": { "$ref": "#/$defs/DecimalString" },
+        "orders_placed": { "type": "integer", "minimum": 0 },
+        "auto_resolution_share": {
+          "oneOf": [
+            { "$ref": "#/$defs/DecimalString" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "M4GoalProgress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_monthly_average",
+        "horizon_months",
+        "observed_months",
+        "average_monthly_pnl",
+        "horizon_reached",
+        "note"
+      ],
+      "properties": {
+        "target_monthly_average": { "$ref": "#/$defs/DecimalString" },
+        "horizon_months": { "type": "integer", "minimum": 1 },
+        "observed_months": { "type": "integer", "minimum": 0 },
+        "average_monthly_pnl": {
+          "oneOf": [
+            { "$ref": "#/$defs/DecimalString" },
+            { "type": "null" }
+          ]
+        },
+        "horizon_reached": { "type": "boolean" },
+        "note": { "type": "string" }
+      }
+    },
+    "M1CriteriaView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "account_id",
+        "clv_primary",
+        "roi_confirming",
+        "roi_net_threshold",
+        "status",
+        "refusal_codes",
+        "certificate_admission"
+      ],
+      "properties": {
+        "account_id": { "type": "string", "minLength": 1 },
+        "clv_primary": { "type": "string" },
+        "roi_confirming": { "type": "string" },
+        "roi_net_threshold": { "$ref": "#/$defs/DecimalString" },
+        "status": { "enum": ["NOT_EVALUATED", "GRANTED", "REFUSED"] },
+        "refusal_codes": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "certificate_admission": {
+          "enum": ["ADMITTED", "CERTIFICATE_MISSING", "CERTIFICATE_STALE", null]
+        }
+      }
+    },
+    "OpeningReportRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "account_id",
+        "actor_id",
+        "owner_id",
+        "opened_at",
+        "genesis_amount",
+        "related_stopped_account_id"
+      ],
+      "properties": {
+        "account_id": { "type": "string", "minLength": 1 },
+        "actor_id": { "type": "string", "minLength": 1 },
+        "owner_id": { "type": "string", "minLength": 1 },
+        "opened_at": { "type": "string", "format": "date-time" },
+        "genesis_amount": { "$ref": "#/$defs/DecimalString" },
+        "related_stopped_account_id": { "type": ["string", "null"] }
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "report_id",
+    "generated_at",
+    "account_id",
+    "period",
+    "metrics",
+    "track_record",
+    "m4",
+    "m1",
+    "opening",
+    "human_touches_in_work_cycle",
+    "notice"
+  ],
+  "properties": {
+    "schema_version": { "const": "account-report-v1" },
+    "report_id": { "type": "string", "minLength": 1 },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "account_id": { "type": "string", "minLength": 1 },
+    "period": { "$ref": "#/$defs/Period" },
+    "metrics": { "$ref": "#/$defs/AccountMetrics" },
+    "track_record": { "$ref": "#/$defs/TrackRecordReport" },
+    "m4": { "$ref": "#/$defs/M4GoalProgress" },
+    "m1": { "$ref": "#/$defs/M1CriteriaView" },
+    "opening": {
+      "oneOf": [
+        { "$ref": "#/$defs/OpeningReportRow" },
+        { "type": "null" }
+      ]
+    },
+    "human_touches_in_work_cycle": { "type": "integer", "minimum": 0 },
+    "notice": { "type": "string" }
+  }
+}

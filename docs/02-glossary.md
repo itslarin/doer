@@ -3,7 +3,7 @@ id: GLOSSARY
 status: draft
 maturity: L1-outlined
 updated: 2026-12-25
-sources: [VIS, SCOPE, S1, ADR-0010, ADR-0012, ADR-0017, ADR-0018, ADR-0019, ADR-0021, ADR-0022, ADR-0023, ADR-0024, ADR-0026, ADR-0027]
+sources: [VIS, SCOPE, S1, ADR-0010, ADR-0012, ADR-0017, ADR-0018, ADR-0019, ADR-0021, ADR-0022, ADR-0023, ADR-0024, ADR-0026, ADR-0027, ADR-0028]
 open_questions: [Q-0004, Q-0011, Q-0019]
 ---
 
@@ -66,7 +66,8 @@ open_questions: [Q-0004, Q-0011, Q-0019]
 | `Venue` | Площадка исполнения: адаптер, кастодиальность, ликвидность, доступность |
 | `Bookmaker` | Источник котировки: букмекер, биржа или агрегат архива (`PINNACLE`, `MARKET_AVG`, `MARKET_MAX`). Идентифицируется `BookmakerId`; не равен `Venue` исполнения (`ADR-0021`) |
 | `Source` | Автор рекомендаций + его track record |
-| `TrackRecord` | История по Source **и** по Strategy, раздельно |
+| `SourceId` | Идентификатор автора рекомендаций (`Source`); сущность `Source` и её данные появятся с `CAP-INTAKE`, контракт идентификатора и атрибуции — `ADR-0028` |
+| `TrackRecord` | Append-only история по `Source` **и** по `Strategy` раздельно, в разрезе счёта и версии стратегии; исходы `WON`/`LOST`/`NOT_ACTIONABLE`/`UNRESOLVED`, решение стратегии `COMPOSED`/`REFUSED`/`NOT_APPLICABLE`; отказ композиции не портит статистику источника, смена версии не переписывает прошлую историю (`ADR-0028`) |
 | `Mode` | Уровень автономии AL-n × paper/live |
 
 ## Валидация
@@ -91,4 +92,6 @@ open_questions: [Q-0004, Q-0011, Q-0019]
 появляется между оценкой и гейтом, а не в исходном сигнале. `BetIntent` как класс
 в скелете отсутствует (intake — позже).
 
-`Signal`, `Publication`, `TrackRecord` — в коде появятся с `CAP-INTAKE`/`CAP-REPORT`.
+`Signal`, `Publication` — в коде появятся с `CAP-INTAKE`; контракт `SourceId`/
+`TrackRecordRecord`/`TrackRecordStore` вводится change `add-report` (`ADR-0028`),
+записи атрибуции наполняет будущий `CAP-INTAKE`/стратегия.

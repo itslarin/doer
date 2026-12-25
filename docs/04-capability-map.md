@@ -3,7 +3,7 @@ id: CAPMAP
 status: draft
 maturity: L1-outlined
 updated: 2026-12-25
-sources: [DOMAIN, RES-01, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-24-risk-contract-ledger-open-orders, sessions/2026-12-25-25-staking-policy-config-versions, sessions/2026-12-25-26-stop-start-admission, sessions/2026-12-25-27-archive-add-risk-staking]
+sources: [DOMAIN, RES-01, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-24-risk-contract-ledger-open-orders, sessions/2026-12-25-25-staking-policy-config-versions, sessions/2026-12-25-26-stop-start-admission, sessions/2026-12-25-27-archive-add-risk-staking, sessions/2026-12-25-28-choose-report-slice, sessions/2026-12-25-29-add-report]
 open_questions: []
 ---
 
@@ -49,6 +49,11 @@ track record и отчётность; проекции всех capability — �
 - **Контур валидации:** `validate` (backtest = replay того же исполнителя), CLV-метрика
   (Shin основной + proportional контроль), gate M1 и отчёт чувствительности
   (`add-validate`, `ADR-0024`); калибровка проверяет гипотезы на построенном исполнителе.
+- **Срез `CAP-REPORT`:** change `add-report` (сессия 29, Gate 1 пройден) — контракт
+  `account-report-v1` (метрики счёта, объёмный fill rate, доля авто-разрешения `null`
+  без intake), append-only track record `Source`/`Strategy` в разрезе счёта и версии,
+  цель M4 и критерии M1 на счёт, справочная сводка (`ADR-0028`); `REQ-REPORT-004`
+  сохраняется; реализация — по `openspec/changes/add-report/tasks.md`.
 - **MVP-2:** `intake`, `detect` — человек как транспорт.
 - **Live:** реальные exec-адаптеры + принудительный допуск по сертификату.
 

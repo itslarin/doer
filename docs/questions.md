@@ -3,7 +3,7 @@ id: QUESTIONS
 status: reviewed
 maturity: L2-specified
 updated: 2026-12-25
-sources: [S0, S1, S2a, ADR-0012, ADR-0017, ADR-0018, ADR-0021, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, S3, sessions/2026-12-15-04-skeleton-infra, sessions/2026-12-25-08-roles-and-barriers, sessions/2026-12-25-09-ledger-adapter, sessions/2026-12-25-10-feed-adapter, sessions/2026-12-25-11-coverage-replay, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-17-validate-sizing-stress, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking]
+sources: [S0, S1, S2a, ADR-0012, ADR-0017, ADR-0018, ADR-0021, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, S3, sessions/2026-12-15-04-skeleton-infra, sessions/2026-12-25-08-roles-and-barriers, sessions/2026-12-25-09-ledger-adapter, sessions/2026-12-25-10-feed-adapter, sessions/2026-12-25-11-coverage-replay, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-17-validate-sizing-stress, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-29-add-report]
 ---
 
 # Реестр вопросов
@@ -19,8 +19,8 @@ sources: [S0, S1, S2a, ADR-0012, ADR-0017, ADR-0018, ADR-0021, ADR-0022, ADR-002
 | Q-0004 | Оператор: границы роли, SLA, канал только про данные | deferred | CAP-INTAKE | Роль, не обязательно владелец |
 | Q-0005 | Реалистичный ROI на «долгих» площадках vs цель 50к/мес с 300к | **open** (частично) | 05-nfr, план M4 | Порог измерен: маржа 5.51% / Pinnacle 3.13% (`RES-01`); фактическая достижимая цена — не решена |
 | Q-0006 | Объём выборки для gate M1 | closed | — | CLV 225 ставок @1% против ROI 38 416 → `ADR-0010` |
-| Q-0007 | Доля авто-разрешения и TTL сигнала | open | CAP-INTAKE | — |
-| Q-0008 | Валюта учёта: ₽ или USDT | open | деньги (MVP-1+) | В скелете — paper-единицы; решение отложено до реальных площадок → `R-07` |
+| Q-0007 | Доля авто-разрешения и TTL сигнала | open | CAP-INTAKE | В отчёте счёта без `CAP-INTAKE` доля авто-разрешения = `null`, не `0` (`ADR-0028`, `REQ-REPORT-001`); порог/TTL — CAP-INTAKE |
+| Q-0008 | Валюта учёта: ₽ или USDT | open | деньги (MVP-1+) | В скелете — paper-единицы; отчёт `account-report-v1` в paper-единицах до решения (`ADR-0028`); решение отложено до реальных площадок → `R-07` |
 | Q-0009 | Кто владеет композицией экспресса | closed | — | Strategy конструирует; оригинал сохраняется |
 | Q-0010 | back-only → позиции с жизненным циклом | closed | — | Поэтапно → `ADR-0008` |
 | Q-0011 | Определение «холодного состояния» | deferred | S2.5 | — |

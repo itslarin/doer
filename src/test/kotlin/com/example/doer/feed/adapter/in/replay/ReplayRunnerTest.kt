@@ -1,6 +1,7 @@
 package com.example.doer.feed.adapter.`in`.replay
 
 import com.example.doer.exec.adapter.out.paper.PaperVenueAdapter
+import com.example.doer.feed.BetOutcome
 import com.example.doer.feed.FeedTestSupport
 import com.example.doer.ledger.InMemoryLedgerPort
 import com.example.doer.risk.MinimalRiskGate

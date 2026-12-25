@@ -37,28 +37,28 @@
 
 ## 3. Статистика и калибровка — REQ-VALIDATE-002
 
-- [ ] 3.1 `validate/domain/ClusterBootstrap.kt`: ресэмплинг по `fixtureId` (все ставки
+- [x] 3.1 `validate/domain/ClusterBootstrap.kt`: ресэмплинг по `fixtureId` (все ставки
   события вместе), фиксированное зерно, 95%-й перцентильный CI, детерминизм при
   одинаковых входе и seed. Проверка: тест кластеризации и воспроизводимости.
-- [ ] 3.2 `validate/domain/Strata.kt`: группировка рынок×лига; пул только
+- [x] 3.2 `validate/domain/Strata.kt`: группировка рынок×лига; пул только
   `reference_only=true`; Holm-Bonferroni по числу страт. Проверка: тест «пул не
   обосновывает допуск», поправка меняет значимость при K>1.
-- [ ] 3.3 `validate/domain/Calibration.kt`: log-loss стратегии против baseline
+- [x] 3.3 `validate/domain/Calibration.kt`: log-loss стратегии против baseline
   закрытия Pinnacle (Shin) на покрытом подмножестве; при отсутствии Pinnacle —
   пометка «недоступна», без подмены; провал — ранний стоп. Проверка: тесты
   улучшенной/ухудшенной калибровки и порядка разделов отчёта.
 
 ## 4. Чувствительность и время — REQ-VALIDATE-004, 005
 
-- [ ] 4.1 `validate/application/RunSensitivity.kt`: отдельные replay-прогоны из
+- [x] 4.1 `validate/application/RunSensitivity.kt`: отдельные replay-прогоны из
   сохранённого сырья по lookback `24/48/72/120` (базово 72) и offset
   `24/48/72/120` (базово 48), при базовом значении другого параметра; флаги
   `baseline`/`conservative`, `LEAK_SUSPECTED` по правилам `ADR-0024`. Проверка:
   тест на малой фикстуре — 4 значения каждой сетки, детекция утечки, базовые флаги.
-- [ ] 4.2 `InMemoryFeedStore`/`HistoryPort`: результат не виден до
+- [x] 4.2 `InMemoryFeedStore`/`HistoryPort`: результат не виден до
   `kickoff + settlement_offset`; проверить `PENDING` до срока и чувствительность
   offset. Проверка: тест PIT для результата и таблицы offset.
-- [ ] 4.3 Чувствительность по матчам с `kickoff_time_missing`: счётчик в отчёте и
+- [x] 4.3 Чувствительность по матчам с `kickoff_time_missing`: счётчик в отчёте и
   прогон без них; различие знака → `LEAK_SUSPECTED`. Проверка: тест с пустым `Time`.
 
 ## 5. Покрытие и отчёт — REQ-VALIDATE-006, 007

@@ -92,19 +92,32 @@ class LoadArchive(
         return process(source, bytes, season ?: saved.season)
     }
 
-    /** Повторный разбор из сохранённого сырья новой версией парсера. */
-    fun reparse(fileId: String, parserVersion: String = adapter.parserVersion): LoadResult {
+    /** Повторный разбор из сохранённого сырья новой версией парсера или иным lookback. */
+    fun reparse(
+        fileId: String,
+        parserVersion: String = adapter.parserVersion,
+        lookbackHours: Int? = null,
+    ): LoadResult {
         val saved = sourceFiles.get(fileId)
         val bytes = sourceFiles.load(fileId)
         val source = saved.copy(parserVersion = parserVersion)
         if (store.has(fileId, parserVersion)) {
             return LoadResult(source, LoadStatus.IDEMPOTENT, 0, 0, 0)
         }
-        return process(source, bytes, saved.season)
+        return process(source, bytes, saved.season, lookbackHours)
     }
 
-    private fun process(source: SourceFile, bytes: ByteArray, season: String?): LoadResult {
-        val outcomes = adapter.parse(source, bytes)
+    private fun process(
+        source: SourceFile,
+        bytes: ByteArray,
+        season: String?,
+        lookbackHours: Int? = null,
+    ): LoadResult {
+        val outcomes = if (lookbackHours == null) {
+            adapter.parse(source, bytes)
+        } else {
+            adapter.parse(source, bytes, lookbackHours)
+        }
         val resolved = mutableListOf<ResolvedFixture>()
         val seenFixtures = mutableSetOf<FixtureId>()
         var quarantined = 0

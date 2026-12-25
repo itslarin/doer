@@ -1,4 +1,4 @@
-package com.example.doer.feed.adapter.`in`.replay
+package com.example.doer.feed
 
 import com.example.doer.shared.FixtureId
 import com.example.doer.shared.Market
@@ -31,6 +31,8 @@ data class ReplayBet(
     val payout: Money,
     val profit: Money,
     val closingReferenceOdds: BigDecimal?,
+    /** Полный набор закрывающих котировок Pinnacle по рынку ставки (для Shin/proportional). */
+    val closingMarketOdds: Map<Selection, BigDecimal>? = null,
 ) {
     val clvReferenceAvailable: Boolean get() = closingReferenceOdds != null
 }

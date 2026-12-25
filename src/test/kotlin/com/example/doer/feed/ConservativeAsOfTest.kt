@@ -1,6 +1,7 @@
 package com.example.doer.feed
 
 import com.example.doer.feed.domain.SchemaVariant
+import com.example.doer.feed.application.LoadStatus
 import com.example.doer.shared.BookmakerId
 import com.example.doer.shared.Market
 import com.example.doer.shared.Selection
@@ -74,6 +75,35 @@ class ConservativeAsOfTest {
         assertEquals(kickoff.minusSeconds(48 * 3600), prematch.asOf)
         assertEquals(48, prematch.lookbackHoursApplied)
         assertFalse(prematch.asOfKnown)
+    }
+
+    @Test
+    fun `reparse из сохранённого сырья с lookback 120 меняет as_of PREMATCH`() {
+        val env = FeedTestSupport.env(tempDir)
+        FeedTestSupport.registerAvgSample(env.catalog)
+        env.loader.load(
+            "https://example.test/E0.csv",
+            FeedTestSupport.fixtureBytes("E0-2425-sample.csv"),
+            FeedTestSupport.T0,
+            leagueCode = "E0",
+            season = "2425",
+        )
+        val source = env.store.sources().single()
+        val reparsed = env.loader.reparse(
+            fileId = source.fileId,
+            parserVersion = "feed-csv-v1-lb120",
+            lookbackHours = 120,
+        )
+        assertEquals(LoadStatus.LOADED, reparsed.status)
+        assertEquals(3, reparsed.acceptedFixtures)
+
+        val fixture = env.catalog.resolve("E0", LocalDate.of(2024, 8, 10), "Man United", "Fulham")!!
+        val prematch = env.store.quotes(fixture, FeedTestSupport.AFTER_ALL).first {
+            it.bookmakerId == BookmakerId("MARKET_AVG") && it.market == Market.X1X2 &&
+                it.snapshot == Snapshot.PREMATCH && it.selection == Selection.HOME
+        }
+        assertEquals(kickoff.minusSeconds(120 * 3600), prematch.asOf)
+        assertEquals(120, prematch.lookbackHoursApplied)
     }
 
     @Test

@@ -103,4 +103,24 @@ class ValidationReportJsonTest {
         assertFalse(json.contains("\"note\": null"), "необязательное поле note не сериализуется как null")
         assertTrue(json.contains("\"note\": \"covered subset\""))
     }
+
+    @Test
+    fun `порядок разделов отчёта - калибровка первая, далее CLV, ROI, покрытие и решение`() {
+        val json = ValidationReportJson.encode(ValidationTestSupport.grantedReport())
+        val calibration = json.indexOf("\"calibration\":")
+        val clv = json.indexOf("\"clv\":")
+        val roi = json.indexOf("\"roi\":")
+        val coverage = json.indexOf("\"coverage\":")
+        val sensitivity = json.indexOf("\"sensitivity\":")
+        val sizing = json.indexOf("\"sizing\":")
+        val stress = json.indexOf("\"stress\":")
+        val decision = json.indexOf("\"decision\":")
+        assertTrue(calibration in 1 until clv)
+        assertTrue(clv in 1 until roi)
+        assertTrue(roi in 1 until coverage)
+        assertTrue(coverage in 1 until sensitivity)
+        assertTrue(sensitivity in 1 until sizing)
+        assertTrue(sizing in 1 until stress)
+        assertTrue(stress in 1 until decision)
+    }
 }

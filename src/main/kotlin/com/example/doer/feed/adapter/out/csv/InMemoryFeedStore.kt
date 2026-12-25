@@ -87,9 +87,11 @@ class InMemoryFeedStore(
             .toList()
 
     @Synchronized
-    override fun result(fixtureId: FixtureId, asOf: Instant): MatchResult? {
+    override fun result(fixtureId: FixtureId, asOf: Instant, settlementOffsetHours: Int?): MatchResult? {
         val fixture = activeFixtures().firstOrNull { it.fixtureId == fixtureId } ?: return null
-        val availableAt = fixture.kickoff.plusSeconds(properties.settlementOffsetHours.toLong() * 3600L)
+        val offset = settlementOffsetHours ?: properties.settlementOffsetHours
+        require(offset >= 0) { "settlementOffsetHours не может быть отрицательным" }
+        val availableAt = fixture.kickoff.plusSeconds(offset.toLong() * 3600L)
         return if (asOf.isBefore(availableAt)) null else fixture.result
     }
 

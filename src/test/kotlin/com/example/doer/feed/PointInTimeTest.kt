@@ -101,4 +101,25 @@ class PointInTimeTest {
         assertEquals(Selection.HOME, result?.outcome1x2)
         assertFalse(result?.outcome1x2 == null)
     }
+
+    @Test
+    fun `таблица offset - результат недоступен до kickoff + offset для 24, 48, 72 и 120 часов`() {
+        val (env, fixture) = loadedEnv()
+        for (offsetHours in listOf(24L, 48L, 72L, 120L)) {
+            val availableAt = kickoff.plusSeconds(offsetHours * 3600L)
+            assertNull(
+                env.store.result(fixture, availableAt.minusSeconds(1), offsetHours.toInt()),
+                "до срока offset=$offsetHours результат должен отсутствовать",
+            )
+            val result = env.store.result(fixture, availableAt, offsetHours.toInt())
+            assertEquals(ResultStatus.FINISHED, result?.status)
+            assertEquals(Selection.HOME, result?.outcome1x2)
+        }
+        // Без явного offset действует консервативное значение из FeedProperties (48 ч).
+        assertNull(env.store.result(fixture, kickoff.plusSeconds(24L * 3600L)))
+        assertEquals(
+            ResultStatus.FINISHED,
+            env.store.result(fixture, kickoff.plusSeconds(48L * 3600L))?.status,
+        )
+    }
 }

@@ -1,7 +1,11 @@
 package com.example.doer.feed.adapter.`in`.replay
 
 import com.example.doer.exec.VenuePort
+import com.example.doer.feed.BetOutcome
+import com.example.doer.feed.ClvSkeleton
 import com.example.doer.feed.HistoryPort
+import com.example.doer.feed.ReplayBet
+import com.example.doer.feed.ReplayReport
 import com.example.doer.ledger.LedgerPort
 import com.example.doer.risk.RiskPort
 import com.example.doer.shared.AccountId
@@ -23,6 +27,7 @@ import com.example.doer.shared.ReplayClock
 import com.example.doer.shared.ResultStatus
 import com.example.doer.shared.Selection
 import com.example.doer.shared.Snapshot
+import com.example.doer.shared.selections
 import com.example.doer.shared.VenueLedgerEvent
 import com.example.doer.staking.StakingContext
 import com.example.doer.staking.StakingPort
@@ -262,19 +267,20 @@ class ReplayRunner(
     ) {
         val fixtureBets = openBets.filter { it.fixtureId == step.fixtureId }
         if (fixtureBets.isEmpty()) return
-        val result = history.result(step.fixtureId, step.at)
+        val result = history.result(step.fixtureId, step.at, settlementOffsetHours)
         val quotes = history.quotes(step.fixtureId, step.at)
 
         for (bet in fixtureBets) {
-            val closingOdds = quotes
+            val marketClosing = quotes
                 .filter {
                     it.bookmakerId == CLOSING_BOOKMAKER &&
                         it.snapshot == Snapshot.CLOSING &&
-                        it.market == bet.market &&
-                        it.selection == bet.selection
+                        it.market == bet.market
                 }
-                .maxByOrNull { it.asOf }
-                ?.odds
+                .groupBy { it.selection }
+                .mapValues { (_, list) -> list.maxByOrNull { it.asOf }!!.odds }
+            val closingMarketOdds = if (marketClosing.keys == bet.market.selections) marketClosing else null
+            val closingOdds = closingMarketOdds?.get(bet.selection)
             val settled = settleOne(step.at, bet, result)
             settledBets += ReplayBet(
                 fixtureId = bet.fixtureId,
@@ -287,6 +293,7 @@ class ReplayRunner(
                 payout = settled.payout,
                 profit = settled.profit,
                 closingReferenceOdds = closingOdds,
+                closingMarketOdds = closingMarketOdds,
             )
         }
         openBets.removeAll { it.fixtureId == step.fixtureId }

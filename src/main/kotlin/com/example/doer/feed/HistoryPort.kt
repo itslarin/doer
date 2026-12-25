@@ -39,10 +39,11 @@ interface HistoryPort {
      * Результат, известный на момент [asOf], иначе null.
      *
      * Время окончания матча в архиве отсутствует, поэтому момент расчёта
-     * приближается как kickoff + settlement-offset (конфигурируемо).
-     * Открытая неопределённость — Q-0029.
+     * приближается как kickoff + settlement-offset (Q-0029, ADR-0024).
+     * [settlementOffsetHours] переопределяет offset прогона (чувствительность
+     * по сетке 24/48/72/120); null — значение по умолчанию из `FeedProperties`.
      */
-    fun result(fixtureId: FixtureId, asOf: Instant): MatchResult?
+    fun result(fixtureId: FixtureId, asOf: Instant, settlementOffsetHours: Int? = null): MatchResult?
 
     /**
      * Внутриигровая история цены: архив её не содержит, промежуточные значения

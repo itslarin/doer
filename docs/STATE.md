@@ -5,7 +5,11 @@ updated: 2026-12-25
 
 # Где мы
 
-**Фаза:** `add-feed` архивирован (`2026-12-25-add-feed`), `add-validate` архивирован
+**Фаза:** активный change `add-risk-staking` (создан 2026-12-25, Gate 1 среза пройден,
+1/14 задач; `openspec validate add-risk-staking --strict` зелёный): контракты
+`CAP-RISK`/`CAP-STAKING` + `CAP-CONTROL` (версии конфигурации, стоп/старт,
+`PolicyCertificate`); следующий шаг — реализация по `tasks.md`.
+Ранее: `add-feed` архивирован (`2026-12-25-add-feed`), `add-validate` архивирован
 (`2026-12-25-add-validate`); основные спеки — `openspec/specs/feed/spec.md` и
 `openspec/specs/validate/spec.md` (по 7 требований, `--strict` зелёная). Срез
 `CAP-VALIDATE` реализован полностью: change `add-validate` — все 4 артефакта
@@ -104,7 +108,8 @@ CLV-метрика (Shin + proportional), отчёт валидации, gate M1
 | `openspec/specs/ledger|exec|risk|staking|control|report/spec.md` | accepted (по 6 спекам; change `add-accounts` архивирован 2026-12-25) | **L3-implementable** (ledger/exec) / L2 |
 | `openspec/changes/archive/2026-12-25-add-accounts/` | archived (35/35 задач; delta, design и tasks сохранены) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-25-remove-account-opening-barriers/` | archived (delta `control`/`report`, design, tasks) | **L3-implementable** |
-| `docs/adr/` | 26 файлов, ADR-0001…0026 (`ADR-0006` superseded; `ADR-0023`/`ADR-0018` частично изменены `ADR-0026`) | L1–L3 |
+| `openspec/changes/add-risk-staking/` | active (Gate 1 среза пройден; 1/14 задач; delta `risk`/`staking`/`control`, design + 2 JSON schema) | **L3-implementable** (дизайн; реализация впереди) |
+| `docs/adr/` | 27 файлов, ADR-0001…0027 (`ADR-0006` superseded; `ADR-0023`/`ADR-0018` частично изменены `ADR-0026`) | L1–L3 |
 | код: `shared`, порты, `db/changelog`, `ledger`-адаптер/`LedgerFold`/`inAccountTransaction`, `catalog`/`feed` (CSV + PIT, coverage, `seasonMarketClv`, `kickoff_time_missing`, per-market `clvEligible`, `reparse` с lookback, `result` с offset, атрибуция ставки сезон/лига/вероятность/исход), `exec` (`OrderRequest.orderId`, `OrderReservationService` check-and-reserve, paper), `control` (`User`/`AccountMembership`/роли/`AccountOpenAuthority`, `AccountOpeningRules` без количественных барьеров, `ControlService` с атомарным открытием счёта, `JdbcControlStore`, журнал открытий и ссылка на остановленный счёт), `report` (`AccountReport` — строка открытия отдельно от касаний), `strategy`/`staking`/`risk` (заглушки скелета), replay (через `OrderReservationService`), `validate` (контракт/JSON, `MarginRemoval`, `ClvCalculator`, `ClusterBootstrap`, `Strata`/Holm, `Calibration`, `RunSensitivity`, `ValidationReportBuilder`, `RunValidation`, `GateM1`, `PolicyTriple`/`isValidFor`, `ConstitutionThresholds`, `SizingStress`) | есть, собирается, тесты проходят (включая Testcontainers Postgres) | — |
 
 ## Ключевые числа (RES-01)
@@ -134,6 +139,7 @@ CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидаци�
 | ADR-0024 | протокол `CAP-VALIDATE`: CLV/Shin+proportional, страты и кластерный bootstrap, gate M1 и `PolicyCertificate`, lookback 72 ч и offset 48 ч с сеткой 24/48/72/120, `LEAK_SUSPECTED`, покрытие Pinnacle, `Europe/London`/23:59; закрывает `Q-0025`/`Q-0028`/`Q-0029`/`Q-0040` | accepted (реализованы все задачи 1.1–8.2, 21/21) |
 | ADR-0025 | семантика свёртки исполнения (`filled` — инкремент, переходы резерва/позиции, единый пул `Available(venue) = Bankroll − Reserved`, `Exposure.net = gross`) и атомарный check-and-reserve (`inAccountTransaction` + `OrderReservationService`); закрывает `Q-0039`/`Q-0022` | accepted (реализовано, `REQ-LEDGER-007`, `REQ-EXEC-003`) |
 | ADR-0026 | отмена количественных барьеров открытия счёта; сохраняются право `ACCOUNT_OPEN`, холодная операция и журнал открытий; `R-12` — принятый риск; закрывает `Q-0038`, заменяет п. 2–4 `ADR-0023` и п. 4 `ADR-0018` | accepted (реализовано; `REQ-CONTROL-005`/`006`, `REQ-REPORT-004`) |
+| ADR-0027 | контракты `CAP-RISK`/`CAP-STAKING`/`CAP-CONTROL`: `RiskConstitution` и `RiskContext`, per-account `StakingPolicy`, канонические `PolicyCertificate`/`CertificateAdmission`, append-only версии конфигурации с асимметрией `ADR-0004`, стоп/старт и `openOrders`; `Q-0041` (deferred) | accepted (спека/контракты; реализация — change `add-risk-staking`) |
 
 ## Gate и exit criteria
 - **Gate 1 `CAP-VALIDATE`:** пройден и архивирован (`2026-12-25-add-validate`) — спека
@@ -154,22 +160,23 @@ CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидаци�
   (`ADR-0010`), `PolicyCertificate` для тройки счёта (`ADR-0020`) и чисел в `05-nfr.md`
   (`Q-0005`, `Q-0014` и др.); `Q-0038` закрыт `ADR-0026` (количественных барьеров
   открытия нет), блокировкой live остаётся `Q-0024` (execution haircut) и числа `05-nfr.md`.
-- **Gate 1 следующего среза `CAP-RISK`/`CAP-STAKING` + `CAP-CONTROL` (выбран 2026-12-25,
-  сессия 22):** спеки `risk`/`staking` и `control` (`REQ-CONTROL-001…002`) —
-  `L3-implementable`; блокирующих `Q` нет (`Q-0014` — параметр порогов конституции,
-  допустимо незаданное значение в paper по решению change, в live — отказ; `Q-0015` —
-  `Exposure.net = gross` по `ADR-0025`; `Q-0011` — граница cold-операции, детектор вне
-  среза; `Q-0020`/`Q-0021` — вне среза); у каждого требования `REQ-RISK-001…003`,
-  `REQ-STAKING-001…002`, `REQ-CONTROL-001…002` сценарии и источник; контракты
-  машиночитаемы (Kotlin-типы, порты, схема БД/JSON), `TBD` в `accepted` нет,
-  `openspec validate --strict` зелёный.
-  **Exit criteria:** change `add-risk-staking` архивирован; реализованы per-account
-  `RiskConstitution`/`StakingPolicy` с версиями, `RiskPort.decide` и сайзинг только от
-  проекций своего счёта, активная проверка `PolicyCertificate`, независимые версии
-  конфигурации и стоп/старт с асимметрией `ADR-0004`; миграции и тесты (unit +
-  Testcontainers) зелёные; `mvn verify` и `openspec validate --specs --strict` зелёные;
-  `STATE.md`/сессия/коммит обновлены. Режим AL-1 paper, live-адаптеров нет (`ADR-0013`);
-  Gate M1 не меняется.
+- **Gate 1 среза `CAP-RISK`/`CAP-STAKING` + `CAP-CONTROL` (пройден 2026-12-25, сессия 23):**
+  change `add-risk-staking` создан: `ADR-0027`, дельты `risk` (`REQ-RISK-001…003`),
+  `staking` (`REQ-STAKING-001…002`), `control` (`REQ-CONTROL-001…002`), `design.md` и
+  машиночитаемые контракты `design/risk-constitution.schema.json`,
+  `design/staking-policy-config.schema.json`; `openspec validate add-risk-staking
+  --strict` зелёный. Блокирующих `Q` нет: `Q-0014` (пороги конституции) и `Q-0041`
+  (длительность задержки) — deferred-параметры (fail closed без значения, не блокируют
+  Gate 1); `Q-0015` — `Exposure.net = gross` по `ADR-0025`; `Q-0011` — граница
+  cold-операции; `Q-0020`/`Q-0021` — вне среза. У каждого требования сценарии и источник;
+  контракты машиночитаемы, `TBD` в `accepted` нет.
+  **Exit criteria (реализация):** change `add-risk-staking` архивирован; реализованы
+  per-account `RiskConstitution`/`StakingPolicy` с версиями, `RiskPort.decide(intent,
+  RiskContext)` и сайзинг только от проекций своего счёта, активная проверка
+  `PolicyCertificate`, независимые версии конфигурации и стоп/старт с асимметрией
+  `ADR-0004`; миграции и тесты (unit + Testcontainers) зелёные; `mvn verify` и
+  `openspec validate --specs --strict` зелёные; `STATE.md`/сессия/коммит обновлены.
+  Режим AL-1 paper, live-адаптеров нет (`ADR-0013`); Gate M1 не меняется.
 - **Закрыто `add-accounts`:** 35/35 задач; 6 дельт синхронизированы в основные спеки;
   `design.md` добавлен; `mvn verify` — 154 unit + 9 IT (`ControlServiceIT` 6,
   `OrderReservationServiceIT` 2, `ReplaySmokeIT` 1), 0 failures/errors;
@@ -193,21 +200,17 @@ check-and-reserve), **Q-0039** (семантика свёртки исполне
 **Q-0008** — валюта учёта (деньги); **Q-0019** — условия в ключе дедупа (CAP-INTAKE);
 **Q-0024** — execution haircut для live. Deferred: **Q-0001** (S2.5), **Q-0004**
 (CAP-INTAKE), **Q-0011** (холодное состояние), **Q-0014** (пороги конституции),
-**Q-0020** (S2.5), **Q-0021** (экспрессы).
+**Q-0020** (S2.5), **Q-0021** (экспрессы), **Q-0041** (длительность задержки
+ослабления/старта, `ADR-0027`).
 
 ## Следующая сессия
-**Срез (выбран, сессия 22):** `CAP-RISK`/`CAP-STAKING` + `CAP-CONTROL` (стоп/старт и
-версии конфигурации) — per-account конституция и политика (`RiskConstitution`/
-`StakingPolicy` с версиями, замена заглушек `MinimalRiskGate`/`FlatStakingPolicy`),
-`PolicyCertificate` как активное ограничение, независимые версии конфигурации счёта и
-стоп/старт с асимметрией `ADR-0004` (`REQ-RISK-001…003`, `REQ-STAKING-001…002`,
-`REQ-CONTROL-001…002`). Альтернативы отклонены: `CAP-INTAKE`/`CAP-CATALOG` блокируются
-`Q-0007`/`Q-0019`/`Q-0004`; `CAP-EXEC` live недоступен (`ADR-0013`); `CAP-REPORT` —
-следующим срезом. Активных change нет; все основные спеки синхронизированы
-(`--specs --strict` зелёный). Gate 1 и exit criteria среза — в разделе «Gate и exit
-criteria». Режим AL-1 paper, live нет; Gate M1 — целевой критерий.
-**Цель сессии 23:** change `add-risk-staking` — ADR/дельты спек и машиночитаемые
-контракты среза, довести `openspec validate --strict` до зелёного.
-**Exit сессии 23:** change `add-risk-staking` с proposal, delta-спеками `risk`/`staking`/
-`control`, design и tasks; Gate 1 среза пройден; `openspec validate --strict` зелёный;
-`STATE.md`/сессия/коммит обновлены.
+**Срез (активный change):** `add-risk-staking` — `CAP-RISK`/`CAP-STAKING` +
+`CAP-CONTROL` (стоп/старт, версии конфигурации, `PolicyCertificate`); Gate 1 пройден
+(сессия 23), 1/14 задач. Альтернативы отклонены: `CAP-INTAKE`/`CAP-CATALOG`
+блокируются `Q-0007`/`Q-0019`/`Q-0004`; `CAP-EXEC` live недоступен (`ADR-0013`);
+`CAP-REPORT` — после среза. Режим AL-1 paper, live нет; Gate M1 — целевой критерий.
+**Цель сессии 24:** реализация `add-risk-staking` по `tasks.md` — начать с
+канонических типов и ledger-проекций (`OpenOrder`/`openOrders`), затем `RiskConstitution`
++ `RiskContext`/`AccountRiskGate` (задачи 2–3).
+**Exit сессии 24:** задачи 2.1–3.2 отмечены, `mvn verify` зелёный, `STATE.md`/сессия/
+коммит обновлены.

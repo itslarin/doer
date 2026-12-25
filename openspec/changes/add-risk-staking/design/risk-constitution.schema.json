@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RiskConstitution",
+  "description": "Пер-аккаунтная конституция лимитов счёта (REQ-RISK-001, ADR-0027). Значения — параметры cold-конфигурации (Q-0014), не константы кода; все поля обязательны, отсутствие полной конституции — отказ CONSTITUTION_INCOMPLETE.",
+  "$defs": {
+    "Fraction": {
+      "type": "string",
+      "pattern": "^0(\\.[0-9]+)?$|^1(\\.0+)?$"
+    },
+    "PositiveFraction": {
+      "type": "string",
+      "pattern": "^0(\\.[0-9]*[1-9][0-9]*)$|^1(\\.0+)?$"
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["account_id", "version", "limits"],
+  "properties": {
+    "account_id": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "minLength": 1 },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_stake_fraction_of_available",
+        "max_event_exposure_fraction",
+        "max_drawdown_fraction",
+        "max_concurrent_orders",
+        "allowed_venues",
+        "allowed_markets"
+      ],
+      "properties": {
+        "max_stake_fraction_of_available": { "$ref": "#/$defs/PositiveFraction" },
+        "max_event_exposure_fraction": { "$ref": "#/$defs/Fraction" },
+        "max_drawdown_fraction": { "$ref": "#/$defs/Fraction" },
+        "max_concurrent_orders": { "type": "integer", "minimum": 1 },
+        "allowed_venues": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "allowed_markets": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["X1X2", "OU_2_5"] }
+        }
+      }
+    }
+  }
+}

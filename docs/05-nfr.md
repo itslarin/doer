@@ -3,8 +3,8 @@ id: NFR
 status: draft
 maturity: L1-outlined
 updated: 2026-12-25
-sources: [SCOPE, CAPMAP, RES-01, ADR-0006, ADR-0010, ADR-0012, ADR-0013, ADR-0016, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0026, REQ-FEED, REQ-VALIDATE]
-open_questions: [Q-0005, Q-0007, Q-0008, Q-0014]
+sources: [SCOPE, CAPMAP, RES-01, ADR-0006, ADR-0010, ADR-0012, ADR-0013, ADR-0016, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0026, ADR-0027, REQ-FEED, REQ-VALIDATE]
+open_questions: [Q-0005, Q-0007, Q-0008, Q-0014, Q-0041]
 ---
 
 # Нефункциональные требования
@@ -32,6 +32,7 @@ open_questions: [Q-0005, Q-0007, Q-0008, Q-0014]
 | TTL сигнала, доля авто-разрешения | Q-0007 | территория CAP-INTAKE (MVP-2) |
 | валюта учёта | Q-0008 | ₽ vs USDT; до live — paper-единицы |
 | execution haircut | Q-0024 | измерим только на реальной площадке |
+| задержка ослабления лимитов и старта счёта (`control_change_delay`) | Q-0041 | параметр cold-конфигурации (`ADR-0027`); без значения отложенные операции отклоняются (fail closed) |
 
 ## Правила
 - NFR не получает число, пока за ним нет способа проверки;

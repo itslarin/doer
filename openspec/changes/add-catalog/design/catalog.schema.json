@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CAP-CATALOG snapshot",
+  "description": "Машиночитаемый снимок справочника идентичности CAP-CATALOG (ADR-0029, REQ-CATALOG-001..003, 007). Только справочные данные: команды, события, алиасы, venue-specific отображения рынков; котировок и результатов нет. Детерминированный порядок массивов задаёт кодек.",
+  "$defs": {
+    "Market": {
+      "enum": ["X1X2", "OU_2_5"]
+    },
+    "Selection": {
+      "enum": ["HOME", "DRAW", "AWAY", "OVER", "UNDER"]
+    },
+    "Team": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["team_id", "canonical_name"],
+      "properties": {
+        "team_id": { "type": "string", "minLength": 1 },
+        "canonical_name": { "type": "string", "minLength": 1 }
+      }
+    },
+    "Event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fixture_id", "league_code", "date", "home_team_id", "away_team_id"],
+      "properties": {
+        "fixture_id": { "type": "string", "minLength": 1 },
+        "league_code": { "type": "string", "minLength": 1 },
+        "date": { "type": "string", "format": "date" },
+        "home_team_id": { "type": "string", "minLength": 1 },
+        "away_team_id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "Alias": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "raw_label", "target"],
+      "properties": {
+        "kind": { "enum": ["TEAM", "LEAGUE"] },
+        "raw_label": { "type": "string", "minLength": 1 },
+        "target": { "type": "string", "minLength": 1 }
+      }
+    },
+    "VenueMarketMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["venue_id", "venue_market_type", "market", "selection_map"],
+      "properties": {
+        "venue_id": { "type": "string", "minLength": 1 },
+        "venue_market_type": { "type": "string", "minLength": 1 },
+        "market": { "$ref": "#/$defs/Market" },
+        "selection_map": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "type": "string", "minLength": 1 },
+          "additionalProperties": { "$ref": "#/$defs/Selection" }
+        }
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "teams", "events", "aliases", "venue_market_mappings"],
+  "properties": {
+    "schema_version": { "const": "catalog-v1" },
+    "teams": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Team" }
+    },
+    "events": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Event" }
+    },
+    "aliases": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Alias" }
+    },
+    "venue_market_mappings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/VenueMarketMapping" }
+    }
+  }
+}

@@ -5,11 +5,14 @@ updated: 2026-12-25
 
 # Где мы
 
-**Фаза:** `add-report` архивирован (`2026-12-25-add-report`, 13/13 задач;
+**Фаза:** активный change `add-catalog` (сессия 33): Gate 1 `CAP-CATALOG` пройден,
+1/11 задач — `ADR-0029`, proposal, новая спека дельты `catalog`
+(`REQ-CATALOG-001…007`), `design.md`, `design/catalog.schema.json`, `tasks.md`;
+`openspec validate add-catalog --strict` зелёный, реализация — сессии 34+.
+Ранее `add-report` архивирован (`2026-12-25-add-report`, 13/13 задач;
 `ADR-0028`): основная спека `report` синхронизирована (`L3-implementable`,
-`--specs --strict` зелёный), `mvn verify` — 218 unit + 15 IT, 0 failures/errors;
-активных change нет. Выбран следующий срез `CAP-CATALOG` (сессия 32), Gate 1 и
-exit criteria — в разделе «Gate и exit criteria». Реализованы `AccountReport`/`AccountReportJson` (`account-report-v1`,
+`--specs --strict` зелёный), `mvn verify` — 218 unit + 15 IT, 0 failures/errors.
+Реализованы `AccountReport`/`AccountReportJson` (`account-report-v1`,
 `account-report-summary-v1`), метрики из Ledger своего счёта
 (`AccountMetricsCalculator`: реализованный P&L, оборот/ROI, просадка, объёмный
 fill rate, `auto_resolution_share=null` без intake, касания=0), M4 по полным
@@ -129,7 +132,8 @@ CLV-метрика (Shin + proportional), отчёт валидации, gate M1
 | `openspec/changes/archive/2026-12-25-remove-account-opening-barriers/` | archived (delta `control`/`report`, design, tasks) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-25-add-risk-staking/` | archived (14/14 задач; delta `risk`/`staking`/`control`, design + 2 JSON schema, tasks) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-25-add-report/` | archived (13/13 задач; Gate 1 сессии 29, реализация/синхронизация сессии 30, архивация сессии 31; delta `report`, design + 2 JSON schema, tasks) | **L3-implementable** |
-| `docs/adr/` | 28 файлов, ADR-0001…0028 (`ADR-0006` superseded; `ADR-0023`/`ADR-0018` частично изменены `ADR-0026`) | L1–L3 |
+| `openspec/changes/add-catalog/` | active (1/11 задач; Gate 1 сессии 33; новая спека `catalog`, design + JSON schema, tasks) | **L3-implementable** (дельта) |
+| `docs/adr/` | 29 файлов, ADR-0001…0029 (`ADR-0006` superseded; `ADR-0023`/`ADR-0018` частично изменены `ADR-0026`) | L1–L3 |
 | код: `shared` (`SourceId`, `AccountStatus`/`AccountStatusReader`), порты, `db/changelog`, `ledger`-адаптер/`LedgerFold`/`LedgerProjections`/`inAccountTransaction`/`OpenOrder`/`openOrders`, `catalog`/`feed` (CSV + PIT, coverage, `seasonMarketClv`, `kickoff_time_missing`, per-market `clvEligible`, `reparse` с lookback, `result` с offset, атрибуция ставки сезон/лига/вероятность/исход), `exec` (`OrderRequest.orderId`, `OrderReservationService` check-and-reserve с `RiskContext`, paper), `risk` (`PolicyTriple`/`PolicyCertificate`/`Stratum`/`CertificateAdmission`, `AccountAdmissionService`, `RiskConstitution`/`RiskContext`, `AccountRiskGate`, `RiskConstitutionJson`, `RiskConstitutionStore`/JDBC, миграция `risk_constitution`), `staking` (`AccountStakingPolicyConfig`, `StakingPolicyConfigJson`, `StakingPolicyRegistry`/`Factory`/`StoreBackedStakingPolicyRegistry`, `StakingPolicyConfigStore`/JDBC, миграция `staking_policy_config`, `FlatStakingPolicy` с явным параметром), `control` (`User`/`AccountMembership`/роли/`AccountOpenAuthority`, `AccountOpeningRules` без количественных барьеров, `ControlService` с атомарным открытием счёта, `configureAccount`, `stopAccount`/`startAccount`, `ConfigChangeClassifier`, `AccountStatusRecord`/`AccountConfigStore`/JDBC, миграции `account_config_version`/`account_status`, `JdbcControlStore`, журнал открытий и ссылка на остановленный счёт), `report` (`AccountReport`/`AccountMetrics`/`TrackRecordModels`/`AccountReportSummary`/`TrackRecordStore`/`AutoResolutionSource`, `AccountMetricsCalculator`/`TrackRecordAggregator`/`M1Criteria`, `BuildAccountReport`/`BuildAccountReportSummary`, `AccountReportJson`, `JdbcTrackRecordStore`, миграция `track_record_entry`, строка открытия отдельно от касаний), `strategy` (заглушка скелета), replay (через `OrderReservationService`), `validate` (контракт/JSON, `MarginRemoval`, `ClvCalculator`, `ClusterBootstrap`, `Strata`/Holm, `Calibration`, `RunSensitivity`, `ValidationReportBuilder`, `RunValidation`, `GateM1`, `ConstitutionThresholds`, `SizingStress`) | есть, собирается, тесты проходят (включая Testcontainers Postgres) | — |
 
 ## Ключевые числа (RES-01)
@@ -160,7 +164,8 @@ CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидаци�
 | ADR-0025 | семантика свёртки исполнения (`filled` — инкремент, переходы резерва/позиции, единый пул `Available(venue) = Bankroll − Reserved`, `Exposure.net = gross`) и атомарный check-and-reserve (`inAccountTransaction` + `OrderReservationService`); закрывает `Q-0039`/`Q-0022` | accepted (реализовано, `REQ-LEDGER-007`, `REQ-EXEC-003`) |
 | ADR-0026 | отмена количественных барьеров открытия счёта; сохраняются право `ACCOUNT_OPEN`, холодная операция и журнал открытий; `R-12` — принятый риск; закрывает `Q-0038`, заменяет п. 2–4 `ADR-0023` и п. 4 `ADR-0018` | accepted (реализовано; `REQ-CONTROL-005`/`006`, `REQ-REPORT-004`) |
 | ADR-0027 | контракты `CAP-RISK`/`CAP-STAKING`/`CAP-CONTROL`: `RiskConstitution` и `RiskContext`, per-account `StakingPolicy`, канонические `PolicyCertificate`/`CertificateAdmission`, append-only версии конфигурации с асимметрией `ADR-0004`, стоп/старт и `openOrders`; `Q-0041` (deferred) | accepted (реализовано; `REQ-RISK-001…003`, `REQ-STAKING-001…002`, `REQ-CONTROL-001…002`; change архивирован) |
-| ADR-0028 | контракт `CAP-REPORT`: метрики счёта (реализованный P&L, оборот/ROI, просадка, объёмный fill rate, доля авто-разрешения `null` без intake), track record `Source`/`Strategy` append-only в разрезе счёта и версии, цель M4 и критерии M1 на счёт + справочная сводка; `Q-0007`/`Q-0008` вне контракта | accepted (реализовано, 13/13; `REQ-REPORT-001…004`; change активен до архивации) |
+| ADR-0028 | контракт `CAP-REPORT`: метрики счёта (реализованный P&L, оборот/ROI, просадка, объёмный fill rate, доля авто-разрешения `null` без intake), track record `Source`/`Strategy` append-only в разрезе счёта и версии, цель M4 и критерии M1 на счёт + справочная сводка; `Q-0007`/`Q-0008` вне контракта | accepted (реализовано, 13/13; `REQ-REPORT-001…004`; change архивирован) |
+| ADR-0029 | контракт `CAP-CATALOG`: каноническая идентичность `Event`/`TeamId`, алиасы команд/лиг, venue-specific `VenueMarketMapping`, порядок exact → alias → fuzzy → probabilistic с `Resolved`/`Ambiguous`/`NotFound`, карантин (`R-08`), пороги — параметры без дефолта (`Q-0042`), снимок `catalog-v1` | accepted (Gate 1 сессии 33; реализация по `tasks.md` change `add-catalog`) |
 
 ## Gate и exit criteria
 - **Gate 1 `CAP-VALIDATE`:** пройден и архивирован (`2026-12-25-add-validate`) — спека
@@ -240,19 +245,23 @@ CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидаци�
   и `openspec validate --specs --strict` зелёные; `STATE.md`/сессия/коммит
   обновлены. Режим AL-1 paper, live-адаптеров нет (`ADR-0013`); Gate M1 не
   меняется.
-- **Gate 1 следующего среза `CAP-CATALOG` (выбран 2026-12-25, сессия 32):**
-  новая спека `openspec/specs/catalog/spec.md` (`REQ-CATALOG-001…`, требования
-  идентичности `Event`/`Market`/`Selection`, алиасов, venue-specific типов рынков,
-  примитивов сопоставления и карантина) — `L3-implementable`; блокирующих `Q` нет
+- **Gate 1 `CAP-CATALOG` (пройден 2026-12-25, сессия 33; change `add-catalog`
+  активен, 1/11 задач):** `ADR-0029`, новая спека дельты
+  `openspec/changes/add-catalog/specs/catalog/spec.md` (`REQ-CATALOG-001…007`:
+  идентичность `Event`/`Market`/`Selection`, алиасы, venue-specific отображения
+  рынков, порядок и результат сопоставления, карантин, пороги-параметры, граница
+  с `CAP-FEED`) — `L3-implementable`; блокирующих `Q` нет
   (`Q-0003` закрыт: цепочка адаптер → fuzzy → вероятностно → оператор, TTL —
   `CAP-INTAKE`; `Q-0004`/`Q-0007`/`Q-0019` — `CAP-INTAKE`; `Q-0042` — deferred-параметр
-  порогов fuzzy/probabilistic сопоставления, без значения неоднозначность не
-  разрешается (карантин/fail closed), не блокирует Gate 1; `Q-0015`, `Q-0014`/`Q-0041`,
+  порогов fuzzy/probabilistic и `ambiguityMargin` без дефолта, без значения шаг
+  не применяется (fail closed), не блокирует Gate 1; `Q-0015`, `Q-0014`/`Q-0041`,
   `Q-0024` — вне среза); у каждого требования сценарии и источник; контракты
-  машиночитаемы (Kotlin-типы/порты/JSON-схема при необходимости), `TBD` в
-  `accepted` нет, `openspec validate add-catalog --strict` зелёный. `Catalog` —
-  владелец идентичности; `CAP-FEED` не подставляет своё сопоставление
-  (`REQ-FEED-006`), цены/результаты каталогу не принадлежат.
+  машиночитаемы (`design/catalog.schema.json` `catalog-v1`, Kotlin-типы/порты в
+  `design.md`), `TBD` в `accepted` нет, `openspec validate add-catalog --strict`
+  зелёный. `Catalog` — владелец идентичности; `CAP-FEED` не подставляет своё
+  сопоставление (`REQ-FEED-006`), цены/результаты каталогу не принадлежат.
+  Основная спека `openspec/specs/catalog/spec.md` создаётся при синхронизации
+  (задача 5.2).
   **Exit criteria:** change `add-catalog` архивирован; реализованы идентичность
   `Event`/`Market`/`Selection` с алиасами и venue-specific типами рынков,
   примитивы сопоставления (детерминированное/fuzzy/вероятностное), карантин при
@@ -303,8 +312,14 @@ Gate 1 `CAP-REPORT` пройден; `openspec validate add-report --strict` зе
 «Gate и exit criteria»; зарегистрирован `Q-0042` (deferred, пороги
 fuzzy/probabilistic); альтернативы (`CAP-INTAKE`, `CAP-STRATEGY`, `CAP-DETECT`,
 `CAP-EXEC` live) отклонены/отложены с трейд-оффами в сессии 32.
-**Следующая сессия 33:** change `add-catalog` — ADR/новая спека `catalog`
-(`REQ-CATALOG-…`: идентичность, алиасы, venue-specific рынки, сопоставление,
-карантин), машиночитаемые контракты, design и tasks; довести
-`openspec validate add-catalog --strict` до зелёного (Gate 1 среза).
+**Сессия 33 (закрыта):** change `add-catalog` создан — `ADR-0029`, proposal,
+дельта `catalog` (`REQ-CATALOG-001…007`), `design.md`, `design/catalog.schema.json`,
+`tasks.md` (1/11 — документы/контракты); Gate 1 `CAP-CATALOG` пройден;
+`openspec validate add-catalog --strict` зелёный; `STATE.md`/глоссарий/домен/
+`04-capability-map`/`questions.md`/сессия/коммит обновлены. Код не менялся.
+**Следующая сессия 34:** реализация `add-catalog` по `tasks.md` — `TeamId` и типы
+каталога, `CatalogNormalizer`/`CatalogRegistry`, `CatalogSnapshotJson`,
+`CatalogService` (exact/alias/fuzzy/probabilistic, `MatchingConfig`,
+`EventSimilarityScorer`), интеграция `LoadArchive` и замена `ExactMatchCatalog`;
+`mvn verify` и `openspec validate add-catalog --strict` зелёные.
 Режим AL-1 paper, live нет; Gate M1 — целевой критерий.

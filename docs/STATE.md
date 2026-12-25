@@ -193,6 +193,24 @@ CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидаци�
   `ReplaySmokeIT` 1, `RiskConstitutionStoreIT` 2, `StakingPolicyConfigStoreIT` 2),
   0 failures/errors; `openspec validate --specs --strict` — 8 passed, 0 failed;
   активных change нет.
+- **Gate 1 следующего среза `CAP-REPORT` (выбран 2026-12-25, сессия 28):**
+  `openspec/specs/report/spec.md` (`REQ-REPORT-001…004`) — `L3-implementable`;
+  блокирующих `Q` нет (`Q-0007` — доля авто-разрешения в MVP-0 без `CAP-INTAKE`
+  отсутствует (`null`), TTL/порог — территория `CAP-INTAKE`, не блокирует
+  наблюдение; `Q-0019`/`Q-0004` — `CAP-INTAKE`; `Q-0015`, `Q-0014`/`Q-0041`,
+  `Q-0024` — вне среза); у каждого требования сценарии и источник; контракты
+  машиночитаемы (Kotlin-типы, порты, JSON-схема отчёта/метрик), `TBD` в
+  `accepted` нет, `openspec validate --strict` зелёный. `Source` — сущность
+  доменной модели/глоссария, контракт `SourceId`/атрибуции вводится в срезе.
+  **Exit criteria:** change `add-report` архивирован; реализованы per-account
+  отчёт по своему Ledger/ордерам/конфигурации (P&L, ROI на оборот, просадка,
+  fill rate, доля авто-разрешения `null` без intake, счётчик касаний), track
+  record `Source`/`Strategy` с версиями и раздельной атрибуцией, цель M4 и
+  критерии M1 на счёт + справочная сводка; строка открытия отдельно от касаний
+  сохранена; тесты (unit + Testcontainers при необходимости) зелёные; `mvn verify`
+  и `openspec validate --specs --strict` зелёные; `STATE.md`/сессия/коммит
+  обновлены. Режим AL-1 paper, live-адаптеров нет (`ADR-0013`); Gate M1 не
+  меняется.
 
 ## Открытые вопросы (реестр в `questions.md`)
 Блокеров текущего среза нет. Закрыт 2026-12-25 в `ADR-0026`: **Q-0038** (количественных
@@ -209,14 +227,16 @@ check-and-reserve), **Q-0039** (семантика свёртки исполне
 ослабления/старта, `ADR-0027`).
 
 ## Следующая сессия
-**Срез:** активных change нет; все основные спеки синхронизированы
-(`--specs --strict` зелёный). `CAP-RISK`/`CAP-STAKING` + `CAP-CONTROL` закрыты и
-архивированы; следующий срез нужно выбрать и зафиксировать.
-**Кандидаты:** `CAP-REPORT` — полные метрики/track record Source/Strategy/цель M4
-(`REQ-REPORT-001…003`, `L2`); `CAP-INTAKE`/`CAP-CATALOG` (MVP-2) — блокируются
-открытыми `Q-0007`/`Q-0019`/`Q-0004`; `CAP-EXEC` live недоступен (`ADR-0013`).
-Режим AL-1 paper, live нет; Gate M1 — целевой критерий (`Q-0024`, числа `05-nfr.md`).
-**Цель сессии 28:** выбрать и зафиксировать следующий срез с Gate 1/exit criteria
-(предпочтительный кандидат — `CAP-REPORT`).
-**Exit сессии 28:** срез и его exit criteria в `STATE.md`, `openspec validate --strict`
-зелёный, `STATE.md`/сессия/коммит обновлены.
+**Срез (выбран, сессия 28):** `CAP-REPORT` — per-account отчёт (P&L, ROI на оборот,
+просадка, fill rate, доля авто-разрешения, касания), track record `Source`/`Strategy`
+с версиями, цель M4/M1 на счёт + справочная сводка (`REQ-REPORT-001…003`, `REQ-REPORT-004`
+сохраняется). Альтернативы отклонены: `CAP-INTAKE`/`CAP-CATALOG` блокируются
+`Q-0007`/`Q-0019`/`Q-0004`; `CAP-EXEC` live недоступен (`ADR-0013`);
+`CAP-DETECT`/`CAP-STRATEGY` полные — после intake. Gate 1 и exit criteria — в разделе
+«Gate и exit criteria». Режим AL-1 paper, live нет; Gate M1 — целевой критерий.
+**Цель сессии 29:** change `add-report` — ADR/дельта спеки `report`
+(`REQ-REPORT-001…003`, `004` сохраняется), машиночитаемый контракт отчёта/метрик,
+design и tasks; довести `openspec validate add-report --strict` до зелёного.
+**Exit сессии 29:** change `add-report` с proposal, delta `report`, design + JSON
+schema, tasks; Gate 1 среза пройден; `openspec validate --strict` зелёный;
+`STATE.md`/сессия/коммит обновлены.

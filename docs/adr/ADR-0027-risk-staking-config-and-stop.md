@@ -116,8 +116,8 @@ open_questions: [Q-0014, Q-0041]
 - Требования: `openspec/specs/risk/spec.md` (`REQ-RISK-001…003`),
   `openspec/specs/staking/spec.md` (`REQ-STAKING-001…002`),
   `openspec/specs/control/spec.md` (`REQ-CONTROL-001…002`); change
-  `openspec/changes/add-risk-staking/`.
-- Контракты: `openspec/changes/add-risk-staking/design.md`,
+  `openspec/changes/archive/2026-12-25-add-risk-staking/` (14/14 задач).
+- Контракты: `openspec/changes/archive/2026-12-25-add-risk-staking/design.md`,
   `design/risk-constitution.schema.json`, `design/staking-policy-config.schema.json`;
   существующие точки — `src/main/kotlin/com/example/doer/risk/RiskPort.kt`,
   `src/main/kotlin/com/example/doer/staking/StakingPort.kt`,

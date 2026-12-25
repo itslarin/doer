@@ -3,7 +3,7 @@ id: DOMAIN
 status: draft
 maturity: L1-outlined
 updated: 2026-12-25
-sources: [GLOSSARY, S1, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0025, ADR-0026]
+sources: [GLOSSARY, S1, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0025, ADR-0026, ADR-0027]
 open_questions: [Q-0015, Q-0019, Q-0020, Q-0021]
 ---
 
@@ -37,7 +37,7 @@ SignalAssessment (по каждому Signal, независимо)
 | `BetIntent` | ноги, ссылки на Signal | ног ≥ 1; поля размера ставки не существует |
 | `Order` | Fill, резерв | размер ≤ Available счёта на момент размещения; Σ fills ≤ запрошено; резерв освобождается в терминальном состоянии |
 | `Catalog` | Event/Market/Selection/PriceQuote/Result | типы рынков venue-specific |
-| Конфигурация | Strategy, StakingPolicy, Constitution, Detector | версионируются; привязаны к счёту; ослабление лимитов только с задержкой |
+| Конфигурация | Strategy, StakingPolicy, Constitution, Detector | append-only версии по `(accountId, kind)` с `effective_at`/`cancelled_at`; привязаны к счёту; ужесточение и стоп мгновенны, ослабление и старт — с задержкой (`control_change_delay`), смешанное изменение конституции — `MIXED_CONFIG_CHANGE`; смена версии/банкролла аннулирует сертификат (`ADR-0004`, `ADR-0027`) |
 
 `Bankroll`, `Exposure`, `Available`, `Reserved`, `TrackRecord`, `Position` — **проекции**
 счёта, не мутабельные сущности. Cross-account проекции запрещены (`ADR-0017`).
@@ -48,6 +48,15 @@ SignalAssessment (по каждому Signal, независимо)
 барьеров открытия нет (`ADR-0026`), останов/исчерпание не ограничивает открытие
 нового счёта (`R-12` — принятый риск). Успешное открытие пишется в журнал открытий
 отдельно от счётчика касаний (`NFR-05`/M2); ролевая модель и доступ — `ADR-0022`.
+
+Единый risk-гейт счёта (`RiskPort.decide(intent, RiskContext)`) проверяет
+`RiskConstitution` счёта поверх per-account `StakingPolicy` (контекст сайзинга —
+только `available`, `losingStreak`, `drawdown` своего счёта) в одной транзакции под
+локом якоря; `Exposure.net = gross` до `Q-0015`. Активная тройка
+`PolicyCertificate` = активные версии политики и конституции + `ledger.bankroll`;
+`CertificateAdmission` отклоняет чужой/устаревший сертификат (`ADR-0027`).
+Стоп счёта (`AccountStatus = STOPPED`) отменяет незавершённые ордера и освобождает
+резерв, резервирование отклоняется `ACCOUNT_STOPPED`; старт отложен.
 
 ## Жизненные циклы
 

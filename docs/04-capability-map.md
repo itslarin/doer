@@ -3,7 +3,7 @@ id: CAPMAP
 status: draft
 maturity: L1-outlined
 updated: 2026-12-25
-sources: [DOMAIN, RES-01, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers]
+sources: [DOMAIN, RES-01, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-24-risk-contract-ledger-open-orders, sessions/2026-12-25-25-staking-policy-config-versions, sessions/2026-12-25-26-stop-start-admission, sessions/2026-12-25-27-archive-add-risk-staking]
 open_questions: []
 ---
 
@@ -42,8 +42,10 @@ track record и отчётность; проекции всех capability — �
 
 ## Срезы
 - **Тонкий исполнитель (текущий):** все модули контура минимальны и связаны портами:
-  `catalog`, `feed` (CSV), `staking` (плоский), `risk` (минимальная конституция), `exec` (paper),
-  `ledger`, `control` (paper + стоп), `report`. `strategy` — заглушка с producesEvidence=false.
+  `catalog`, `feed` (CSV), `staking` (per-account `StakingPolicy`), `risk` (per-account
+  `RiskConstitution`/`AccountRiskGate`, активный `PolicyCertificate`), `exec` (paper),
+  `ledger`, `control` (paper, версии конфигурации, стоп/старт), `report`.
+  `strategy` — заглушка с producesEvidence=false.
 - **Контур валидации:** `validate` (backtest = replay того же исполнителя), CLV-метрика
   (Shin основной + proportional контроль), gate M1 и отчёт чувствительности
   (`add-validate`, `ADR-0024`); калибровка проверяет гипотезы на построенном исполнителе.
@@ -94,6 +96,9 @@ track record и отчётность; проекции всех capability — �
   резерва в matched-позицию, остаток резерва освобождается отменой/истечением/
   терминальным `ORDER_FILLED`; `Available(venue) = Bankroll − суммарный Reserved`
   счёта; `Exposure.net = gross` до `Q-0015`; `REQ-LEDGER-007`).
+- `Q-0041` — deferred: числовая длительность `control_change_delay` (`ADR-0027`);
+  параметр cold-конфигурации, без значения отложенные ослабление/старт отклоняются
+  (fail closed), не блокирует Gate 1; `Q-0014` — параметры лимитов конституции.
 
 ## Отсутствие capability «интерфейс»
 Намеренно. Поверхности распределены: пересылка и уточнение данных — INTAKE,

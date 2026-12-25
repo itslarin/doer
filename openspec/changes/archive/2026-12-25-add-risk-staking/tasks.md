@@ -53,5 +53,5 @@
 ## Проверки и закрытие
 - [x] 6.1 `mvn verify` зелёный (unit + Testcontainers IT), `openspec validate
   add-risk-staking --strict` и `--specs --strict` зелёные
-- [ ] 6.2 Синхронизировать спеки (`risk`/`staking`/`control`), обновить глоссарий/
+- [x] 6.2 Синхронизировать спеки (`risk`/`staking`/`control`), обновить глоссарий/
   домен/`04-capability-map`/`STATE.md`, архивировать change, сессия, коммит

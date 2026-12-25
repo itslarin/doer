@@ -29,6 +29,9 @@ interface HistoryPort {
 
     fun kickoff(fixtureId: FixtureId): Instant?
 
+    /** Лига события для страт валидации; null, если событие не разрешено. */
+    fun leagueCode(fixtureId: FixtureId): String? = null
+
     /**
      * Котировки, известные на момент [asOf].
      * PREMATCH доступен с его консервативного as_of, CLOSING — с момента закрытия.

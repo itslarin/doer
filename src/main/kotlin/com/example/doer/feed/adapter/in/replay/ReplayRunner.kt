@@ -90,6 +90,9 @@ class ReplayRunner(
         val stake: Money,
         val odds: BigDecimal,
         val placedAt: Instant,
+        val season: String,
+        val leagueCode: String?,
+        val strategyProbability: BigDecimal?,
     )
 
     private data class Settled(
@@ -108,7 +111,7 @@ class ReplayRunner(
         for (step in steps) {
             clock.advanceTo(step.at)
             when (step) {
-                is Decide -> decide(step, openBets)
+                is Decide -> decide(step, openBets, season, leagueCode)
                 is Settle -> settle(step, openBets, settledBets)
             }
         }
@@ -170,7 +173,12 @@ class ReplayRunner(
             listOf<Step>(Decide(decisionAt, fixtureId), Settle(settleAt, fixtureId))
         }.sortedWith(compareBy({ it.at }, { it.fixtureId.value }))
 
-    private fun decide(step: Decide, openBets: MutableList<OpenBet>) {
+    private fun decide(
+        step: Decide,
+        openBets: MutableList<OpenBet>,
+        season: String,
+        leagueCode: String?,
+    ) {
         val quotes = history.quotes(step.fixtureId, step.at)
         if (quotes.isEmpty()) return
         val assessment = strategy.assess(step.fixtureId, quotes, step.at) ?: return
@@ -246,6 +254,9 @@ class ReplayRunner(
                     stake = fill.amount,
                     odds = fill.odds,
                     placedAt = step.at,
+                    season = season,
+                    leagueCode = history.leagueCode(step.fixtureId) ?: leagueCode,
+                    strategyProbability = assessment.fairProb,
                 )
             }
         }
@@ -282,6 +293,11 @@ class ReplayRunner(
             val closingMarketOdds = if (marketClosing.keys == bet.market.selections) marketClosing else null
             val closingOdds = closingMarketOdds?.get(bet.selection)
             val settled = settleOne(step.at, bet, result)
+            val marketOutcome = if (result != null && result.status == ResultStatus.FINISHED) {
+                outcomeOf(bet.market, result)
+            } else {
+                null
+            }
             settledBets += ReplayBet(
                 fixtureId = bet.fixtureId,
                 market = bet.market,
@@ -294,6 +310,10 @@ class ReplayRunner(
                 profit = settled.profit,
                 closingReferenceOdds = closingOdds,
                 closingMarketOdds = closingMarketOdds,
+                season = bet.season,
+                leagueCode = bet.leagueCode,
+                strategyProbability = bet.strategyProbability,
+                marketOutcome = marketOutcome,
             )
         }
         openBets.removeAll { it.fixtureId == step.fixtureId }

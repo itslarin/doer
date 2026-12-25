@@ -1,7 +1,6 @@
 package com.example.doer.feed
 
 import com.example.doer.feed.application.BuildCoverageReport
-import com.example.doer.feed.application.CoverageReport
 import com.example.doer.shared.BookmakerId
 import com.example.doer.shared.Market
 import com.example.doer.shared.Snapshot
@@ -115,6 +114,15 @@ class CoverageReportTest {
         assertEquals(0, season1819.matchesClvEligible)
         assertShare("0.0", season1819.clvEligibleShare)
         assertShare("1.0", season1819.excludedFromClvShare)
+
+        val x1x2 = report.seasonMarketClv.single { it.season == "2425" && it.market == Market.X1X2 }
+        assertEquals(3, x1x2.matchesTotal)
+        assertEquals(2, x1x2.matchesClvEligible)
+        assertShare("0.666667", x1x2.clvEligibleShare)
+        assertShare("0.333333", x1x2.excludedFromClvShare)
+        val ou = report.seasonMarketClv.single { it.season == "2425" && it.market == Market.OU_2_5 }
+        assertEquals(0, ou.matchesClvEligible)
+        assertShare("1.0", ou.excludedFromClvShare)
     }
 
     @Test

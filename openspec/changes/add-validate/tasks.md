@@ -63,27 +63,27 @@
 
 ## 5. Покрытие и отчёт — REQ-VALIDATE-006, 007
 
-- [ ] 5.1 `validate/application/ValidationReportBuilder.kt`: сборка отчёта из replay,
+- [x] 5.1 `validate/application/ValidationReportBuilder.kt`: сборка отчёта из replay,
   CLV, ROI, покрытия `BuildCoverageReport` по сезону и рынку; исключённые из CLV
   остаются в ROI; сезон 25/26 с неполным покрытием помечается ограниченным и не
   может быть единственным основанием. Проверка: тест на фикстуре с матчем без
   Pinnacle и на двух сезонах.
-- [ ] 5.2 `validate/application/RunValidation.kt`: оркестрация (replay → метрики →
+- [x] 5.2 `validate/application/RunValidation.kt`: оркестрация (replay → метрики →
   чувствительность → отчёт); прогон с `producesEvidence=false` даёт `notice` «не
   доказательство» и запрет сертификата. Проверка: `ValidateModuleTest` и сквозной
   тест на фикстуре.
 
 ## 6. Gate M1, сертификат и отказ — REQ-VALIDATE-003
 
-- [ ] 6.1 `validate/domain/GateM1.kt`: OOS-проверка, `CLV > 0` на 95%-м CI под
+- [x] 6.1 `validate/domain/GateM1.kt`: OOS-проверка, `CLV > 0` на 95%-м CI под
   обоими методами после Holm, `ROI ≥ 2% net` на полной выборке; отказы с кодами
   (`CALIBRATION_FAILED`, `CLV_NOT_SIGNIFICANT`, `ROI_BELOW_THRESHOLD`,
   `CLV_POSITIVE_ROI_NONPOSITIVE`, `IN_SAMPLE_ONLY`, `LEAK_SUSPECTED`, `NOT_EVIDENCE`)
   и числами. Проверка: unit-тесты каждого сценария `REQ-VALIDATE-003`.
-- [ ] 6.2 `PolicyCertificate` привязан к тройке (политика, конституция, банкролл)
+- [x] 6.2 `PolicyCertificate` привязан к тройке (политика, конституция, банкролл)
   счёта; смена любого элемента/чужой счёт → недействителен; отказ не создаёт
   сертификат. Проверка: тест инвалидации и отказа без побочных эффектов.
-- [ ] 6.3 Пороговые значения (`P(ruin)`, `drawdown`, `CVaR`) берутся из конституции
+- [x] 6.3 Пороговые значения (`P(ruin)`, `drawdown`, `CVaR`) берутся из конституции
   счёта (`Q-0014`), не из кода/спеки; в бумажном режиме допуск не требуется.
   Проверка: тест смены порога конституции меняет вердикт без правки кода.
 

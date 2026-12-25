@@ -15,6 +15,30 @@ enum class StressScenario { ROI_0, ROI_MINUS_2 }
 
 enum class DecisionStatus { GRANTED, REFUSED }
 
+/** Природа выборки для gate M1: допуск только по out-of-sample истории счёта. */
+enum class ValidationSample { OUT_OF_SAMPLE, IN_SAMPLE }
+
+/**
+ * Числовые пороги конституции счёта (Q-0014), а не константы спеки/кода.
+ * В paper допуск по порогам не требуется: null означает «пороги не заданы».
+ */
+data class ConstitutionThresholds(
+    val maxProbRuin: BigDecimal,
+    val drawdownThreshold: BigDecimal,
+    val maxProbDrawdown: BigDecimal,
+    val minCvar: BigDecimal,
+) {
+    init {
+        require(maxProbRuin >= BigDecimal.ZERO && maxProbRuin <= BigDecimal.ONE) {
+            "maxProbRuin вне [0,1]"
+        }
+        require(drawdownThreshold >= BigDecimal.ZERO) { "drawdownThreshold не может быть отрицательным" }
+        require(maxProbDrawdown >= BigDecimal.ZERO && maxProbDrawdown <= BigDecimal.ONE) {
+            "maxProbDrawdown вне [0,1]"
+        }
+    }
+}
+
 /** Коды отказа gate M1 (`validate-report.schema.json#RefusalReason`). */
 enum class RefusalCode {
     CALIBRATION_FAILED,
@@ -201,6 +225,21 @@ data class RefusalReason(
     }
 }
 
+/** Тройка привязки сертификата допуска к счёту (REQ-RISK-003, REQ-VALIDATE-003, ADR-0020). */
+data class PolicyTriple(
+    val accountId: AccountId,
+    val policyVersion: String,
+    val constitutionVersion: String,
+    val bankroll: BigDecimal,
+) {
+    init {
+        require(accountId.value.isNotBlank()) { "accountId не может быть пустым" }
+        require(policyVersion.isNotBlank()) { "policyVersion не может быть пустым" }
+        require(constitutionVersion.isNotBlank()) { "constitutionVersion не может быть пустым" }
+        require(bankroll >= BigDecimal.ZERO) { "bankroll не может быть отрицательным" }
+    }
+}
+
 /** Сертификат допуска счёта на тройку (политика, конституция, банкролл), ADR-0020. */
 data class PolicyCertificate(
     val accountId: AccountId,
@@ -219,6 +258,26 @@ data class PolicyCertificate(
         require(reportId.isNotBlank()) { "reportId не может быть пустым" }
         require(admittedStrata.isNotEmpty()) { "admittedStrata не может быть пустым" }
     }
+
+    val triple: PolicyTriple
+        get() = PolicyTriple(accountId, policyVersion, constitutionVersion, bankroll)
+
+    /**
+     * Сертификат действителен только для той же тройки и того же счёта
+     * (REQ-RISK-003, REQ-VALIDATE-003). Смена любого элемента аннулирует сертификат.
+     */
+    fun isValidFor(triple: PolicyTriple): Boolean =
+        accountId == triple.accountId &&
+            policyVersion == triple.policyVersion &&
+            constitutionVersion == triple.constitutionVersion &&
+            bankroll.compareTo(triple.bankroll) == 0
+
+    fun isValidFor(
+        accountId: AccountId,
+        policyVersion: String,
+        constitutionVersion: String,
+        bankroll: BigDecimal,
+    ): Boolean = isValidFor(PolicyTriple(accountId, policyVersion, constitutionVersion, bankroll))
 }
 
 /** Решение gate M1: либо сертификат без причин отказа, либо отказ с причинами. */
@@ -313,3 +372,69 @@ data class ValidationReport(
         const val SCHEMA_VERSION = "validate-report-v1"
     }
 }
+
+/**
+ * Содержимое отчёта до вердикта gate M1: чистая функция [GateM1] получает
+ * draft (без `decision`) и возвращает `ValidationDecision`, после чего
+ * [withDecision] собирает контрактный [ValidationReport].
+ */
+data class ValidationReportDraft(
+    val schemaVersion: String = ValidationReport.SCHEMA_VERSION,
+    val reportId: String,
+    val generatedAt: Instant,
+    val configuration: ValidationConfiguration,
+    val input: ValidationInput,
+    val producesEvidence: Boolean,
+    val notice: String,
+    val calibration: List<CalibrationEntry>,
+    val clv: List<ClvEntry>,
+    val roi: List<RoiEntry>,
+    val coverage: List<CoverageEntry>,
+    val sensitivity: SensitivityReport,
+    val sizing: SizingMetrics,
+    val stress: List<StressEntry>,
+) {
+    init {
+        require(schemaVersion == ValidationReport.SCHEMA_VERSION) {
+            "schemaVersion должен быть ${ValidationReport.SCHEMA_VERSION}"
+        }
+        require(reportId.isNotBlank()) { "reportId не может быть пустым" }
+        require(notice.isNotBlank()) { "notice не может быть пустым" }
+        require(stress.size >= 2) { "stress должен содержать минимум 2 сценария" }
+    }
+
+    fun withDecision(decision: ValidationDecision): ValidationReport = ValidationReport(
+        schemaVersion = schemaVersion,
+        reportId = reportId,
+        generatedAt = generatedAt,
+        configuration = configuration,
+        input = input,
+        producesEvidence = producesEvidence,
+        notice = notice,
+        calibration = calibration,
+        clv = clv,
+        roi = roi,
+        coverage = coverage,
+        sensitivity = sensitivity,
+        sizing = sizing,
+        stress = stress,
+        decision = decision,
+    )
+}
+
+fun ValidationReport.toDraft(): ValidationReportDraft = ValidationReportDraft(
+    schemaVersion = schemaVersion,
+    reportId = reportId,
+    generatedAt = generatedAt,
+    configuration = configuration,
+    input = input,
+    producesEvidence = producesEvidence,
+    notice = notice,
+    calibration = calibration,
+    clv = clv,
+    roi = roi,
+    coverage = coverage,
+    sensitivity = sensitivity,
+    sizing = sizing,
+    stress = stress,
+)

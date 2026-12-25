@@ -22,6 +22,8 @@ data class ReplayRunRequest(
     val lookbackHours: Int,
     val settlementOffsetHours: Int,
     val excludeMissingTimeFixtures: Boolean = false,
+    /** Набор сезонов валидации; для одиночного прогона совпадает с [season]. */
+    val seasons: List<String> = listOf(season),
 )
 
 /**
@@ -92,12 +94,32 @@ class RunSensitivity(
     fun run(
         season: String,
         missingTimeFixtures: Set<FixtureId> = emptySet(),
+    ): SensitivityOutcome = run(listOf(season), missingTimeFixtures)
+
+    fun run(
+        seasons: List<String>,
+        missingTimeFixtures: Set<FixtureId> = emptySet(),
     ): SensitivityOutcome {
+        require(seasons.isNotEmpty()) { "seasons не может быть пустым" }
+        require(seasons.all { it.isNotBlank() }) { "seasons не может содержать пустые значения" }
+        val firstSeason = seasons.first()
         val cache = HashMap<Pair<Int, Int>, RunMetrics>()
+
+        fun request(
+            lookback: Int,
+            offset: Int,
+            excludeMissingTimeFixtures: Boolean = false,
+        ): ReplayRunRequest = ReplayRunRequest(
+            season = firstSeason,
+            lookbackHours = lookback,
+            settlementOffsetHours = offset,
+            excludeMissingTimeFixtures = excludeMissingTimeFixtures,
+            seasons = seasons,
+        )
 
         fun metricsFor(lookback: Int, offset: Int): RunMetrics =
             cache.getOrPut(lookback to offset) {
-                metrics(source.run(ReplayRunRequest(season, lookback, offset)))
+                metrics(source.run(request(lookback, offset)))
             }
 
         val lookbackMetrics = lookbackGrid.sorted().associateWith { hours ->
@@ -115,14 +137,7 @@ class RunSensitivity(
             false
         } else {
             val withoutMissing = metrics(
-                source.run(
-                    ReplayRunRequest(
-                        season = season,
-                        lookbackHours = baselineLookback,
-                        settlementOffsetHours = baselineOffset,
-                        excludeMissingTimeFixtures = true,
-                    ),
-                ),
+                source.run(request(baselineLookback, baselineOffset, excludeMissingTimeFixtures = true)),
             )
             signChanged(baseline.clvShin.mean, withoutMissing.clvShin.mean) ||
                 signChanged(baseline.roiNet, withoutMissing.roiNet)

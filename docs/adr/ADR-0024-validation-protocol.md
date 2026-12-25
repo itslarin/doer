@@ -127,9 +127,43 @@ open_questions: [Q-0014, Q-0024]
 - Контракт: `openspec/changes/add-validate/design/validate-report.schema.json`,
   `openspec/changes/add-validate/design.md`.
 - Задачи: `openspec/changes/add-validate/tasks.md` (разделы 1–8).
-- Код: не реализовано (следующий срез). Существующие части: `CsvFeedAdapter.kt`
-  (`Europe/London`, 23:59), `BuildCoverageReport.kt` (покрытие по сезонам),
-  `ReplayRunner.kt`/`ReplayReport.kt` (lookback/offset, `ClvSkeleton`).
+- Код (реализованы срезы 1–3, задачи 1.1–6.3):
+  - контракт и модели —
+    `src/main/kotlin/com/example/doer/validate/domain/ValidationModels.kt`
+    (`ValidationReportDraft`, `PolicyTriple`, `ConstitutionThresholds`,
+    `ValidationSample`, `isValidFor`),
+    `src/main/kotlin/com/example/doer/validate/adapter/out/json/ValidationReportJson.kt`;
+  - CLV и статистика —
+    `src/main/kotlin/com/example/doer/validate/domain/MarginRemoval.kt`,
+    `ClvCalculator.kt`, `ClusterBootstrap.kt`, `Strata.kt`, `Calibration.kt` (в том же
+    каталоге `src/main/kotlin/com/example/doer/validate/domain/`);
+  - gate M1 и сертификат —
+    `src/main/kotlin/com/example/doer/validate/domain/GateM1.kt` (проверки
+    калибровка → CLV → ROI, Holm, OOS, покрытие, утечки, пороги конституции; отказы с
+    числами);
+  - оркестрация и отчёт —
+    `src/main/kotlin/com/example/doer/validate/application/RunSensitivity.kt`,
+    `ValidationReportBuilder.kt`, `RunValidation.kt` (в том же каталоге);
+  - feed-шов —
+    `src/main/kotlin/com/example/doer/feed/ReplayReport.kt` (сезон/лига/вероятность
+    стратегии/исход рынка), `CoverageReport.kt` (`seasonMarketClv`),
+    `src/main/kotlin/com/example/doer/feed/application/BuildCoverageReport.kt`,
+    `src/main/kotlin/com/example/doer/feed/HistoryPort.kt` (`leagueCode`),
+    `src/main/kotlin/com/example/doer/feed/adapter/in/replay/ReplayRunner.kt`;
+    `CsvFeedAdapter.kt` уже трактует время архива как `Europe/London`, пустое `Time` —
+    23:59.
+  - Тесты (каталог `src/test/kotlin/com/example/doer/`): `validate/domain/GateM1Test.kt`,
+    `validate/application/ValidationReportBuilderTest.kt`,
+    `validate/application/RunValidationTest.kt`, `validate/ValidateModuleTest.kt`,
+    `validate/application/RunSensitivityTest.kt`,
+    `validate/adapter/out/json/ValidationReportJsonTest.kt`,
+    `validate/domain/CalibrationTest.kt`, `ClusterBootstrapTest.kt`, `StrataTest.kt`,
+    `ClvCalculatorTest.kt`, `MarginRemovalTest.kt`, `feed/CoverageReportTest.kt`,
+    `feed/adapter/in/replay/ReplayRunnerTest.kt`, `ReplaySmokeIT.kt`.
+  - Осталось (задачи 7.1–7.2, 8.1–8.2): `SizingStress.kt` и включение сайзинга/стресса
+    в отчёт и `GateM1`, закрытие среза. Пороги `Q-0014` — параметр
+    `ConstitutionThresholds`, не константа кода.
 - Документы: `docs/questions.md` (`Q-0025`, `Q-0028`, `Q-0029`, `Q-0040` закрыты),
   `docs/STATE.md`, `docs/04-capability-map.md`, `docs/05-nfr.md`,
-  `docs/sessions/2026-12-25-13-add-validate.md`.
+  `docs/sessions/2026-12-25-13-add-validate.md`,
+  `docs/sessions/2026-12-25-16-validate-report-gate.md`.

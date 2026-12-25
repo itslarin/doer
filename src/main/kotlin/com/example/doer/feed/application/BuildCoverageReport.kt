@@ -1,49 +1,14 @@
 package com.example.doer.feed.application
 
+import com.example.doer.feed.CoverageReport
+import com.example.doer.feed.CoverageRow
 import com.example.doer.feed.FeedStore
 import com.example.doer.feed.ResolvedFixture
-import com.example.doer.shared.BookmakerId
+import com.example.doer.feed.SeasonClvCoverage
+import com.example.doer.feed.SeasonMarketClvCoverage
 import com.example.doer.shared.Market
-import com.example.doer.shared.Snapshot
 import java.math.BigDecimal
 import java.math.RoundingMode
-
-/**
- * Строка отчёта покрытия (REQ-FEED-007, `feed-records.schema.json#CoverageRow`).
- *
- * [matchesTotal] — число матчей лиги в сезоне; [matchesWithQuote] — из них с котировкой
- * указанного рынка/источника/снимка. [clvEligibleShare] — доля матчей строки, у которых
- * рынок строки помечен `clv_eligible` (полный набор Pinnacle closing именно для этого
- * рынка, REQ-VALIDATE-006).
- */
-data class CoverageRow(
-    val leagueCode: String,
-    val season: String,
-    val market: Market,
-    val bookmaker: BookmakerId,
-    val snapshot: Snapshot,
-    val matchesTotal: Int,
-    val matchesWithQuote: Int,
-    val share: BigDecimal,
-    val clvEligibleShare: BigDecimal,
-)
-
-/**
- * Покрытие эталоном CLV по сезону (REQ-FEED-007, Q-0025, R-11).
- * Доля исключённых из CLV указывается отдельно по каждому сезону.
- */
-data class SeasonClvCoverage(
-    val season: String,
-    val matchesTotal: Int,
-    val matchesClvEligible: Int,
-    val clvEligibleShare: BigDecimal,
-    val excludedFromClvShare: BigDecimal,
-)
-
-data class CoverageReport(
-    val rows: List<CoverageRow>,
-    val seasonClv: List<SeasonClvCoverage>,
-)
 
 /**
  * Отчёт покрытия архива по лиге × сезону × рынку × источнику котировки × снимку.
@@ -85,7 +50,28 @@ class BuildCoverageReport(private val store: FeedStore) {
             }
             .sortedBy { it.season }
 
-        return CoverageReport(rows, seasonClv)
+        val seasonMarketClv = fixtures
+            .groupBy { it.season.orEmpty() }
+            .flatMap { (season, group) ->
+                val total = group.size
+                Market.values().map { market ->
+                    val eligible = group.count { fixture ->
+                        fixture.quotes.any { it.market == market && it.clvEligible }
+                    }
+                    val eligibleShare = share(eligible, total)
+                    SeasonMarketClvCoverage(
+                        season = season,
+                        market = market,
+                        matchesTotal = total,
+                        matchesClvEligible = eligible,
+                        clvEligibleShare = eligibleShare,
+                        excludedFromClvShare = BigDecimal.ONE.subtract(eligibleShare),
+                    )
+                }
+            }
+            .sortedWith(compareBy({ it.season }, { it.market.ordinal }))
+
+        return CoverageReport(rows, seasonClv, seasonMarketClv)
     }
 
     private fun rowsFor(

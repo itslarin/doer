@@ -1,0 +1,189 @@
+package com.example.doer.validate.application
+
+import com.example.doer.feed.BetOutcome
+import com.example.doer.feed.ClvSkeleton
+import com.example.doer.feed.CoverageReport
+import com.example.doer.feed.ReplayReport
+import com.example.doer.shared.AccountId
+import com.example.doer.shared.FixtureId
+import com.example.doer.shared.Money
+import com.example.doer.validate.domain.ConstitutionThresholds
+import com.example.doer.validate.domain.MarginMethod
+import com.example.doer.validate.domain.SizingMetrics
+import com.example.doer.validate.domain.StressEntry
+import com.example.doer.validate.domain.ValidationConfiguration
+import com.example.doer.validate.domain.ValidationInput
+import com.example.doer.validate.domain.ValidationReport
+import com.example.doer.validate.domain.ValidationSample
+import java.math.BigDecimal
+import java.math.RoundingMode
+import java.time.Instant
+
+/** Запрос полного прогона валидации `add-validate` (задачи 5.1–5.2, 6.1–6.3). */
+data class ValidationRunRequest(
+    val reportId: String,
+    val generatedAt: Instant,
+    val seasons: List<String>,
+    val accountId: AccountId,
+    val policyVersion: String,
+    val constitutionVersion: String,
+    val bankroll: BigDecimal,
+    val sizing: SizingMetrics,
+    val stress: List<StressEntry>,
+    val configuration: ValidationConfiguration = ValidationConfiguration(
+        lookbackHours = 72,
+        settlementOffsetHours = 48,
+        bootstrapSeed = 0,
+        bootstrapReplicates = 10_000,
+    ),
+    val sample: ValidationSample = ValidationSample.OUT_OF_SAMPLE,
+    val thresholds: ConstitutionThresholds? = null,
+    val missingTimeFixtures: Set<FixtureId> = emptySet(),
+    val calibrationMethod: MarginMethod = MarginMethod.SHIN,
+) {
+    init {
+        require(seasons.isNotEmpty()) { "seasons не может быть пустым" }
+        require(seasons.all { it.isNotBlank() }) { "seasons не может содержать пустые значения" }
+        require(reportId.isNotBlank()) { "reportId не может быть пустым" }
+    }
+}
+
+/**
+ * Оркестрация валидации (задача 5.2): replay → метрики → чувствительность → отчёт.
+ *
+ * [source] — источник одиночного replay-прогона сезона из сохранённого сырья с
+ * заданными PIT-параметрами; для чувствительности он вызывается на каждой точке сетки
+ * lookback/offset (4+4 с общей базовой точкой). Для `producesEvidence=false` builder
+ * ставит notice «не доказательство», а [GateM1] запрещает сертификат кодом `NOT_EVIDENCE`.
+ * Сайзинг/стресс передаются запросом: их расчёт — отдельная задача 7.1.
+ */
+class RunValidation(
+    source: ReplayRunSource,
+    private val coverage: () -> CoverageReport,
+    private val lookbackGrid: List<Int> = listOf(24, 48, 72, 120),
+    private val offsetGrid: List<Int> = listOf(24, 48, 72, 120),
+    private val conservativeHours: Int = 120,
+    private val builder: ValidationReportBuilder = ValidationReportBuilder(),
+) {
+    private val pooledSource: ReplayRunSource = pooled(source)
+
+    fun run(request: ValidationRunRequest): ValidationReport {
+        val configuration = request.configuration
+        val seasons = request.seasons
+        val baselineRequest = ReplayRunRequest(
+            season = seasons.first(),
+            lookbackHours = configuration.lookbackHours,
+            settlementOffsetHours = configuration.settlementOffsetHours,
+            seasons = seasons,
+        )
+        val baseline = pooledSource.run(baselineRequest)
+        val sensitivity = RunSensitivity(
+            source = pooledSource,
+            seed = configuration.bootstrapSeed,
+            replicates = configuration.bootstrapReplicates,
+            lookbackGrid = lookbackGrid,
+            offsetGrid = offsetGrid,
+            baselineLookback = configuration.lookbackHours,
+            baselineOffset = configuration.settlementOffsetHours,
+            conservativeHours = conservativeHours,
+        ).run(seasons, request.missingTimeFixtures)
+
+        val input = ValidationInput(
+            accountId = request.accountId,
+            policyVersion = request.policyVersion,
+            constitutionVersion = request.constitutionVersion,
+            bankroll = request.bankroll,
+            strategyVersion = baseline.strategy.version,
+            seasons = seasons,
+            missingTimeFixtures = sensitivity.missingTimeFixtures,
+        )
+        return builder.build(
+            ValidationReportBuildInput(
+                reportId = request.reportId,
+                generatedAt = request.generatedAt,
+                configuration = configuration,
+                input = input,
+                reports = listOf(baseline),
+                coverage = coverage(),
+                sensitivity = sensitivity,
+                sizing = request.sizing,
+                stress = request.stress,
+                sample = request.sample,
+                thresholds = request.thresholds,
+                calibrationMethod = request.calibrationMethod,
+            ),
+        )
+    }
+
+    /**
+     * Приводит per-season источник к источнику для набора сезонов: одиночный сезон
+     * идёт как есть, несколько — объединением ставок с сохранением атрибуции сезона.
+     */
+    private fun pooled(source: ReplayRunSource): ReplayRunSource = ReplayRunSource { request ->
+        val seasons = request.seasons.ifEmpty { listOf(request.season) }
+        if (seasons.size <= 1) {
+            val season = seasons.first()
+            source.run(request.copy(season = season, seasons = listOf(season)))
+        } else {
+            val reports = seasons.map { season ->
+                source.run(request.copy(season = season, seasons = listOf(season)))
+            }
+            mergeReports(reports)
+        }
+    }
+
+    private fun mergeReports(reports: List<ReplayReport>): ReplayReport {
+        require(reports.isNotEmpty()) { "нет replay-отчётов для объединения" }
+        val bets = reports.flatMap { report ->
+            report.bets.map { bet ->
+                if (bet.season == null || bet.leagueCode == null) {
+                    bet.copy(
+                        season = bet.season ?: report.season,
+                        leagueCode = bet.leagueCode ?: report.leagueCode,
+                    )
+                } else {
+                    bet
+                }
+            }
+        }.sortedWith(compareBy({ it.season.orEmpty() }, { it.placedAt }, { it.fixtureId.value }))
+        val settled = bets.filter { it.outcome != BetOutcome.PENDING }
+        val turnover = settled.fold(Money.ZERO) { acc, bet -> acc + bet.stake }
+        val pnl = settled.fold(Money.ZERO) { acc, bet -> acc + bet.profit }
+        val roi = if (turnover.isPositive) {
+            pnl.units.divide(turnover.units, 6, RoundingMode.HALF_UP)
+        } else {
+            null
+        }
+        val covered = bets.count { it.clvReferenceAvailable }
+        val share = if (bets.isEmpty()) {
+            BigDecimal.ZERO
+        } else {
+            BigDecimal.valueOf(covered.toLong())
+                .divide(BigDecimal.valueOf(bets.size.toLong()), 6, RoundingMode.HALF_UP)
+        }
+        val first = reports.first()
+        val last = reports.last()
+        val producesEvidence = reports.all { it.producesEvidence }
+        return first.copy(
+            season = reports.joinToString("+") { it.season },
+            leagueCode = reports.mapNotNull { it.leagueCode }.distinct().singleOrNull(),
+            producesEvidence = producesEvidence,
+            notice = if (producesEvidence) {
+                "прогон с доказательством"
+            } else {
+                "не доказательство"
+            },
+            fixturesTotal = reports.sumOf { it.fixturesTotal },
+            betsPlaced = bets.size,
+            betsSettled = settled.size,
+            openPositions = bets.count { it.outcome == BetOutcome.PENDING },
+            turnover = turnover,
+            pnl = pnl,
+            roi = roi,
+            openingBankroll = first.openingBankroll,
+            closingBankroll = last.closingBankroll,
+            bets = bets,
+            clv = ClvSkeleton(bets.size, covered, share),
+        )
+    }
+}

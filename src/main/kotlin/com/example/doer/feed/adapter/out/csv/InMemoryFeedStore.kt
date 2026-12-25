@@ -69,6 +69,10 @@ class InMemoryFeedStore(
         activeFixtures().firstOrNull { it.fixtureId == fixtureId }?.kickoff
 
     @Synchronized
+    override fun leagueCode(fixtureId: FixtureId): String? =
+        activeFixtures().firstOrNull { it.fixtureId == fixtureId }?.leagueCode
+
+    @Synchronized
     override fun quotes(fixtureId: FixtureId, asOf: Instant): List<Quote> =
         activeFixtures()
             .asSequence()

@@ -19,6 +19,10 @@ enum class BetOutcome {
  * Одна ставка replay. [odds] — исполненная цена; [closingReferenceOdds] — сырая
  * закрывающая котировка Pinnacle по тому же рынку/исходу (если есть) для будущего CLV;
  * сама метрика CLV в тонком скелете не считается ([ClvSkeleton.value] = null).
+ *
+ * [season]/[leagueCode] — атрибуция ставки для страт валидации (рынок × лига);
+ * [strategyProbability] — вероятность выбранного исхода по стратегии для калибровки;
+ * [marketOutcome] — фактический исход рынка (null для PENDING/VOID).
  */
 data class ReplayBet(
     val fixtureId: FixtureId,
@@ -33,6 +37,10 @@ data class ReplayBet(
     val closingReferenceOdds: BigDecimal?,
     /** Полный набор закрывающих котировок Pinnacle по рынку ставки (для Shin/proportional). */
     val closingMarketOdds: Map<Selection, BigDecimal>? = null,
+    val season: String? = null,
+    val leagueCode: String? = null,
+    val strategyProbability: BigDecimal? = null,
+    val marketOutcome: Selection? = null,
 ) {
     val clvReferenceAvailable: Boolean get() = closingReferenceOdds != null
 }

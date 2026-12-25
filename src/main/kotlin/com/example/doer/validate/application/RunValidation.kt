@@ -4,13 +4,16 @@ import com.example.doer.feed.BetOutcome
 import com.example.doer.feed.ClvSkeleton
 import com.example.doer.feed.CoverageReport
 import com.example.doer.feed.ReplayReport
+import com.example.doer.risk.RiskPort
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.FixtureId
 import com.example.doer.shared.Money
+import com.example.doer.shared.VenueId
+import com.example.doer.staking.StakingPort
 import com.example.doer.validate.domain.ConstitutionThresholds
 import com.example.doer.validate.domain.MarginMethod
-import com.example.doer.validate.domain.SizingMetrics
-import com.example.doer.validate.domain.StressEntry
+import com.example.doer.validate.domain.SizingStress
+import com.example.doer.validate.domain.SizingStressBet
 import com.example.doer.validate.domain.ValidationConfiguration
 import com.example.doer.validate.domain.ValidationInput
 import com.example.doer.validate.domain.ValidationReport
@@ -19,7 +22,7 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.Instant
 
-/** Запрос полного прогона валидации `add-validate` (задачи 5.1–5.2, 6.1–6.3). */
+/** Запрос полного прогона валидации `add-validate` (задачи 5.1–5.2, 6.1–6.3, 7.1–7.2). */
 data class ValidationRunRequest(
     val reportId: String,
     val generatedAt: Instant,
@@ -28,8 +31,6 @@ data class ValidationRunRequest(
     val policyVersion: String,
     val constitutionVersion: String,
     val bankroll: BigDecimal,
-    val sizing: SizingMetrics,
-    val stress: List<StressEntry>,
     val configuration: ValidationConfiguration = ValidationConfiguration(
         lookbackHours = 72,
         settlementOffsetHours = 48,
@@ -55,7 +56,9 @@ data class ValidationRunRequest(
  * заданными PIT-параметрами; для чувствительности он вызывается на каждой точке сетки
  * lookback/offset (4+4 с общей базовой точкой). Для `producesEvidence=false` builder
  * ставит notice «не доказательство», а [GateM1] запрещает сертификат кодом `NOT_EVIDENCE`.
- * Сайзинг/стресс передаются запросом: их расчёт — отдельная задача 7.1.
+ * Сайзинг/стресс (задачи 7.1–7.2) считаются по ставкам базового replay тем же
+ * `StakingPort`/`RiskPort`, что и прогон; порог просадки берётся из конституции счёта,
+ * а в paper (`thresholds = null`) — отчётный [paperDrawdownThreshold], не лимит.
  */
 class RunValidation(
     source: ReplayRunSource,
@@ -64,6 +67,11 @@ class RunValidation(
     private val offsetGrid: List<Int> = listOf(24, 48, 72, 120),
     private val conservativeHours: Int = 120,
     private val builder: ValidationReportBuilder = ValidationReportBuilder(),
+    private val staking: StakingPort,
+    private val risk: RiskPort,
+    private val sizingSimulations: Int = 1_000,
+    private val sizingVenue: VenueId = VenueId("SIM"),
+    private val paperDrawdownThreshold: BigDecimal = BigDecimal.ONE,
 ) {
     private val pooledSource: ReplayRunSource = pooled(source)
 
@@ -88,6 +96,16 @@ class RunValidation(
             conservativeHours = conservativeHours,
         ).run(seasons, request.missingTimeFixtures)
 
+        val sizingResult = SizingStress(
+            staking = staking,
+            risk = risk,
+            accountId = request.accountId,
+            drawdownThreshold = request.thresholds?.drawdownThreshold ?: paperDrawdownThreshold,
+            simulations = sizingSimulations,
+            seed = configuration.bootstrapSeed,
+            venueId = sizingVenue,
+        ).run(sizingBets(baseline), request.bankroll)
+
         val input = ValidationInput(
             accountId = request.accountId,
             policyVersion = request.policyVersion,
@@ -106,8 +124,8 @@ class RunValidation(
                 reports = listOf(baseline),
                 coverage = coverage(),
                 sensitivity = sensitivity,
-                sizing = request.sizing,
-                stress = request.stress,
+                sizing = sizingResult.sizing,
+                stress = sizingResult.stress,
                 sample = request.sample,
                 thresholds = request.thresholds,
                 calibrationMethod = request.calibrationMethod,
@@ -131,6 +149,26 @@ class RunValidation(
             mergeReports(reports)
         }
     }
+
+    /** Расчётные ставки отчёта → вход сайзинга; VOID/PENDING не участвуют. */
+    private fun sizingBets(report: ReplayReport): List<SizingStressBet> =
+        report.bets
+            .filter { it.outcome == BetOutcome.WON || it.outcome == BetOutcome.LOST }
+            .map { bet ->
+                SizingStressBet(
+                    fixtureId = bet.fixtureId,
+                    market = bet.market,
+                    selection = bet.selection,
+                    odds = bet.odds,
+                    won = bet.outcome == BetOutcome.WON,
+                    stake = bet.stake.units,
+                    fairProb = bet.strategyProbability ?: BigDecimal.ONE.divide(
+                        bet.odds,
+                        FAIR_PROB_SCALE,
+                        RoundingMode.HALF_UP,
+                    ),
+                )
+            }
 
     private fun mergeReports(reports: List<ReplayReport>): ReplayReport {
         require(reports.isNotEmpty()) { "нет replay-отчётов для объединения" }
@@ -185,5 +223,9 @@ class RunValidation(
             bets = bets,
             clv = ClvSkeleton(bets.size, covered, share),
         )
+    }
+
+    private companion object {
+        const val FAIR_PROB_SCALE = 10
     }
 }

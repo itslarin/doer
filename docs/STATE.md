@@ -6,27 +6,30 @@ updated: 2026-12-25
 # Где мы
 
 **Фаза:** `add-feed` архивирован (`2026-12-25-add-feed`), основная спека —
-`openspec/specs/feed/spec.md` (7 требований, `--strict` зелёная). Следующий срез —
-`CAP-VALIDATE`: change `add-validate` создан, все 4 артефакта готовы (`proposal`,
-`specs/validate/spec.md` — 7 требований, `design.md` + `validate-report.schema.json`,
-`tasks.md` — 17/21), `openspec validate add-validate --strict` зелёный. Gate 1
-`CAP-VALIDATE` пройден: спека `L3-implementable`, блокирующих `Q` нет, у каждого
-требования сценарии и источник, контракт отчёта машиночитаем. Решения по `Q-0025`,
-`Q-0028`, `Q-0029`, `Q-0040` зафиксированы в `ADR-0024`; реализованы срезы 1–3
-`add-validate` (задачи 1.1–2.2, 3.1–3.3, 4.1–4.3, 5.1–6.3): контракт `ValidationModels`
-и детерминированный `ValidationReportJson`, `kickoff_time_missing` и per-market
-`clvEligible`, `MarginRemoval`/`ClvCalculator`, `ClusterBootstrap`, `Strata`/Holm,
-`Calibration`, `RunSensitivity` (сетки lookback/offset, `LEAK_SUSPECTED`, чувствительность
-без `kickoff_time_missing`), PIT результата по offset и `LoadArchive.reparse` с lookback;
-`ValidationReportBuilder` (калибровка, CLV/ROI по стратам, покрытие по сезону×рынку,
-исключённые из CLV остаются в ROI, ограниченный сезон не единственное основание),
-`RunValidation` (оркестрация replay → чувствительность → отчёт, `producesEvidence=false`
-→ `NOT_EVIDENCE`), `GateM1` (OOS, Holm/CI по обоим методам, ROI ≥ 2% net, отказы с
-кодами и числами, `LEAK_SUSPECTED`, покрытие, пороги конституции),
-`PolicyTriple`/`isValidFor` и `ConstitutionThresholds` (Q-0014 — параметр, в paper не
-обязателен); `BuildCoverageReport.seasonMarketClv`. Осталось 4 задачи: сайзинг/стресс
-(7.1–7.2) и закрытие среза (8.1–8.2). (В прошлой записи `STATE.md` было 18/21 —
-арифметическая неточность: 12 + 5 задач = 17.)
+`openspec/specs/feed/spec.md` (7 требований, `--strict` зелёная). Срез
+`CAP-VALIDATE` реализован полностью: change `add-validate` — все 4 артефакта готовы
+(`proposal`, `specs/validate/spec.md` — 7 требований, `design.md` +
+`validate-report.schema.json`, `tasks.md` — 21/21), `openspec validate add-validate
+--strict` зелёный, change готов к архивации. Gate 1 `CAP-VALIDATE` пройден: спека
+`L3-implementable`, блокирующих `Q` нет, у каждого требования сценарии и источник,
+контракт отчёта машиночитаем. Решения по `Q-0025`, `Q-0028`, `Q-0029`, `Q-0040`
+зафиксированы в `ADR-0024`; реализованы все срезы `add-validate` (задачи 1.1–8.2):
+контракт `ValidationModels` и детерминированный `ValidationReportJson`,
+`kickoff_time_missing` и per-market `clvEligible`, `MarginRemoval`/`ClvCalculator`,
+`ClusterBootstrap`, `Strata`/Holm, `Calibration`, `RunSensitivity` (сетки
+lookback/offset, `LEAK_SUSPECTED`, чувствительность без `kickoff_time_missing`),
+PIT результата по offset и `LoadArchive.reparse` с lookback; `ValidationReportBuilder`
+(калибровка, CLV/ROI по стратам, покрытие по сезону×рынку, исключённые из CLV остаются
+в ROI, ограниченный сезон не единственное основание), `RunValidation` (оркестрация
+replay → чувствительность → отчёт, `producesEvidence=false` → `NOT_EVIDENCE`),
+`GateM1` (OOS, Holm/CI по обоим методам, ROI ≥ 2% net, отказы с кодами и числами,
+`LEAK_SUSPECTED`, покрытие, пороги конституции), `SizingStress` (Monte Carlo /
+кластерный bootstrap по событиям, `P(ruin)`, `P(drawdown > X)`, `max_required_stake`,
+`CVaR`, сценарии ROI=0 и ROI=−2% на общих репликах, порог просадки из конституции;
+в paper — отчётный порог), включение сайзинга/стресса в отчёт и `GateM1`
+(`SIZING_THRESHOLD_EXCEEDED`/`STRESS_FAILED`); `PolicyTriple`/`isValidFor` и
+`ConstitutionThresholds` (Q-0014 — параметр, в paper не обязателен);
+`BuildCoverageReport.seasonMarketClv`.
 
 Модель множества счетов зафиксирована (`ADR-0017`, `add-accounts`): счёт — изолированный
 закрытый банкролл, словарь/порты/схема переведены в разрез счёта. `Q-0037` закрыт
@@ -50,9 +53,8 @@ updated: 2026-12-25
 `minOdds`, нулевые комиссии), `StubStrategy` (`producesEvidence=false`),
 `FlatStakingPolicy`, `MinimalRiskGate`, `ReplayClock`, `ReplayRunner`/`ReplayReport`
 (ставки, P&L, ROI/CLV-скелет, пометка «не доказательство»), `ReplaySmokeIT` на Postgres.
-CLV-метрика (Shin + proportional), отчёт валидации, gate M1 и `PolicyCertificate` —
-реализованы в `add-validate` (срезы 1–3); сайзинг/стресс и закрытие среза — задачи
-7.1–7.2, 8.1–8.2.
+CLV-метрика (Shin + proportional), отчёт валидации, gate M1 и `PolicyCertificate`,
+сайзинг/стресс и закрытие среза — реализованы в `add-validate` (все задачи 1.1–8.2).
 
 **Продукт:** автономная система ставок на события. Защита = полнота делегирования.
 **Режим:** AL-1 paper. Реальные деньги под gate M1; live-адаптеры физически вне сборки (`ADR-0013`).
@@ -72,9 +74,9 @@ CLV-метрика (Shin + proportional), отчёт валидации, gate M1
 | `openspec/specs/feed/spec.md` | accepted (7 требований; change `add-feed` архивирован 2026-12-25) | L2 |
 | `openspec/changes/archive/2026-12-25-add-feed/` | archived (37/37 задач; delta и design сохранены) | L2 |
 | `openspec/changes/add-accounts/` | draft (28/35 задач; спеки + задачи; `--strict` зелёный) | L2 |
-| `openspec/changes/add-validate/` | draft (4/4 артефакта, `--strict` зелёный; 17/21 задач — контракт/CLV, статистика/калибровка, чувствительность/время, отчёт/gate M1/сертификат/пороги) | **L3-implementable** (спека `validate`) |
+| `openspec/changes/add-validate/` | draft (4/4 артефакта, `--strict` зелёный; **21/21 задач** — контракт/CLV, статистика/калибровка, чувствительность/время, отчёт/gate M1/сертификат/пороги, сайзинг/стресс, закрытие; готов к архивации) | **L3-implementable** (спека `validate`) |
 | `docs/adr/` | 24 файла, ADR-0001…0024 (`ADR-0006` superseded) | L1–L3 |
-| код: `shared`, порты, `db/changelog`, `ledger`-адаптер/`LedgerFold`, `catalog`/`feed` (CSV + PIT, coverage, `seasonMarketClv`, `kickoff_time_missing`, per-market `clvEligible`, `reparse` с lookback, `result` с offset, атрибуция ставки сезон/лига/вероятность/исход), `exec` (paper), `strategy`/`staking`/`risk` (заглушки скелета), replay, `validate` (контракт/JSON, `MarginRemoval`, `ClvCalculator`, `ClusterBootstrap`, `Strata`/Holm, `Calibration`, `RunSensitivity`, `ValidationReportBuilder`, `RunValidation`, `GateM1`, `PolicyTriple`/`isValidFor`, `ConstitutionThresholds`) | есть, собирается, тесты проходят (включая Testcontainers Postgres) | — |
+| код: `shared`, порты, `db/changelog`, `ledger`-адаптер/`LedgerFold`, `catalog`/`feed` (CSV + PIT, coverage, `seasonMarketClv`, `kickoff_time_missing`, per-market `clvEligible`, `reparse` с lookback, `result` с offset, атрибуция ставки сезон/лига/вероятность/исход), `exec` (paper), `strategy`/`staking`/`risk` (заглушки скелета), replay, `validate` (контракт/JSON, `MarginRemoval`, `ClvCalculator`, `ClusterBootstrap`, `Strata`/Holm, `Calibration`, `RunSensitivity`, `ValidationReportBuilder`, `RunValidation`, `GateM1`, `PolicyTriple`/`isValidFor`, `ConstitutionThresholds`, `SizingStress`) | есть, собирается, тесты проходят (включая Testcontainers Postgres) | — |
 
 ## Ключевые числа (RES-01)
 27 997 матчей · маржа рынка 5.51%, Pinnacle 3.13% · sd движения линии 0.0765 ·
@@ -100,7 +102,7 @@ CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидаци�
 | ADR-0021 | источник котировки — `BookmakerId` (`Quote.bookmakerId`, `PricePort.latest(bookmakerId)`), `VenueId` — площадка исполнения; закрывает `Q-0037` | accepted |
 | ADR-0022 | роли и доступ: `User` + `Role` + `AccountMembership` (`OWNER`/`WORK`/`VIEW`), право `ACCOUNT_OPEN` — глобальное вне членства; закрывает `Q-0036` | accepted (требования; реализация — `CAP-CONTROL`) |
 | ADR-0023 | барьеры открытия счёта — проверяемый механизм + холодная конфигурация, журнал открытий отдельно от касаний; закрывает `Q-0035`, числа — `Q-0038` | accepted (требования; реализация — `CAP-CONTROL`/`CAP-REPORT`) |
-| ADR-0024 | протокол `CAP-VALIDATE`: CLV/Shin+proportional, страты и кластерный bootstrap, gate M1 и `PolicyCertificate`, lookback 72 ч и offset 48 ч с сеткой 24/48/72/120, `LEAK_SUSPECTED`, покрытие Pinnacle, `Europe/London`/23:59; закрывает `Q-0025`/`Q-0028`/`Q-0029`/`Q-0040` | accepted (реализованы срезы 1–3 — задачи 1.1–6.3, осталось 4: 7.1–7.2, 8.1–8.2) |
+| ADR-0024 | протокол `CAP-VALIDATE`: CLV/Shin+proportional, страты и кластерный bootstrap, gate M1 и `PolicyCertificate`, lookback 72 ч и offset 48 ч с сеткой 24/48/72/120, `LEAK_SUSPECTED`, покрытие Pinnacle, `Europe/London`/23:59; закрывает `Q-0025`/`Q-0028`/`Q-0029`/`Q-0040` | accepted (реализованы все задачи 1.1–8.2, 21/21) |
 
 ## Gate и exit criteria `add-validate`
 - **Gate 1 `CAP-VALIDATE`:** пройден — спека `validate` `L3-implementable`, блокирующих
@@ -116,8 +118,8 @@ CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидаци�
   `producesEvidence=false`); отчёт валидируется по `validate-report.schema.json` и
   детерминирован при том же seed; чувствительность lookback/offset (4+4 прогона),
   покрытие по сезону/рынку, сайзинг/стресс с порогами из конституции; docs/STATE/сессия
-  обновлены; `openspec validate --strict` зелёный. Прогресс: 17/21 (задачи 1.1–2.2,
-  3.1–3.3, 4.1–4.3, 5.1–5.2, 6.1–6.3).
+  обновлены; `openspec validate --strict` зелёный. **Прогресс: 21/21** (задачи 1.1–8.2
+  выполнены; `mvn verify` — 129 unit + `ReplaySmokeIT`, 0 failures/errors).
 
 ## Открытые вопросы (реестр в `questions.md`)
 Блокеров текущего среза нет. Закрыты 2026-12-25 в `ADR-0024`: **Q-0025** (выборка без
@@ -133,13 +135,11 @@ Pinnacle), **Q-0028** (lookback/чувствительность), **Q-0029** (�
 свёртки Ledger для событий исполнения (блокирует Gate 1 `CAP-LEDGER`/`CAP-EXEC`).
 
 ## Следующая сессия
-**Срез:** `CAP-VALIDATE` — продолжение `add-validate` по `tasks.md` (17/21 выполнено;
-Gate 1 пройден; Gate M1 — целевой критерий, live нет; режим AL-1 paper).
-**Цель:** сайзинг/стресс и закрытие: `SizingStress` (Monte Carlo / block-bootstrap по
-событиям, `P(ruin)`, `P(просадка > X)`, `max_required_stake`, `CVaR`, сценарии ROI=0 и
-ROI=−2%, пороги из конституции счёта), включение в отчёт и `GateM1` (`STRESS_FAILED`),
-задачи 7.1–7.2 и закрытие среза 8.1–8.2.
-**Exit:** все 21 задача `tasks.md` отмечены, `mvn test`/`mvn verify` и
-`openspec validate --strict` зелёные (включая `ReplaySmokeIT`, `ValidateModuleTest`),
-тесты покрывают все сценарии `REQ-VALIDATE-001..007`, отчёт валидируется по схеме и
-детерминирован; сессия, `STATE.md`, ADR обновлены, коммит.
+**Срез:** завершение `CAP-VALIDATE` — архивация change `add-validate` (перенос дельты в
+`openspec/specs/validate/spec.md`) и выбор следующего среза (кандидаты: хвост
+`add-accounts` / `CAP-CONTROL` — 7 задач; либо снятие `Q-0039`/`Q-0022` и Gate 1
+`CAP-LEDGER`/`CAP-EXEC`). Gate M1 — целевой критерий, live нет; режим AL-1 paper.
+**Цель:** архивировать `add-validate` (`openspec validate --specs --strict` зелёный) и
+зафиксировать следующий срез в `STATE.md`.
+**Exit:** `openspec/specs/validate/spec.md` синхронизирована, change в `archive/`,
+`STATE.md`/сессия/коммит обновлены.

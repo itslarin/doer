@@ -19,9 +19,11 @@ import com.example.doer.validate.ValidateFixtures
 import com.example.doer.validate.ValidateFixtures.bet
 import com.example.doer.validate.ValidateFixtures.report
 import com.example.doer.validate.adapter.out.json.ValidationReportJson
+import com.example.doer.validate.domain.ConstitutionThresholds
 import com.example.doer.validate.domain.DecisionStatus
 import com.example.doer.validate.domain.RefusalCode
 import com.example.doer.validate.domain.RoiScope
+import com.example.doer.validate.domain.StressScenario
 import com.example.doer.validate.domain.ValidationConfiguration
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -49,6 +51,7 @@ class RunValidationTest {
             bootstrapSeed = 0,
             bootstrapReplicates = 50,
         ),
+        thresholds: ConstitutionThresholds? = null,
     ) = ValidationRunRequest(
         reportId = "report-1",
         generatedAt = ValidateFixtures.generatedAt,
@@ -57,9 +60,8 @@ class RunValidationTest {
         policyVersion = "policy-v1",
         constitutionVersion = "constitution-v1",
         bankroll = BigDecimal("300000.00"),
-        sizing = ValidateFixtures.sizing(),
-        stress = ValidateFixtures.stress(),
         configuration = configuration,
+        thresholds = thresholds,
     )
 
     @Test
@@ -72,6 +74,8 @@ class RunValidationTest {
         val validation = RunValidation(
             source = source,
             coverage = { ValidateFixtures.fullCoverage() },
+            staking = FlatStakingPolicy(),
+            risk = MinimalRiskGate(),
         )
 
         val report = validation.run(request())
@@ -111,9 +115,70 @@ class RunValidationTest {
         assertEquals(1, pool.nBets)
         assertEquals(0, BigDecimal("0.10").compareTo(pool.roiNet))
         assertEquals(1, report.coverage.count { it.season == "2425" && it.market == Market.X1X2 })
+        assertEquals(1000, report.sizing.nSimulations)
+        assertEquals(0L, report.sizing.seed)
+        assertEquals(0, BigDecimal.ONE.compareTo(report.sizing.drawdownThreshold))
+        assertTrue(report.sizing.maxRequiredStake > BigDecimal.ZERO)
+        assertEquals(
+            listOf(StressScenario.ROI_0, StressScenario.ROI_MINUS_2),
+            report.stress.map { it.scenario },
+        )
 
         val json = ValidationReportJson.encode(report)
         assertEquals(report, ValidationReportJson.decode(json))
+    }
+
+    @Test
+    fun `сайзинг и стресс включены в отчёт - превышение порога конституции даёт отказ`() {
+        val source = ReplayRunSource { request ->
+            report(
+                request.season,
+                "E0",
+                true,
+                bet(
+                    fixtureId = "f-${request.season}",
+                    season = request.season,
+                    outcome = com.example.doer.feed.BetOutcome.LOST,
+                    profit = "-100.00",
+                ),
+            )
+        }
+        val validation = RunValidation(
+            source = source,
+            coverage = { ValidateFixtures.fullCoverage() },
+            staking = FlatStakingPolicy(BigDecimal.ONE),
+            risk = MinimalRiskGate(maxStakeFractionOfAvailable = BigDecimal.ONE),
+            sizingSimulations = 20,
+        )
+        val thresholds = ConstitutionThresholds(
+            maxProbRuin = BigDecimal.ZERO,
+            drawdownThreshold = BigDecimal("0.10"),
+            maxProbDrawdown = BigDecimal("0.10"),
+            minCvar = BigDecimal("-0.05"),
+        )
+
+        val report = validation.run(
+            request(
+                configuration = ValidationConfiguration(72, 48, 0, 20),
+                thresholds = thresholds,
+            ),
+        )
+
+        assertEquals(20, report.sizing.nSimulations)
+        assertEquals(0, BigDecimal("0.10").compareTo(report.sizing.drawdownThreshold))
+        assertTrue(report.sizing.probRuin > BigDecimal.ZERO)
+        assertEquals(
+            listOf(StressScenario.ROI_0, StressScenario.ROI_MINUS_2),
+            report.stress.map { it.scenario },
+        )
+        assertEquals(DecisionStatus.REFUSED, report.decision.status)
+        assertNull(report.decision.certificate)
+        val sizingRefusal = report.decision.reasons.firstOrNull {
+            it.code == RefusalCode.SIZING_THRESHOLD_EXCEEDED
+        }
+        assertNotNull(sizingRefusal)
+        assertTrue(sizingRefusal!!.detail.contains("P(ruin)"))
+        assertTrue(sizingRefusal.detail.contains(report.sizing.probRuin.toPlainString()))
     }
 
     @Test
@@ -124,6 +189,8 @@ class RunValidationTest {
         val validation = RunValidation(
             source = source,
             coverage = { ValidateFixtures.fullCoverage() },
+            staking = FlatStakingPolicy(),
+            risk = MinimalRiskGate(),
         )
 
         val report = validation.run(request())
@@ -170,6 +237,8 @@ class RunValidationTest {
         val validation = RunValidation(
             source = source,
             coverage = { BuildCoverageReport(env.store).build() },
+            staking = FlatStakingPolicy(),
+            risk = MinimalRiskGate(),
         )
 
         val report = validation.run(

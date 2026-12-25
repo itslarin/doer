@@ -89,17 +89,17 @@
 
 ## 7. Сайзинг и стресс — REQ-VALIDATE-007
 
-- [ ] 7.1 `validate/domain/SizingStress.kt`: Monte Carlo / block-bootstrap по
+- [x] 7.1 `validate/domain/SizingStress.kt`: Monte Carlo / block-bootstrap по
   событиям, `P(ruin)`, `P(просадка > X)`, `max_required_stake`, `CVaR`; стресс
   ROI=0 и ROI=−2%; пороги из конституции. Проверка: детерминированные тесты с
   seed, проверка метрик и отказа при превышении порога.
-- [ ] 7.2 Включить сайзинг/стресс в отчёт и `GateM1`; проверить, что отчёт содержит
+- [x] 7.2 Включить сайзинг/стресс в отчёт и `GateM1`; проверить, что отчёт содержит
   оба сценария и раздел `sizing`. Проверка: тест отчёта и отказа `STRESS_FAILED`.
 
 ## 8. Закрытие среза
 
-- [ ] 8.1 `mvn test` и `mvn verify` зелёные (включая `ReplaySmokeIT`,
+- [x] 8.1 `mvn test` и `mvn verify` зелёные (включая `ReplaySmokeIT`,
   `ValidateModuleTest`); новые тесты покрывают все сценарии `REQ-VALIDATE-001..007`.
-- [ ] 8.2 Документы выровнены: `docs/STATE.md`, `docs/adr/ADR-0024-*.md`,
+- [x] 8.2 Документы выровнены: `docs/STATE.md`, `docs/adr/ADR-0024-*.md`,
   `docs/questions.md`, запись сессии; `openspec validate add-validate --strict`
   зелёный.

@@ -3,7 +3,7 @@ id: QUESTIONS
 status: reviewed
 maturity: L2-specified
 updated: 2026-12-25
-sources: [S0, S1, S2a, ADR-0012, ADR-0017, ADR-0018, ADR-0021, ADR-0022, ADR-0023, ADR-0024, S3, sessions/2026-12-15-04-skeleton-infra, sessions/2026-12-25-08-roles-and-barriers, sessions/2026-12-25-09-ledger-adapter, sessions/2026-12-25-10-feed-adapter, sessions/2026-12-25-11-coverage-replay, sessions/2026-12-25-13-add-validate]
+sources: [S0, S1, S2a, ADR-0012, ADR-0017, ADR-0018, ADR-0021, ADR-0022, ADR-0023, ADR-0024, S3, sessions/2026-12-15-04-skeleton-infra, sessions/2026-12-25-08-roles-and-barriers, sessions/2026-12-25-09-ledger-adapter, sessions/2026-12-25-10-feed-adapter, sessions/2026-12-25-11-coverage-replay, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-17-validate-sizing-stress]
 ---
 
 # Реестр вопросов

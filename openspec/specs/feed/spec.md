@@ -1,4 +1,9 @@
-## ADDED Requirements
+# feed Specification
+
+## Purpose
+Хранит неизменяемое сырьё и нормализованные снимки цен и результатов завершённых сезонов с point-in-time доступом, карантином и отчётом покрытия для воспроизводимой валидации стратегий.
+
+## Requirements
 
 ### Requirement: REQ-FEED-001 Неизменяемое сырьё и provenance
 Нормативность: MUST.

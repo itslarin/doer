@@ -5,7 +5,9 @@ updated: 2026-12-25
 
 # Где мы
 
-**Фаза:** спека `add-feed` записана (draft); модель множества счетов зафиксирована
+**Фаза:** `add-feed` архивирован (`2026-12-25-add-feed`), основная спека —
+`openspec/specs/feed/spec.md` (7 требований, `--strict` зелёная). Выбран следующий срез —
+`CAP-VALIDATE` (CLV-метрика и допуск gate M1). Модель множества счетов зафиксирована
 (`ADR-0017`, `add-accounts`): счёт — изолированный закрытый банкролл, словарь/порты/схема
 переведены в разрез счёта. Расхождения документов сессии 07 закрыты; `Q-0037` закрыт
 (`ADR-0021`): источник котировки — `BookmakerId`, `VenueId` — площадка исполнения.
@@ -42,9 +44,9 @@ CLV-метрика (Shin) и допуск — вне текущего среза
 | `04-capability-map.md` | draft | L1 |
 | `05-nfr.md` | draft | L1 (числа ждут Q-0005, Q-0038 и др.) |
 | `research/venue-economics.md` | accepted | L2 |
-| `openspec/changes/add-feed/` | draft (37/37 задач; данные, отчёт покрытия и replay реализованы) | L2 |
-| `openspec/changes/add-accounts/` | draft (спеки + задачи; `--strict` зелёный) | L2 |
-| `openspec/specs/` | пусто (feed/spec.md появится при архивации change) | — |
+| `openspec/specs/feed/spec.md` | accepted (7 требований; change `add-feed` архивирован 2026-12-25) | L2 |
+| `openspec/changes/archive/2026-12-25-add-feed/` | archived (37/37 задач; delta и design сохранены) | L2 |
+| `openspec/changes/add-accounts/` | draft (28/35 задач; спеки + задачи; `--strict` зелёный) | L2 |
 | `docs/adr/` | 23 файла, ADR-0001…0023 (`ADR-0006` superseded) | L1–L2 |
 | код: `shared`, порты, `db/changelog`, `ledger`-адаптер/`LedgerFold`, `catalog`/`feed` (CSV + PIT, coverage), `exec` (paper), `strategy`/`staking`/`risk` (заглушки скелета), replay | есть, собирается, тесты проходят (включая Testcontainers Postgres) | — |
 
@@ -73,7 +75,8 @@ CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидаци�
 | ADR-0023 | барьеры открытия счёта — проверяемый механизм + холодная конфигурация, журнал открытий отдельно от касаний; закрывает `Q-0035`, числа — `Q-0038` | accepted (требования; реализация — `CAP-CONTROL`/`CAP-REPORT`) |
 
 ## Открытые вопросы (реестр в `questions.md`)
-Блокеров текущего среза нет. Приближаются: **Q-0028/29/25** — спека `CAP-VALIDATE`;
+Блокеров текущего среза нет. Срез `CAP-VALIDATE`: до Gate 1 закрыть/оформить
+**Q-0028/29/25** (lookback, момент расчёта, выборка без эталонной котировки Pinnacle);
 **Q-0005** — таблица «Числа, которых здесь нет» в `05-nfr.md` (каркас создан 2026-12-15);
 **Q-0022** — граница транзакции check-and-reserve (спека `CAP-LEDGER`);
 **Q-0040** — часовой пояс и пустое `Time` архива (в скелете `Europe/London` и 23:59;
@@ -89,8 +92,12 @@ CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидаци�
 (`ADR-0018`), `Q-0033` (`ADR-0020`), `Q-0034` (`ADR-0019`), `Q-0037` (`ADR-0021`).
 
 ## Следующая сессия
-**Цель:** архивировать `add-feed` (синхронизировать `openspec/specs/feed/spec.md`) и
-выбрать следующий срез тонкого исполнителя по карте capability (`CAP-EXEC`, `CAP-RISK`,
-`CAP-VALIDATE` или `CAP-REPORT`).
-**Exit:** `add-feed` архивирован без расхождений документа и репозитория; следующий срез
-согласован, его gate и exit criteria зафиксированы в `STATE.md`.
+**Срез:** `CAP-VALIDATE` (Gate 1 до кода; Gate M1 — только после CLV out-of-sample > 0,
+`ADR-0010`, `ADR-0020`).
+**Цель:** спека `CAP-VALIDATE`: CLV-метрика (Shin первичная + proportional-контроль +
+устойчивость знака, `ADR-0012`), допуск gate M1, lookback и момент расчёта, обработка
+выборки без эталонной котировки Pinnacle; закрыть/явно оформить `Q-0028`, `Q-0029`,
+`Q-0025` и проверить `Q-0040`.
+**Exit:** решения по открытым вопросам CLV-контура зафиксированы в `questions.md`/ADR;
+change `add-validate` с delta `validate/spec.md`, `openspec validate --strict` зелёный;
+у каждого требования ≥1 сценарий и источник; gate и exit criteria реализации — в `STATE.md`.

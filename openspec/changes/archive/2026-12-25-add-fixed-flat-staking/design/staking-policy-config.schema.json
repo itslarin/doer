@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AccountStakingPolicyConfig (with fixed-flat-fraction)",
+  "description": "Пер-аккаунтная привязка StakingPolicy (REQ-STAKING-002/003, ADR-0027, ADR-0036): дескриптор и явные параметры; flat-fraction — доля текущего available, fixed-flat-fraction — доля первоначального размера счёта.",
+  "$defs": {
+    "DecimalString": {
+      "type": "string",
+      "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+    },
+    "FractionParam": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fraction_of_available"],
+      "properties": {
+        "fraction_of_available": {
+          "type": "string",
+          "pattern": "^0(\\.[0-9]*[1-9][0-9]*)$|^1(\\.0+)?$"
+        }
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["account_id", "descriptor", "params"],
+  "properties": {
+    "account_id": { "type": "string", "minLength": 1 },
+    "descriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "params": {
+      "oneOf": [
+        { "$ref": "#/$defs/FractionParam" },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "$ref": "#/$defs/DecimalString" }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "descriptor": {
+            "properties": { "name": { "enum": ["flat-fraction", "fixed-flat-fraction"] } }
+          }
+        }
+      },
+      "then": {
+        "properties": { "params": { "$ref": "#/$defs/FractionParam" } }
+      }
+    }
+  ]
+}

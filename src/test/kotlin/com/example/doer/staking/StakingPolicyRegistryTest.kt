@@ -44,8 +44,20 @@ class StakingPolicyRegistryTest {
         assertEquals("a-v1", resolvedA.binding.descriptor.version)
         assertEquals("b-v1", resolvedB.binding.descriptor.version)
 
-        val contextA = StakingContext(accountA, Money.of("10000"), losingStreak = 3, drawdown = BigDecimal("0.2"))
-        val contextB = StakingContext(accountB, Money.of("10000"), losingStreak = 0, drawdown = BigDecimal.ZERO)
+        val contextA = StakingContext(
+            accountA,
+            Money.of("10000"),
+            losingStreak = 3,
+            drawdown = BigDecimal("0.2"),
+            initialBankroll = Money.of("10000"),
+        )
+        val contextB = StakingContext(
+            accountB,
+            Money.of("10000"),
+            losingStreak = 0,
+            drawdown = BigDecimal.ZERO,
+            initialBankroll = Money.of("10000"),
+        )
         assertEquals(0, BigDecimal("100.00").compareTo(resolvedA.binding.policy.size(assessment, contextA).units))
         assertEquals(0, BigDecimal("1000.00").compareTo(resolvedB.binding.policy.size(assessment, contextB).units))
     }

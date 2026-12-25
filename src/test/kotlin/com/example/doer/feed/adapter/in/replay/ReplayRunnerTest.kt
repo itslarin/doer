@@ -13,6 +13,7 @@ import com.example.doer.shared.ReplayClock
 import com.example.doer.shared.Selection
 import com.example.doer.shared.VenueId
 import com.example.doer.shared.VenueLedgerEvent
+import com.example.doer.staking.FixedFlatStakingPolicy
 import com.example.doer.staking.FlatStakingPolicy
 import com.example.doer.staking.fixedStakingRegistry
 import com.example.doer.strategy.StubStrategy
@@ -168,6 +169,29 @@ class ReplayRunnerTest {
         assertMoney("0", report.turnover)
         assertMoney("300000", f.ledger.bankroll(account))
         assertEquals(1, f.ledger.events(account).toList().size, "только genesis, без побочных событий")
+    }
+
+    @Test
+    fun `fixed-flat-fraction держит ставку от первоначального банкролла после убытка и выигрыша`() {
+        val f = loaded()
+        val runner = ReplayRunner(
+            history = f.env.store,
+            strategy = StubStrategy(),
+            stakingPolicies = fixedStakingRegistry(
+                account,
+                FixedFlatStakingPolicy(BigDecimal("0.015"), version = "v-archive"),
+            ),
+            risk = MinimalRiskGate(),
+            venue = f.paper,
+            ledger = f.ledger,
+            clock = f.clock,
+            accountId = account,
+            quoteBookmaker = marketAvg,
+        )
+
+        val report = runner.replay("2425", "E0")
+        assertEquals(3, report.betsPlaced)
+        report.bets.forEach { assertMoney("4500.00", it.stake) }
     }
 
     @Test

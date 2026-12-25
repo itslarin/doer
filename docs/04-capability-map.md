@@ -92,6 +92,11 @@ track record и отчётность; проекции всех capability — �
   `DefaultStakingPolicyFactory` до загрузки архива; манифест
   `archive-run-manifest-v2` (`staking_policy{name,version,params}`).
   `REQ-STRATEGY-010`.
+- **Срез `add-fixed-flat-staking`:** change архивирован
+  (`2026-12-25-add-fixed-flat-staking`, `ADR-0036`) — `FixedFlatStakingPolicy`
+  (`fixed-flat-fraction`): `fraction_of_available` от первоначального размера
+  счёта (`StakingContext.initialBankroll`), а не от текущего `available`;
+  `flat-fraction` сохранён; `REQ-STAKING-001`/`REQ-STAKING-003`.
 - **MVP-2:** `intake`, `detect` — человек как транспорт.
 - **Live:** реальные exec-адаптеры + принудительный допуск по сертификату.
 

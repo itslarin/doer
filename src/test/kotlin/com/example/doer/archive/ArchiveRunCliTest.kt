@@ -64,6 +64,9 @@ class ArchiveRunCliTest {
         output: Path,
         config: Path,
         outputFlag: String = "--output-dir",
+        stakingPolicy: String = "flat-fraction",
+        stakingVersion: String = "archive-v1",
+        fraction: String = "0.015",
     ) {
         ArchiveRunCli.main(
             arrayOf(
@@ -76,9 +79,9 @@ class ArchiveRunCliTest {
                 "--account-id", accountId,
                 "--genesis-at", "2018-07-01T00:00:00Z",
                 "--bankroll", "300000",
-                "--staking-policy", "flat-fraction",
-                "--staking-version", "archive-v1",
-                "--staking-param", "fraction_of_available=0.015",
+                "--staking-policy", stakingPolicy,
+                "--staking-version", stakingVersion,
+                "--staking-param", "fraction_of_available=$fraction",
                 "--lookback-hours", "72",
                 "--settlement-offset-hours", "48",
                 "--policy-version", "flat-archive-v1",
@@ -277,5 +280,35 @@ class ArchiveRunCliTest {
         }
         assertTrue(oldFlag.message.orEmpty().contains("--staking-fraction"))
         assertTrue(Files.notExists(tempDir.resolve("staking-out")), "неудачный запуск не создаёт output-dir")
+    }
+
+    @Test
+    fun `политика fixed-flat-fraction выбирается по имени в runs-dir`() {
+        val archive = prepareArchive()
+        val config = tempDir.resolve("strategy-config.json")
+        writeConfig(config)
+        val runsDir = tempDir.resolve("runs-fixed")
+
+        runCli(
+            archive,
+            runsDir,
+            config,
+            outputFlag = "--runs-dir",
+            stakingPolicy = "fixed-flat-fraction",
+            stakingVersion = "archive-v2",
+            fraction = "0.02",
+        )
+
+        val runDir = Files.list(runsDir).use { it.toList() }.single()
+        val summary = Files.readString(runDir.resolve("replay-summary.json"))
+        assertEquals("fixed-flat-fraction", JsonPath.read<String>(summary, "$.staking_policy"))
+        assertEquals("archive-v2", JsonPath.read<String>(summary, "$.staking_policy_version"))
+        val manifest = Files.readString(runDir.resolve("run-manifest.json"))
+        assertEquals("fixed-flat-fraction", JsonPath.read<String>(manifest, "$.staking_policy.name"))
+        assertEquals("archive-v2", JsonPath.read<String>(manifest, "$.staking_policy.version"))
+        assertEquals(
+            "0.02",
+            JsonPath.read<String>(manifest, "$.staking_policy.params.fraction_of_available"),
+        )
     }
 }

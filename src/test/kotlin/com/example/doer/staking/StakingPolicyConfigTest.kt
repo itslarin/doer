@@ -3,6 +3,7 @@ package com.example.doer.staking
 import com.example.doer.shared.AccountId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
 
@@ -71,11 +72,39 @@ class StakingPolicyConfigTest {
                 fairProb = BigDecimal("0.5"),
                 edge = BigDecimal.ZERO,
             ),
-            StakingContext(account, com.example.doer.shared.Money.of("1000"), 0, BigDecimal.ZERO),
+            StakingContext(
+                account,
+                com.example.doer.shared.Money.of("1000"),
+                0,
+                BigDecimal.ZERO,
+                initialBankroll = com.example.doer.shared.Money.of("1000"),
+            ),
         )
         assertEquals(0, BigDecimal("20.00").compareTo(size.units))
         assertThrows(IllegalArgumentException::class.java) {
             factory.create(flat().copy(descriptor = StakingDescriptor("martingale", "v1")))
         }
+    }
+
+    @Test
+    fun `контракт и фабрика поддерживают fixed-flat-fraction с fraction_of_available`() {
+        val config = AccountStakingPolicyConfig(
+            accountId = account,
+            descriptor = StakingDescriptor("fixed-flat-fraction", "v2"),
+            params = mapOf("fraction_of_available" to "0.015"),
+        )
+        assertEquals(BigDecimal("0.015"), config.fixedFlatFraction())
+        assertThrows(IllegalArgumentException::class.java) { config.flatFraction() }
+        assertThrows(IllegalArgumentException::class.java) {
+            config.copy(params = mapOf("fraction_of_available" to "0"))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            config.copy(params = mapOf("fraction_of_available" to "0.015", "extra" to "1"))
+        }
+        val policy = DefaultStakingPolicyFactory().create(config)
+        assertTrue(policy is FixedFlatStakingPolicy)
+        assertEquals(StakingDescriptor("fixed-flat-fraction", "v2"), policy.descriptor)
+        val encoded = StakingPolicyConfigJson.encode(config)
+        assertEquals(config, StakingPolicyConfigJson.decode(encoded))
     }
 }

@@ -117,7 +117,7 @@ class ReplayRunner(
         for (step in steps) {
             clock.advanceTo(step.at)
             when (step) {
-                is Decide -> decide(step, openBets, season, leagueCode)
+                is Decide -> decide(step, openBets, season, leagueCode, openingBankroll)
                 is Settle -> settle(step, openBets, settledBets)
             }
         }
@@ -184,6 +184,7 @@ class ReplayRunner(
         openBets: MutableList<OpenBet>,
         season: String,
         leagueCode: String?,
+        openingBankroll: Money,
     ) {
         val quotes = history.quotes(step.fixtureId, step.at)
         if (quotes.isEmpty()) return
@@ -205,6 +206,7 @@ class ReplayRunner(
             available = available,
             losingStreak = portfolio.losingStreak,
             drawdown = portfolio.drawdown,
+            initialBankroll = openingBankroll,
         )
         val policy = when (val resolution = stakingPolicies.resolve(accountId)) {
             is StakingPolicyResolution.Configured -> resolution.binding.policy

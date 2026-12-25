@@ -7,8 +7,10 @@ import java.math.BigDecimal
 /**
  * Контракт `AccountStakingPolicyConfig` (REQ-STAKING-002, ADR-0027,
  * `design/staking-policy-config.schema.json`): дескриптор политики и её явные
- * параметры. Значения параметров — decimal-строки; для `flat-fraction` обязателен
- * ровно один параметр `fraction_of_available` ∈ (0,1].
+ * параметры. Значения параметров — decimal-строки; для `flat-fraction` и
+ * `fixed-flat-fraction` обязателен ровно один параметр `fraction_of_available`
+ * ∈ (0,1] (у `fixed-flat-fraction` — доля первоначального размера счёта,
+ * `REQ-STAKING-003`).
  */
 data class AccountStakingPolicyConfig(
     val accountId: AccountId,
@@ -24,11 +26,11 @@ data class AccountStakingPolicyConfig(
         require(params.values.all { DECIMAL.matches(it) }) {
             "значения params должны быть decimal-строками: $params"
         }
-        if (descriptor.name == "flat-fraction") {
+        if (descriptor.name in FRACTION_POLICIES) {
             require(params.keys == setOf(FRACTION_KEY)) {
-                "flat-fraction требует ровно параметр $FRACTION_KEY: $params"
+                "${descriptor.name} требует ровно параметр $FRACTION_KEY: $params"
             }
-            val fraction = flatFraction()
+            val fraction = BigDecimal(params.getValue(FRACTION_KEY))
             require(fraction > BigDecimal.ZERO && fraction <= BigDecimal.ONE) {
                 "fraction_of_available должен быть в (0,1]: $fraction"
             }
@@ -36,14 +38,25 @@ data class AccountStakingPolicyConfig(
     }
 
     fun flatFraction(): BigDecimal {
-        require(descriptor.name == "flat-fraction") { "политика ${descriptor.name} не flat-fraction" }
+        require(descriptor.name == FLAT_FRACTION_POLICY) {
+            "политика ${descriptor.name} не $FLAT_FRACTION_POLICY"
+        }
+        return BigDecimal(params.getValue(FRACTION_KEY))
+    }
+
+    fun fixedFlatFraction(): BigDecimal {
+        require(descriptor.name == FIXED_FLAT_FRACTION_POLICY) {
+            "политика ${descriptor.name} не $FIXED_FLAT_FRACTION_POLICY"
+        }
         return BigDecimal(params.getValue(FRACTION_KEY))
     }
 
     companion object {
         const val FLAT_FRACTION_POLICY = "flat-fraction"
+        const val FIXED_FLAT_FRACTION_POLICY = "fixed-flat-fraction"
         const val FRACTION_KEY = "fraction_of_available"
         private val DECIMAL = Regex("^-?[0-9]+(\\.[0-9]+)?$")
+        private val FRACTION_POLICIES = setOf(FLAT_FRACTION_POLICY, FIXED_FLAT_FRACTION_POLICY)
     }
 }
 
@@ -74,14 +87,21 @@ interface StakingPolicyFactory {
 }
 
 /**
- * Штатная фабрика MVP: `flat-fraction` с явным `fraction_of_available` и версией
- * дескриптора из конфигурации. Неизвестная политика — ошибка (тихих дефолтов нет).
+ * Штатная фабрика MVP: `flat-fraction` (доля текущего `available`) и
+ * `fixed-flat-fraction` (доля первоначального размера счёта) с явным
+ * `fraction_of_available` и версией дескриптора из конфигурации. Неизвестная
+ * политика — ошибка (тихих дефолтов нет).
  */
 class DefaultStakingPolicyFactory : StakingPolicyFactory {
     override fun create(config: AccountStakingPolicyConfig): StakingPort = when (config.descriptor.name) {
         AccountStakingPolicyConfig.FLAT_FRACTION_POLICY ->
             FlatStakingPolicy(
                 fractionOfAvailable = config.flatFraction(),
+                version = config.descriptor.version,
+            )
+        AccountStakingPolicyConfig.FIXED_FLAT_FRACTION_POLICY ->
+            FixedFlatStakingPolicy(
+                fractionOfAvailable = config.fixedFlatFraction(),
                 version = config.descriptor.version,
             )
         else -> throw IllegalArgumentException("неизвестная StakingPolicy: ${config.descriptor.name}")

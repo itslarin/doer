@@ -18,13 +18,22 @@ import java.math.BigDecimal
  * @param available средства счёта за вычетом резерва под несматченные заявки
  * @param losingStreak длина текущей серии убытков счёта, 0 если последняя позиция выиграла
  * @param drawdown текущая просадка счёта от пика банкролла, доля
+ * @param initialBankroll первоначальный размер этого счёта (genesis/opening bankroll);
+ *   нужен политикам с фиксированной ставкой от исходного банкролла
  */
 data class StakingContext(
     val accountId: AccountId,
     val available: Money,
     val losingStreak: Int,
     val drawdown: BigDecimal,
-)
+    val initialBankroll: Money,
+) {
+    init {
+        require(initialBankroll.units > BigDecimal.ZERO) {
+            "initialBankroll счёта должен быть положительным"
+        }
+    }
+}
 
 data class StakingDescriptor(
     val name: String,

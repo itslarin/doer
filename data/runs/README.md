@@ -51,7 +51,9 @@ java "-Dloader.main=com.example.doer.validate.ArchiveRunCli" `
 
 `strategy-config.json` передаётся явно (`Q-0043`, без дефолтов в коде); его
 копия сохраняется в версии. `StakingPolicy` задаётся по имени:
-`--staking-policy <name>` (сейчас `flat-fraction`), `--staking-version <ver>`
-(по умолчанию `archive`) и повторяемыми `--staking-param key=value`
-(`ADR-0035`); `--staking-fraction` удалён. Политика хранения/очистки старых
-версий пока не ограничена (`Q-0044`, deferred): все версии сохраняются.
+`--staking-policy <name>` (`flat-fraction` — доля текущего `available`;
+`fixed-flat-fraction` — доля первоначального размера счёта `X`, `ADR-0036`),
+`--staking-version <ver>` (по умолчанию `archive`) и повторяемыми
+`--staking-param key=value` (`ADR-0035`); `--staking-fraction` удалён. Политика
+хранения/очистки старых версий пока не ограничена (`Q-0044`, deferred): все
+версии сохраняются.

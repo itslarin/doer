@@ -210,6 +210,7 @@ class SizingStress(
                             available = Money(cash),
                             losingStreak = losingStreak,
                             drawdown = drawdown,
+                            initialBankroll = Money(bankroll),
                         ),
                     )
                     if (!proposed.isPositive) {

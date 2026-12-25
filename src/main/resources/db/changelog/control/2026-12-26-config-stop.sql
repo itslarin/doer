@@ -37,3 +37,29 @@ CREATE INDEX ix_account_config_version_active
 CREATE INDEX ix_account_config_version_pending
     ON account_config_version (account_id, effective_at)
     WHERE cancelled_at IS NULL;
+
+-- Статус счёта и стоп/старт (REQ-CONTROL-002, ADR-0027).
+-- ACTIVE по умолчанию (отсутствие строки = ACTIVE); стоп мгновенен, старт — с
+-- задержкой (pending_start_at); ожидающий старт отменяется стопом.
+CREATE TABLE account_status (
+    account_id       UUID        NOT NULL,
+    status           TEXT        NOT NULL,
+    changed_at       TIMESTAMPTZ NOT NULL,
+    reason           TEXT        NULL,
+    pending_start_at TIMESTAMPTZ NULL,
+    CONSTRAINT pk_account_status PRIMARY KEY (account_id),
+    CONSTRAINT fk_account_status_account
+        FOREIGN KEY (account_id) REFERENCES account (id),
+    CONSTRAINT ck_account_status_value CHECK (status IN ('ACTIVE', 'STOPPED')),
+    CONSTRAINT ck_account_status_reason
+        CHECK (reason IS NULL OR reason IN ('EXHAUSTED', 'STOPPED')),
+    CONSTRAINT ck_account_status_pending_start
+        CHECK (pending_start_at IS NULL OR status = 'STOPPED')
+);
+COMMENT ON TABLE account_status IS
+    'Статус счёта ACTIVE/STOPPED (ADR-0027): стоп мгновенен, старт отложен '
+    '(pending_start_at); отсутствие строки означает ACTIVE.';
+
+-- Повторный стоп после старта возможен: журнал остановов append-only по времени.
+ALTER TABLE account_stop DROP CONSTRAINT pk_account_stop;
+ALTER TABLE account_stop ADD CONSTRAINT pk_account_stop PRIMARY KEY (account_id, stopped_at);

@@ -1,6 +1,7 @@
 package com.example.doer.control
 
 import com.example.doer.shared.AccountId
+import com.example.doer.shared.AccountStatus
 import com.example.doer.shared.Money
 import com.example.doer.shared.OpeningId
 import com.example.doer.shared.UserId
@@ -54,6 +55,18 @@ data class AccountStop(
     val initiatorId: UserId?,
     val stoppedAt: Instant,
     val reason: AccountStopReason,
+)
+
+/**
+ * Текущее состояние счёта (REQ-CONTROL-002, ADR-0027). `changedAt` — момент
+ * последнего стопа/изменения; `pendingStartAt` — отложенный старт (если задан).
+ */
+data class AccountStatusRecord(
+    val accountId: AccountId,
+    val status: AccountStatus,
+    val changedAt: Instant,
+    val reason: AccountStopReason? = null,
+    val pendingStartAt: Instant? = null,
 )
 
 enum class ControlReject {

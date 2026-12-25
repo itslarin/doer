@@ -16,11 +16,14 @@ CREATE TABLE risk_constitution (
     payload      JSONB       NOT NULL,
     created_at   TIMESTAMPTZ NOT NULL,
     effective_at TIMESTAMPTZ NOT NULL,
+    cancelled_at TIMESTAMPTZ NULL,
     CONSTRAINT pk_risk_constitution PRIMARY KEY (id),
     CONSTRAINT fk_risk_constitution_account
         FOREIGN KEY (account_id) REFERENCES account (id),
     CONSTRAINT ux_risk_constitution_account_version UNIQUE (account_id, version),
-    CONSTRAINT ck_risk_constitution_version CHECK (length(trim(version)) > 0)
+    CONSTRAINT ck_risk_constitution_version CHECK (length(trim(version)) > 0),
+    CONSTRAINT ck_risk_constitution_cancel
+        CHECK (cancelled_at IS NULL OR cancelled_at >= created_at)
 );
 COMMENT ON TABLE risk_constitution IS
     'Append-only версии RiskConstitution счёта (ADR-0027): количественные потолки и '

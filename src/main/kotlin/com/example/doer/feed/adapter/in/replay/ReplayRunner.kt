@@ -63,8 +63,10 @@ class ReplayRunner(
     private val quoteBookmaker: BookmakerId = BookmakerId("MARKET_AVG"),
     private val prematchLookbackHours: Int = 72,
     private val settlementOffsetHours: Int = 48,
+    accountStatuses: com.example.doer.shared.AccountStatusReader =
+        com.example.doer.shared.AlwaysActiveAccountStatus,
 ) {
-    private val reservations = OrderReservationService(ledger, risk, clock)
+    private val reservations = OrderReservationService(ledger, risk, clock, accountStatuses)
 
     init {
         require(prematchLookbackHours >= 0) { "prematchLookbackHours не может быть отрицательным" }

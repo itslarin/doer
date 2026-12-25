@@ -99,6 +99,23 @@ class OrderReservationServiceTest {
     }
 
     @Test
+    fun `остановленный счёт не резервирует - ACCOUNT_STOPPED без событий`() {
+        val ledger = seeded()
+        val service = OrderReservationService(
+            ledger,
+            MinimalRiskGate(maxStakeFractionOfAvailable = BigDecimal.ONE),
+            clock,
+            com.example.doer.shared.AccountStatusReader { _, _ -> com.example.doer.shared.AccountStatus.STOPPED },
+        )
+        val before = ledger.events(account).toList()
+
+        val result = service.checkAndReserve(bundle("100"), OrderId("o-1"))
+
+        assertEquals(RiskReject.ACCOUNT_STOPPED, (result as ReservationDecision.Rejected).code)
+        assertEquals(before, ledger.events(account).toList())
+    }
+
+    @Test
     fun `доступное другого счёта не резервируется`() {
         val ledger = seeded()
         val service = OrderReservationService(ledger, MinimalRiskGate(maxStakeFractionOfAvailable = BigDecimal.ONE), clock)

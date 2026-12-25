@@ -15,4 +15,7 @@ interface StakingPolicyConfigStore {
 
     /** Вся история версий счёта (для аудита и track record). */
     fun history(accountId: AccountId): List<AccountStakingPolicyConfig>
+
+    /** Отменить ожидающие версии (ужесточение/стоп), вернуть число отменённых. */
+    fun cancelPending(accountId: AccountId, at: Instant): Int
 }

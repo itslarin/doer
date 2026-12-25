@@ -1,6 +1,7 @@
 package com.example.doer.control
 
 import com.example.doer.shared.AccountId
+import com.example.doer.shared.AccountStatusReader
 import com.example.doer.shared.UserId
 
 /**
@@ -21,7 +22,7 @@ interface TransactionRunner {
  * и факты остановов для ссылки в журнале. Количественных барьеров открытия нет
  * (ADR-0026). В ledger-события роли и журнал не записываются (ADR-0022, ADR-0023).
  */
-interface ControlStore {
+interface ControlStore : AccountStatusReader {
     fun createUser(userId: UserId): User
     fun findUser(userId: UserId): User?
 
@@ -36,6 +37,9 @@ interface ControlStore {
 
     fun recordAccountStop(stop: AccountStop)
     fun accountStopsFor(userIds: Set<UserId>): List<AccountStop>
+
+    fun statusRecord(accountId: AccountId): AccountStatusRecord?
+    fun saveStatus(record: AccountStatusRecord)
 
     fun insertAccount(accountId: AccountId)
     fun insertAnchor(accountId: AccountId)

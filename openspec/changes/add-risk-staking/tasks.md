@@ -20,7 +20,7 @@
 - [x] 3.2 `AccountRiskGate : RiskPort.decide(intent, RiskContext)` — все лимиты и коды,
   `CONSTITUTION_INCOMPLETE` без конституции, `Exposure.gross`, отказ без событий;
   юнит-тесты по каждому коду и изоляции счетов
-- [ ] 3.3 `RiskContext` в `OrderReservationService` (из `LedgerTransaction` под локом
+- [x] 3.3 `RiskContext` в `OrderReservationService` (из `LedgerTransaction` под локом
   якоря: `available`, `portfolio`, `exposure`, `openOrders`), проверка статуса счёта
   (`ACCOUNT_STOPPED`); перевод `ReplayRunner`, `SizingStress`, `RunValidation` и тестов
   на новый контракт; integration-тест check-and-reserve на Postgres
@@ -42,16 +42,16 @@
   (`RISK_CONSTITUTION` — по полям; иные виды — отложенно), `MIXED_CONFIG_CHANGE`,
   `control_change_delay` из cold-конфигурации (`CONTROL_DELAY_NOT_CONFIGURED` без
   значения), отмена ожидающих ослаблений ужесточением; тесты
-- [ ] 5.3 `AccountStatus` (`ACTIVE`/`STOPPED`) и `statusAt(accountId, at)`;
+- [x] 5.3 `AccountStatus` (`ACTIVE`/`STOPPED`) и `statusAt(accountId, at)`;
   `ControlService.stopAccount` в `inAccountTransaction` (статус + `OrderCancelled` для
   `OpenOrder` + `account_stop`), `VenuePort.cancel` после коммита; `startAccount` с
   задержкой и ожидающим стартом; изоляция других счетов; тесты unit + IT Postgres
-- [ ] 5.4 `CertificateAdmission` и текущая тройка `(policyVersion, constitutionVersion,
+- [x] 5.4 `CertificateAdmission` и текущая тройка `(policyVersion, constitutionVersion,
   bankroll)` из активных версий/ledger; paper не требует допуск, но stale/чужой
   отклоняется; тесты смены версии/банкролла; `PolicyCertificate` не переносится между счетами
 
 ## Проверки и закрытие
-- [ ] 6.1 `mvn verify` зелёный (unit + Testcontainers IT), `openspec validate
+- [x] 6.1 `mvn verify` зелёный (unit + Testcontainers IT), `openspec validate
   add-risk-staking --strict` и `--specs --strict` зелёные
 - [ ] 6.2 Синхронизировать спеки (`risk`/`staking`/`control`), обновить глоссарий/
   домен/`04-capability-map`/`STATE.md`, архивировать change, сессия, коммит

@@ -28,6 +28,7 @@ class InMemoryStakingPolicyConfigStore : StakingPolicyConfigStore {
         val createdAt: Instant,
         val effectiveAt: Instant,
         val sequence: Long,
+        val cancelledAt: Instant? = null,
     )
 
     private val records = mutableListOf<Record>()
@@ -44,11 +45,28 @@ class InMemoryStakingPolicyConfigStore : StakingPolicyConfigStore {
 
     override fun activeAt(accountId: AccountId, at: Instant): AccountStakingPolicyConfig? =
         records.filter {
-            it.config.accountId == accountId && !it.effectiveAt.isAfter(at)
+            it.config.accountId == accountId &&
+                it.cancelledAt == null &&
+                !it.effectiveAt.isAfter(at)
         }.maxWithOrNull(compareBy<Record>({ it.createdAt }, { it.sequence }))?.config
 
     override fun history(accountId: AccountId): List<AccountStakingPolicyConfig> =
         records.filter { it.config.accountId == accountId }
             .sortedWith(compareBy<Record>({ it.createdAt }, { it.sequence }))
             .map { it.config }
+
+    override fun cancelPending(accountId: AccountId, at: Instant): Int {
+        var count = 0
+        for (index in records.indices) {
+            val record = records[index]
+            if (record.config.accountId == accountId &&
+                record.cancelledAt == null &&
+                record.effectiveAt.isAfter(at)
+            ) {
+                records[index] = record.copy(cancelledAt = at)
+                count++
+            }
+        }
+        return count
+    }
 }

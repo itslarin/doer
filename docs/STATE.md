@@ -6,13 +6,15 @@ updated: 2026-12-25
 # Где мы
 
 **Фаза:** активный change `add-risk-staking` (создан 2026-12-25, Gate 1 среза пройден,
-9/14 задач; `openspec validate add-risk-staking --strict` зелёный): контракты
+13/14 задач; `openspec validate add-risk-staking --strict` зелёный): контракты
 `CAP-RISK`/`CAP-STAKING` + `CAP-CONTROL` (версии конфигурации, стоп/старт,
 `PolicyCertificate`); реализованы канонические типы сертификата, `RiskConstitution`/
 `RiskContext`/`AccountRiskGate`, `RiskConstitutionStore`/JSON/миграция,
 `OpenOrder`/`openOrders`, per-account `StakingPolicy` (контракт/кодек/хранилище/
-резолвер) и `configureAccount` с классификацией/задержкой; следующий шаг — стоп/старт,
-статус счёта и активная проверка сертификата.
+резолвер), `configureAccount` с классификацией/задержкой и синхронизацией типовых
+хранилищ, статус счёта/стоп-старт с `ACCOUNT_STOPPED`, активная проверка
+`CertificateAdmission`; осталось синхронизировать основные спеки и архивировать
+change (6.2).
 Ранее: `add-feed` архивирован (`2026-12-25-add-feed`), `add-validate` архивирован
 (`2026-12-25-add-validate`); основные спеки — `openspec/specs/feed/spec.md` и
 `openspec/specs/validate/spec.md` (по 7 требований, `--strict` зелёная). Срез
@@ -112,9 +114,9 @@ CLV-метрика (Shin + proportional), отчёт валидации, gate M1
 | `openspec/specs/ledger|exec|risk|staking|control|report/spec.md` | accepted (по 6 спекам; change `add-accounts` архивирован 2026-12-25) | **L3-implementable** (ledger/exec) / L2 |
 | `openspec/changes/archive/2026-12-25-add-accounts/` | archived (35/35 задач; delta, design и tasks сохранены) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-25-remove-account-opening-barriers/` | archived (delta `control`/`report`, design, tasks) | **L3-implementable** |
-| `openspec/changes/add-risk-staking/` | active (Gate 1 среза пройден; 9/14 задач; delta `risk`/`staking`/`control`, design + 2 JSON schema; risk-конституция, `openOrders`, per-account `StakingPolicy` и версии конфигурации реализованы) | **L3-implementable** (реализация впереди) |
+| `openspec/changes/add-risk-staking/` | active (Gate 1 среза пройден; 13/14 задач; delta `risk`/`staking`/`control`, design + 2 JSON schema; реализовано всё, кроме синхронизации спек/архивации 6.2) | **L3-implementable** (реализация впереди) |
 | `docs/adr/` | 27 файлов, ADR-0001…0027 (`ADR-0006` superseded; `ADR-0023`/`ADR-0018` частично изменены `ADR-0026`) | L1–L3 |
-| код: `shared`, порты, `db/changelog`, `ledger`-адаптер/`LedgerFold`/`inAccountTransaction`/`OpenOrder`/`openOrders`, `catalog`/`feed` (CSV + PIT, coverage, `seasonMarketClv`, `kickoff_time_missing`, per-market `clvEligible`, `reparse` с lookback, `result` с offset, атрибуция ставки сезон/лига/вероятность/исход), `exec` (`OrderRequest.orderId`, `OrderReservationService` check-and-reserve с `RiskContext`, paper), `risk` (`PolicyTriple`/`PolicyCertificate`/`Stratum`/`CertificateAdmission`, `RiskConstitution`/`RiskContext`, `AccountRiskGate`, `RiskConstitutionJson`, `RiskConstitutionStore`/JDBC, миграция `risk_constitution`), `staking` (`AccountStakingPolicyConfig`, `StakingPolicyConfigJson`, `StakingPolicyRegistry`/`Factory`/`StoreBackedStakingPolicyRegistry`, `StakingPolicyConfigStore`/JDBC, миграция `staking_policy_config`, `FlatStakingPolicy` с явным параметром), `control` (`User`/`AccountMembership`/роли/`AccountOpenAuthority`, `AccountOpeningRules` без количественных барьеров, `ControlService` с атомарным открытием счёта и `configureAccount`, `ConfigChangeClassifier`, `AccountConfigStore`/JDBC, миграция `account_config_version`, `JdbcControlStore`, журнал открытий и ссылка на остановленный счёт), `report` (`AccountReport` — строка открытия отдельно от касаний), `strategy` (заглушка скелета), replay (через `OrderReservationService`), `validate` (контракт/JSON, `MarginRemoval`, `ClvCalculator`, `ClusterBootstrap`, `Strata`/Holm, `Calibration`, `RunSensitivity`, `ValidationReportBuilder`, `RunValidation`, `GateM1`, `ConstitutionThresholds`, `SizingStress`) | есть, собирается, тесты проходят (включая Testcontainers Postgres) | — |
+| код: `shared`, порты, `db/changelog`, `ledger`-адаптер/`LedgerFold`/`inAccountTransaction`/`OpenOrder`/`openOrders`, `catalog`/`feed` (CSV + PIT, coverage, `seasonMarketClv`, `kickoff_time_missing`, per-market `clvEligible`, `reparse` с lookback, `result` с offset, атрибуция ставки сезон/лига/вероятность/исход), `exec` (`OrderRequest.orderId`, `OrderReservationService` check-and-reserve с `RiskContext`, paper), `risk` (`PolicyTriple`/`PolicyCertificate`/`Stratum`/`CertificateAdmission`, `AccountAdmissionService`, `RiskConstitution`/`RiskContext`, `AccountRiskGate`, `RiskConstitutionJson`, `RiskConstitutionStore`/JDBC, миграция `risk_constitution`), `staking` (`AccountStakingPolicyConfig`, `StakingPolicyConfigJson`, `StakingPolicyRegistry`/`Factory`/`StoreBackedStakingPolicyRegistry`, `StakingPolicyConfigStore`/JDBC, миграция `staking_policy_config`, `FlatStakingPolicy` с явным параметром), `control` (`User`/`AccountMembership`/роли/`AccountOpenAuthority`, `AccountOpeningRules` без количественных барьеров, `ControlService` с атомарным открытием счёта, `configureAccount`, `stopAccount`/`startAccount`, `ConfigChangeClassifier`, `AccountStatusRecord`/`AccountConfigStore`/JDBC, миграции `account_config_version`/`account_status`, `JdbcControlStore`, журнал открытий и ссылка на остановленный счёт), `shared` (`AccountStatus`/`AccountStatusReader`), `report` (`AccountReport` — строка открытия отдельно от касаний), `strategy` (заглушка скелета), replay (через `OrderReservationService`), `validate` (контракт/JSON, `MarginRemoval`, `ClvCalculator`, `ClusterBootstrap`, `Strata`/Holm, `Calibration`, `RunSensitivity`, `ValidationReportBuilder`, `RunValidation`, `GateM1`, `ConstitutionThresholds`, `SizingStress`) | есть, собирается, тесты проходят (включая Testcontainers Postgres) | — |
 
 ## Ключевые числа (RES-01)
 27 997 матчей · маржа рынка 5.51%, Pinnacle 3.13% · sd движения линии 0.0765 ·
@@ -192,11 +194,12 @@ CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидаци�
   8 IT (`ControlServiceIT` 5, `OrderReservationServiceIT` 2, `ReplaySmokeIT` 1),
   0 failures/errors; `openspec validate --specs --strict` — 8 passed, 0 failed;
   `Q-0038` закрыт `ADR-0026`.
-- **`add-risk-staking` (активен, 9/14):** сессии 24–25 — задачи 2.1–3.2, 4.1–4.2,
-  5.1–5.2; `mvn verify` — 176 unit + 13 IT (`AccountConfigStoreIT` 1,
-  `ControlServiceIT` 5, `OrderReservationServiceIT` 2, `ReplaySmokeIT` 1,
+- **`add-risk-staking` (активен, 13/14):** сессии 24–26 — задачи 2.1–3.3, 4.1–4.2,
+  5.1–5.4, 6.1; `mvn verify` — 188 unit + 14 IT (`AccountConfigStoreIT` 1,
+  `ControlServiceIT` 6, `OrderReservationServiceIT` 2, `ReplaySmokeIT` 1,
   `RiskConstitutionStoreIT` 2, `StakingPolicyConfigStoreIT` 2), 0 failures/errors;
-  `openspec validate add-risk-staking --strict` зелёный.
+  `openspec validate add-risk-staking --strict` зелёный. Осталась задача 6.2
+  (синхронизация основных спек и архивация change).
 
 ## Открытые вопросы (реестр в `questions.md`)
 Блокеров текущего среза нет. Закрыт 2026-12-25 в `ADR-0026`: **Q-0038** (количественных
@@ -215,12 +218,12 @@ check-and-reserve), **Q-0039** (семантика свёртки исполне
 ## Следующая сессия
 **Срез (активный change):** `add-risk-staking` — `CAP-RISK`/`CAP-STAKING` +
 `CAP-CONTROL` (стоп/старт, версии конфигурации, `PolicyCertificate`); Gate 1 пройден
-(сессия 23), 9/14 задач. Альтернативы отклонены: `CAP-INTAKE`/`CAP-CATALOG`
+(сессия 23), 13/14 задач. Альтернативы отклонены: `CAP-INTAKE`/`CAP-CATALOG`
 блокируются `Q-0007`/`Q-0019`/`Q-0004`; `CAP-EXEC` live недоступен (`ADR-0013`);
 `CAP-REPORT` — после среза. Режим AL-1 paper, live нет; Gate M1 — целевой критерий.
-**Цель сессии 26:** `add-risk-staking` задачи 5.3–5.4 и 3.3 — статус счёта
-(`ACTIVE`/`STOPPED`), стоп/старт с задержкой, отмена незавершённых ордеров и
-освобождение резерва, `ACCOUNT_STOPPED` в резервировании, активная проверка
-`CertificateAdmission`; синхронизация типовых хранилищ с `configureAccount`.
-**Exit сессии 26:** задачи 3.3, 5.3–5.4 отмечены, `mvn verify` зелёный,
-`STATE.md`/сессия/коммит обновлены.
+**Цель сессии 27:** закрыть `add-risk-staking` (задача 6.2) — синхронизировать дельты
+`risk`/`staking`/`control` в основные спеки без потери сценариев, обновить
+`02-glossary`, `03-domain-model`, `04-capability-map`, `STATE.md`, архивировать
+change, `openspec validate --specs --strict` и `mvn verify` зелёные.
+**Exit сессии 27:** change в `openspec/changes/archive/2026-12-25-add-risk-staking/`,
+основные спеки синхронизированы и валидны, `STATE.md`/сессия/коммит обновлены.

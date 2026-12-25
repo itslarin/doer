@@ -26,9 +26,9 @@ class JdbcRiskConstitutionStore(dataSource: DataSource) : RiskConstitutionStore 
         jdbc.sql(
             """
             INSERT INTO risk_constitution
-                (id, account_id, version, payload, created_at, effective_at)
+                (id, account_id, version, payload, created_at, effective_at, cancelled_at)
             VALUES
-                (:id, :accountId, :version, CAST(:payload AS jsonb), :createdAt, :effectiveAt)
+                (:id, :accountId, :version, CAST(:payload AS jsonb), :createdAt, :effectiveAt, NULL)
             """.trimIndent(),
         )
             .param("id", Ids.newId())
@@ -45,7 +45,7 @@ class JdbcRiskConstitutionStore(dataSource: DataSource) : RiskConstitutionStore 
             """
             SELECT payload
             FROM risk_constitution
-            WHERE account_id = :accountId AND effective_at <= :at
+            WHERE account_id = :accountId AND cancelled_at IS NULL AND effective_at <= :at
             ORDER BY created_at DESC, id DESC
             LIMIT 1
             """.trimIndent(),
@@ -70,6 +70,18 @@ class JdbcRiskConstitutionStore(dataSource: DataSource) : RiskConstitutionStore 
             .query(String::class.java)
             .list()
             .map { RiskConstitutionJson.decode(checkNotNull(it)) }
+
+    override fun cancelPending(accountId: AccountId, at: Instant): Int =
+        jdbc.sql(
+            """
+            UPDATE risk_constitution
+            SET cancelled_at = :at
+            WHERE account_id = :accountId AND cancelled_at IS NULL AND effective_at > :at
+            """.trimIndent(),
+        )
+            .param("accountId", accountUuid(accountId))
+            .param("at", OffsetDateTime.ofInstant(at, ZoneOffset.UTC))
+            .update()
 
     private fun accountUuid(accountId: AccountId): UUID = try {
         UUID.fromString(accountId.value)

@@ -2,6 +2,7 @@ package com.example.doer.control
 
 import com.example.doer.control.application.ControlService
 import com.example.doer.ledger.InMemoryLedgerPort
+import com.example.doer.risk.InMemoryRiskConstitutionStore
 import com.example.doer.risk.RiskConstitution
 import com.example.doer.risk.RiskConstitutionJson
 import com.example.doer.shared.AccountId
@@ -10,6 +11,13 @@ import com.example.doer.shared.Money
 import com.example.doer.shared.ReplayClock
 import com.example.doer.shared.UserId
 import com.example.doer.shared.VenueId
+import com.example.doer.staking.AccountStakingPolicyConfig
+import com.example.doer.staking.DefaultStakingPolicyFactory
+import com.example.doer.staking.InMemoryStakingPolicyConfigStore
+import com.example.doer.staking.StakingDescriptor
+import com.example.doer.staking.StakingPolicyConfigJson
+import com.example.doer.staking.StakingPolicyResolution
+import com.example.doer.staking.StoreBackedStakingPolicyRegistry
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
@@ -26,6 +34,8 @@ class ControlConfigServiceTest {
     private val viewer = UserId("0190f5e0-0000-7000-8000-000000000003")
     private val store = InMemoryControlStore()
     private val configStore = InMemoryAccountConfigStore()
+    private val riskStore = InMemoryRiskConstitutionStore()
+    private val stakingStore = InMemoryStakingPolicyConfigStore()
     private val ledger = InMemoryLedgerPort()
     private val clock = ReplayClock(Instant.parse("2026-12-25T10:00:00Z"))
     private val delay = Duration.ofHours(1)
@@ -38,6 +48,20 @@ class ControlConfigServiceTest {
         transactions = DirectTransactions,
         configStore = configStore,
         controlChangeDelay = controlDelay,
+        stakingPolicyConfigStore = stakingStore,
+        riskConstitutionStore = riskStore,
+    )
+
+    private fun stakingPayload(
+        accountId: AccountId,
+        version: String,
+        fraction: String = "0.015",
+    ): String = StakingPolicyConfigJson.encode(
+        AccountStakingPolicyConfig(
+            accountId = accountId,
+            descriptor = StakingDescriptor("flat-fraction", version),
+            params = mapOf("fraction_of_available" to fraction),
+        ),
     )
 
     private fun openedAccount(): AccountId {
@@ -159,7 +183,9 @@ class ControlConfigServiceTest {
             payload(account, "c-v2", stake = "0.10"),
         )
         assertEquals(ControlReject.CONTROL_DELAY_NOT_CONFIGURED, (loosened as ControlResult.Rejected).code)
-        val policy = noDelay.configureAccount(owner, account, ConfigKind.STAKING_POLICY, "p-v1", "{}")
+        val policy = noDelay.configureAccount(
+            owner, account, ConfigKind.STAKING_POLICY, "p-v1", stakingPayload(account, "p-v1"),
+        )
         assertEquals(ControlReject.CONTROL_DELAY_NOT_CONFIGURED, (policy as ControlResult.Rejected).code)
         assertEquals(listOf("c-v1"), configStore.history(account, ConfigKind.RISK_CONSTITUTION).map { it.version })
         assertTrue(configStore.history(account, ConfigKind.STAKING_POLICY).isEmpty())
@@ -170,15 +196,48 @@ class ControlConfigServiceTest {
         val account = openedAccount()
         val svc = service()
         val policy = svc.configureAccount(
-            owner, account, ConfigKind.STAKING_POLICY, "p-v1", "{}",
+            owner, account, ConfigKind.STAKING_POLICY, "p-v1", stakingPayload(account, "p-v1"),
         ) as ControlResult.Ok
         assertEquals(clock.now().plus(delay), policy.value.effectiveAt)
         assertNull(configStore.activeAt(account, ConfigKind.STAKING_POLICY, clock.now()))
         assertEquals("p-v1", configStore.activeAt(account, ConfigKind.STAKING_POLICY, clock.now().plus(delay))?.version)
+        assertEquals("p-v1", stakingStore.activeAt(account, clock.now().plus(delay))?.descriptor?.version)
+        val registry = StoreBackedStakingPolicyRegistry(stakingStore, DefaultStakingPolicyFactory(), clock)
+        assertTrue(registry.resolve(account) is StakingPolicyResolution.NotConfigured)
+        clock.advanceTo(clock.now().plus(delay))
+        assertTrue(registry.resolve(account) is StakingPolicyResolution.Configured)
         val strategy = svc.configureAccount(
             owner, account, ConfigKind.STRATEGY, "s-v1", "{}",
         ) as ControlResult.Ok
         assertEquals(clock.now().plus(delay), strategy.value.effectiveAt)
+    }
+
+    @Test
+    fun `configureAccount синхронизирует типовые хранилища и отменяет их ожидающие версии`() {
+        val account = openedAccount()
+        val svc = service()
+        svc.configureAccount(owner, account, ConfigKind.RISK_CONSTITUTION, "c-v1", payload(account, "c-v1"))
+        assertEquals("c-v1", riskStore.activeAt(account, clock.now())?.version)
+
+        svc.configureAccount(
+            owner, account, ConfigKind.RISK_CONSTITUTION, "c-v2",
+            payload(account, "c-v2", stake = "0.10"),
+        )
+        svc.configureAccount(
+            owner, account, ConfigKind.STAKING_POLICY, "p-v1", stakingPayload(account, "p-v1"),
+        )
+        clock.advanceTo(clock.now().plus(Duration.ofMinutes(1)))
+        svc.configureAccount(
+            owner, account, ConfigKind.RISK_CONSTITUTION, "c-v3",
+            payload(account, "c-v3", stake = "0.03"),
+        )
+
+        assertEquals("c-v3", riskStore.activeAt(account, clock.now())?.version)
+        val future = clock.now().plus(Duration.ofHours(5))
+        assertEquals("c-v3", riskStore.activeAt(account, future)?.version)
+        assertNull(stakingStore.activeAt(account, future))
+        val registry = StoreBackedStakingPolicyRegistry(stakingStore, DefaultStakingPolicyFactory(), clock)
+        assertTrue(registry.resolve(account) is StakingPolicyResolution.NotConfigured)
     }
 
     @Test

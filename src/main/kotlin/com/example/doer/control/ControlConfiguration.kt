@@ -2,7 +2,9 @@ package com.example.doer.control
 
 import com.example.doer.control.application.ControlService
 import com.example.doer.ledger.LedgerPort
+import com.example.doer.risk.RiskConstitutionStore
 import com.example.doer.shared.ClockPort
+import com.example.doer.staking.StakingPolicyConfigStore
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.transaction.PlatformTransactionManager
@@ -41,6 +43,8 @@ class ControlConfiguration {
         openAuthority: AccountOpenAuthority,
         transactions: TransactionRunner,
         configStore: AccountConfigStore,
+        riskConstitutionStore: RiskConstitutionStore,
+        stakingPolicyConfigStore: StakingPolicyConfigStore,
         properties: ControlProperties,
     ): ControlService = ControlService(
         store = store,
@@ -50,5 +54,7 @@ class ControlConfiguration {
         transactions = transactions,
         configStore = configStore,
         controlChangeDelay = properties.controlChangeDelaySeconds?.let { Duration.ofSeconds(it) },
+        riskConstitutionStore = riskConstitutionStore,
+        stakingPolicyConfigStore = stakingPolicyConfigStore,
     )
 }

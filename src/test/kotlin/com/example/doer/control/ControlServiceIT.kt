@@ -191,6 +191,78 @@ class ControlServiceIT {
     }
 
     @Test
+    fun `стоп и старт счёта на Postgres - статус, отмена ордеров и ACCOUNT_STOPPED`() {
+        clock.current = Instant.parse("2026-12-26T10:00:00Z")
+        val svc = service()
+        val opener = newUser(svc)
+        val owner = newUser(svc)
+        val opened = (svc.openAccount(opener, owner, Money.of("1000")) as ControlResult.Ok).value
+        val account = opened.accountId
+        ledger.append(
+            com.example.doer.shared.VenueLedgerEvent.FundsReserved(
+                clock.current, account, com.example.doer.shared.VenueId("PAPER"),
+                com.example.doer.shared.OrderId("o-1"), Money.of("100"),
+            ),
+        )
+        ledger.append(
+            com.example.doer.shared.VenueLedgerEvent.OrderPlaced(
+                clock.current, account, com.example.doer.shared.VenueId("PAPER"),
+                com.example.doer.shared.OrderId("o-1"), com.example.doer.shared.BundleId("b-1"),
+                com.example.doer.shared.LegIntent(
+                    venueId = com.example.doer.shared.VenueId("PAPER"),
+                    fixtureId = com.example.doer.shared.FixtureId("f-1"),
+                    market = com.example.doer.shared.Market.X1X2,
+                    selection = com.example.doer.shared.Selection.HOME,
+                    stake = Money.of("100"),
+                    minOdds = BigDecimal("2.0"),
+                ),
+            ),
+        )
+        val stopped = svc.stopAccount(owner, account) as ControlResult.Ok
+        assertEquals(com.example.doer.shared.AccountStatus.STOPPED, stopped.value.status)
+        assertEquals(com.example.doer.shared.AccountStatus.STOPPED, store.statusAt(account, clock.current))
+        assertEquals(
+            listOf(com.example.doer.shared.OrderId("o-1")),
+            ledger.events(account).filterIsInstance<com.example.doer.shared.VenueLedgerEvent.OrderCancelled>()
+                .toList().map { it.orderId },
+        )
+        assertEquals(0, BigDecimal.ZERO.compareTo(ledger.reserved(account, com.example.doer.shared.VenueId("PAPER")).units))
+        assertNotNull(store.statusRecord(account))
+        val rejected = com.example.doer.exec.OrderReservationService(
+            ledger,
+            com.example.doer.risk.MinimalRiskGate(maxStakeFractionOfAvailable = BigDecimal.ONE),
+            clock,
+            store,
+        ).checkAndReserve(
+            com.example.doer.shared.BundleIntent(
+                bundleId = com.example.doer.shared.BundleId("b-2"),
+                accountId = account,
+                legs = listOf(
+                    com.example.doer.shared.LegIntent(
+                        venueId = com.example.doer.shared.VenueId("PAPER"),
+                        fixtureId = com.example.doer.shared.FixtureId("f-2"),
+                        market = com.example.doer.shared.Market.X1X2,
+                        selection = com.example.doer.shared.Selection.HOME,
+                        stake = Money.of("10"),
+                        minOdds = BigDecimal("2.0"),
+                    ),
+                ),
+            ),
+            com.example.doer.shared.OrderId("o-2"),
+        )
+        assertEquals(
+            com.example.doer.shared.RiskReject.ACCOUNT_STOPPED,
+            (rejected as com.example.doer.exec.ReservationDecision.Rejected).code,
+        )
+
+        val started = svc.startAccount(owner, account) as ControlResult.Ok
+        assertEquals(clock.current.plus(Duration.ofHours(1)), started.value.pendingStartAt)
+        assertEquals(com.example.doer.shared.AccountStatus.STOPPED, store.statusAt(account, clock.current))
+        clock.current = clock.current.plus(Duration.ofHours(1))
+        assertEquals(com.example.doer.shared.AccountStatus.ACTIVE, svc.accountStatus(account))
+    }
+
+    @Test
     fun `второй OWNER отклоняется сервисом и не меняет членство`() {
         val svc = service()
         val opener = newUser(svc)

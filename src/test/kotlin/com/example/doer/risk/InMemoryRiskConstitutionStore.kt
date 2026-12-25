@@ -10,6 +10,7 @@ class InMemoryRiskConstitutionStore : RiskConstitutionStore {
         val createdAt: Instant,
         val effectiveAt: Instant,
         val sequence: Long,
+        val cancelledAt: Instant? = null,
     )
 
     private val records = mutableListOf<Record>()
@@ -24,11 +25,28 @@ class InMemoryRiskConstitutionStore : RiskConstitutionStore {
 
     override fun activeAt(accountId: AccountId, at: Instant): RiskConstitution? =
         records.filter {
-            it.constitution.accountId == accountId && !it.effectiveAt.isAfter(at)
+            it.constitution.accountId == accountId &&
+                it.cancelledAt == null &&
+                !it.effectiveAt.isAfter(at)
         }.maxWithOrNull(compareBy<Record>({ it.createdAt }, { it.sequence }))?.constitution
 
     override fun history(accountId: AccountId): List<RiskConstitution> =
         records.filter { it.constitution.accountId == accountId }
             .sortedWith(compareBy<Record>({ it.createdAt }, { it.sequence }))
             .map { it.constitution }
+
+    override fun cancelPending(accountId: AccountId, at: Instant): Int {
+        var count = 0
+        for (index in records.indices) {
+            val record = records[index]
+            if (record.constitution.accountId == accountId &&
+                record.cancelledAt == null &&
+                record.effectiveAt.isAfter(at)
+            ) {
+                records[index] = record.copy(cancelledAt = at)
+                count++
+            }
+        }
+        return count
+    }
 }

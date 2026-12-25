@@ -2,18 +2,21 @@ package com.example.doer.control.adapter.out.jdbc
 
 import com.example.doer.control.AccountMembership
 import com.example.doer.control.AccountOpening
+import com.example.doer.control.AccountStatusRecord
 import com.example.doer.control.AccountStop
 import com.example.doer.control.AccountStopReason
 import com.example.doer.control.ControlStore
 import com.example.doer.control.Role
 import com.example.doer.control.User
 import com.example.doer.shared.AccountId
+import com.example.doer.shared.AccountStatus
 import com.example.doer.shared.Money
 import com.example.doer.shared.OpeningId
 import com.example.doer.shared.UserId
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Component
 import java.sql.ResultSet
+import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.util.UUID
@@ -175,6 +178,56 @@ class JdbcControlStore(dataSource: DataSource) : ControlStore {
         var spec = jdbc.sql(sql)
         ids.forEachIndexed { index, uuid -> spec = spec.param("u$index", uuid) }
         return spec.query { rs, _ -> readStop(rs) }.list()
+    }
+
+    override fun statusRecord(accountId: AccountId): AccountStatusRecord? =
+        jdbc.sql(
+            """
+            SELECT account_id, status, changed_at, reason, pending_start_at
+            FROM account_status
+            WHERE account_id = :accountId
+            """.trimIndent(),
+        )
+            .param("accountId", accountUuid(accountId))
+            .query { rs, _ ->
+                AccountStatusRecord(
+                    accountId = AccountId(rs.getObject("account_id", UUID::class.java).toString()),
+                    status = AccountStatus.valueOf(rs.getString("status")),
+                    changedAt = rs.getObject("changed_at", OffsetDateTime::class.java).toInstant(),
+                    reason = rs.getString("reason")?.let { AccountStopReason.valueOf(it) },
+                    pendingStartAt = rs.getObject("pending_start_at", OffsetDateTime::class.java)?.toInstant(),
+                )
+            }
+            .optional()
+            .orElse(null)
+
+    override fun statusAt(accountId: AccountId, at: Instant): AccountStatus {
+        val record = statusRecord(accountId) ?: return AccountStatus.ACTIVE
+        if (record.pendingStartAt != null && !record.pendingStartAt.isAfter(at)) {
+            return AccountStatus.ACTIVE
+        }
+        if (at.isBefore(record.changedAt)) return AccountStatus.ACTIVE
+        return record.status
+    }
+
+    override fun saveStatus(record: AccountStatusRecord) {
+        jdbc.sql(
+            """
+            INSERT INTO account_status (account_id, status, changed_at, reason, pending_start_at)
+            VALUES (:accountId, :status, :changedAt, :reason, :pendingStartAt)
+            ON CONFLICT (account_id) DO UPDATE SET
+                status = EXCLUDED.status,
+                changed_at = EXCLUDED.changed_at,
+                reason = EXCLUDED.reason,
+                pending_start_at = EXCLUDED.pending_start_at
+            """.trimIndent(),
+        )
+            .param("accountId", accountUuid(record.accountId))
+            .param("status", record.status.name)
+            .param("changedAt", OffsetDateTime.ofInstant(record.changedAt, ZoneOffset.UTC))
+            .param("reason", record.reason?.name)
+            .param("pendingStartAt", record.pendingStartAt?.let { OffsetDateTime.ofInstant(it, ZoneOffset.UTC) })
+            .update()
     }
 
     override fun insertAccount(accountId: AccountId) {

@@ -3,6 +3,9 @@
 import com.example.doer.ledger.LedgerPort
 import com.example.doer.risk.RiskContext
 import com.example.doer.risk.RiskPort
+import com.example.doer.shared.AccountStatus
+import com.example.doer.shared.AccountStatusReader
+import com.example.doer.shared.AlwaysActiveAccountStatus
 import com.example.doer.shared.BundleDecision
 import com.example.doer.shared.BundleIntent
 import com.example.doer.shared.ClockPort
@@ -39,6 +42,7 @@ class OrderReservationService(
     private val ledger: LedgerPort,
     private val risk: RiskPort,
     private val clock: ClockPort,
+    private val accountStatuses: AccountStatusReader = AlwaysActiveAccountStatus,
 ) {
     fun checkAndReserve(bundle: BundleIntent, orderId: OrderId): ReservationDecision {
         require(bundle.legs.size == 1) {
@@ -46,6 +50,12 @@ class OrderReservationService(
         }
         val leg = bundle.legs.single()
         return ledger.inAccountTransaction(bundle.accountId) { transaction ->
+            if (accountStatuses.statusAt(bundle.accountId, clock.now()) == AccountStatus.STOPPED) {
+                return@inAccountTransaction ReservationDecision.Rejected(
+                    RiskReject.ACCOUNT_STOPPED,
+                    "счёт ${bundle.accountId.value} остановлен",
+                )
+            }
             val available = transaction.available(leg.venueId)
             val context = RiskContext(
                 accountId = bundle.accountId,

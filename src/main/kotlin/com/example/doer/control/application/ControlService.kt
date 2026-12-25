@@ -6,6 +6,9 @@ import com.example.doer.control.AccountMembership
 import com.example.doer.control.AccountOpenAuthority
 import com.example.doer.control.AccountOpening
 import com.example.doer.control.AccountOperation
+import com.example.doer.control.AccountStatusRecord
+import com.example.doer.control.AccountStop
+import com.example.doer.control.AccountStopReason
 import com.example.doer.control.ConfigKind
 import com.example.doer.control.ControlReject
 import com.example.doer.control.ControlResult
@@ -18,16 +21,25 @@ import com.example.doer.control.domain.AccountOpeningRules
 import com.example.doer.control.domain.ConfigChange
 import com.example.doer.control.domain.ConfigChangeClassifier
 import com.example.doer.control.domain.OpeningDecision
+import com.example.doer.exec.VenuePort
 import com.example.doer.ledger.LedgerPort
+import com.example.doer.ledger.OpenOrder
 import com.example.doer.risk.RiskConstitution
 import com.example.doer.risk.RiskConstitutionJson
+import com.example.doer.risk.RiskConstitutionStore
 import com.example.doer.shared.AccountId
+import com.example.doer.shared.AccountStatus
 import com.example.doer.shared.ClockPort
 import com.example.doer.shared.Ids
 import com.example.doer.shared.LedgerEvent
 import com.example.doer.shared.Money
 import com.example.doer.shared.OpeningId
+import com.example.doer.shared.OrderHandle
 import com.example.doer.shared.UserId
+import com.example.doer.shared.VenueLedgerEvent
+import com.example.doer.staking.AccountStakingPolicyConfig
+import com.example.doer.staking.StakingPolicyConfigJson
+import com.example.doer.staking.StakingPolicyConfigStore
 import java.time.Duration
 
 /**
@@ -49,6 +61,9 @@ class ControlService(
     private val transactions: TransactionRunner,
     private val configStore: AccountConfigStore,
     private val controlChangeDelay: Duration? = null,
+    private val riskConstitutionStore: RiskConstitutionStore? = null,
+    private val stakingPolicyConfigStore: StakingPolicyConfigStore? = null,
+    private val venue: VenuePort? = null,
 ) {
     init {
         require(controlChangeDelay == null || controlChangeDelay > Duration.ZERO) {
@@ -171,9 +186,12 @@ class ControlService(
         require(version.isNotBlank()) { "версия конфигурации не может быть пустой" }
         require(payload.isNotBlank()) { "payload конфигурации не может быть пустым" }
         val now = clock.now()
+        var decodedConstitution: RiskConstitution? = null
+        var decodedStakingPolicy: AccountStakingPolicyConfig? = null
         val immediate = when (kind) {
             ConfigKind.RISK_CONSTITUTION -> {
                 val next = decodeConstitution(accountId, version, payload)
+                decodedConstitution = next
                 val active = configStore.activeAt(accountId, kind, now)
                 val previous = active?.let { decodeConstitution(accountId, it.version, it.payload) }
                 when (ConfigChangeClassifier.classifyRiskConstitution(previous, next)) {
@@ -186,7 +204,12 @@ class ControlService(
                 }
             }
 
-            ConfigKind.STRATEGY, ConfigKind.STAKING_POLICY, ConfigKind.DETECTOR -> false
+            ConfigKind.STAKING_POLICY -> {
+                decodedStakingPolicy = decodeStakingPolicy(accountId, version, payload)
+                false
+            }
+
+            ConfigKind.STRATEGY, ConfigKind.DETECTOR -> false
         }
         val effectiveAt = if (immediate) {
             now
@@ -198,7 +221,7 @@ class ControlService(
             now.plus(delay)
         }
         if (immediate) {
-            configStore.cancelPending(accountId, now)
+            cancelPending(accountId, now)
         }
         val stored = AccountConfigVersion(
             accountId = accountId,
@@ -209,7 +232,133 @@ class ControlService(
             effectiveAt = effectiveAt,
         )
         configStore.append(stored)
+        decodedConstitution?.let { riskConstitutionStore?.append(it, now, effectiveAt) }
+        decodedStakingPolicy?.let { stakingPolicyConfigStore?.append(it, now, effectiveAt) }
         ControlResult.Ok(stored)
+    }
+
+    /**
+     * Мгновенный стоп счёта (REQ-CONTROL-002, ADR-0004, ADR-0027): в одной
+     * транзакции под локом якоря ставит статус `STOPPED`, отменяет незавершённые
+     * ордера (`OrderCancelled` освобождает резерв; matched-позиции остаются),
+     * пишет `account_stop` и отменяет ожидающие ослабления/старт. Внешний
+     * `VenuePort.cancel` — после коммита; его отказ не откатывает ledger.
+     */
+    fun stopAccount(
+        actorId: UserId,
+        accountId: AccountId,
+        reason: AccountStopReason = AccountStopReason.STOPPED,
+    ): ControlResult<AccountStatusRecord> {
+        denial(actorId, accountId, AccountOperation.STOP_START)?.let { code ->
+            return ControlResult.Rejected(
+                code,
+                "останавливать счёт может только WORK/OWNER счёта ${accountId.value}",
+            )
+        }
+        val now = clock.now()
+        val ownerId = store.memberships(accountId)
+            .singleOrNull { it.role == Role.OWNER }?.userId
+            ?: return ControlResult.Rejected(
+                ControlReject.USER_NOT_FOUND,
+                "у счёта ${accountId.value} нет владельца",
+            )
+        val cancelled = mutableListOf<OpenOrder>()
+        val record = ledger.inAccountTransaction(accountId) { transaction ->
+            val open = transaction.openOrders()
+            for (order in open) {
+                transaction.append(
+                    VenueLedgerEvent.OrderCancelled(now, accountId, order.venueId, order.orderId),
+                )
+            }
+            cancelled += open
+            store.recordAccountStop(
+                AccountStop(
+                    accountId = accountId,
+                    ownerId = ownerId,
+                    initiatorId = actorId,
+                    stoppedAt = now,
+                    reason = reason,
+                ),
+            )
+            cancelPending(accountId, now)
+            val stopped = AccountStatusRecord(
+                accountId = accountId,
+                status = AccountStatus.STOPPED,
+                changedAt = now,
+                reason = reason,
+                pendingStartAt = null,
+            )
+            store.saveStatus(stopped)
+            stopped
+        }
+        val currentVenue = venue
+        if (currentVenue != null) {
+            for (order in cancelled) {
+                if (order.venueId == currentVenue.venueId) {
+                    runCatching { currentVenue.cancel(OrderHandle(order.orderId)) }
+                }
+            }
+        }
+        return ControlResult.Ok(record)
+    }
+
+    /**
+     * Холодный старт остановленного счёта с задержкой `control_change_delay`
+     * (REQ-CONTROL-002, Q-0041): до срока статус `STOPPED`, по достижении
+     * `pendingStartAt` — `ACTIVE`. Без задержки — `CONTROL_DELAY_NOT_CONFIGURED`.
+     */
+    fun startAccount(actorId: UserId, accountId: AccountId): ControlResult<AccountStatusRecord> {
+        denial(actorId, accountId, AccountOperation.STOP_START)?.let { code ->
+            return ControlResult.Rejected(
+                code,
+                "запускать счёт может только WORK/OWNER счёта ${accountId.value}",
+            )
+        }
+        val now = clock.now()
+        require(store.statusAt(accountId, now) == AccountStatus.STOPPED) {
+            "счёт ${accountId.value} не остановлен"
+        }
+        val delay = controlChangeDelay ?: return ControlResult.Rejected(
+            ControlReject.CONTROL_DELAY_NOT_CONFIGURED,
+            "control_change_delay не задан: старт счёта отклонён (fail closed)",
+        )
+        val previous = store.statusRecord(accountId)
+        val record = transactions.inTransaction {
+            val next = AccountStatusRecord(
+                accountId = accountId,
+                status = AccountStatus.STOPPED,
+                changedAt = now,
+                reason = previous?.reason,
+                pendingStartAt = now.plus(delay),
+            )
+            store.saveStatus(next)
+            next
+        }
+        return ControlResult.Ok(record)
+    }
+
+    fun accountStatus(accountId: AccountId, at: java.time.Instant = clock.now()): AccountStatus =
+        store.statusAt(accountId, at)
+
+    private fun cancelPending(accountId: AccountId, now: java.time.Instant) {
+        configStore.cancelPending(accountId, now)
+        riskConstitutionStore?.cancelPending(accountId, now)
+        stakingPolicyConfigStore?.cancelPending(accountId, now)
+    }
+
+    private fun decodeStakingPolicy(
+        accountId: AccountId,
+        version: String,
+        payload: String,
+    ): AccountStakingPolicyConfig {
+        val decoded = StakingPolicyConfigJson.decode(payload)
+        require(decoded.accountId == accountId) {
+            "payload политики относится к счёту ${decoded.accountId.value}, а не ${accountId.value}"
+        }
+        require(decoded.descriptor.version == version) {
+            "версия в payload (${decoded.descriptor.version}) не совпадает с версией операции ($version)"
+        }
+        return decoded
     }
 
     private fun decodeConstitution(accountId: AccountId, version: String, payload: String): RiskConstitution {

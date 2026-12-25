@@ -144,8 +144,18 @@ open_questions: [Q-0014, Q-0041]
   в `ControlProperties`), миграция `db/changelog/control/2026-12-26-config-stop.sql`;
   тесты `StakingPolicyConfigTest`, `StakingPolicyRegistryTest`,
   `StakingPolicyConfigStoreIT`, `ControlConfigServiceTest`, `AccountConfigStoreIT`.
-  Остаётся: статус счёта/стоп-старт, активная проверка сертификата в потоке,
-  синхронизация `configureAccount` с типовыми read-моделями (задачи 3.3, 5.3–6.2);
-  заглушка `MinimalRiskGate` ещё в коде.
+  Реализовано (сессия 26): `shared/AccountStatus.kt` (`AccountStatus`,
+  `AccountStatusReader`), `AccountStatusRecord`/`account_status` (миграция
+  `control/2026-12-26-config-stop.sql`), `ControlService.stopAccount`/`startAccount`
+  (стоп под локом якоря: `OrderCancelled` по `OpenOrder` + `account_stop` +
+  отмена ожидающих версий; `VenuePort.cancel` после коммита; старт отложен),
+  `OrderReservationService` (`ACCOUNT_STOPPED`), `risk/AccountAdmissionService`
+  (текущая тройка из активных версий и ledger, `CertificateAdmission`),
+  синхронизация `configureAccount` с `RiskConstitutionStore`/`StakingPolicyConfigStore`
+  (и `cancelPending` в них); тесты `ControlStopStartTest`, `AccountAdmissionServiceTest`,
+  `ControlConfigServiceTest`, `ControlServiceIT`, `OrderReservationServiceTest`.
+  Остаётся: синхронизация основных спек и архивация change (задача 6.2);
+  заглушка `MinimalRiskGate` ещё в коде (удаление/перевод production-путей — при
+  закрытии среза/следующем срезе).
 - Сессии: `docs/sessions/2026-12-25-22-choose-risk-staking-slice.md`,
   `docs/sessions/2026-12-25-23-add-risk-staking.md`.

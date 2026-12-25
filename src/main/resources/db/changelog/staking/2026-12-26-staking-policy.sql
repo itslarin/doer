@@ -17,12 +17,15 @@ CREATE TABLE staking_policy_config (
     payload        JSONB       NOT NULL,
     created_at     TIMESTAMPTZ NOT NULL,
     effective_at   TIMESTAMPTZ NOT NULL,
+    cancelled_at   TIMESTAMPTZ NULL,
     CONSTRAINT pk_staking_policy_config PRIMARY KEY (id),
     CONSTRAINT fk_staking_policy_config_account
         FOREIGN KEY (account_id) REFERENCES account (id),
     CONSTRAINT ux_staking_policy_config UNIQUE (account_id, policy_name, policy_version),
     CONSTRAINT ck_staking_policy_config_name CHECK (length(trim(policy_name)) > 0),
-    CONSTRAINT ck_staking_policy_config_version CHECK (length(trim(policy_version)) > 0)
+    CONSTRAINT ck_staking_policy_config_version CHECK (length(trim(policy_version)) > 0),
+    CONSTRAINT ck_staking_policy_config_cancel
+        CHECK (cancelled_at IS NULL OR cancelled_at >= created_at)
 );
 COMMENT ON TABLE staking_policy_config IS
     'Append-only версии StakingPolicy счёта (ADR-0027): дескриптор (name, version) и '

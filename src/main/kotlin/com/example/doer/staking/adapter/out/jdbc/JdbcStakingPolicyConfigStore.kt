@@ -26,9 +26,9 @@ class JdbcStakingPolicyConfigStore(dataSource: DataSource) : StakingPolicyConfig
         jdbc.sql(
             """
             INSERT INTO staking_policy_config
-                (id, account_id, policy_name, policy_version, payload, created_at, effective_at)
+                (id, account_id, policy_name, policy_version, payload, created_at, effective_at, cancelled_at)
             VALUES
-                (:id, :accountId, :name, :version, CAST(:payload AS jsonb), :createdAt, :effectiveAt)
+                (:id, :accountId, :name, :version, CAST(:payload AS jsonb), :createdAt, :effectiveAt, NULL)
             """.trimIndent(),
         )
             .param("id", Ids.newId())
@@ -46,7 +46,7 @@ class JdbcStakingPolicyConfigStore(dataSource: DataSource) : StakingPolicyConfig
             """
             SELECT payload
             FROM staking_policy_config
-            WHERE account_id = :accountId AND effective_at <= :at
+            WHERE account_id = :accountId AND cancelled_at IS NULL AND effective_at <= :at
             ORDER BY created_at DESC, id DESC
             LIMIT 1
             """.trimIndent(),
@@ -71,6 +71,18 @@ class JdbcStakingPolicyConfigStore(dataSource: DataSource) : StakingPolicyConfig
             .query(String::class.java)
             .list()
             .map { StakingPolicyConfigJson.decode(checkNotNull(it)) }
+
+    override fun cancelPending(accountId: AccountId, at: Instant): Int =
+        jdbc.sql(
+            """
+            UPDATE staking_policy_config
+            SET cancelled_at = :at
+            WHERE account_id = :accountId AND cancelled_at IS NULL AND effective_at > :at
+            """.trimIndent(),
+        )
+            .param("accountId", accountUuid(accountId))
+            .param("at", OffsetDateTime.ofInstant(at, ZoneOffset.UTC))
+            .update()
 
     private fun accountUuid(accountId: AccountId): UUID = try {
         UUID.fromString(accountId.value)

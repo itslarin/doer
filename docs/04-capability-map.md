@@ -83,7 +83,8 @@ track record и отчётность; проекции всех capability — �
   при совпадении): отчёты + `strategy-config.json` + `run-manifest.json`
   (`archive-run-manifest-v1`, sha256 входов); raw не дублируется; сохранены
   версии `2026-12-25T20-00-00Z` и `2026-12-25T21-00-00Z`. `REQ-STRATEGY-009`,
-  `Q-0044` (deferred).
+  `Q-0044` (deferred). Время генерации/`retrievedAt`/имя версии — системное UTC,
+  ручной `--generated-at` удалён (`ADR-0034`, сессия 43).
 - **MVP-2:** `intake`, `detect` — человек как транспорт.
 - **Live:** реальные exec-адаптеры + принудительный допуск по сертификату.
 

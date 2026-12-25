@@ -14,6 +14,7 @@ import java.security.MessageDigest
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 
 /**
  * Тонкий CLI архивного paper-прогона (`ADR-0030`, `ADR-0031`, `ADR-0033`):
@@ -26,9 +27,10 @@ import java.time.format.DateTimeFormatter
  * Режимы выхода:
  * - `--output-dir <dir>` — явный каталог (legacy, пишет `source/` с сырьём);
  * - `--runs-dir <dir>` — версионируемый репозиторий прогонов: создаётся
- *   подкаталог с датой и временем `<UTC timestamp>` (при совпадении — суффикс
- *   `-2`, `-3`, …), в нём — отчёты, копия `strategy-config.json` и
+ *   подкаталог с системными датой и временем UTC `<timestamp>` (при совпадении —
+ *   суффикс `-2`, `-3`, …), в нём — отчёты, копия `strategy-config.json` и
  *   `run-manifest.json`; сырьё не дублируется (архив и sha256 — в репо).
+ * Время генерации всегда системное (`Instant.now()`); `--generated-at` удалён.
  * Полные архивные CSV предоставляются пользователем.
  */
 object ArchiveRunCli {
@@ -39,9 +41,14 @@ object ArchiveRunCli {
     @JvmStatic
     fun main(args: Array<String>) {
         val values = parseArgs(args)
+        require("generated-at" !in values) {
+            "--generated-at удалён: время генерации берётся системное (UTC)"
+        }
         val archiveDirValue = values.getValue("archive-dir")
         val archiveDir = Path.of(archiveDirValue)
-        val generatedAt = Instant.parse(values.getValue("generated-at"))
+        // Время фиксируется один раз на прогон: отчёты, retrievedAt, манифест и
+        // имя каталога версии используют одно и то же системное UTC-время.
+        val generatedAt = Instant.now().truncatedTo(ChronoUnit.SECONDS)
         val outputDirArg = values["output-dir"]
         val runsDirArg = values["runs-dir"]
         require((outputDirArg == null) != (runsDirArg == null)) {

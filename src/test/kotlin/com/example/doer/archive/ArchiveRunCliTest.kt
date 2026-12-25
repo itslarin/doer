@@ -5,12 +5,16 @@ import com.example.doer.validate.ArchiveRunCli
 import com.example.doer.validate.adapter.out.json.ValidationReportJson
 import com.jayway.jsonpath.JsonPath
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.Path
+import java.time.Instant
+import java.time.temporal.ChronoUnit
 
 class ArchiveRunCliTest {
     @TempDir
@@ -66,7 +70,6 @@ class ArchiveRunCliTest {
                 "--archive-dir", archive.toString(),
                 outputFlag, output.toString(),
                 "--strategy-config", config.toString(),
-                "--generated-at", "2026-12-25T12:00:00Z",
                 "--report-id", "archive-report-1",
                 "--seasons", "1819,2425",
                 "--league", "E0",
@@ -84,6 +87,9 @@ class ArchiveRunCliTest {
         )
     }
 
+    private fun withoutGeneratedAt(json: String): String =
+        json.replace(Regex("\"generated_at\": \"[^\"]+\""), "\"generated_at\": \"<system>\"")
+
     @Test
     fun `пакетный прогон пишет детерминированные отчёты по нескольким сезонам`() {
         val archive = prepareArchive()
@@ -92,15 +98,22 @@ class ArchiveRunCliTest {
         val out1 = tempDir.resolve("out-1")
         val out2 = tempDir.resolve("out-2")
 
+        val before = Instant.now().truncatedTo(ChronoUnit.SECONDS)
         runCli(archive, out1, config)
         runCli(archive, out2, config)
+        val after = Instant.now().truncatedTo(ChronoUnit.SECONDS)
 
-        listOf("replay-summary.json", "validation-report.json", "coverage-report.json").forEach { name ->
+        listOf("replay-summary.json", "coverage-report.json").forEach { name ->
             val first = Files.readString(out1.resolve(name))
             val second = Files.readString(out2.resolve(name))
             assertEquals(first, second, "$name должен быть детерминирован")
             assertTrue(first.isNotBlank())
         }
+        assertEquals(
+            withoutGeneratedAt(Files.readString(out1.resolve("validation-report.json"))),
+            withoutGeneratedAt(Files.readString(out2.resolve("validation-report.json"))),
+            "validation-report.json должен совпадать кроме системного generated_at",
+        )
 
         val summary = Files.readString(out1.resolve("replay-summary.json"))
         val seasons = JsonPath.read<List<String>>(summary, "$.seasons")
@@ -111,6 +124,8 @@ class ArchiveRunCliTest {
         assertEquals(listOf("1819", "2425"), report.input.seasons)
         assertEquals("v-archive", report.input.strategyVersion)
         assertTrue(report.producesEvidence)
+        assertFalse(report.generatedAt.isBefore(before))
+        assertFalse(report.generatedAt.isAfter(after))
 
         val coverageJson = Files.readString(out1.resolve("coverage-report.json"))
         assertEquals("coverage-report-v1", JsonPath.read<String>(coverageJson, "$.schema_version"))
@@ -122,24 +137,28 @@ class ArchiveRunCliTest {
     }
 
     @Test
-    fun `режим runs-dir создаёт уникальные версии с датой и временем в имени`() {
+    fun `режим runs-dir создаёт уникальные версии с системной датой и временем в имени`() {
         val archive = prepareArchive()
         val config = tempDir.resolve("strategy-config.json")
         writeConfig(config)
         val runsDir = tempDir.resolve("runs")
 
+        val before = Instant.now().truncatedTo(ChronoUnit.SECONDS)
         runCli(archive, runsDir, config, outputFlag = "--runs-dir")
         runCli(archive, runsDir, config, outputFlag = "--runs-dir")
+        val after = Instant.now().truncatedTo(ChronoUnit.SECONDS)
 
-        val dirs = Files.list(runsDir).use { stream ->
+        val names = Files.list(runsDir).use { stream ->
             stream.filter { Files.isDirectory(it) }
                 .map { it.fileName.toString() }
                 .sorted()
                 .toList()
         }
-        assertEquals(listOf("2026-12-25T12-00-00Z", "2026-12-25T12-00-00Z-2"), dirs)
-        val first = runsDir.resolve("2026-12-25T12-00-00Z")
-        val second = runsDir.resolve("2026-12-25T12-00-00Z-2")
+        assertEquals(2, names.size, "две версии должны сохраняться отдельно")
+        val pattern = Regex("^\\d{4}-\\d{2}-\\d{2}T\\d{2}-\\d{2}-\\d{2}Z(-\\d+)?$")
+        names.forEach { assertTrue(pattern.matches(it), "имя версии без системной даты/времени: $it") }
+        val first = runsDir.resolve(names[0])
+        val second = runsDir.resolve(names[1])
         listOf(
             "replay-summary.json",
             "validation-report.json",
@@ -152,14 +171,49 @@ class ArchiveRunCliTest {
         }
         assertTrue(Files.notExists(first.resolve("source")), "raw-сырьё не дублируется в runs-dir")
         assertEquals(
-            Files.readString(first.resolve("validation-report.json")),
-            Files.readString(second.resolve("validation-report.json")),
+            withoutGeneratedAt(Files.readString(first.resolve("validation-report.json"))),
+            withoutGeneratedAt(Files.readString(second.resolve("validation-report.json"))),
         )
 
         val manifest = Files.readString(first.resolve("run-manifest.json"))
         assertEquals("archive-run-manifest-v1", JsonPath.read<String>(manifest, "$.schema_version"))
         assertEquals(listOf("1819", "2425"), JsonPath.read<List<String>>(manifest, "$.seasons"))
         assertEquals(2, JsonPath.read<List<Any>>(manifest, "$.inputs").size)
-        assertEquals(listOf("coverage-report.json", "replay-summary.json", "strategy-config.json", "validation-report.json"), JsonPath.read<List<String>>(manifest, "$.outputs"))
+        assertEquals(
+            listOf("coverage-report.json", "replay-summary.json", "strategy-config.json", "validation-report.json"),
+            JsonPath.read<List<String>>(manifest, "$.outputs"),
+        )
+        val manifestTime = Instant.parse(JsonPath.read<String>(manifest, "$.generated_at"))
+        assertFalse(manifestTime.isBefore(before))
+        assertFalse(manifestTime.isAfter(after))
+        val base = names[0].replace(Regex("-\\d+$"), "")
+        assertEquals(base, manifestTime.toString().replace(":", "-"))
+    }
+
+    @Test
+    fun `устаревший флаг generated-at отклоняется`() {
+        val archive = prepareArchive()
+        val config = tempDir.resolve("strategy-config.json")
+        writeConfig(config)
+        val error = assertThrows(IllegalArgumentException::class.java) {
+            ArchiveRunCli.main(
+                arrayOf(
+                    "--archive-dir", archive.toString(),
+                    "--output-dir", tempDir.resolve("out").toString(),
+                    "--strategy-config", config.toString(),
+                    "--generated-at", "2026-12-25T12:00:00Z",
+                    "--season", "2425",
+                    "--account-id", accountId,
+                    "--genesis-at", "2018-07-01T00:00:00Z",
+                    "--bankroll", "300000",
+                    "--staking-fraction", "0.015",
+                    "--lookback-hours", "72",
+                    "--settlement-offset-hours", "48",
+                    "--policy-version", "flat-archive-v1",
+                    "--constitution-version", "minimal-v1",
+                ),
+            )
+        }
+        assertTrue(error.message.orEmpty().contains("--generated-at"))
     }
 }

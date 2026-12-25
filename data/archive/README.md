@@ -32,8 +32,7 @@ java "-Dloader.main=com.example.doer.validate.ArchiveRunCli" `
   --archive-dir data/archive `
   --runs-dir data/runs `
   --strategy-config strategy-config.json `
-  --generated-at "2026-12-25T20:00:00Z" `
-  --report-id "archive-full-2026-12-25" `
+  --report-id "archive-full-next" `
   --seasons "1920,2021,2122,2223,2324,2425,2526" `
   --account-id "0190f5e0-0000-7000-8000-000000000001" `
   --genesis-at "2019-07-01T00:00:00Z" `

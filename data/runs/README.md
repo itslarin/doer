@@ -2,9 +2,10 @@
 
 Версионируемые результаты paper-прогонов `ArchiveRunCli` (`ADR-0033`,
 `REQ-STRATEGY-009`). Каждая версия — отдельный каталог
-`data/runs/<UTC timestamp>/`; имя содержит дату и время (`generatedAt` в формате
-`uuuu-MM-dd'T'HH-mm-ss'Z'`). При совпадении имени добавляется суффикс `-2`,
-`-3`, …; прошлые версии не перезаписываются.
+`data/runs/<UTC timestamp>/`; имя содержит системные дату и время запуска в
+формате `uuuu-MM-dd'T'HH-mm-ss'Z'` (`ADR-0034`; ручной `--generated-at` удалён).
+При совпадении секунды добавляется суффикс `-2`, `-3`, …; прошлые версии не
+перезаписываются.
 
 ## Состав версии
 
@@ -36,8 +37,7 @@ java "-Dloader.main=com.example.doer.validate.ArchiveRunCli" `
   --archive-dir data/archive `
   --runs-dir data/runs `
   --strategy-config strategy-config.json `
-  --generated-at "2026-12-25T21:00:00Z" `
-  --report-id "archive-full-2026-12-25-repo" `
+  --report-id "archive-full-next" `
   --seasons "1920,2021,2122,2223,2324,2425,2526" `
   --account-id "0190f5e0-0000-7000-8000-000000000001" `
   --genesis-at "2019-07-01T00:00:00Z" `

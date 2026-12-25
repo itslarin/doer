@@ -1,6 +1,7 @@
 package com.example.doer.ledger
 
 import com.example.doer.ledger.domain.LedgerFold
+import com.example.doer.ledger.domain.LedgerState
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.Exposure
 import com.example.doer.shared.FixtureId
@@ -11,13 +12,16 @@ import com.example.doer.shared.VenueId
 /**
  * In-memory ledger для воспроизводимого paper/replay-прогона архива
  * (`ADR-0030`): та же свёртка `LedgerFold`, без БД. Не для live-сборки.
+ * Свёртка состояния кэшируется на счёт и сбрасывается при `append`.
  */
 class InMemoryLedger : LedgerPort {
     private val streams = LinkedHashMap<AccountId, MutableList<LedgerEvent>>()
+    private val states = HashMap<AccountId, LedgerState>()
 
     @Synchronized
     override fun append(event: LedgerEvent) {
         streams.getOrPut(event.accountId) { mutableListOf() } += event
+        states.remove(event.accountId)
     }
 
     @Synchronized
@@ -47,18 +51,28 @@ class InMemoryLedger : LedgerPort {
     override fun events(accountId: AccountId): Sequence<LedgerEvent> =
         synchronized(this) { (streams[accountId] ?: emptyList()).toList().asSequence() }
 
-    private fun state(accountId: AccountId) = LedgerFold.fold(events(accountId).toList())
+    private fun state(accountId: AccountId): LedgerState =
+        states.getOrPut(accountId) {
+            LedgerFold.fold(streams[accountId] ?: emptyList())
+        }
 
-    override fun bankroll(accountId: AccountId): Money = state(accountId).bankroll()
+    override fun bankroll(accountId: AccountId): Money = synchronized(this) {
+        state(accountId).bankroll()
+    }
 
-    override fun available(accountId: AccountId, venueId: VenueId): Money =
+    override fun available(accountId: AccountId, venueId: VenueId): Money = synchronized(this) {
         state(accountId).available(venueId)
+    }
 
-    override fun reserved(accountId: AccountId, venueId: VenueId): Money =
+    override fun reserved(accountId: AccountId, venueId: VenueId): Money = synchronized(this) {
         state(accountId).reserved(venueId)
+    }
 
-    override fun exposure(accountId: AccountId, fixtureId: FixtureId): Exposure =
+    override fun exposure(accountId: AccountId, fixtureId: FixtureId): Exposure = synchronized(this) {
         state(accountId).exposure(fixtureId)
+    }
 
-    override fun portfolio(accountId: AccountId): PortfolioSnapshot = state(accountId).portfolio()
+    override fun portfolio(accountId: AccountId): PortfolioSnapshot = synchronized(this) {
+        state(accountId).portfolio()
+    }
 }

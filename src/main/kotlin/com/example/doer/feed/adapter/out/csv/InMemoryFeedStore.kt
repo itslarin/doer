@@ -24,6 +24,9 @@ import java.time.Instant
  * Активной для запросов считается последняя сохранённая версия разбора файла;
  * прежние версии остаются в `sources()` с указанием своей версии парсера.
  * Источник истины о сырье — `SourceFileStore` (байты и provenance).
+ *
+ * Активный набор индексируется по `FixtureId`/сезону и кэшируется до следующего
+ * `save`: полный архив (27 997 матчей) не сканируется на каждый PIT-запрос.
  */
 class InMemoryFeedStore(
     private val properties: FeedProperties = FeedProperties(),
@@ -34,8 +37,16 @@ class InMemoryFeedStore(
         val fixtures: List<ResolvedFixture>,
     )
 
+    private data class ActiveIndex(
+        val active: List<ResolvedFixture>,
+        val byFixture: Map<FixtureId, List<ResolvedFixture>>,
+        val bySeason: Map<String, List<ResolvedFixture>>,
+        val seasons: List<String>,
+    )
+
     private val versions = LinkedHashMap<String, StoredVersion>()
     private val activeVersionByFile = LinkedHashMap<String, String>()
+    private var activeIndex: ActiveIndex? = null
 
     @Synchronized
     override fun has(fileId: String, parserVersion: String): Boolean =
@@ -47,6 +58,7 @@ class InMemoryFeedStore(
         if (versions.containsKey(key)) return SaveStatus.IDEMPOTENT
         versions[key] = StoredVersion(source, fixtures)
         activeVersionByFile[source.fileId] = key
+        activeIndex = null
         return SaveStatus.STORED
     }
 
@@ -54,29 +66,27 @@ class InMemoryFeedStore(
     override fun sources(): List<SourceFile> = versions.values.map { it.source }
 
     @Synchronized
-    override fun seasons(): List<String> =
-        activeFixtures().mapNotNull { it.season }.distinct().sorted()
+    override fun seasons(): List<String> = index().seasons
 
     @Synchronized
     override fun fixtures(season: String, leagueCode: String?): List<FixtureId> =
-        activeFixtures()
-            .filter { it.season == season && (leagueCode == null || it.leagueCode == leagueCode) }
-            .sortedWith(compareBy({ it.kickoff }, { it.fixtureId.value }))
+        index().bySeason[season].orEmpty()
+            .filter { leagueCode == null || it.leagueCode == leagueCode }
             .map { it.fixtureId }
 
     @Synchronized
     override fun kickoff(fixtureId: FixtureId): Instant? =
-        activeFixtures().firstOrNull { it.fixtureId == fixtureId }?.kickoff
+        index().byFixture[fixtureId]?.firstOrNull()?.kickoff
 
     @Synchronized
     override fun leagueCode(fixtureId: FixtureId): String? =
-        activeFixtures().firstOrNull { it.fixtureId == fixtureId }?.leagueCode
+        index().byFixture[fixtureId]?.firstOrNull()?.leagueCode
 
     @Synchronized
     override fun quotes(fixtureId: FixtureId, asOf: Instant): List<Quote> =
-        activeFixtures()
+        index().byFixture[fixtureId]
+            .orEmpty()
             .asSequence()
-            .filter { it.fixtureId == fixtureId }
             .flatMap { it.quotes.asSequence() }
             .filter { !it.asOf.isAfter(asOf) }
             .sortedWith(
@@ -92,7 +102,7 @@ class InMemoryFeedStore(
 
     @Synchronized
     override fun result(fixtureId: FixtureId, asOf: Instant, settlementOffsetHours: Int?): MatchResult? {
-        val fixture = activeFixtures().firstOrNull { it.fixtureId == fixtureId } ?: return null
+        val fixture = index().byFixture[fixtureId]?.firstOrNull() ?: return null
         val offset = settlementOffsetHours ?: properties.settlementOffsetHours
         require(offset >= 0) { "settlementOffsetHours не может быть отрицательным" }
         val availableAt = fixture.kickoff.plusSeconds(offset.toLong() * 3600L)
@@ -128,8 +138,33 @@ class InMemoryFeedStore(
         InPlayHistory.Unavailable("гранулярность недоступна")
 
     @Synchronized
-    override fun activeFixtures(): List<ResolvedFixture> =
-        activeVersionByFile.values.mapNotNull { versions[it] }.flatMap { it.fixtures }
+    override fun activeFixtures(): List<ResolvedFixture> = index().active
+
+    private fun index(): ActiveIndex =
+        activeIndex ?: buildIndex().also { activeIndex = it }
+
+    private fun buildIndex(): ActiveIndex {
+        val active = activeVersionByFile.values
+            .mapNotNull { versions[it] }
+            .flatMap { it.fixtures }
+        val byFixture = LinkedHashMap<FixtureId, MutableList<ResolvedFixture>>()
+        active.forEach { fixture ->
+            byFixture.getOrPut(fixture.fixtureId) { mutableListOf() } += fixture
+        }
+        val bySeason = active
+            .filter { it.season != null }
+            .groupBy { it.season!! }
+            .mapValues { (_, fixtures) ->
+                fixtures.sortedWith(compareBy({ it.kickoff }, { it.fixtureId.value }))
+            }
+        val seasons = active.mapNotNull { it.season }.distinct().sorted()
+        return ActiveIndex(
+            active = active,
+            byFixture = byFixture.mapValues { (_, list) -> list.toList() },
+            bySeason = bySeason,
+            seasons = seasons,
+        )
+    }
 
     private fun versionKey(fileId: String, parserVersion: String): String = "$fileId::$parserVersion"
 }

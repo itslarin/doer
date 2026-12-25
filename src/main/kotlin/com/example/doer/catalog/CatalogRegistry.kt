@@ -232,6 +232,28 @@ class CatalogRegistry {
     @Synchronized
     fun event(fixtureId: FixtureId): CatalogEvent? = eventsByFixture[fixtureId]
 
+    /**
+     * Точный поиск события по каноническому ключу (лига нормализуется, как при
+     * регистрации). Нужен для O(1) exact-сопоставления на больших архивах.
+     */
+    @Synchronized
+    fun findEvent(
+        leagueCode: String,
+        date: java.time.LocalDate,
+        homeTeamId: TeamId,
+        awayTeamId: TeamId,
+    ): CatalogEvent? {
+        val fixtureId = fixtureByKey[
+            EventKey(
+                leagueCode = CatalogNormalizer.normalize(leagueCode),
+                date = date,
+                homeTeamId = homeTeamId,
+                awayTeamId = awayTeamId,
+            ),
+        ] ?: return null
+        return eventsByFixture[fixtureId]
+    }
+
     @Synchronized
     fun findTeamByNormalizedName(normalizedName: String): Team? =
         teamIdByNormalizedName[normalizedName]?.let { teamsById[it] }

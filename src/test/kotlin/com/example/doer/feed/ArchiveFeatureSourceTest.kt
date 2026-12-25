@@ -163,4 +163,22 @@ class ArchiveFeatureSourceTest {
         // неизвестный FixtureId
         assertNull(source.features(FixtureId("missing"), asOf))
     }
+
+    @Test
+    fun `скользящее состояние совпадает со свежим пересчётом при прямом и обратном порядке запросов`() {
+        val shared = ArchiveFeatureSource(history(), registry(), params, settlementOffsetHours = 48)
+        val queries = listOf(
+            f1 to Instant.parse("2024-01-01T12:00:00Z"),
+            f2 to Instant.parse("2024-01-02T12:00:00Z"),
+            f3 to Instant.parse("2024-01-10T12:00:00Z"),
+            f4 to Instant.parse("2024-01-11T12:00:00Z"),
+            f3 to Instant.parse("2024-01-09T12:00:00Z"),
+            f1 to Instant.parse("2024-01-01T12:00:00Z"),
+        )
+        queries.forEach { (fixtureId, asOf) ->
+            val expected = ArchiveFeatureSource(history(), registry(), params, settlementOffsetHours = 48)
+                .features(fixtureId, asOf)
+            assertEquals(expected, shared.features(fixtureId, asOf), "fixture=$fixtureId asOf=$asOf")
+        }
+    }
 }

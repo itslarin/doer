@@ -27,6 +27,10 @@ import java.time.Instant
  * `history.result(other, asOf, settlementOffsetHours)` и дополнительно
  * фильтруются по `kickoff(other) < kickoff(current)`; внешние фиды не
  * используются. Elo/форма/отдых детерминированы для фиксированного `asOf`.
+ *
+ * Для больших архивов строится хронологический индекс завершённых матчей, а
+ * состояние Elo/формы/отдыха ведётся скользящим курсором по горизонту `asOf`
+ * (`ADR-0031`); математика и PIT-граница совпадают с полным пересчётом.
  */
 class ArchiveFeatureSource(
     private val history: HistoryPort,
@@ -46,9 +50,136 @@ class ArchiveFeatureSource(
         val outcome: Selection,
     )
 
+    private data class IndexedResult(
+        val fixtureId: FixtureId,
+        val kickoff: Instant,
+        val event: CatalogEvent,
+        val outcome: Selection,
+        val availableAt: Instant,
+    )
+
+    private class RollingState {
+        var cursor: Int = 0
+        var applied: Int = 0
+        var lastAsOf: Instant? = null
+        var lastKickoff: Instant? = null
+        val elo = mutableMapOf<TeamId, BigDecimal>()
+        val formQueues = mutableMapOf<TeamId, ArrayDeque<Int>>()
+        val lastKickoffByTeam = mutableMapOf<TeamId, Instant>()
+
+        fun reset() {
+            cursor = 0
+            applied = 0
+            lastAsOf = null
+            lastKickoff = null
+            elo.clear()
+            formQueues.clear()
+            lastKickoffByTeam.clear()
+        }
+    }
+
+    private val states = HashMap<Duration, RollingState>()
+
+    private val indexedResults: List<IndexedResult> by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        buildIndex()
+    }
+
+    @Synchronized
     override fun features(fixtureId: FixtureId, asOf: Instant): FixtureFeatures? {
         val currentEvent = catalog.event(fixtureId) ?: return null
         val currentKickoff = history.kickoff(fixtureId) ?: return null
+        val offset = settlementOffsetHours ?: return featuresUnindexed(fixtureId, currentEvent, currentKickoff, asOf)
+
+        val horizon = Duration.between(asOf, currentKickoff)
+        val state = states.getOrPut(horizon) { RollingState() }
+        val previousAsOf = state.lastAsOf
+        val previousKickoff = state.lastKickoff
+        if (previousAsOf != null && (asOf.isBefore(previousAsOf) || currentKickoff.isBefore(previousKickoff!!))) {
+            state.reset()
+        }
+        state.lastAsOf = asOf
+        state.lastKickoff = currentKickoff
+
+        val events = indexedResults
+        while (state.cursor < events.size) {
+            val event = events[state.cursor]
+            if (event.availableAt.isAfter(asOf)) break
+            if (!event.kickoff.isBefore(currentKickoff)) break
+            applyKnown(state, event)
+            state.cursor++
+        }
+        if (state.applied == 0) return null
+
+        return FixtureFeatures(
+            fixtureId = fixtureId,
+            asOf = asOf,
+            homeTeamId = currentEvent.homeTeamId,
+            awayTeamId = currentEvent.awayTeamId,
+            home = teamFeatures(
+                currentEvent.homeTeamId, currentKickoff, state,
+            ),
+            away = teamFeatures(
+                currentEvent.awayTeamId, currentKickoff, state,
+            ),
+        )
+    }
+
+    private fun buildIndex(): List<IndexedResult> {
+        val offset = settlementOffsetHours ?: return emptyList()
+        val indexed = ArrayList<IndexedResult>()
+        for (season in history.seasons().sorted()) {
+            for (fixtureId in history.fixtures(season)) {
+                val kickoff = history.kickoff(fixtureId) ?: continue
+                val event = catalog.event(fixtureId) ?: continue
+                val availableAt = kickoff.plusSeconds(offset.toLong() * 3600L)
+                val result = history.result(fixtureId, availableAt, offset) ?: continue
+                if (result.status != ResultStatus.FINISHED) continue
+                val outcome = result.outcome1x2 ?: continue
+                indexed += IndexedResult(fixtureId, kickoff, event, outcome, availableAt)
+            }
+        }
+        return indexed
+            .distinctBy { it.fixtureId }
+            .sortedWith(compareBy({ it.kickoff }, { it.fixtureId.value }))
+    }
+
+    private fun applyKnown(state: RollingState, event: IndexedResult) {
+        val homeId = event.event.homeTeamId
+        val awayId = event.event.awayTeamId
+        val homeElo = state.elo[homeId] ?: params.eloInitialRating
+        val awayElo = state.elo[awayId] ?: params.eloInitialRating
+        val expectedHome = expectedHome(homeElo, awayElo)
+        val expectedAway = BigDecimal.ONE.subtract(expectedHome)
+        val actualHome = when (event.outcome) {
+            Selection.HOME -> BigDecimal.ONE
+            Selection.DRAW -> HALF
+            Selection.AWAY -> BigDecimal.ZERO
+            else -> error("исход 1X2 ожидался, получен ${event.outcome}")
+        }
+        val actualAway = BigDecimal.ONE.subtract(actualHome)
+        state.elo[homeId] = homeElo.add(params.eloKFactor.multiply(actualHome.subtract(expectedHome)))
+        state.elo[awayId] = awayElo.add(params.eloKFactor.multiply(actualAway.subtract(expectedAway)))
+        addForm(state, homeId, when (event.outcome) {
+            Selection.HOME -> 3
+            Selection.DRAW -> 1
+            else -> 0
+        })
+        addForm(state, awayId, when (event.outcome) {
+            Selection.AWAY -> 3
+            Selection.DRAW -> 1
+            else -> 0
+        })
+        state.lastKickoffByTeam[homeId] = event.kickoff
+        state.lastKickoffByTeam[awayId] = event.kickoff
+        state.applied++
+    }
+
+    private fun featuresUnindexed(
+        fixtureId: FixtureId,
+        currentEvent: CatalogEvent,
+        currentKickoff: Instant,
+        asOf: Instant,
+    ): FixtureFeatures? {
         val allFixtures = history.seasons()
             .sorted()
             .flatMap { season ->
@@ -73,55 +204,25 @@ class ArchiveFeatureSource(
         }
         if (known.isEmpty()) return null
 
-        val elo = mutableMapOf<TeamId, BigDecimal>()
-        val formQueues = mutableMapOf<TeamId, ArrayDeque<Int>>()
-        val lastKickoff = mutableMapOf<TeamId, Instant>()
+        val state = RollingState()
         for ((fixture, outcome) in known) {
-            val homeId = fixture.event.homeTeamId
-            val awayId = fixture.event.awayTeamId
-            val homeElo = elo[homeId] ?: params.eloInitialRating
-            val awayElo = elo[awayId] ?: params.eloInitialRating
-            val expectedHome = expectedHome(homeElo, awayElo)
-            val expectedAway = BigDecimal.ONE.subtract(expectedHome)
-            val actualHome = when (outcome) {
-                Selection.HOME -> BigDecimal.ONE
-                Selection.DRAW -> HALF
-                Selection.AWAY -> BigDecimal.ZERO
-                else -> error("исход 1X2 ожидался, получен $outcome")
-            }
-            val actualAway = BigDecimal.ONE.subtract(actualHome)
-            elo[homeId] = homeElo.add(params.eloKFactor.multiply(actualHome.subtract(expectedHome)))
-            elo[awayId] = awayElo.add(params.eloKFactor.multiply(actualAway.subtract(expectedAway)))
-            addForm(formQueues, homeId, when (outcome) {
-                Selection.HOME -> 3
-                Selection.DRAW -> 1
-                else -> 0
-            })
-            addForm(formQueues, awayId, when (outcome) {
-                Selection.AWAY -> 3
-                Selection.DRAW -> 1
-                else -> 0
-            })
-            lastKickoff[homeId] = fixture.kickoff
-            lastKickoff[awayId] = fixture.kickoff
+            applyKnown(
+                state,
+                IndexedResult(fixture.fixtureId, fixture.kickoff, fixture.event, outcome, fixture.kickoff),
+            )
         }
-
         return FixtureFeatures(
             fixtureId = fixtureId,
             asOf = asOf,
             homeTeamId = currentEvent.homeTeamId,
             awayTeamId = currentEvent.awayTeamId,
-            home = teamFeatures(
-                currentEvent.homeTeamId, currentKickoff, elo, formQueues, lastKickoff,
-            ),
-            away = teamFeatures(
-                currentEvent.awayTeamId, currentKickoff, elo, formQueues, lastKickoff,
-            ),
+            home = teamFeatures(currentEvent.homeTeamId, currentKickoff, state),
+            away = teamFeatures(currentEvent.awayTeamId, currentKickoff, state),
         )
     }
 
-    private fun addForm(queues: MutableMap<TeamId, ArrayDeque<Int>>, team: TeamId, points: Int) {
-        val queue = queues.getOrPut(team) { ArrayDeque() }
+    private fun addForm(state: RollingState, team: TeamId, points: Int) {
+        val queue = state.formQueues.getOrPut(team) { ArrayDeque() }
         queue.addLast(points)
         while (queue.size > params.formWindow) queue.removeFirst()
     }
@@ -129,12 +230,10 @@ class ArchiveFeatureSource(
     private fun teamFeatures(
         teamId: TeamId,
         currentKickoff: Instant,
-        elo: Map<TeamId, BigDecimal>,
-        formQueues: Map<TeamId, ArrayDeque<Int>>,
-        lastKickoff: Map<TeamId, Instant>,
+        state: RollingState,
     ): TeamFeatures {
-        val rating = elo[teamId] ?: params.eloInitialRating
-        val queue = formQueues[teamId]
+        val rating = state.elo[teamId] ?: params.eloInitialRating
+        val queue = state.formQueues[teamId]
         val form = if (queue.isNullOrEmpty()) {
             null
         } else {
@@ -144,7 +243,7 @@ class ArchiveFeatureSource(
                 RoundingMode.HALF_UP,
             )
         }
-        val last = lastKickoff[teamId]
+        val last = state.lastKickoffByTeam[teamId]
         val restDays = last?.let {
             val days = Duration.between(it, currentKickoff).toDays().toInt()
             if (days >= 0) days else null

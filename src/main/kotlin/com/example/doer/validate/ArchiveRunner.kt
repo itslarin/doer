@@ -113,11 +113,14 @@ class ArchiveRunner {
             leagueCode = request.leagueCode,
         )
 
-        val baselineReplay = replay(
-            request.lookbackHours,
-            request.settlementOffsetHours,
-            request.seasons.first(),
-        )
+        val baselineReplays = request.seasons.distinct().map { season ->
+            replay(
+                request.lookbackHours,
+                request.settlementOffsetHours,
+                season,
+            )
+        }
+        val baselineReplay = mergeReplays(baselineReplays)
         val validation = if (request.runValidation) {
             val source = ReplayRunSource { replayRequest: ReplayRunRequest ->
                 replay(replayRequest.lookbackHours, replayRequest.settlementOffsetHours, replayRequest.season)
@@ -169,4 +172,60 @@ class ArchiveRunner {
                     ),
                 )
         }
+
+    private fun mergeReplays(reports: List<ReplayReport>): ReplayReport {
+        require(reports.isNotEmpty()) { "нет replay-отчётов для объединения" }
+        if (reports.size == 1) return reports.single()
+        val bets = reports.flatMap { report ->
+            report.bets.map { bet ->
+                if (bet.season == null || bet.leagueCode == null) {
+                    bet.copy(
+                        season = bet.season ?: report.season,
+                        leagueCode = bet.leagueCode ?: report.leagueCode,
+                    )
+                } else {
+                    bet
+                }
+            }
+        }.sortedWith(compareBy({ it.season.orEmpty() }, { it.placedAt }, { it.fixtureId.value }))
+        val settled = bets.filter { it.outcome != com.example.doer.feed.BetOutcome.PENDING }
+        val turnover = settled.fold(Money.ZERO) { acc, bet -> acc + bet.stake }
+        val pnl = settled.fold(Money.ZERO) { acc, bet -> acc + bet.profit }
+        val roi = if (turnover.isPositive) {
+            pnl.units.divide(turnover.units, 6, java.math.RoundingMode.HALF_UP)
+        } else {
+            null
+        }
+        val covered = bets.count { it.clvReferenceAvailable }
+        val share = if (bets.isEmpty()) {
+            BigDecimal.ZERO
+        } else {
+            BigDecimal.valueOf(covered.toLong())
+                .divide(BigDecimal.valueOf(bets.size.toLong()), 6, java.math.RoundingMode.HALF_UP)
+        }
+        val first = reports.first()
+        val last = reports.last()
+        val producesEvidence = reports.all { it.producesEvidence }
+        return first.copy(
+            season = reports.joinToString("+") { it.season },
+            leagueCode = reports.mapNotNull { it.leagueCode }.distinct().singleOrNull(),
+            producesEvidence = producesEvidence,
+            notice = if (producesEvidence) {
+                "прогон с доказательством"
+            } else {
+                "не доказательство"
+            },
+            fixturesTotal = reports.sumOf { it.fixturesTotal },
+            betsPlaced = bets.size,
+            betsSettled = settled.size,
+            openPositions = bets.count { it.outcome == com.example.doer.feed.BetOutcome.PENDING },
+            turnover = turnover,
+            pnl = pnl,
+            roi = roi,
+            openingBankroll = first.openingBankroll,
+            closingBankroll = last.closingBankroll,
+            bets = bets,
+            clv = com.example.doer.feed.ClvSkeleton(bets.size, covered, share),
+        )
+    }
 }

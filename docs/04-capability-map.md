@@ -3,7 +3,7 @@ id: CAPMAP
 status: draft
 maturity: L1-outlined
 updated: 2026-12-25
-sources: [DOMAIN, RES-01, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-24-risk-contract-ledger-open-orders, sessions/2026-12-25-25-staking-policy-config-versions, sessions/2026-12-25-26-stop-start-admission, sessions/2026-12-25-27-archive-add-risk-staking, sessions/2026-12-25-28-choose-report-slice, sessions/2026-12-25-29-add-report, sessions/2026-12-25-30-implement-add-report, sessions/2026-12-25-31-archive-add-report, sessions/2026-12-25-32-choose-catalog-slice, sessions/2026-12-25-33-add-catalog, sessions/2026-12-25-34-implement-add-catalog, sessions/2026-12-25-35-archive-add-catalog, sessions/2026-12-25-36-choose-strategy-slice, sessions/2026-12-25-37-add-strategy]
+sources: [DOMAIN, RES-01, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0031, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-24-risk-contract-ledger-open-orders, sessions/2026-12-25-25-staking-policy-config-versions, sessions/2026-12-25-26-stop-start-admission, sessions/2026-12-25-27-archive-add-risk-staking, sessions/2026-12-25-28-choose-report-slice, sessions/2026-12-25-29-add-report, sessions/2026-12-25-30-implement-add-report, sessions/2026-12-25-31-archive-add-report, sessions/2026-12-25-32-choose-catalog-slice, sessions/2026-12-25-33-add-catalog, sessions/2026-12-25-34-implement-add-catalog, sessions/2026-12-25-35-archive-add-catalog, sessions/2026-12-25-36-choose-strategy-slice, sessions/2026-12-25-37-add-strategy, sessions/2026-12-25-40-full-archive-run]
 open_questions: [Q-0042, Q-0043]
 ---
 
@@ -45,7 +45,8 @@ track record и отчётность; проекции всех capability — �
   `catalog`, `feed` (CSV), `staking` (per-account `StakingPolicy`), `risk` (per-account
   `RiskConstitution`/`AccountRiskGate`, активный `PolicyCertificate`), `exec` (paper),
   `ledger`, `control` (paper, версии конфигурации, стоп/старт), `report`.
-  `strategy` — заглушка с producesEvidence=false.
+  `strategy` — baseline `baseline-elo-form` (`producesEvidence=true`,
+  `ADR-0030`); `StubStrategy` сохранён для smoke/совместимости.
 - **Контур валидации:** `validate` (backtest = replay того же исполнителя), CLV-метрика
   (Shin основной + proportional контроль), gate M1 и отчёт чувствительности
   (`add-validate`, `ADR-0024`); калибровка проверяет гипотезы на построенном исполнителе.
@@ -69,6 +70,12 @@ track record и отчётность; проекции всех capability — �
   дефолтов (`Q-0043`), интеграция в `ReplayRunner`/`RunValidation`, операционный
   слой архивного прогона (`ArchiveCatalogSeeder`/`ArchiveFeedSession`/`ArchiveRunner`);
   полные `SignalAssessment`/композиция из intake — после `CAP-INTAKE` (`ADR-0030`).
+- **Срез `refine-archive-run`:** change архивирован (`2026-12-25-refine-archive-run`,
+  `ADR-0031`) — пакетный архивный прогон (`--seasons`, подкаталоги сезонов),
+  артефакты `replay-summary.json`/`validation-report.json` (`validate-report-v1`)/
+  `coverage-report.json` (`coverage-report-v1`) + `source/`, агрегация сезонов,
+  индексация фич/store/catalog/ledger без изменения PIT-семантики; полный архив
+  70 CSV прогнан (27 972 матча, `REFUSED`; CSV не в репо). `REQ-STRATEGY-008`.
 - **MVP-2:** `intake`, `detect` — человек как транспорт.
 - **Live:** реальные exec-адаптеры + принудительный допуск по сертификату.
 

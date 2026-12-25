@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CAP-FEED coverage report v1",
+  "description": "Детерминированный отчёт покрытия архивного прогона (ADR-0031, REQ-STRATEGY-008). Доли — decimal-строки; массивы отсортированы канонически.",
+  "$defs": {
+    "DecimalString": {
+      "type": "string",
+      "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+    },
+    "Market": { "enum": ["1X2", "OU_2_5"] },
+    "Snapshot": { "enum": ["PREMATCH", "CLOSING"] },
+    "CoverageRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "league_code", "season", "market", "bookmaker", "snapshot",
+        "matches_total", "matches_with_quote", "share", "clv_eligible_share"
+      ],
+      "properties": {
+        "league_code": { "type": "string" },
+        "season": { "type": "string" },
+        "market": { "$ref": "#/$defs/Market" },
+        "bookmaker": { "type": "string" },
+        "snapshot": { "$ref": "#/$defs/Snapshot" },
+        "matches_total": { "type": "integer", "minimum": 0 },
+        "matches_with_quote": { "type": "integer", "minimum": 0 },
+        "share": { "$ref": "#/$defs/DecimalString" },
+        "clv_eligible_share": { "$ref": "#/$defs/DecimalString" }
+      }
+    },
+    "SeasonClv": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "season", "matches_total", "matches_clv_eligible",
+        "clv_eligible_share", "excluded_from_clv_share"
+      ],
+      "properties": {
+        "season": { "type": "string" },
+        "matches_total": { "type": "integer", "minimum": 0 },
+        "matches_clv_eligible": { "type": "integer", "minimum": 0 },
+        "clv_eligible_share": { "$ref": "#/$defs/DecimalString" },
+        "excluded_from_clv_share": { "$ref": "#/$defs/DecimalString" }
+      }
+    },
+    "SeasonMarketClv": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "season", "market", "matches_total", "matches_clv_eligible",
+        "clv_eligible_share", "excluded_from_clv_share"
+      ],
+      "properties": {
+        "season": { "type": "string" },
+        "market": { "$ref": "#/$defs/Market" },
+        "matches_total": { "type": "integer", "minimum": 0 },
+        "matches_clv_eligible": { "type": "integer", "minimum": 0 },
+        "clv_eligible_share": { "$ref": "#/$defs/DecimalString" },
+        "excluded_from_clv_share": { "$ref": "#/$defs/DecimalString" }
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "rows", "season_clv", "season_market_clv"],
+  "properties": {
+    "schema_version": { "const": "coverage-report-v1" },
+    "rows": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/CoverageRow" }
+    },
+    "season_clv": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/SeasonClv" }
+    },
+    "season_market_clv": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/SeasonMarketClv" }
+    }
+  }
+}

@@ -67,12 +67,9 @@ class CatalogService(
             ?: return emptyList()
         val away = registry.findTeamByNormalizedName(CatalogNormalizer.normalize(query.away))
             ?: return emptyList()
-        return registry.events().filter {
-            CatalogNormalizer.normalize(it.leagueCode) == normalizedLeague &&
-                it.date == query.date &&
-                it.homeTeamId == home.teamId &&
-                it.awayTeamId == away.teamId
-        }
+        val event = registry.findEvent(normalizedLeague, query.date, home.teamId, away.teamId)
+            ?: return emptyList()
+        return listOf(event)
     }
 
     private fun aliasMatches(query: EventQuery): EventResolution? {

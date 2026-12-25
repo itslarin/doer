@@ -104,7 +104,7 @@ open_questions: [Q-0014, Q-0024]
      ROI = −2%) используют пороги из конституции счёта, а не из спеки (`Q-0014`).
      Прогон с `producesEvidence=false` помечается «не доказательство» и сертификата не
      даёт.
-   - Контракт отчёта — `openspec/changes/add-validate/design/validate-report.schema.json`
+   - Контракт отчёта — `openspec/changes/archive/2026-12-25-add-validate/design/validate-report.schema.json`
      (`schema_version = validate-report-v1`, JSON Schema 2020-12), детерминированный
      порядок и `seed` в отчёте.
 
@@ -122,11 +122,12 @@ open_questions: [Q-0014, Q-0024]
   затем реализация.
 
 ## Где реализовано/обеспечено
-- Требования: `openspec/changes/add-validate/specs/validate/spec.md`
-  (`REQ-VALIDATE-001`…`REQ-VALIDATE-007`, у каждого сценарии и источник).
-- Контракт: `openspec/changes/add-validate/design/validate-report.schema.json`,
-  `openspec/changes/add-validate/design.md`.
-- Задачи: `openspec/changes/add-validate/tasks.md` (разделы 1–8).
+- Требования: `openspec/specs/validate/spec.md`
+  (`REQ-VALIDATE-001`…`REQ-VALIDATE-007`, у каждого сценарии и источник; change
+  архивирован в `openspec/changes/archive/2026-12-25-add-validate/`).
+- Контракт: `openspec/changes/archive/2026-12-25-add-validate/design/validate-report.schema.json`,
+  `openspec/changes/archive/2026-12-25-add-validate/design.md`.
+- Задачи: `openspec/changes/archive/2026-12-25-add-validate/tasks.md` (разделы 1–8).
 - Код (реализованы все 21 задачи, срезы 1–4):
   - контракт и модели —
     `src/main/kotlin/com/example/doer/validate/domain/ValidationModels.kt`
@@ -171,4 +172,5 @@ open_questions: [Q-0014, Q-0024]
   `docs/STATE.md`, `docs/04-capability-map.md`, `docs/05-nfr.md`,
   `docs/sessions/2026-12-25-13-add-validate.md`,
   `docs/sessions/2026-12-25-16-validate-report-gate.md`,
-  `docs/sessions/2026-12-25-17-validate-sizing-stress.md`.
+  `docs/sessions/2026-12-25-17-validate-sizing-stress.md`,
+  `docs/sessions/2026-12-25-18-archive-add-validate.md`.

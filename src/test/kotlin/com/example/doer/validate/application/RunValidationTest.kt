@@ -206,7 +206,7 @@ class RunValidationTest {
     @Test
     fun `сквозной прогон на фикстуре - CSV, PIT replay, чувствительность и отчёт`() {
         val env = FeedTestSupport.env(tempDir)
-        FeedTestSupport.registerAvgSample(env.catalog)
+        FeedTestSupport.registerAvgSample(env.registry)
         env.loader.load(
             url = "https://example.test/E0-2425.csv",
             bytes = FeedTestSupport.fixtureBytes("E0-2425-sample.csv"),

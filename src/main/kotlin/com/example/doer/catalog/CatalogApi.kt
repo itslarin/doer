@@ -1,56 +1,25 @@
 package com.example.doer.catalog
 
 import com.example.doer.shared.FixtureId
-import com.example.doer.shared.Ids
+import com.example.doer.shared.VenueId
 import java.time.LocalDate
 
 /**
- * Минимальный резолв идентичности события для тонкого скелета.
- *
- * CAP-FEED не подставляет собственное сопоставление (REQ-FEED-006): сюда передаются
- * сырые метки из архива, а решение об идентичности остаётся за CATALOG.
+ * Порт `CAP-CATALOG`: идентичность события и venue-specific рынков (`ADR-0029`).
+ * `CAP-FEED` получает `FixtureId` только через каталог (`REQ-FEED-006`); каталог
+ * не владеет котировками и результатами.
  */
 interface CatalogApi {
-    fun resolve(leagueCode: String, date: LocalDate, home: String, away: String): FixtureId?
-}
+    fun resolveEvent(query: EventQuery): EventResolution
 
-/**
- * Точное совпадение по явно зарегистрированным событиям. Алиасы и fuzzy-разрешение —
- * зона CAP-CATALOG позже; здесь только минимальный детерминированный резолв.
- */
-class ExactMatchCatalog : CatalogApi {
-    private data class Key(
-        val leagueCode: String,
-        val date: LocalDate,
-        val home: String,
-        val away: String,
-    )
+    fun resolveMarketType(venueId: VenueId, venueMarketType: String): MarketTypeResolution
 
-    private val fixtures = HashMap<Key, FixtureId>()
-
-    @Synchronized
-    fun register(
-        leagueCode: String,
-        date: LocalDate,
-        home: String,
-        away: String,
-    ): FixtureId {
-        val key = key(leagueCode, date, home, away)
-        return fixtures.getOrPut(key) { FixtureId(Ids.newId().toString()) }
-    }
-
-    @Synchronized
-    override fun resolve(
-        leagueCode: String,
-        date: LocalDate,
-        home: String,
-        away: String,
-    ): FixtureId? = fixtures[key(leagueCode, date, home, away)]
-
-    private fun key(
-        leagueCode: String,
-        date: LocalDate,
-        home: String,
-        away: String,
-    ) = Key(leagueCode.trim(), date, home.trim(), away.trim())
+    /**
+     * Совместимость с тонким скелетом: `FixtureId` только при однозначном
+     * `Resolved`; `Ambiguous`/`NotFound` → `null` (вызывающий обязан отправить
+     * запись в карантин).
+     */
+    fun resolve(leagueCode: String, date: LocalDate, home: String, away: String): FixtureId? =
+        (resolveEvent(EventQuery(leagueCode, date, home, away)) as? EventResolution.Resolved)
+            ?.fixtureId
 }

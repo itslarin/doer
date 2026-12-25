@@ -28,7 +28,7 @@ class PointInTimeTest {
 
     private fun loadedEnv(): Pair<FeedTestSupport.Env, com.example.doer.shared.FixtureId> {
         val env = FeedTestSupport.env(tempDir)
-        FeedTestSupport.registerAvgSample(env.catalog)
+        FeedTestSupport.registerAvgSample(env.registry)
         env.loader.load(
             "https://example.test/E0.csv",
             FeedTestSupport.fixtureBytes("E0-2425-sample.csv"),

@@ -23,7 +23,7 @@ class IdempotencyTest {
     @Test
     fun `повторная загрузка того же sha256 идемпотентна - дубликаты не создаются`() {
         val env = FeedTestSupport.env(tempDir)
-        FeedTestSupport.registerAvgSample(env.catalog)
+        FeedTestSupport.registerAvgSample(env.registry)
         val bytes = FeedTestSupport.fixtureBytes("E0-2425-sample.csv")
 
         val first = env.loader.load(url, bytes, FeedTestSupport.T0, "E0", "2425")
@@ -76,7 +76,7 @@ class IdempotencyTest {
     @Test
     fun `повторный разбор из сохранённого сырья новой версией парсера - прежние производные сохраняются`() {
         val env = FeedTestSupport.env(tempDir, FeedProperties(parserVersion = "v1"))
-        FeedTestSupport.registerAvgSample(env.catalog)
+        FeedTestSupport.registerAvgSample(env.registry)
         val bytes = FeedTestSupport.fixtureBytes("E0-2425-sample.csv")
         val first = env.loader.load(url, bytes, FeedTestSupport.T0, "E0", "2425")
         val fileId = first.source!!.fileId

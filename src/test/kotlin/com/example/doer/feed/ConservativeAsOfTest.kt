@@ -27,7 +27,7 @@ class ConservativeAsOfTest {
     fun `по умолчанию lookback 72, PREMATCH as_of = kickoff - lookback и as_of_known=false`() {
         assertEquals(72, FeedProperties().prematchLookbackHours)
         val env = FeedTestSupport.env(tempDir)
-        FeedTestSupport.registerAvgSample(env.catalog)
+        FeedTestSupport.registerAvgSample(env.registry)
         env.loader.load(
             "https://example.test/E0.csv",
             FeedTestSupport.fixtureBytes("E0-2425-sample.csv"),
@@ -58,7 +58,7 @@ class ConservativeAsOfTest {
     @Test
     fun `lookback конфигурируемый - 48ч сдвигает as_of PREMATCH`() {
         val env = FeedTestSupport.env(tempDir, FeedProperties(prematchLookbackHours = 48))
-        FeedTestSupport.registerAvgSample(env.catalog)
+        FeedTestSupport.registerAvgSample(env.registry)
         env.loader.load(
             "https://example.test/E0.csv",
             FeedTestSupport.fixtureBytes("E0-2425-sample.csv"),
@@ -80,7 +80,7 @@ class ConservativeAsOfTest {
     @Test
     fun `reparse из сохранённого сырья с lookback 120 меняет as_of PREMATCH`() {
         val env = FeedTestSupport.env(tempDir)
-        FeedTestSupport.registerAvgSample(env.catalog)
+        FeedTestSupport.registerAvgSample(env.registry)
         env.loader.load(
             "https://example.test/E0.csv",
             FeedTestSupport.fixtureBytes("E0-2425-sample.csv"),
@@ -109,7 +109,7 @@ class ConservativeAsOfTest {
     @Test
     fun `внутриигровая история недоступна и не интерполируется`() {
         val env = FeedTestSupport.env(tempDir)
-        FeedTestSupport.registerAvgSample(env.catalog)
+        FeedTestSupport.registerAvgSample(env.registry)
         env.loader.load(
             "https://example.test/E0.csv",
             FeedTestSupport.fixtureBytes("E0-2425-sample.csv"),

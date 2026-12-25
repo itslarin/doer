@@ -53,7 +53,7 @@ class ValidationReportBuilderTest {
 
     private fun replayFixture(): Pair<FeedTestSupport.Env, com.example.doer.feed.ReplayReport> {
         val env = FeedTestSupport.env(tempDir)
-        FeedTestSupport.registerAvgSample(env.catalog)
+        FeedTestSupport.registerAvgSample(env.registry)
         env.loader.load(
             url = "https://example.test/E0-2425.csv",
             bytes = FeedTestSupport.fixtureBytes("E0-2425-sample.csv"),

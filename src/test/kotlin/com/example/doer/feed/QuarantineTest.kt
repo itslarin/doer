@@ -37,7 +37,7 @@ class QuarantineTest {
 
     private fun env(name: String): FeedTestSupport.Env =
         FeedTestSupport.env(tempDir.resolve(name)).also { env ->
-            env.catalog.register("E0", LocalDate.of(2024, 8, 10), "Alpha", "Beta")
+            FeedTestSupport.registerFixture(env.registry, "E0", LocalDate.of(2024, 8, 10), "Alpha", "Beta")
         }
 
     private fun loadRows(env: FeedTestSupport.Env, vararg rows: String): LoadResult =

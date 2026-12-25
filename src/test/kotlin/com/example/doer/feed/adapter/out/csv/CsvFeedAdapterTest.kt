@@ -33,7 +33,7 @@ class CsvFeedAdapterTest {
     @Test
     fun `AVG схема - 1X2 и OU 2_5, PREMATCH и CLOSING, Pinnacle closing`() {
         val env = FeedTestSupport.env(tempDir)
-        FeedTestSupport.registerAvgSample(env.catalog)
+        FeedTestSupport.registerAvgSample(env.registry)
 
         val result = env.loader.load(
             url = "https://example.test/E0.csv",
@@ -85,7 +85,7 @@ class CsvFeedAdapterTest {
     @Test
     fun `BB схема - только PREMATCH, без closing и CLV`() {
         val env = FeedTestSupport.env(tempDir)
-        FeedTestSupport.registerBbSample(env.catalog)
+        FeedTestSupport.registerBbSample(env.registry)
 
         val result = env.loader.load(
             url = "https://example.test/E0-1819.csv",
@@ -114,9 +114,9 @@ class CsvFeedAdapterTest {
         val zone = ZoneId.of("Europe/London")
         val summerDate = LocalDate.of(2024, 8, 10)
         val winterDate = LocalDate.of(2025, 1, 10)
-        env.catalog.register("E0", summerDate, "Summer Home", "Summer Away")
-        env.catalog.register("E0", winterDate, "Winter Home", "Winter Away")
-        env.catalog.register("E0", winterDate, "Timed Home", "Timed Away")
+        FeedTestSupport.registerFixture(env.registry, "E0", summerDate, "Summer Home", "Summer Away")
+        FeedTestSupport.registerFixture(env.registry, "E0", winterDate, "Winter Home", "Winter Away")
+        FeedTestSupport.registerFixture(env.registry, "E0", winterDate, "Timed Home", "Timed Away")
 
         val header = "Div,Date,Time,HomeTeam,AwayTeam,FTHG,FTAG,FTR,AvgH,AvgD,AvgA,AvgCH,AvgCD,AvgCA,Avg>2.5,Avg<2.5,AvgC>2.5,AvgC<2.5,PSCH,PSCD,PSCA"
         val odds = "1,0,H,2.00,3.50,4.00,2.10,3.40,3.80,1.90,1.90,1.95,1.85,2.05,3.50,4.00"
@@ -160,7 +160,7 @@ class CsvFeedAdapterTest {
     @Test
     fun `BOM и битая строка - BOM читается, битая строка в карантин без тихого исправления`() {
         val env = FeedTestSupport.env(tempDir)
-        FeedTestSupport.registerAvgSample(env.catalog)
+        FeedTestSupport.registerAvgSample(env.registry)
         val validWithBom = FeedTestSupport.withBom(FeedTestSupport.fixtureBytes("E0-2425-sample.csv"))
 
         val withBom = env.loader.load(
@@ -174,7 +174,7 @@ class CsvFeedAdapterTest {
         assertEquals(3, withBom.acceptedFixtures)
 
         val envBroken = FeedTestSupport.env(tempDir.resolve("broken"))
-        FeedTestSupport.registerAvgSample(envBroken.catalog)
+        FeedTestSupport.registerAvgSample(envBroken.registry)
         val header = "Div,Date,Time,HomeTeam,AwayTeam,FTHG,FTAG,FTR,AvgH,AvgD,AvgA,AvgCH,AvgCD,AvgCA,Avg>2.5,Avg<2.5,AvgC>2.5,AvgC<2.5,PSCH,PSCD,PSCA"
         val row = "E0,10/08/24,15:00,Man United,Fulham,1,0,H,2.00,3.50,4.00,2.10,3.40,3.80,1.90,1.90,1.95,1.85,2.05,3.50,4.00"
         val truncated = "E0,18/08/24,15:00,Chelsea,Everton"

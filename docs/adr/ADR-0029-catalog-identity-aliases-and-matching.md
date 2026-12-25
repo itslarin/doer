@@ -127,18 +127,29 @@ open_questions: [Q-0042]
   каталог возвращает `Ambiguous`/`NotFound` как вход карантина.
 
 ## Где реализовано/обеспечено
-- Требования: `openspec/changes/add-catalog/specs/catalog/spec.md`
-  (`REQ-CATALOG-001…007`); после архивации — `openspec/specs/catalog/spec.md`.
+- Требования: основная спека `openspec/specs/catalog/spec.md`
+  (`REQ-CATALOG-001…007`, синхронизирована с дельтой); дельта
+  `openspec/changes/add-catalog/specs/catalog/spec.md`.
 - Контракты: `openspec/changes/add-catalog/design.md`,
   `openspec/changes/add-catalog/design/catalog.schema.json` (`catalog-v1`).
-- Существующие точки: `src/main/kotlin/com/example/doer/catalog/CatalogApi.kt`
-  (`CatalogApi`, `ExactMatchCatalog`), `src/main/kotlin/com/example/doer/shared/Model.kt`
-  (`FixtureId`, `Market`, `Selection`, `Market.selections`),
-  `src/main/kotlin/com/example/doer/feed/application/LoadArchive.kt`
-  (`QuarantineReason.IDENTITY_UNRESOLVED`), тесты `catalog/CatalogApiTest.kt`,
-  `feed/FeedTestSupport.kt`, `feed/adapter/in/replay/ReplaySmokeIT.kt`.
-- Реализация кода — по `openspec/changes/add-catalog/tasks.md` (сессия 33 —
-  планирование; `CatalogRegistry`, `CatalogService`, `CatalogSnapshotJson` на
-  момент сессии 33 ещё не созданы); синхронизация основной спеки и архивация —
-  по задачам change.
-- Сессия: `docs/sessions/2026-12-25-33-add-catalog.md`.
+- Реализация (сессия 34, `tasks.md` 11/11):
+  - `src/main/kotlin/com/example/doer/shared/Model.kt` (`TeamId`);
+  - `src/main/kotlin/com/example/doer/catalog/CatalogModels.kt` (`Team`,
+    `CatalogEvent`, `CatalogAlias`, `VenueMarketMapping`, `EventQuery`,
+    `MatchMethod`, `EventCandidate`, `EventResolution`, `MarketTypeResolution`,
+    `MatchingConfig`, `EventSimilarityScorer`, `CatalogReject`/`CatalogResult`),
+    `CatalogNormalizer.kt`, `CatalogRegistry.kt`, `CatalogSnapshot.kt`,
+    `CatalogApi.kt` (`CatalogApi`), `CatalogService.kt` (`CatalogService`),
+    `adapter/out/json/CatalogSnapshotJson.kt`;
+  - `src/main/kotlin/com/example/doer/feed/application/LoadArchive.kt` —
+    `resolveEvent` → `Resolved`/`Ambiguous`/`NotFound`, карантин
+    `IDENTITY_UNRESOLVED` без собственного резолва FEED;
+  - `ExactMatchCatalog` удалён; `CatalogApiTest`, `FeedTestSupport`,
+    `ReplaySmokeIT` и тесты feed переведены на `CatalogRegistry` + `CatalogService`.
+- Тесты: `catalog/CatalogModelsTest.kt`, `catalog/CatalogRegistryTest.kt`,
+  `catalog/CatalogServiceTest.kt`, `catalog/CatalogApiTest.kt`,
+  `catalog/adapter/out/json/CatalogSnapshotJsonTest.kt`,
+  `feed/CatalogBoundaryTest.kt`; `mvn verify` — 242 unit + 15 IT, 0 failures/errors.
+- Change `add-catalog` активен (11/11 задач; архивация — следующий шаг).
+- Сессии: `docs/sessions/2026-12-25-33-add-catalog.md`,
+  `docs/sessions/2026-12-25-34-implement-add-catalog.md`.

@@ -169,8 +169,8 @@ interface CatalogApi {
    `scorer.score(query, event)`; порог и `ambiguityMargin` валидируются в `[0,1]`
    (`margin >= 0`). Кандидаты с `score >= threshold` сортируются по убыванию
    `score`, затем по `fixtureId.value`. Если кандидатов нет — шаг не дал
-   результата; если ровно один или разрыв `top - second >= margin` (при
-   заданном margin) — `Resolved(FUZZY)`; иначе `Ambiguous` с
+   результата; если ровно один, либо `top` строго выше `second` и разрыв
+   `top - second >= margin` (при заданном margin) — `Resolved(FUZZY)`; иначе `Ambiguous` с
    отсортированными кандидатами (метод `FUZZY`, оценка). Оценка вне `[0,1]` от
    скорера — ошибка конфигурации (`IllegalArgumentException`).
 4. **PROBABILISTIC** — та же процедура с `probabilisticScorer`/

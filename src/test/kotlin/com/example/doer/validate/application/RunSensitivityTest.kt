@@ -189,7 +189,7 @@ class RunSensitivityTest {
     fun `пустое Time - счётчик матчей и прогон без них, различие знака - LEAK_SUSPECTED`() {
         val env = FeedTestSupport.env(tempDir)
         val date = LocalDate.of(2024, 8, 10)
-        env.catalog.register("E0", date, "Blank Home", "Blank Away")
+        FeedTestSupport.registerFixture(env.registry, "E0", date, "Blank Home", "Blank Away")
         val header = "Div,Date,Time,HomeTeam,AwayTeam,FTHG,FTAG,FTR,AvgH,AvgD,AvgA,AvgCH,AvgCD,AvgCA,Avg>2.5,Avg<2.5,AvgC>2.5,AvgC<2.5,PSCH,PSCD,PSCA"
         val row = "E0,10/08/24,,Blank Home,Blank Away,1,0,H,2.00,3.50,4.00,2.10,3.40,3.80,1.90,1.90,1.95,1.85,2.05,3.50,4.00"
         env.loader.load(

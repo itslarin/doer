@@ -22,7 +22,7 @@ class ResultsTest {
     @Test
     fun `результаты и производные исходы сохраняются для всех матчей, включая непоставленные`() {
         val env = FeedTestSupport.env(tempDir)
-        FeedTestSupport.registerAvgSample(env.catalog)
+        FeedTestSupport.registerAvgSample(env.registry)
         env.loader.load(
             "https://example.test/E0.csv",
             FeedTestSupport.fixtureBytes("E0-2425-sample.csv"),
@@ -53,7 +53,7 @@ class ResultsTest {
     @Test
     fun `VOID не получает исходов, PENDING не считается поражением`() {
         val env = FeedTestSupport.env(tempDir)
-        env.catalog.register("E0", LocalDate.of(2024, 8, 10), "Alpha", "Beta")
+        FeedTestSupport.registerFixture(env.registry, "E0", LocalDate.of(2024, 8, 10), "Alpha", "Beta")
         val header = "Div,Date,Time,HomeTeam,AwayTeam,FTHG,FTAG,FTR,AvgH,AvgD,AvgA,AvgCH,AvgCD,AvgCA,Avg>2.5,Avg<2.5,AvgC>2.5,AvgC<2.5,PSCH,PSCD,PSCA"
         val row = "E0,10/08/24,15:00,Alpha,Beta,,,V,2.00,3.50,4.00,2.10,3.40,3.80,1.90,1.90,1.95,1.85,2.05,3.50,4.00"
         env.loader.load(

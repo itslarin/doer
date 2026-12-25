@@ -1,7 +1,9 @@
 package com.example.doer.feed.adapter.`in`.replay
 
 import com.example.doer.DoerApplication
-import com.example.doer.catalog.ExactMatchCatalog
+import com.example.doer.catalog.CatalogRegistry
+import com.example.doer.catalog.CatalogService
+import com.example.doer.feed.FeedTestSupport
 import com.example.doer.exec.adapter.out.paper.PaperVenueAdapter
 import com.example.doer.feed.FeedProperties
 import com.example.doer.feed.FeedStore
@@ -101,10 +103,11 @@ class ReplaySmokeIT {
     fun `сквозной replay сезона на Postgres даёт отчёт с пометкой стратегия-заглушка`() {
         provisionAccount("300000")
         val properties = FeedProperties()
-        val catalog = ExactMatchCatalog()
-        catalog.register("E0", LocalDate.of(2024, 8, 10), "Man United", "Fulham")
-        catalog.register("E0", LocalDate.of(2024, 8, 10), "Ipswich", "Liverpool")
-        catalog.register("E0", LocalDate.of(2024, 8, 17), "Arsenal", "Wolves")
+        val registry = CatalogRegistry()
+        FeedTestSupport.registerFixture(registry, "E0", LocalDate.of(2024, 8, 10), "Man United", "Fulham")
+        FeedTestSupport.registerFixture(registry, "E0", LocalDate.of(2024, 8, 10), "Ipswich", "Liverpool")
+        FeedTestSupport.registerFixture(registry, "E0", LocalDate.of(2024, 8, 17), "Arsenal", "Wolves")
+        val catalog = CatalogService(registry)
         val adapter = CsvFeedAdapter(properties)
         val store = InMemoryFeedStore(properties)
         val loader = LoadArchive(

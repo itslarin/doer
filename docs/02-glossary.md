@@ -97,4 +97,6 @@ open_questions: [Q-0004, Q-0011, Q-0019, Q-0042]
 `Signal`, `Publication` — в коде появятся с `CAP-INTAKE`; `SourceId` и контракт
 `TrackRecordRecord`/`TrackRecordStore` введены (`shared/Model.kt`,
 `report/TrackRecordModels.kt`, `report/TrackRecordStore.kt`, `ADR-0028`), записи
-атрибуции наполняет будущий `CAP-INTAKE`/стратегия.
+атрибуции наполняет будущий `CAP-INTAKE`/стратегия. Каталог: `TeamId` в
+`shared/Model.kt`, `CatalogRegistry`/`CatalogService`/`CatalogSnapshotJson` в
+`catalog` (`ADR-0029`); `ExactMatchCatalog` заменён ими.

@@ -1,6 +1,11 @@
 package com.example.doer.feed
 
-import com.example.doer.catalog.ExactMatchCatalog
+import com.example.doer.catalog.CatalogEvent
+import com.example.doer.catalog.CatalogNormalizer
+import com.example.doer.catalog.CatalogRegistry
+import com.example.doer.catalog.CatalogResult
+import com.example.doer.catalog.CatalogService
+import com.example.doer.catalog.Team
 import com.example.doer.feed.adapter.out.csv.CsvFeedAdapter
 import com.example.doer.feed.adapter.out.csv.InMemoryFeedStore
 import com.example.doer.feed.adapter.out.csv.InMemoryQuarantineSink
@@ -8,6 +13,9 @@ import com.example.doer.feed.adapter.out.csv.SourceFileStore
 import com.example.doer.feed.application.LoadArchive
 import com.example.doer.feed.domain.SchemaVariant
 import com.example.doer.feed.domain.SourceFile
+import com.example.doer.shared.FixtureId
+import com.example.doer.shared.Ids
+import com.example.doer.shared.TeamId
 import java.nio.charset.StandardCharsets
 import java.nio.file.Path
 import java.time.Instant
@@ -45,19 +53,64 @@ object FeedTestSupport {
         season = season,
     )
 
-    fun registerAvgSample(catalog: ExactMatchCatalog) {
-        catalog.register("E0", LocalDate.of(2024, 8, 10), "Man United", "Fulham")
-        catalog.register("E0", LocalDate.of(2024, 8, 10), "Ipswich", "Liverpool")
-        catalog.register("E0", LocalDate.of(2024, 8, 17), "Arsenal", "Wolves")
+    private fun registerTeam(registry: CatalogRegistry, name: String): TeamId {
+        val slug = CatalogNormalizer.normalize(name)
+            .replace(Regex("[^a-z0-9]+"), "-")
+            .trim('-')
+            .ifEmpty { "team" }
+        val teamId = TeamId("team-$slug")
+        val result = registry.registerTeam(Team(teamId, name.trim()))
+        if (result is CatalogResult.Rejected) {
+            error("не удалось зарегистрировать команду $name: ${result.code} ${result.detail}")
+        }
+        return teamId
     }
 
-    fun registerBbSample(catalog: ExactMatchCatalog) {
-        catalog.register("E0", LocalDate.of(2018, 8, 11), "Arsenal", "Man City")
-        catalog.register("E0", LocalDate.of(2018, 8, 12), "Liverpool", "West Ham")
+    fun registerFixture(
+        registry: CatalogRegistry,
+        leagueCode: String,
+        date: LocalDate,
+        home: String,
+        away: String,
+    ): FixtureId {
+        val homeId = registerTeam(registry, home)
+        val awayId = registerTeam(registry, away)
+        val normalizedLeague = CatalogNormalizer.normalize(leagueCode)
+        val existing = registry.events().firstOrNull {
+            CatalogNormalizer.normalize(it.leagueCode) == normalizedLeague &&
+                it.date == date &&
+                it.homeTeamId == homeId &&
+                it.awayTeamId == awayId
+        }
+        if (existing != null) return existing.fixtureId
+        val event = CatalogEvent(
+            fixtureId = FixtureId(Ids.newId().toString()),
+            leagueCode = leagueCode,
+            date = date,
+            homeTeamId = homeId,
+            awayTeamId = awayId,
+        )
+        return when (val result = registry.registerEvent(event)) {
+            is CatalogResult.Ok -> result.value.fixtureId
+            is CatalogResult.Rejected ->
+                error("не удалось зарегистрировать событие: ${result.code} ${result.detail}")
+        }
+    }
+
+    fun registerAvgSample(registry: CatalogRegistry) {
+        registerFixture(registry, "E0", LocalDate.of(2024, 8, 10), "Man United", "Fulham")
+        registerFixture(registry, "E0", LocalDate.of(2024, 8, 10), "Ipswich", "Liverpool")
+        registerFixture(registry, "E0", LocalDate.of(2024, 8, 17), "Arsenal", "Wolves")
+    }
+
+    fun registerBbSample(registry: CatalogRegistry) {
+        registerFixture(registry, "E0", LocalDate.of(2018, 8, 11), "Arsenal", "Man City")
+        registerFixture(registry, "E0", LocalDate.of(2018, 8, 12), "Liverpool", "West Ham")
     }
 
     class Env(
-        val catalog: ExactMatchCatalog = ExactMatchCatalog(),
+        val registry: CatalogRegistry,
+        val catalog: CatalogService,
         val sourceStore: SourceFileStore,
         val adapter: CsvFeedAdapter,
         val store: InMemoryFeedStore,
@@ -66,12 +119,13 @@ object FeedTestSupport {
     )
 
     fun env(tempDir: Path, properties: FeedProperties = FeedProperties()): Env {
-        val catalog = ExactMatchCatalog()
+        val registry = CatalogRegistry()
+        val catalog = CatalogService(registry)
         val sourceStore = SourceFileStore(tempDir)
         val adapter = CsvFeedAdapter(properties)
         val store = InMemoryFeedStore(properties)
         val quarantine = InMemoryQuarantineSink()
         val loader = LoadArchive(catalog, sourceStore, adapter, store, quarantine)
-        return Env(catalog, sourceStore, adapter, store, quarantine, loader)
+        return Env(registry, catalog, sourceStore, adapter, store, quarantine, loader)
     }
 }

@@ -1,6 +1,8 @@
 package com.example.doer.feed.application
 
 import com.example.doer.catalog.CatalogApi
+import com.example.doer.catalog.EventQuery
+import com.example.doer.catalog.EventResolution
 import com.example.doer.feed.FeedStore
 import com.example.doer.feed.QuarantineEntry
 import com.example.doer.feed.QuarantineReason
@@ -133,15 +135,24 @@ class LoadArchive(
 
                 is RowOutcome.Parsed -> {
                     val row = outcome.row
-                    val fixtureId = catalog.resolve(row.leagueCode, row.date, row.home, row.away)
+                    val resolution = catalog.resolveEvent(
+                        EventQuery(row.leagueCode, row.date, row.home, row.away),
+                    )
+                    val fixtureId = (resolution as? EventResolution.Resolved)?.fixtureId
                     if (fixtureId == null) {
                         quarantined += 1
+                        val reason = when (resolution) {
+                            is EventResolution.Ambiguous ->
+                                "неоднозначно: кандидатов ${resolution.candidates.size}"
+                            else -> "не найдено"
+                        }
                         quarantine.record(
                             QuarantineEntry(
                                 source.fileId,
                                 row.rowRef,
                                 QuarantineReason.IDENTITY_UNRESOLVED,
-                                "CATALOG не сопоставил ${row.leagueCode} ${row.date} ${row.home} — ${row.away}",
+                                "CATALOG не сопоставил ${row.leagueCode} ${row.date} ${row.home} — " +
+                                    "${row.away} ($reason)",
                             ),
                         )
                         continue

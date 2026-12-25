@@ -16,6 +16,8 @@ import java.time.Instant
 /** Источник котировки (букмекер, биржа или агрегат архива), не площадка исполнения (ADR-0021). */
 @JvmInline value class BookmakerId(val value: String)
 @JvmInline value class FixtureId(val value: String)
+/** Канонический идентификатор команды в каталоге (ADR-0029). */
+@JvmInline value class TeamId(val value: String)
 @JvmInline value class BundleId(val value: String)
 @JvmInline value class OrderId(val value: String)
 

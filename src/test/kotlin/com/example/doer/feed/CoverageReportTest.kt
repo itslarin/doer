@@ -24,8 +24,8 @@ class CoverageReportTest {
 
     private fun loadedEnv(): FeedTestSupport.Env {
         val env = FeedTestSupport.env(tempDir)
-        FeedTestSupport.registerAvgSample(env.catalog)
-        FeedTestSupport.registerBbSample(env.catalog)
+        FeedTestSupport.registerAvgSample(env.registry)
+        FeedTestSupport.registerBbSample(env.registry)
         env.loader.load(
             url = "https://example.test/E0-2425.csv",
             bytes = FeedTestSupport.fixtureBytes("E0-2425-sample.csv"),

@@ -54,13 +54,13 @@ track record и отчётность; проекции всех capability — �
   без intake), append-only track record `Source`/`Strategy` в разрезе счёта и версии,
   цель M4 и критерии M1 на счёт, справочная сводка (`ADR-0028`); `REQ-REPORT-004`
   сохраняется; change архивирован (`2026-12-25-add-report`).
-- **Срез `CAP-CATALOG`:** change `add-catalog` (сессия 33, Gate 1 пройден) —
-  идентичность `Event`/`Market`/`Selection` (`TeamId`, `FixtureId`), алиасы,
-  venue-specific типы рынков (`VenueMarketMapping`), примитивы сопоставления
-  (exact → alias → fuzzy → probabilistic), карантин при неуверенности (`R-08`),
-  пороги fuzzy/probabilistic — параметры (`Q-0042`), `catalog-v1` JSON-снимок
-  (`ADR-0029`); реализация — по `openspec/changes/add-catalog/tasks.md`.
-  `ExactMatchCatalog` — текущая минимальная заглушка тонкого скелета.
+- **Срез `CAP-CATALOG`:** change `add-catalog` (сессия 33, Gate 1 пройден;
+  реализован сессией 34, 11/11, архивация — сессия 35) — идентичность
+  `Event`/`Market`/`Selection` (`TeamId`, `FixtureId`), алиасы, venue-specific
+  типы рынков (`VenueMarketMapping`), примитивы сопоставления (exact → alias →
+  fuzzy → probabilistic), карантин при неуверенности (`R-08`), пороги
+  fuzzy/probabilistic — параметры (`Q-0042`), `catalog-v1` JSON-снимок
+  (`ADR-0029`). `CatalogRegistry`/`CatalogService` заменили `ExactMatchCatalog`.
 - **MVP-2:** `intake`, `detect` — человек как транспорт.
 - **Live:** реальные exec-адаптеры + принудительный допуск по сертификату.
 

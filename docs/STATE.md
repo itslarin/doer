@@ -35,8 +35,9 @@ replay → чувствительность → отчёт, `producesEvidence=fa
 Модель множества счетов зафиксирована (`ADR-0017`, `add-accounts`): счёт — изолированный
 закрытый банкролл, словарь/порты/схема переведены в разрез счёта. `Q-0037` закрыт
 (`ADR-0021`): источник котировки — `BookmakerId`, `VenueId` — площадка исполнения.
-Роли/доступ (`ADR-0022`) и механизм барьеров открытия (`ADR-0023`) зафиксированы;
-числовые значения — `Q-0038`.
+Роли/доступ (`ADR-0022`) и журнал открытий (`ADR-0023`, `ADR-0026`) зафиксированы:
+количественных барьеров открытия нет (`Q-0038` закрыт `ADR-0026`, `R-12` — принятый
+риск).
 
 Строится тонкий сквозной скелет: порты и доменный словарь в коде, схема БД (Liquibase) —
 первый срез. Ledger-адаптер поверх схемы реализован (append под `FOR UPDATE` якоря счёта
@@ -68,8 +69,18 @@ CLV-метрика (Shin + proportional), отчёт валидации, gate M1
 (`LedgerPort.inAccountTransaction` + `exec.OrderReservationService`, `Q-0022`);
 `OrderRequest.orderId`; replay идёт через тот же reservation-путь. Миграции
 `ledger/2026-12-18-accounts.sql`, `control/2026-12-25-control.sql`.
-Детектор холодного состояния ждёт `Q-0011`; числа барьеров — `Q-0038`; отложенное
+Детектор холодного состояния ждёт `Q-0011`; отложенное
 ослабление параметров — `REQ-CONTROL-001`/`REQ-CONTROL-002`.
+
+**`remove-account-opening-barriers` архивирован (`2026-12-25-remove-account-opening-barriers`):**
+`Q-0038` закрыт `ADR-0026` (вариант A): количественные барьеры открытия (`max_openings`,
+`opening_window`, `min_interval`, `post_stop_delay`, `min_genesis_amount`) и холодная
+конфигурация барьеров отменены; `R-12` принят как осознанный риск; сохраняются право
+`ACCOUNT_OPEN`, холодная операция и журнал открытий (`AccountOpeningRules` вместо
+`OpeningBarriers`; в схеме нет `opening_barrier_config` и колонок параметров в
+`account_opening`; `related_stopped_account_id` остаётся для аудита). Дельта `control`
+(`REQ-CONTROL-005`, `REQ-CONTROL-006`) и `report` (`REQ-REPORT-004`) синхронизированы
+в основные спеки.
 
 **Продукт:** автономная система ставок на события. Защита = полнота делегирования.
 **Режим:** AL-1 paper. Реальные деньги под gate M1; live-адаптеры физически вне сборки (`ADR-0013`).
@@ -84,7 +95,7 @@ CLV-метрика (Shin + proportional), отчёт валидации, gate M1
 | `03-domain-model.md` | draft | L1 |
 | `journeys/J-01…J-08` | draft | L1 |
 | `04-capability-map.md` | draft | L1 |
-| `05-nfr.md` | draft | L1 (числа ждут Q-0005, Q-0038 и др.) |
+| `05-nfr.md` | draft | L1 (числа ждут Q-0005, Q-0014 и др.) |
 | `research/venue-economics.md` | accepted | L2 |
 | `openspec/specs/feed/spec.md` | accepted (7 требований; change `add-feed` архивирован 2026-12-25) | L2 |
 | `openspec/changes/archive/2026-12-25-add-feed/` | archived (37/37 задач; delta и design сохранены) | L2 |
@@ -92,8 +103,9 @@ CLV-метрика (Shin + proportional), отчёт валидации, gate M1
 | `openspec/changes/archive/2026-12-25-add-validate/` | archived (21/21 задач; delta и design сохранены) | **L3-implementable** |
 | `openspec/specs/ledger|exec|risk|staking|control|report/spec.md` | accepted (по 6 спекам; change `add-accounts` архивирован 2026-12-25) | **L3-implementable** (ledger/exec) / L2 |
 | `openspec/changes/archive/2026-12-25-add-accounts/` | archived (35/35 задач; delta, design и tasks сохранены) | **L3-implementable** |
-| `docs/adr/` | 25 файлов, ADR-0001…0025 (`ADR-0006` superseded) | L1–L3 |
-| код: `shared`, порты, `db/changelog`, `ledger`-адаптер/`LedgerFold`/`inAccountTransaction`, `catalog`/`feed` (CSV + PIT, coverage, `seasonMarketClv`, `kickoff_time_missing`, per-market `clvEligible`, `reparse` с lookback, `result` с offset, атрибуция ставки сезон/лига/вероятность/исход), `exec` (`OrderRequest.orderId`, `OrderReservationService` check-and-reserve, paper), `control` (`User`/`AccountMembership`/роли/`AccountOpenAuthority`, `OpeningBarriers`, `ControlService` с атомарным открытием счёта, `JdbcControlStore`, cold-конфигурация барьеров, журнал открытий), `report` (`AccountReport` — строка открытия отдельно от касаний), `strategy`/`staking`/`risk` (заглушки скелета), replay (через `OrderReservationService`), `validate` (контракт/JSON, `MarginRemoval`, `ClvCalculator`, `ClusterBootstrap`, `Strata`/Holm, `Calibration`, `RunSensitivity`, `ValidationReportBuilder`, `RunValidation`, `GateM1`, `PolicyTriple`/`isValidFor`, `ConstitutionThresholds`, `SizingStress`) | есть, собирается, тесты проходят (включая Testcontainers Postgres) | — |
+| `openspec/changes/archive/2026-12-25-remove-account-opening-barriers/` | archived (delta `control`/`report`, design, tasks) | **L3-implementable** |
+| `docs/adr/` | 26 файлов, ADR-0001…0026 (`ADR-0006` superseded; `ADR-0023`/`ADR-0018` частично изменены `ADR-0026`) | L1–L3 |
+| код: `shared`, порты, `db/changelog`, `ledger`-адаптер/`LedgerFold`/`inAccountTransaction`, `catalog`/`feed` (CSV + PIT, coverage, `seasonMarketClv`, `kickoff_time_missing`, per-market `clvEligible`, `reparse` с lookback, `result` с offset, атрибуция ставки сезон/лига/вероятность/исход), `exec` (`OrderRequest.orderId`, `OrderReservationService` check-and-reserve, paper), `control` (`User`/`AccountMembership`/роли/`AccountOpenAuthority`, `AccountOpeningRules` без количественных барьеров, `ControlService` с атомарным открытием счёта, `JdbcControlStore`, журнал открытий и ссылка на остановленный счёт), `report` (`AccountReport` — строка открытия отдельно от касаний), `strategy`/`staking`/`risk` (заглушки скелета), replay (через `OrderReservationService`), `validate` (контракт/JSON, `MarginRemoval`, `ClvCalculator`, `ClusterBootstrap`, `Strata`/Holm, `Calibration`, `RunSensitivity`, `ValidationReportBuilder`, `RunValidation`, `GateM1`, `PolicyTriple`/`isValidFor`, `ConstitutionThresholds`, `SizingStress`) | есть, собирается, тесты проходят (включая Testcontainers Postgres) | — |
 
 ## Ключевые числа (RES-01)
 27 997 матчей · маржа рынка 5.51%, Pinnacle 3.13% · sd движения линии 0.0765 ·
@@ -113,14 +125,15 @@ CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидаци�
 | ADR-0015 | инверсия: сначала тонкий исполнитель, стратегии проверяются на нём | accepted |
 | ADR-0016 | PK — uuidv7 из приложения; `commit_seq` — глобальный штамп фиксации (порядок гарантирован в потоке счёта); append под `FOR UPDATE` на якоре счёта (уточнён `ADR-0017`) | accepted |
 | ADR-0017 | счёт — изолированный закрытый банкролл: свой genesis `EnvelopeOpened`, правила/сайзинг/сертификат/отчётность на счёт; запрет пополнения и переводов между счетами | accepted |
-| ADR-0018 | открытие счёта после исчерпания — только холодная операция с отдельной ролью открытия и барьерами; произвольное число одновременно открытых счетов; исчерпание одного не останавливает другие | accepted |
+| ADR-0018 | открытие счёта после исчерпания — только холодная операция с отдельной ролью открытия (количественные барьеры отменены `ADR-0026`); произвольное число одновременно открытых счетов; исчерпание одного не останавливает другие | accepted (п. 4 изменён `ADR-0026`) |
 | ADR-0019 | открытие счёта — холодная provisioning-операция вне `NFR-05`/M2; требует отдельной роли открытия, роли открытия и работы могут различаться по счетам; ролевая модель — `ADR-0022` | accepted |
 | ADR-0020 | gate M1, `PolicyCertificate` и цель M4 — на счёт: у каждого счёта своя история, ожидания и критерии; доказательство и сертификат не переносятся между счетами | accepted |
 | ADR-0021 | источник котировки — `BookmakerId` (`Quote.bookmakerId`, `PricePort.latest(bookmakerId)`), `VenueId` — площадка исполнения; закрывает `Q-0037` | accepted |
 | ADR-0022 | роли и доступ: `User` + `Role` + `AccountMembership` (`OWNER`/`WORK`/`VIEW`), право `ACCOUNT_OPEN` — глобальное вне членства; закрывает `Q-0036` | accepted (реализовано: `CAP-CONTROL`, задачи 26–27, 31) |
-| ADR-0023 | барьеры открытия счёта — проверяемый механизм + холодная конфигурация, журнал открытий отдельно от касаний; закрывает `Q-0035`, числа — `Q-0038` | accepted (реализовано: `CAP-CONTROL`/`CAP-REPORT`, задачи 26, 28–31) |
+| ADR-0023 | барьеры открытия счёта — проверяемый механизм + холодная конфигурация, журнал открытий отдельно от касаний; закрывает `Q-0035` | accepted (п. 2–4 заменены `ADR-0026`: количественные барьеры отменены; п. 1, 5, 6 действуют) |
 | ADR-0024 | протокол `CAP-VALIDATE`: CLV/Shin+proportional, страты и кластерный bootstrap, gate M1 и `PolicyCertificate`, lookback 72 ч и offset 48 ч с сеткой 24/48/72/120, `LEAK_SUSPECTED`, покрытие Pinnacle, `Europe/London`/23:59; закрывает `Q-0025`/`Q-0028`/`Q-0029`/`Q-0040` | accepted (реализованы все задачи 1.1–8.2, 21/21) |
 | ADR-0025 | семантика свёртки исполнения (`filled` — инкремент, переходы резерва/позиции, единый пул `Available(venue) = Bankroll − Reserved`, `Exposure.net = gross`) и атомарный check-and-reserve (`inAccountTransaction` + `OrderReservationService`); закрывает `Q-0039`/`Q-0022` | accepted (реализовано, `REQ-LEDGER-007`, `REQ-EXEC-003`) |
+| ADR-0026 | отмена количественных барьеров открытия счёта; сохраняются право `ACCOUNT_OPEN`, холодная операция и журнал открытий; `R-12` — принятый риск; закрывает `Q-0038`, заменяет п. 2–4 `ADR-0023` и п. 4 `ADR-0018` | accepted (реализовано; `REQ-CONTROL-005`/`006`, `REQ-REPORT-004`) |
 
 ## Gate и exit criteria
 - **Gate 1 `CAP-VALIDATE`:** пройден и архивирован (`2026-12-25-add-validate`) — спека
@@ -137,8 +150,9 @@ CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидаци�
   контракты типизированы (`shared/Model.kt`, порты, схема БД), `--specs --strict`
   зелёный.
 - **Gate M1:** не пройден; live и реальные деньги только после CLV > 0 out-of-sample
-  (`ADR-0010`), `PolicyCertificate` для тройки счёта (`ADR-0020`) и чисел в `05-nfr.md`;
-  остаётся блокировка `Q-0038` (числа барьеров) для live/M1.
+  (`ADR-0010`), `PolicyCertificate` для тройки счёта (`ADR-0020`) и чисел в `05-nfr.md`
+  (`Q-0005`, `Q-0014` и др.); `Q-0038` закрыт `ADR-0026` (количественных барьеров
+  открытия нет), блокировкой live остаётся `Q-0024` (execution haircut) и числа `05-nfr.md`.
 - **Закрыто `add-accounts`:** 35/35 задач; 6 дельт синхронизированы в основные спеки;
   `design.md` добавлен; `mvn verify` — 154 unit + 9 IT (`ControlServiceIT` 6,
   `OrderReservationServiceIT` 2, `ReplaySmokeIT` 1), 0 failures/errors;
@@ -146,19 +160,23 @@ CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидаци�
 - **Закрыто `add-validate`:** 21/21 задач; `mvn verify` — 129 unit + `ReplaySmokeIT`,
   0 failures/errors; отчёт валидируется по `validate-report.schema.json` и детерминирован
   при том же seed.
+- **Закрыто `remove-account-opening-barriers`:** 14/14 задач; `mvn verify` — 149 unit +
+  8 IT (`ControlServiceIT` 5, `OrderReservationServiceIT` 2, `ReplaySmokeIT` 1),
+  0 failures/errors; `openspec validate --specs --strict` — 8 passed, 0 failed;
+  `Q-0038` закрыт `ADR-0026`.
 
 ## Открытые вопросы (реестр в `questions.md`)
-Блокеров текущего среза нет. Закрыты 2026-12-25 в `ADR-0025`: **Q-0022** (граница
-check-and-reserve), **Q-0039** (семантика свёртки исполнения). Ранее закрыты
-2026-12-25 в `ADR-0024`: **Q-0025**, **Q-0028**, **Q-0029**, **Q-0040**; также
-`Q-0031` (`ADR-0017`), `Q-0032` (`ADR-0018`), `Q-0033` (`ADR-0020`), `Q-0034`
-(`ADR-0019`), `Q-0035` (`ADR-0023`), `Q-0036` (`ADR-0022`), `Q-0037` (`ADR-0021`).
-Открыты: **Q-0005** — таблица «Числа, которых здесь нет» в `05-nfr.md`;
-**Q-0011** (deferred) — определение холодного состояния; **Q-0014** (deferred) —
-пороги конституции (P(ruin), просадка), параметр для `validate`; **Q-0015**
-(deferred) — модель корреляции для `Exposure.net` (пока `net = gross`); **Q-0024** —
-execution haircut для live; **Q-0038** — числовые значения параметров барьеров
-открытия (блокирует live/gate M1).
+Блокеров текущего среза нет. Закрыт 2026-12-25 в `ADR-0026`: **Q-0038** (количественных
+барьеров открытия нет). Ранее закрыты 2026-12-25 в `ADR-0025`: **Q-0022** (граница
+check-and-reserve), **Q-0039** (семантика свёртки исполнения); в `ADR-0024`: **Q-0025**,
+**Q-0028**, **Q-0029**, **Q-0040**; также `Q-0031` (`ADR-0017`), `Q-0032` (`ADR-0018`),
+`Q-0033` (`ADR-0020`), `Q-0034` (`ADR-0019`), `Q-0035` (`ADR-0023`), `Q-0036`
+(`ADR-0022`), `Q-0037` (`ADR-0021`). Открыты: **Q-0005** — таблица «Числа, которых
+здесь нет» в `05-nfr.md`; **Q-0007** — доля авто-разрешения и TTL (CAP-INTAKE);
+**Q-0008** — валюта учёта (деньги); **Q-0019** — условия в ключе дедупа (CAP-INTAKE);
+**Q-0024** — execution haircut для live. Deferred: **Q-0001** (S2.5), **Q-0004**
+(CAP-INTAKE), **Q-0011** (холодное состояние), **Q-0014** (пороги конституции),
+**Q-0020** (S2.5), **Q-0021** (экспрессы).
 
 ## Следующая сессия
 **Срез (кандидат):** `CAP-RISK`/`CAP-STAKING` — per-account конституция и политика

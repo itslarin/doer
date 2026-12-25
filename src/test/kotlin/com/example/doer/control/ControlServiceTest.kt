@@ -27,13 +27,12 @@ class ControlServiceTest {
     private val clock = ReplayClock(Instant.parse("2026-12-25T10:00:00Z"))
     private val openRight = mutableSetOf(opener)
 
-    private fun service(profile: BarrierProfile = BarrierProfile.PAPER): ControlService = ControlService(
+    private fun service(): ControlService = ControlService(
         store = store,
         ledger = ledger,
         clock = clock,
         openAuthority = AccountOpenAuthority { it in openRight },
         transactions = DirectTransactions,
-        barrierProfile = profile,
     )
 
     private fun seedUsers() {
@@ -118,7 +117,7 @@ class ControlServiceTest {
     }
 
     @Test
-    fun `открытие в paper без параметров создаёт счёт genesis владельца и журнал`() {
+    fun `открытие создаёт счёт genesis владельца и журнал`() {
         seedUsers()
         val opened = open("300000")
         val opening = opened.opening
@@ -131,9 +130,6 @@ class ControlServiceTest {
             ledger.events(opened.accountId).toList(),
         )
         assertMoney("300000", ledger.bankroll(opened.accountId))
-        assertEquals(0L, opening.barrierConfigVersion)
-        assertNull(opening.barrierParams.maxOpenings)
-        assertNull(opening.barrierParams.minGenesisAmount)
         assertNull(opening.relatedStoppedAccountId)
         assertEquals(listOf(opening), store.openings())
         assertEquals(opener, opening.actorId)
@@ -141,13 +137,12 @@ class ControlServiceTest {
     }
 
     @Test
-    fun `отказ по барьеру не создаёт счёт genesis и запись журнала`() {
+    fun `отказ без права открытия не создаёт счёт genesis членство и запись журнала`() {
         seedUsers()
         val svc = service()
-        svc.configureBarriers(OpeningBarrierParams(minGenesisAmount = Money.of("1000")))
-        val rejected = svc.openAccount(opener, owner, Money.of("500"))
+        val rejected = svc.openAccount(viewer, owner, Money.of("500"))
 
-        assertEquals(ControlReject.GENESIS_BELOW_MINIMUM, (rejected as ControlResult.Rejected).code)
+        assertEquals(ControlReject.OPEN_RIGHT_MISSING, (rejected as ControlResult.Rejected).code)
         assertTrue(store.accountIds.isEmpty())
         assertTrue(store.anchorIds.isEmpty())
         assertTrue(store.openings().isEmpty())
@@ -156,102 +151,28 @@ class ControlServiceTest {
     }
 
     @Test
-    fun `незаданный параметр в live - отказ`() {
-        seedUsers()
-        val live = service(BarrierProfile.LIVE)
-        val rejected = live.openAccount(opener, owner, Money.of("1000"))
-        assertEquals(ControlReject.BARRIER_CONFIG_INCOMPLETE, (rejected as ControlResult.Rejected).code)
-        assertTrue(store.accountIds.isEmpty() && store.openings().isEmpty())
-
-        live.configureBarriers(
-            OpeningBarrierParams(
-                maxOpenings = 2,
-                openingWindow = Duration.ofHours(24),
-                minInterval = Duration.ofMinutes(1),
-                postStopDelay = Duration.ofHours(1),
-                minGenesisAmount = Money.of("100"),
-            ),
-        )
-        val ok = live.openAccount(opener, owner, Money.of("1000"))
-        assertTrue(ok is ControlResult.Ok)
-    }
-
-    @Test
-    fun `лимит за окно и минимальный интервал проверяются до genesis`() {
+    fun `количественных ограничений нет - повторное открытие и после останова допустимы`() {
         seedUsers()
         val svc = service()
-        svc.configureBarriers(
-            OpeningBarrierParams(
-                maxOpenings = 2,
-                openingWindow = Duration.ofHours(24),
-                minInterval = Duration.ofMinutes(10),
-                minGenesisAmount = Money.of("100"),
-            ),
-        )
-        assertTrue(svc.openAccount(opener, owner, Money.of("100")) is ControlResult.Ok)
-        clock.advanceTo(clock.now().plus(Duration.ofMinutes(5)))
-        val interval = svc.openAccount(opener, owner, Money.of("100"))
-        assertEquals(ControlReject.OPEN_INTERVAL_TOO_SHORT, (interval as ControlResult.Rejected).code)
-
-        clock.advanceTo(clock.now().plus(Duration.ofMinutes(10)))
-        assertTrue(svc.openAccount(opener, owner, Money.of("100")) is ControlResult.Ok)
-        clock.advanceTo(clock.now().plus(Duration.ofMinutes(10)))
-        val limit = svc.openAccount(opener, owner, Money.of("100"))
-        assertEquals(ControlReject.OPEN_LIMIT_EXCEEDED, (limit as ControlResult.Rejected).code)
+        val first = svc.openAccount(opener, owner, Money.of("100")) as ControlResult.Ok
+        val second = svc.openAccount(opener, owner, Money.of("50")) as ControlResult.Ok
         assertEquals(2, store.accountIds.size)
         assertEquals(2, store.openings().size)
-    }
 
-    @Test
-    fun `задержка после останова проверяется по владельцу и инициатору`() {
-        seedUsers()
-        val svc = service()
-        val oldAccount = open().accountId
-        clock.advanceTo(clock.now().plus(Duration.ofHours(1)))
         store.recordAccountStop(
             AccountStop(
-                accountId = oldAccount,
+                accountId = second.value.accountId,
                 ownerId = owner,
                 initiatorId = opener,
                 stoppedAt = clock.now(),
                 reason = AccountStopReason.EXHAUSTED,
             ),
         )
-        svc.configureBarriers(OpeningBarrierParams(postStopDelay = Duration.ofHours(2)))
-
-        val blocked = svc.openAccount(opener, owner, Money.of("100"))
-        assertEquals(ControlReject.POST_STOP_DELAY_ACTIVE, (blocked as ControlResult.Rejected).code)
-        assertEquals(1, store.accountIds.size)
-
-        clock.advanceTo(clock.now().plus(Duration.ofHours(2)))
-        val ok = svc.openAccount(opener, owner, Money.of("100"))
-        val opening = (ok as ControlResult.Ok).value.opening
-        assertEquals(oldAccount, opening.relatedStoppedAccountId)
-        assertEquals(2, store.accountIds.size)
-    }
-
-    @Test
-    fun `конфигурация барьеров версионируется и хранит снимок в журнале`() {
-        seedUsers()
-        val svc = service()
-        val v1 = svc.configureBarriers(OpeningBarrierParams(minGenesisAmount = Money.of("100")))
-        assertEquals(1L, v1.version)
-        val opened1 = (svc.openAccount(opener, owner, Money.of("100")) as ControlResult.Ok).value
-        assertEquals(1L, opened1.opening.barrierConfigVersion)
-        assertMoney("100", opened1.opening.barrierParams.minGenesisAmount!!)
-
-        val v2 = svc.configureBarriers(OpeningBarrierParams(minGenesisAmount = Money.of("500")))
-        assertEquals(2L, v2.version)
-        assertEquals(listOf(1L, 2L), svc.barrierConfigs().map { it.version })
-        // прежняя запись журнала сохраняет снимок версии 1
-        val journaled = store.opening(opened1.accountId)!!
-        assertEquals(1L, journaled.barrierConfigVersion)
-        assertMoney("100", journaled.barrierParams.minGenesisAmount!!)
-        // новый счёт — уже версия 2
-        clock.advanceTo(clock.now().plus(Duration.ofHours(1)))
-        val opened2 = (svc.openAccount(opener, owner, Money.of("500")) as ControlResult.Ok).value
-        assertEquals(2L, opened2.opening.barrierConfigVersion)
-        assertMoney("500", opened2.opening.barrierParams.minGenesisAmount!!)
-        assertTrue(store.openings().size == 2)
+        clock.advanceTo(clock.now().plus(Duration.ofSeconds(1)))
+        val third = svc.openAccount(opener, owner, Money.of("10")) as ControlResult.Ok
+        assertEquals(second.value.accountId, third.value.opening.relatedStoppedAccountId)
+        assertEquals(3, store.accountIds.size)
+        assertEquals(first.value.accountId, store.openings().first().accountId)
+        assertMoney("100", ledger.bankroll(first.value.accountId))
     }
 }

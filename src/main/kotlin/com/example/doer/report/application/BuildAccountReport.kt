@@ -20,8 +20,6 @@ class BuildAccountReport(private val store: ControlStore) {
                 ownerId = entry.ownerId,
                 openedAt = entry.openedAt,
                 genesisAmount = entry.genesisAmount,
-                barrierConfigVersion = entry.barrierConfigVersion,
-                barrierParams = entry.barrierParams,
                 relatedStoppedAccountId = entry.relatedStoppedAccountId,
             )
         }

@@ -2,13 +2,11 @@ package com.example.doer.control
 
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.UserId
-import java.time.Instant
 
 /** In-memory хранилище CAP-CONTROL для unit-тестов (та же семантика, что JDBC). */
 class InMemoryControlStore : ControlStore {
     private val users = LinkedHashMap<UserId, User>()
     private val memberships = linkedMapOf<Pair<AccountId, UserId>, AccountMembership>()
-    private val configs = mutableListOf<BarrierConfig>()
     private val openingLog = mutableListOf<AccountOpening>()
     private val stops = mutableListOf<AccountStop>()
 
@@ -21,10 +19,6 @@ class InMemoryControlStore : ControlStore {
     }
 
     override fun findUser(userId: UserId): User? = users[userId]
-
-    override fun lockUser(userId: UserId) {
-        check(userId in users) { "пользователь не найден: ${userId.value}" }
-    }
 
     override fun memberships(accountId: AccountId): List<AccountMembership> =
         memberships.values.filter { it.accountId == accountId }
@@ -47,22 +41,10 @@ class InMemoryControlStore : ControlStore {
         memberships.remove(accountId to userId)
     }
 
-    override fun barrierConfigs(): List<BarrierConfig> = configs.toList()
-
-    override fun currentBarrierConfig(): BarrierConfig = configs.lastOrNull() ?: BarrierConfig.UNCONFIGURED
-
-    override fun appendBarrierConfig(params: OpeningBarrierParams, createdAt: Instant): BarrierConfig {
-        val version = (configs.maxOfOrNull { it.version } ?: 0L) + 1L
-        return BarrierConfig(version, params, createdAt).also { configs += it }
-    }
-
     override fun openings(): List<AccountOpening> = openingLog.toList()
 
     override fun opening(accountId: AccountId): AccountOpening? =
         openingLog.firstOrNull { it.accountId == accountId }
-
-    override fun openingsByActor(actorId: UserId): List<AccountOpening> =
-        openingLog.filter { it.actorId == actorId }
 
     override fun appendOpening(opening: AccountOpening) {
         check(openingLog.none { it.accountId == opening.accountId }) { "счёт уже открыт" }

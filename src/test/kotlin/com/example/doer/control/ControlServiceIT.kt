@@ -1,11 +1,9 @@
 package com.example.doer.control
 
 import com.example.doer.DoerApplication
-import com.example.doer.control.adapter.out.jdbc.JdbcControlStore
 import com.example.doer.control.application.ControlService
 import com.example.doer.ledger.LedgerPort
 import com.example.doer.report.application.BuildAccountReport
-import com.example.doer.shared.AccountId
 import com.example.doer.shared.ClockPort
 import com.example.doer.shared.Ids
 import com.example.doer.shared.LedgerEvent
@@ -39,8 +37,9 @@ private class MutableClock(var current: Instant) : ClockPort {
 /**
  * Интеграционный тест CAP-CONTROL/CAP-REPORT на чистом Postgres (Testcontainers):
  * миграция control применяется после accounts; открытие счёта атомарно создаёт
- * account + anchor + genesis + OWNER + журнал; отказ барьера не оставляет строк;
- * ограничение «ровно один OWNER» действует на уровне схемы.
+ * account + anchor + genesis + OWNER + журнал; количественных барьеров и их таблицы
+ * нет (ADR-0026); отказ без права не оставляет строк; ограничение «ровно один OWNER»
+ * действует на уровне схемы.
  */
 @SpringBootTest(classes = [DoerApplication::class])
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
@@ -80,13 +79,12 @@ class ControlServiceIT {
 
     private val clock = MutableClock(Instant.parse("2026-12-25T10:00:00Z"))
 
-    private fun service(profile: BarrierProfile = BarrierProfile.PAPER): ControlService = ControlService(
+    private fun service(openRight: (UserId) -> Boolean = { true }): ControlService = ControlService(
         store = store,
         ledger = ledger,
         clock = clock,
-        openAuthority = AccountOpenAuthority { true },
+        openAuthority = AccountOpenAuthority(openRight),
         transactions = transactions,
-        barrierProfile = profile,
     )
 
     private fun jdbc() = JdbcClient.create(dataSource)
@@ -110,9 +108,8 @@ class ControlServiceIT {
     }
 
     @Test
-    fun `миграция control применяется и схема держит ровно одного OWNER`() {
+    fun `миграция control применяется, схема держит ровно одного OWNER и не содержит барьеров`() {
         val svc = service()
-        svc.configureBarriers(OpeningBarrierParams())
         val opener = newUser(svc)
         val owner = newUser(svc)
         val other = newUser(svc)
@@ -122,6 +119,20 @@ class ControlServiceIT {
             "SELECT indexname FROM pg_indexes WHERE tablename = 'account_membership'",
         ).query(String::class.java).list()
         assertTrue(indexes.contains("ux_account_membership_owner"))
+
+        val barrierTables = jdbc().sql(
+            "SELECT COUNT(*) FROM information_schema.tables " +
+                "WHERE table_name = 'opening_barrier_config'",
+        ).query(Long::class.java).single()
+        assertEquals(0L, barrierTables)
+
+        val barrierColumns = jdbc().sql(
+            "SELECT column_name FROM information_schema.columns " +
+                "WHERE table_name = 'account_opening' AND (" +
+                "column_name LIKE 'barrier%' OR column_name = 'max_openings' OR " +
+                "column_name LIKE '%_seconds' OR column_name = 'min_genesis_amount')",
+        ).query(String::class.java).list()
+        assertTrue(barrierColumns.isEmpty(), "колонки барьеров остались: $barrierColumns")
 
         assertThrows(DataIntegrityViolationException::class.java) {
             jdbc().sql(
@@ -138,7 +149,6 @@ class ControlServiceIT {
     fun `открытие счёта атомарно создаёт genesis, владельца, журнал и строку отчёта отдельно от касаний`() {
         clock.current = Instant.parse("2026-12-25T11:00:00Z")
         val svc = service()
-        svc.configureBarriers(OpeningBarrierParams())
         val opener = newUser(svc)
         val owner = newUser(svc)
         val opened = (svc.openAccount(opener, owner, Money.of("300000")) as ControlResult.Ok).value
@@ -164,22 +174,20 @@ class ControlServiceIT {
     }
 
     @Test
-    fun `отказ по барьеру не создаёт счёт genesis членство и запись журнала`() {
-        val svc = service()
-        svc.configureBarriers(OpeningBarrierParams(minGenesisAmount = Money.of("1000")))
+    fun `отказ без права открытия не создаёт счёт genesis членство и запись журнала`() {
+        val svc = service(openRight = { false })
         val opener = newUser(svc)
         val owner = newUser(svc)
         val before = counts()
 
         val rejected = svc.openAccount(opener, owner, Money.of("500"))
-        assertEquals(ControlReject.GENESIS_BELOW_MINIMUM, (rejected as ControlResult.Rejected).code)
+        assertEquals(ControlReject.OPEN_RIGHT_MISSING, (rejected as ControlResult.Rejected).code)
         assertEquals(before, counts())
     }
 
     @Test
     fun `второй OWNER отклоняется сервисом и не меняет членство`() {
         val svc = service()
-        svc.configureBarriers(OpeningBarrierParams())
         val opener = newUser(svc)
         val owner = newUser(svc)
         val work = newUser(svc)
@@ -193,38 +201,17 @@ class ControlServiceIT {
     }
 
     @Test
-    fun `незаданный параметр в live - отказ без создания счёта и genesis`() {
-        val live = service(BarrierProfile.LIVE)
-        live.configureBarriers(OpeningBarrierParams(minGenesisAmount = Money.of("100")))
-        val opener = newUser(live)
-        val owner = newUser(live)
-        val before = counts()
-
-        val rejected = live.openAccount(opener, owner, Money.of("1000"))
-        assertEquals(ControlReject.BARRIER_CONFIG_INCOMPLETE, (rejected as ControlResult.Rejected).code)
-        assertEquals(before, counts())
-
-        live.configureBarriers(
-            OpeningBarrierParams(
-                maxOpenings = 2,
-                openingWindow = Duration.ofHours(24),
-                minInterval = Duration.ofMinutes(1),
-                postStopDelay = Duration.ofHours(1),
-                minGenesisAmount = Money.of("100"),
-            ),
-        )
-        assertTrue(live.openAccount(opener, owner, Money.of("1000")) is ControlResult.Ok)
-    }
-
-    @Test
-    fun `задержка после останова блокирует открытие и пишет ссылку в журнал`() {
+    fun `повторное открытие и открытие после останова допустимы, ссылка пишется в журнал`() {
         clock.current = Instant.parse("2026-12-25T12:00:00Z")
         val svc = service()
-        svc.configureBarriers(OpeningBarrierParams())
         val opener = newUser(svc)
         val owner = newUser(svc)
+        val openingsBefore = store.openings().size
+        val accountsBefore = count("account")
         val first = (svc.openAccount(opener, owner, Money.of("300000")) as ControlResult.Ok).value
-        val firstOpening = first.opening
+        val second = (svc.openAccount(opener, owner, Money.of("100000")) as ControlResult.Ok).value
+        assertEquals(openingsBefore + 2, store.openings().size)
+
         store.recordAccountStop(
             AccountStop(
                 accountId = first.accountId,
@@ -234,27 +221,18 @@ class ControlServiceIT {
                 reason = AccountStopReason.EXHAUSTED,
             ),
         )
-        svc.configureBarriers(OpeningBarrierParams(postStopDelay = Duration.ofHours(2)))
-        clock.current = clock.current.plus(Duration.ofMinutes(30))
-        val before = counts()
+        clock.current = clock.current.plus(Duration.ofSeconds(1))
 
-        val blocked = svc.openAccount(opener, owner, Money.of("1000"))
-        assertEquals(ControlReject.POST_STOP_DELAY_ACTIVE, (blocked as ControlResult.Rejected).code)
-        assertEquals(before, counts())
-
-        clock.current = clock.current.plus(Duration.ofHours(2))
-        val second = (svc.openAccount(opener, owner, Money.of("1000")) as ControlResult.Ok).value
-        assertEquals(first.accountId, second.opening.relatedStoppedAccountId)
+        val third = (svc.openAccount(opener, owner, Money.of("1000")) as ControlResult.Ok).value
+        assertEquals(first.accountId, third.opening.relatedStoppedAccountId)
+        assertEquals(openingsBefore + 3, store.openings().size)
+        assertEquals(accountsBefore + 3, count("account"))
         // журнал открытий не меняет денежные проекции и отчёт первого счёта
         assertMoney("300000", ledger.bankroll(first.accountId))
         val firstReportRow = report.build(first.accountId).opening
         assertNotNull(firstReportRow)
-        assertEquals(firstOpening.accountId, firstReportRow!!.accountId)
-        assertEquals(firstOpening.actorId, firstReportRow.actorId)
-        assertEquals(firstOpening.ownerId, firstReportRow.ownerId)
-        assertEquals(firstOpening.openedAt, firstReportRow.openedAt)
-        assertEquals(firstOpening.genesisAmount, firstReportRow.genesisAmount)
-        assertEquals(firstOpening.barrierConfigVersion, firstReportRow.barrierConfigVersion)
+        assertEquals(first.opening.accountId, firstReportRow!!.accountId)
+        assertEquals(first.opening.relatedStoppedAccountId, firstReportRow.relatedStoppedAccountId)
         assertTrue(report.build(second.accountId).opening != null)
         assertEquals(0, report.build(first.accountId).humanTouchesInWorkCycle)
     }

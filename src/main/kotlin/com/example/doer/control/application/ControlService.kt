@@ -4,17 +4,14 @@ import com.example.doer.control.AccountMembership
 import com.example.doer.control.AccountOpenAuthority
 import com.example.doer.control.AccountOpening
 import com.example.doer.control.AccountOperation
-import com.example.doer.control.BarrierConfig
-import com.example.doer.control.BarrierProfile
 import com.example.doer.control.ControlReject
 import com.example.doer.control.ControlResult
 import com.example.doer.control.ControlStore
 import com.example.doer.control.OpenedAccount
-import com.example.doer.control.OpeningBarrierParams
 import com.example.doer.control.Role
 import com.example.doer.control.TransactionRunner
 import com.example.doer.control.User
-import com.example.doer.control.domain.OpeningBarriers
+import com.example.doer.control.domain.AccountOpeningRules
 import com.example.doer.control.domain.OpeningDecision
 import com.example.doer.ledger.LedgerPort
 import com.example.doer.shared.AccountId
@@ -26,14 +23,15 @@ import com.example.doer.shared.OpeningId
 import com.example.doer.shared.UserId
 
 /**
- * Граница CAP-CONTROL: роли/членство, холодная конфигурация барьеров и холодное
- * открытие счёта (ADR-0022, ADR-0023).
+ * Граница CAP-CONTROL: роли/членство и холодное открытие счёта (ADR-0022,
+ * ADR-0023, ADR-0026).
  *
  * Все изменяющие операции проверяют права до записи и при отказе не оставляют
  * побочных эффектов. Открытие счёта — явная cold-операция: отдельного рабочего
  * входа для открытия счёта нет (детектор холодного состояния ждёт Q-0011).
- * Открытие атомарно создаёт `account` + якорь + genesis `EnvelopeOpened` + членство
- * `OWNER` + запись журнала открытий; отказ по барьеру не создаёт ничего.
+ * Количественных барьеров открытия нет (ADR-0026): проверяется только право
+ * `ACCOUNT_OPEN`. Открытие атомарно создаёт `account` + якорь + genesis
+ * `EnvelopeOpened` + членство `OWNER` + запись журнала открытий; отказ не создаёт ничего.
  */
 class ControlService(
     private val store: ControlStore,
@@ -41,7 +39,6 @@ class ControlService(
     private val clock: ClockPort,
     private val openAuthority: AccountOpenAuthority,
     private val transactions: TransactionRunner,
-    private val barrierProfile: BarrierProfile = BarrierProfile.PAPER,
 ) {
     fun createUser(userId: UserId): User =
         transactions.inTransaction { store.createUser(userId) }
@@ -134,17 +131,10 @@ class ControlService(
         ControlResult.Ok(target)
     }
 
-    fun currentBarrierConfig(): BarrierConfig = store.currentBarrierConfig()
-
-    fun barrierConfigs(): List<BarrierConfig> = store.barrierConfigs()
-
-    /** Холодная версионируемая конфигурация барьеров; значения — Q-0038. */
-    fun configureBarriers(params: OpeningBarrierParams): BarrierConfig =
-        transactions.inTransaction { store.appendBarrierConfig(params, clock.now()) }
-
     /**
-     * Холодное открытие счёта с правом `ACCOUNT_OPEN`. Владелец указывается явно
-     * и получает `OWNER`; инициатор членства не получает (ADR-0022).
+     * Холодное открытие счёта с правом `ACCOUNT_OPEN` (ADR-0026: без количественных
+     * барьеров и без задержки после останова). Владелец указывается явно и получает
+     * `OWNER`; инициатор членства не получает (ADR-0022).
      */
     fun openAccount(
         actorId: UserId,
@@ -153,11 +143,12 @@ class ControlService(
     ): ControlResult<OpenedAccount> {
         require(genesisAmount.isPositive) { "genesisAmount должен быть положительным" }
         return transactions.inTransaction {
-            if (!openAuthority.canOpen(actorId)) {
-                return@inTransaction ControlResult.Rejected(
-                    ControlReject.OPEN_RIGHT_MISSING,
-                    "у пользователя ${actorId.value} нет права ACCOUNT_OPEN",
-                )
+            val decision = AccountOpeningRules.check(
+                hasOpenRight = openAuthority.canOpen(actorId),
+                linkedStops = store.accountStopsFor(setOf(actorId, ownerId)),
+            )
+            if (decision is OpeningDecision.Rejected) {
+                return@inTransaction ControlResult.Rejected(decision.code, decision.detail)
             }
             if (store.findUser(actorId) == null) {
                 return@inTransaction ControlResult.Rejected(
@@ -171,23 +162,8 @@ class ControlService(
                     "владелец ${ownerId.value} не существует",
                 )
             }
-            store.lockUser(actorId)
             val now = clock.now()
-            val config = store.currentBarrierConfig()
-            val decision = OpeningBarriers.check(
-                hasOpenRight = true,
-                genesisAmount = genesisAmount,
-                config = config,
-                profile = barrierProfile,
-                now = now,
-                actorOpenings = store.openingsByActor(actorId),
-                linkedStops = store.accountStopsFor(setOf(actorId, ownerId)),
-            )
-            val relatedStopped = when (decision) {
-                is OpeningDecision.Rejected ->
-                    return@inTransaction ControlResult.Rejected(decision.code, decision.detail)
-                is OpeningDecision.Allowed -> decision.relatedStoppedAccountId
-            }
+            val relatedStopped = (decision as OpeningDecision.Allowed).relatedStoppedAccountId
 
             val accountId = AccountId(Ids.newId().toString())
             val opening = AccountOpening(
@@ -197,8 +173,6 @@ class ControlService(
                 ownerId = ownerId,
                 openedAt = now,
                 genesisAmount = genesisAmount,
-                barrierConfigVersion = config.version,
-                barrierParams = config.params,
                 relatedStoppedAccountId = relatedStopped,
             )
             store.insertAccount(accountId)

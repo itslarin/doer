@@ -12,6 +12,7 @@ import com.example.doer.shared.ReplayClock
 import com.example.doer.shared.UserId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
@@ -49,7 +50,7 @@ class AccountReportTest {
         assertEquals(owner, row.ownerId)
         assertEquals(clock.now(), row.openedAt)
         assertEquals(0, BigDecimal("300000").compareTo(row.genesisAmount.units))
-        assertEquals(0L, row.barrierConfigVersion)
+        assertNull(row.relatedStoppedAccountId)
 
         // открытие второго счёта не меняет денежные проекции первого и его строку отчёта
         val second = (svc.openAccount(opener, owner, Money.of("100000")) as ControlResult.Ok).value

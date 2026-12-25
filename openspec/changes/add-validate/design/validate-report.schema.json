@@ -1,0 +1,309 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CAP-VALIDATE validation report",
+  "description": "Машиночитаемый отчёт валидации (REQ-VALIDATE-001..007, ADR-0024). Дробные и денежные значения — строки BigDecimal, порядок строк детерминирован.",
+  "$defs": {
+    "DecimalString": {
+      "type": "string",
+      "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+    },
+    "Method": {
+      "enum": ["SHIN", "PROPORTIONAL"]
+    },
+    "Market": {
+      "enum": ["1X2", "OU_2_5"]
+    },
+    "Stratum": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["market", "league"],
+      "properties": {
+        "market": { "$ref": "#/$defs/Market" },
+        "league": { "type": "string" }
+      }
+    },
+    "MetricSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mean", "ci_low", "ci_high", "n_bets", "n_events"],
+      "properties": {
+        "mean": { "$ref": "#/$defs/DecimalString" },
+        "ci_low": { "$ref": "#/$defs/DecimalString" },
+        "ci_high": { "$ref": "#/$defs/DecimalString" },
+        "n_bets": { "type": "integer", "minimum": 0 },
+        "n_events": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "CalibrationEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["market", "league", "strategy_log_loss", "market_log_loss", "n_bets", "calibration_failed"],
+      "properties": {
+        "market": { "$ref": "#/$defs/Market" },
+        "league": { "type": "string" },
+        "strategy_log_loss": { "$ref": "#/$defs/DecimalString" },
+        "market_log_loss": { "$ref": "#/$defs/DecimalString" },
+        "n_bets": { "type": "integer", "minimum": 0 },
+        "calibration_failed": { "type": "boolean" },
+        "note": { "type": "string" }
+      }
+    },
+    "ClvEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["market", "league", "method", "summary", "coverage_limited"],
+      "properties": {
+        "market": { "$ref": "#/$defs/Market" },
+        "league": { "type": "string" },
+        "method": { "$ref": "#/$defs/Method" },
+        "summary": { "$ref": "#/$defs/MetricSummary" },
+        "coverage_limited": { "type": "boolean" }
+      }
+    },
+    "RoiEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["market", "league", "scope", "roi_net", "turnover", "pnl", "n_bets", "reference_only"],
+      "properties": {
+        "market": { "type": ["string", "null"] },
+        "league": { "type": ["string", "null"] },
+        "scope": { "enum": ["ALL_MATCHES", "CLV_COVERED"] },
+        "roi_net": { "$ref": "#/$defs/DecimalString" },
+        "turnover": { "$ref": "#/$defs/DecimalString" },
+        "pnl": { "$ref": "#/$defs/DecimalString" },
+        "n_bets": { "type": "integer", "minimum": 0 },
+        "reference_only": { "type": "boolean" }
+      }
+    },
+    "CoverageEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["season", "market", "matches_total", "matches_clv_eligible", "clv_eligible_share", "excluded_from_clv_share", "limited_coverage"],
+      "properties": {
+        "season": { "type": "string" },
+        "market": { "$ref": "#/$defs/Market" },
+        "matches_total": { "type": "integer", "minimum": 0 },
+        "matches_clv_eligible": { "type": "integer", "minimum": 0 },
+        "clv_eligible_share": { "$ref": "#/$defs/DecimalString" },
+        "excluded_from_clv_share": { "$ref": "#/$defs/DecimalString" },
+        "limited_coverage": { "type": "boolean" }
+      }
+    },
+    "LookbackSensitivityEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hours", "clv_shin", "clv_proportional", "roi_net", "leak_suspected", "baseline", "conservative"],
+      "properties": {
+        "hours": { "type": "integer", "minimum": 0 },
+        "clv_shin": { "$ref": "#/$defs/MetricSummary" },
+        "clv_proportional": { "$ref": "#/$defs/MetricSummary" },
+        "roi_net": { "$ref": "#/$defs/DecimalString" },
+        "leak_suspected": { "type": "boolean" },
+        "baseline": { "type": "boolean" },
+        "conservative": { "type": "boolean" }
+      }
+    },
+    "OffsetSensitivityEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hours", "roi_net", "pnl", "pending_bets", "leak_suspected", "baseline", "conservative"],
+      "properties": {
+        "hours": { "type": "integer", "minimum": 0 },
+        "roi_net": { "$ref": "#/$defs/DecimalString" },
+        "pnl": { "$ref": "#/$defs/DecimalString" },
+        "pending_bets": { "type": "integer", "minimum": 0 },
+        "leak_suspected": { "type": "boolean" },
+        "baseline": { "type": "boolean" },
+        "conservative": { "type": "boolean" }
+      }
+    },
+    "SizingMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prob_ruin", "prob_drawdown_gt_threshold", "drawdown_threshold", "max_required_stake", "cvar", "n_simulations", "seed"],
+      "properties": {
+        "prob_ruin": { "$ref": "#/$defs/DecimalString" },
+        "prob_drawdown_gt_threshold": { "$ref": "#/$defs/DecimalString" },
+        "drawdown_threshold": { "$ref": "#/$defs/DecimalString" },
+        "max_required_stake": { "$ref": "#/$defs/DecimalString" },
+        "cvar": { "$ref": "#/$defs/DecimalString" },
+        "n_simulations": { "type": "integer", "minimum": 1 },
+        "seed": { "type": "integer" }
+      }
+    },
+    "StressEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scenario", "metrics"],
+      "properties": {
+        "scenario": { "enum": ["ROI_0", "ROI_MINUS_2"] },
+        "metrics": { "$ref": "#/$defs/SizingMetrics" }
+      }
+    },
+    "Certificate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["account_id", "policy_version", "constitution_version", "bankroll", "issued_at", "report_id", "admitted_strata"],
+      "properties": {
+        "account_id": { "type": "string" },
+        "policy_version": { "type": "string" },
+        "constitution_version": { "type": "string" },
+        "bankroll": { "$ref": "#/$defs/DecimalString" },
+        "issued_at": { "type": "string", "format": "date-time" },
+        "report_id": { "type": "string" },
+        "admitted_strata": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Stratum" }
+        }
+      }
+    },
+    "RefusalReason": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "detail"],
+      "properties": {
+        "code": {
+          "enum": [
+            "CALIBRATION_FAILED",
+            "CLV_NOT_SIGNIFICANT",
+            "CLV_SIGN_MISMATCH",
+            "ROI_BELOW_THRESHOLD",
+            "CLV_POSITIVE_ROI_NONPOSITIVE",
+            "IN_SAMPLE_ONLY",
+            "LEAK_SUSPECTED",
+            "COVERAGE_INSUFFICIENT",
+            "SIZING_THRESHOLD_EXCEEDED",
+            "STRESS_FAILED",
+            "NOT_EVIDENCE"
+          ]
+        },
+        "detail": { "type": "string" }
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "report_id",
+    "generated_at",
+    "configuration",
+    "input",
+    "produces_evidence",
+    "notice",
+    "calibration",
+    "clv",
+    "roi",
+    "coverage",
+    "sensitivity",
+    "sizing",
+    "stress",
+    "decision"
+  ],
+  "properties": {
+    "schema_version": { "const": "validate-report-v1" },
+    "report_id": { "type": "string" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "configuration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lookback_hours", "settlement_offset_hours", "bootstrap_seed", "bootstrap_replicates"],
+      "properties": {
+        "lookback_hours": { "type": "integer", "minimum": 0 },
+        "settlement_offset_hours": { "type": "integer", "minimum": 0 },
+        "bootstrap_seed": { "type": "integer" },
+        "bootstrap_replicates": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "account_id",
+        "policy_version",
+        "constitution_version",
+        "bankroll",
+        "strategy_version",
+        "seasons",
+        "timezone"
+      ],
+      "properties": {
+        "account_id": { "type": "string" },
+        "policy_version": { "type": "string" },
+        "constitution_version": { "type": "string" },
+        "bankroll": { "$ref": "#/$defs/DecimalString" },
+        "strategy_version": { "type": "string" },
+        "seasons": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "timezone": { "const": "Europe/London" },
+        "missing_time_fixtures": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "produces_evidence": { "type": "boolean" },
+    "notice": { "type": "string" },
+    "calibration": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/CalibrationEntry" }
+    },
+    "clv": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ClvEntry" }
+    },
+    "roi": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/RoiEntry" }
+    },
+    "coverage": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/CoverageEntry" }
+    },
+    "sensitivity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lookback", "settlement_offset"],
+      "properties": {
+        "lookback": {
+          "type": "array",
+          "minItems": 4,
+          "items": { "$ref": "#/$defs/LookbackSensitivityEntry" }
+        },
+        "settlement_offset": {
+          "type": "array",
+          "minItems": 4,
+          "items": { "$ref": "#/$defs/OffsetSensitivityEntry" }
+        }
+      }
+    },
+    "sizing": {
+      "allOf": [
+        { "$ref": "#/$defs/SizingMetrics" }
+      ]
+    },
+    "stress": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/StressEntry" }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reasons", "certificate"],
+      "properties": {
+        "status": { "enum": ["GRANTED", "REFUSED"] },
+        "reasons": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/RefusalReason" }
+        },
+        "certificate": {
+          "oneOf": [
+            { "$ref": "#/$defs/Certificate" },
+            { "type": "null" }
+          ]
+        }
+      }
+    }
+  }
+}

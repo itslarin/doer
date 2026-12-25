@@ -3,7 +3,7 @@ id: CAPMAP
 status: draft
 maturity: L1-outlined
 updated: 2026-12-25
-sources: [DOMAIN, RES-01, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023]
+sources: [DOMAIN, RES-01, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, sessions/2026-12-25-13-add-validate]
 open_questions: [Q-0022, Q-0038, Q-0039]
 ---
 
@@ -43,8 +43,9 @@ track record и отчётность; проекции всех capability — �
 - **Тонкий исполнитель (текущий):** все модули контура минимальны и связаны портами:
   `catalog`, `feed` (CSV), `staking` (плоский), `risk` (минимальная конституция), `exec` (paper),
   `ledger`, `control` (paper + стоп), `report`. `strategy` — заглушка с producesEvidence=false.
-- **Контур валидации:** `validate` (backtest = replay того же исполнителя), CLV-метрики `feed`,
-  калибровка — проверяют гипотезы уже на построенном исполнителе.
+- **Контур валидации:** `validate` (backtest = replay того же исполнителя), CLV-метрика
+  (Shin основной + proportional контроль), gate M1 и отчёт чувствительности
+  (`add-validate`, `ADR-0024`); калибровка проверяет гипотезы на построенном исполнителе.
 - **MVP-2:** `intake`, `detect` — человек как транспорт.
 - **Live:** реальные exec-адаптеры + принудительный допуск по сертификату.
 
@@ -77,6 +78,14 @@ track record и отчётность; проекции всех capability — �
   журнал открытий отдельно от касаний; числа — `Q-0038`).
 - `Q-0036` — закрыт: `ADR-0022` (`User` + `Role` + `AccountMembership`; `OWNER`/`WORK`/`VIEW`,
   `ACCOUNT_OPEN` — глобальное право вне членства; проверка на границе `CAP-CONTROL`).
+- `Q-0025` — закрыт: `ADR-0024` (исключение только из CLV, ROI по полной выборке,
+  покрытие по сезону/рынку, 25/26 — не единственное основание допуска).
+- `Q-0028` — закрыт: `ADR-0024` (база 72 ч, сетка 24/48/72/120, консервативно 120;
+  `LEAK_SUSPECTED` блокирует допуск).
+- `Q-0029` — закрыт: `ADR-0024` (result до `kickoff + offset`; база 48 ч, сетка
+  24/48/72/120, консервативно 120; `LEAK_SUSPECTED`).
+- `Q-0040` — закрыт: `ADR-0024` (`Europe/London` с DST; пустое `Time` = 23:59 с признаком
+  и чувствительностью; изменение знака → `LEAK_SUSPECTED`).
 - `Q-0038` — открыт: числовые значения параметров барьеров открытия (`max_openings`,
   `opening_window`, `min_interval`, `post_stop_delay`, `min_genesis_amount`); блокирует
   live/gate M1, не текущий срез.

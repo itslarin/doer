@@ -97,6 +97,12 @@ track record и отчётность; проекции всех capability — �
   (`fixed-flat-fraction`): `fraction_of_available` от первоначального размера
   счёта (`StakingContext.initialBankroll`), а не от текущего `available`;
   `flat-fraction` сохранён; `REQ-STAKING-001`/`REQ-STAKING-003`.
+- **Срез `add-lower-upper-fixed-flat-staking`:** change архивирован
+  (`2026-12-25-add-lower-upper-fixed-flat-staking`, `ADR-0037`) —
+  `LowerFixedFlatStakingPolicy`/`UpperFixedFlatStakingPolicy`
+  (`lower-fixed-flat-fraction`/`upper-fixed-flat-fraction`): доля
+  `min`/`max(available, initialBankroll)`; фабрика/контракт/CLI по имени;
+  `REQ-STAKING-004`.
 - **MVP-2:** `intake`, `detect` — человек как транспорт.
 - **Live:** реальные exec-адаптеры + принудительный допуск по сертификату.
 

@@ -107,4 +107,41 @@ class StakingPolicyConfigTest {
         val encoded = StakingPolicyConfigJson.encode(config)
         assertEquals(config, StakingPolicyConfigJson.decode(encoded))
     }
+
+    @Test
+    fun `контракт и фабрика поддерживают lower и upper fixed-flat-fraction`() {
+        val cases = listOf(
+            Triple(
+                "lower-fixed-flat-fraction",
+                "v3",
+                { p: StakingPort -> p is LowerFixedFlatStakingPolicy },
+            ),
+            Triple(
+                "upper-fixed-flat-fraction",
+                "v4",
+                { p: StakingPort -> p is UpperFixedFlatStakingPolicy },
+            ),
+        )
+        val factory = DefaultStakingPolicyFactory()
+        for ((name, version, isType) in cases) {
+            val config = AccountStakingPolicyConfig(
+                accountId = account,
+                descriptor = StakingDescriptor(name, version),
+                params = mapOf("fraction_of_available" to "0.01"),
+            )
+            assertThrows(IllegalArgumentException::class.java) { config.flatFraction() }
+            assertThrows(IllegalArgumentException::class.java) { config.fixedFlatFraction() }
+            assertThrows(IllegalArgumentException::class.java) {
+                config.copy(params = mapOf("fraction_of_available" to "0"))
+            }
+            assertThrows(IllegalArgumentException::class.java) {
+                config.copy(params = mapOf("fraction_of_available" to "0.01", "extra" to "1"))
+            }
+            val policy = factory.create(config)
+            assertTrue(isType(policy), "ожидался тип для $name, получен ${policy::class.simpleName}")
+            assertEquals(StakingDescriptor(name, version), policy.descriptor)
+            val encoded = StakingPolicyConfigJson.encode(config)
+            assertEquals(config, StakingPolicyConfigJson.decode(encoded))
+        }
+    }
 }

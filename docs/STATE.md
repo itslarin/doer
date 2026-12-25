@@ -26,7 +26,10 @@ fixed-flat 1%, сессия 46, `run-manifest.json`,
 по имени и параметрам (`--staking-policy`/`--staking-version`/`--staking-param`,
 `ADR-0035`, сессия 44; манифест v2, `REQ-STRATEGY-010`); добавлена
 `FixedFlatStakingPolicy` (`fixed-flat-fraction`, доля первоначального размера
-счёта `initialBankroll`, `ADR-0036`, сессия 45). `mvn verify` — 270 unit + 15 IT, 0 failures/errors;
+счёта `initialBankroll`, `ADR-0036`, сессия 45); добавлены
+`LowerFixedFlatStakingPolicy`/`UpperFixedFlatStakingPolicy`
+(`lower/upper-fixed-flat-fraction`, min/max `available` и `initialBankroll`,
+`ADR-0037`, сессия 47). `mvn verify` — 274 unit + 15 IT, 0 failures/errors;
 `openspec validate --specs --strict` — 10 passed; активных change нет. Ранее
 `add-strategy` архивирован
 (`2026-12-25-add-strategy`, 11/11 задач; `ADR-0030`): основная спека `strategy`
@@ -177,9 +180,10 @@ CLV-метрика (Shin + proportional), отчёт валидации, gate M1
 | `openspec/changes/archive/2026-12-25-use-system-run-time/` | archived (5/5 задач; proposal, дельта `strategy` `MODIFIED` `REQ-STRATEGY-008`/`009`, design, tasks) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-25-add-staking-policy-cli/` | archived (5/5 задач; proposal, дельта `strategy` `REQ-STRATEGY-010`, design + `run-manifest-v2.schema.json`, tasks) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-25-add-fixed-flat-staking/` | archived (5/5 задач; proposal, дельта `staking` `MODIFIED REQ-STAKING-001` + `ADDED REQ-STAKING-003`, design + `staking-policy-config.schema.json`, tasks) | **L3-implementable** |
+| `openspec/changes/archive/2026-12-25-add-lower-upper-fixed-flat-staking/` | archived (5/5 задач; proposal, дельта `staking` `ADDED REQ-STAKING-004`, design + `staking-policy-config.schema.json`, tasks) | **L3-implementable** |
 | `data/archive/` | архив (70 CSV football-data.co.uk, `sha256sums.txt`, `README.md`; `ADR-0032`) | L3 (сырьё) |
-| `data/runs/` | версии результатов прогонов (3 каталога с датой/временем, `README.md`; `ADR-0033`, системное время — `ADR-0034`, `staking_policy` — v2/`ADR-0035`, `fixed-flat-fraction` — `ADR-0036`, прогон 1% — сессия 46) | L3 (результаты) |
-| `docs/adr/` | 36 файлов, ADR-0001…0036 (`ADR-0006` superseded; `ADR-0023`/`ADR-0018` частично изменены `ADR-0026`; `ADR-0030`/`ADR-0031` — `ADR-0032`; `ADR-0033` уточнён `ADR-0034`) | L1–L3 |
+| `data/runs/` | версии результатов прогонов (3 каталога с датой/временем, `README.md`; `ADR-0033`, системное время — `ADR-0034`, `staking_policy` — v2/`ADR-0035`, `fixed-flat-fraction` — `ADR-0036`, lower/upper — `ADR-0037`, прогон 1% — сессия 46) | L3 (результаты) |
+| `docs/adr/` | 37 файлов, ADR-0001…0037 (`ADR-0006` superseded; `ADR-0023`/`ADR-0018` частично изменены `ADR-0026`; `ADR-0030`/`ADR-0031` — `ADR-0032`; `ADR-0033` уточнён `ADR-0034`) | L1–L3 |
 | код: `shared` (`SourceId`, `TeamId`, `AccountStatus`/`AccountStatusReader`), порты, `db/changelog`, `ledger`-адаптер/`LedgerFold`/`LedgerProjections`/`inAccountTransaction`/`OpenOrder`/`openOrders`, `catalog` (`Team`/`CatalogEvent`/`CatalogAlias`/`VenueMarketMapping`, `CatalogNormalizer`, `CatalogRegistry`, `CatalogService`, `CatalogSnapshotJson`, `CatalogApi`), `feed` (CSV + PIT, `LoadArchive` через `resolveEvent` и карантин `IDENTITY_UNRESOLVED`, coverage, `seasonMarketClv`, `kickoff_time_missing`, per-market `clvEligible`, `reparse` с lookback, `result` с offset, атрибуция ставки сезон/лига/вероятность/исход), `exec` (`OrderRequest.orderId`, `OrderReservationService` check-and-reserve с `RiskContext`, `PaperVenues`, paper), `risk` (`PolicyTriple`/`PolicyCertificate`/`Stratum`/`CertificateAdmission`, `AccountAdmissionService`, `RiskConstitution`/`RiskContext`, `AccountRiskGate`, `RiskConstitutionJson`, `RiskConstitutionStore`/JDBC, миграция `risk_constitution`), `staking` (`AccountStakingPolicyConfig`, `StakingPolicyConfigJson`, `StakingPolicyRegistry`/`Factory`/`StoreBackedStakingPolicyRegistry`, `StakingPolicyConfigStore`/JDBC, миграция `staking_policy_config`, `FlatStakingPolicy` с явным параметром), `control` (`User`/`AccountMembership`/роли/`AccountOpenAuthority`, `AccountOpeningRules` без количественных барьеров, `ControlService` с атомарным открытием счёта, `configureAccount`, `stopAccount`/`startAccount`, `ConfigChangeClassifier`, `AccountStatusRecord`/`AccountConfigStore`/JDBC, миграции `account_config_version`/`account_status`, `JdbcControlStore`, журнал открытий и ссылка на остановленный счёт), `report` (`AccountReport`/`AccountMetrics`/`TrackRecordModels`/`AccountReportSummary`/`TrackRecordStore`/`AutoResolutionSource`, `AccountMetricsCalculator`/`TrackRecordAggregator`/`M1Criteria`, `BuildAccountReport`/`BuildAccountReportSummary`, `AccountReportJson`, `JdbcTrackRecordStore`, миграция `track_record_entry`, строка открытия отдельно от касаний), `strategy` (`StrategyModels`, `BaselineStrategyParams`/`BaselineStrategyConfig`/`BaselineStrategyConfigJson`, `BaselineStrategy` `baseline-elo-form`, `StubStrategy`), `feed` (`ArchiveFeatureSource`, `ArchiveCatalogSeeder`/`ArchiveCsvFile`, `ArchiveFeedSession`), replay (через `OrderReservationService`), `validate` (контракт/JSON, `MarginRemoval`, `ClvCalculator`, `ClusterBootstrap`, `Strata`/Holm, `Calibration`, `RunSensitivity`, `ValidationReportBuilder`, `RunValidation`, `GateM1`, `ConstitutionThresholds`, `SizingStress`, `ArchiveRunner`/`ArchiveRunCli`), `ledger.InMemoryLedger` | есть, собирается, тесты проходят (включая Testcontainers Postgres) | — |
 
 ## Ключевые числа (RES-01)
@@ -219,6 +223,7 @@ CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидаци�
 | ADR-0034 | время генерации/`retrievedAt`/имя версии `--runs-dir` — системное UTC (`Instant.now()`, один раз на прогон); `--generated-at` удалён и отклоняется; отчёты детерминированы кроме `generated_at` | accepted (реализовано, сессия 43) |
 | ADR-0035 | `StakingPolicy` в CLI по имени/параметрам: `--staking-policy`, `--staking-version`, повторяемые `--staking-param`; `--staking-fraction` удалён; `ArchiveRunner` строит политику через `DefaultStakingPolicyFactory` до загрузки архива; манифест `archive-run-manifest-v2` с `staking_policy{name,version,params}` | accepted (реализовано, сессия 44) |
 | ADR-0036 | `FixedFlatStakingPolicy` (`fixed-flat-fraction`): `stake = floor_2(fraction_of_available × initialBankroll)`, не зависит от текущего available/серии/просадки; `StakingContext.initialBankroll` из genesis/opening bankroll счёта; risk-гейт по-прежнему ограничивает; фабрика/контракт поддерживают имя | accepted (реализовано, сессия 45) |
+| ADR-0037 | `LowerFixedFlatStakingPolicy`/`UpperFixedFlatStakingPolicy` (`lower/upper-fixed-flat-fraction`): доля `min`/`max(available, initialBankroll)`; lower фиксирует ставку при росте и масштабирует при падении, upper — наоборот; фабрика/контракт/CLI по имени | accepted (реализовано, сессия 47) |
 
 ## Gate и exit criteria
 - **Gate 1 `CAP-VALIDATE`:** пройден и архивирован (`2026-12-25-add-validate`) — спека
@@ -327,6 +332,14 @@ CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидаци�
   ценами/результатами; тесты (unit + Testcontainers при необходимости) зелёные;
   `mvn verify` и `openspec validate --specs --strict` зелёные; `STATE.md`/сессия/коммит
   обновлены. Режим AL-1 paper, live-адаптеров нет (`ADR-0013`); Gate M1 не меняется.
+- **Закрыто `add-lower-upper-fixed-flat-staking` (архивирован
+  `2026-12-25-add-lower-upper-fixed-flat-staking`, 5/5 задач; расширение
+  `CAP-STAKING`):** `ADR-0037`, `REQ-STAKING-004`;
+  `LowerFixedFlatStakingPolicy`/`UpperFixedFlatStakingPolicy`
+  (`lower/upper-fixed-flat-fraction`): `floor_2(fraction × min/max(available,
+  initialBankroll))`; контракт/фабрика/CLI по имени; `mvn verify` — 274 unit +
+  15 IT, 0 failures/errors; `openspec validate --specs --strict` — 10 passed;
+  активных change нет; полные прогоны с lower/upper не запускались.
 - **Закрыто `add-fixed-flat-staking` (архивирован
   `2026-12-25-add-fixed-flat-staking`, 5/5 задач; расширение `CAP-STAKING`):**
   `ADR-0036`; `StakingContext.initialBankroll` (genesis/opening bankroll своего
@@ -538,9 +551,18 @@ README/глоссарий/`STATE.md`/`04-capability-map`/сессия/комми
 turnover 17 223 000, P&L −1 633 650, `REFUSED` (`CALIBRATION_FAILED`), CLV/ROI
 отрицательные, `prob_ruin=0`, `cvar≈−0.81`; `data/runs/README.md`/`STATE.md`/
 сессия/коммит обновлены; код не менялся.
-**Следующая сессия 47:** выбрать следующий срез/шаг и Gate 1 (кандидаты:
+**Сессия 47 (закрыта):** change `add-lower-upper-fixed-flat-staking` создан и
+архивирован (`2026-12-25-add-lower-upper-fixed-flat-staking`, 5/5 задач):
+`ADR-0037`, `REQ-STAKING-004`; `LowerFixedFlatStakingPolicy` и
+`UpperFixedFlatStakingPolicy` (`lower/upper-fixed-flat-fraction`, min/max
+`available` и `initialBankroll`); контракт/фабрика/CLI по имени; тесты
+staking; `mvn verify` — 274 unit + 15 IT; README/глоссарий/`STATE.md`/
+`04-capability-map`/сессия/коммит обновлены; полные прогоны lower/upper не
+запускались.
+**Следующая сессия 48:** выбрать следующий срез/шаг и Gate 1 (кандидаты:
 итерация baseline/калибровки с явной версией конфига `Q-0043` (значения
 deferred, текущий конфиг — exploratory); `CAP-INTAKE` — требует закрытия
 `Q-0007`/`Q-0019`/`Q-0004`; `CAP-DETECT` (MVP-2); полная `CAP-STRATEGY` с
-intake — после `CAP-INTAKE`; решить в сессии выбора среза).
+intake — после `CAP-INTAKE`; либо прогон lower/upper на архиве через
+`--runs-dir data/runs`; решить в сессии выбора среза).
 Режим AL-1 paper, live нет; Gate M1 — целевой критерий.

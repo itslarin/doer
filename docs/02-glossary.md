@@ -92,6 +92,7 @@ open_questions: [Q-0004, Q-0011, Q-0019]
 появляется между оценкой и гейтом, а не в исходном сигнале. `BetIntent` как класс
 в скелете отсутствует (intake — позже).
 
-`Signal`, `Publication` — в коде появятся с `CAP-INTAKE`; контракт `SourceId`/
-`TrackRecordRecord`/`TrackRecordStore` вводится change `add-report` (`ADR-0028`),
-записи атрибуции наполняет будущий `CAP-INTAKE`/стратегия.
+`Signal`, `Publication` — в коде появятся с `CAP-INTAKE`; `SourceId` и контракт
+`TrackRecordRecord`/`TrackRecordStore` введены (`shared/Model.kt`,
+`report/TrackRecordModels.kt`, `report/TrackRecordStore.kt`, `ADR-0028`), записи
+атрибуции наполняет будущий `CAP-INTAKE`/стратегия.

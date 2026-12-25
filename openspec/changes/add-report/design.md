@@ -171,6 +171,10 @@ fun interface AutoResolutionSource {
 Без источника (production MVP-0) доля = `null`; если источник вернул значение, оно
 валидируется в `[0,1]`.
 
+Проекции свёртки (`bankroll`, `drawdown`) доступны через публичный
+`ledger.LedgerProjections` (делегирует `LedgerFold`), чтобы `report` не зависел от
+внутреннего пакета `ledger.domain` по границам Spring Modulith.
+
 Расчёт по событиям `ledger.events(accountId)` (порядок `commit_seq`, только этот
 счёт; период — по `occurredAt`, окно `[from, to)`):
 - **Снимки банкролла**: `openingBankroll` = fold событий с `occurredAt < from`;

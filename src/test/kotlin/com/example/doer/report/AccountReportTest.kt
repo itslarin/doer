@@ -25,7 +25,12 @@ class AccountReportTest {
     private val store = InMemoryControlStore()
     private val configStore = InMemoryAccountConfigStore()
     private val ledger = InMemoryLedgerPort()
+    private val trackRecords = InMemoryTrackRecordStore()
     private val clock = ReplayClock(Instant.parse("2026-12-25T12:00:00Z"))
+    private val period = ReportPeriod(
+        Instant.parse("2026-12-01T00:00:00Z"),
+        Instant.parse("2027-01-01T00:00:00Z"),
+    )
 
     private fun service() = ControlService(
         store = store,
@@ -36,13 +41,20 @@ class AccountReportTest {
         configStore = configStore,
     )
 
+    private fun builder() = BuildAccountReport(
+        ledger = ledger,
+        controlStore = store,
+        trackRecords = trackRecords,
+        clock = clock,
+    )
+
     @Test
     fun `открытие счёта показывается отдельной строкой от счётчика касаний`() {
         store.createUser(opener)
         store.createUser(owner)
         val svc = service()
         val first = (svc.openAccount(opener, owner, Money.of("300000")) as ControlResult.Ok).value
-        val report = BuildAccountReport(store).build(first.accountId)
+        val report = builder().build(first.accountId, period)
 
         assertEquals(first.accountId, report.accountId)
         assertEquals(0, report.humanTouchesInWorkCycle)
@@ -57,10 +69,10 @@ class AccountReportTest {
 
         // открытие второго счёта не меняет денежные проекции первого и его строку отчёта
         val second = (svc.openAccount(opener, owner, Money.of("100000")) as ControlResult.Ok).value
-        val other = BuildAccountReport(store).build(second.accountId)
+        val other = builder().build(second.accountId, period)
         assertTrue(other.opening != null)
         assertEquals(0, BigDecimal("300000").compareTo(ledger.bankroll(first.accountId).units))
         assertEquals(0, BigDecimal("100000").compareTo(ledger.bankroll(second.accountId).units))
-        assertEquals(row, BuildAccountReport(store).build(first.accountId).opening)
+        assertEquals(row, builder().build(first.accountId, period).opening)
     }
 }

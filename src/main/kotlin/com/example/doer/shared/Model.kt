@@ -8,6 +8,8 @@ import java.time.Instant
 @JvmInline value class AccountId(val value: String)
 /** Пользователь — субъект доступа (ADR-0022). */
 @JvmInline value class UserId(val value: String)
+/** Автор рекомендаций (Source); сущность и данные появятся с CAP-INTAKE (ADR-0028). */
+@JvmInline value class SourceId(val value: String)
 /** Запись append-only журнала открытий счёта (ADR-0023). */
 @JvmInline value class OpeningId(val value: String)
 @JvmInline value class VenueId(val value: String)

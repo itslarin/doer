@@ -3,6 +3,7 @@ package com.example.doer.control
 import com.example.doer.DoerApplication
 import com.example.doer.control.application.ControlService
 import com.example.doer.ledger.LedgerPort
+import com.example.doer.report.ReportPeriod
 import com.example.doer.report.application.BuildAccountReport
 import com.example.doer.shared.ClockPort
 import com.example.doer.shared.Ids
@@ -81,6 +82,10 @@ class ControlServiceIT {
     lateinit var dataSource: DataSource
 
     private val clock = MutableClock(Instant.parse("2026-12-25T10:00:00Z"))
+    private val reportPeriod = ReportPeriod(
+        Instant.parse("2026-12-01T00:00:00Z"),
+        Instant.parse("2027-01-01T00:00:00Z"),
+    )
 
     private fun service(openRight: (UserId) -> Boolean = { true }): ControlService = ControlService(
         store = store,
@@ -167,7 +172,7 @@ class ControlServiceIT {
         val journaled = store.opening(opened.accountId)
         assertEquals(opened.opening, journaled)
 
-        val reportRow = report.build(opened.accountId)
+        val reportRow = report.build(opened.accountId, reportPeriod)
         assertEquals(0, reportRow.humanTouchesInWorkCycle)
         val openingRow = reportRow.opening
         assertNotNull(openingRow)
@@ -306,11 +311,11 @@ class ControlServiceIT {
         assertEquals(accountsBefore + 3, count("account"))
         // журнал открытий не меняет денежные проекции и отчёт первого счёта
         assertMoney("300000", ledger.bankroll(first.accountId))
-        val firstReportRow = report.build(first.accountId).opening
+        val firstReportRow = report.build(first.accountId, reportPeriod).opening
         assertNotNull(firstReportRow)
         assertEquals(first.opening.accountId, firstReportRow!!.accountId)
         assertEquals(first.opening.relatedStoppedAccountId, firstReportRow.relatedStoppedAccountId)
-        assertTrue(report.build(second.accountId).opening != null)
-        assertEquals(0, report.build(first.accountId).humanTouchesInWorkCycle)
+        assertTrue(report.build(second.accountId, reportPeriod).opening != null)
+        assertEquals(0, report.build(first.accountId, reportPeriod).humanTouchesInWorkCycle)
     }
 }

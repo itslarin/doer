@@ -171,20 +171,32 @@ paper-единицах. Требуется машиночитаемый конт
   `00-vision.md`.
 
 ## Где реализовано/обеспечено
-- Требования: дельта `openspec/changes/add-report/specs/report/spec.md`
-  (`REQ-REPORT-001…003`); основная спека — `openspec/specs/report/spec.md`
-  (`REQ-REPORT-001…004`), `REQ-REPORT-004` сохраняется.
+- Требования: основная спека `openspec/specs/report/spec.md` (`REQ-REPORT-001…004`,
+  синхронизирована с дельтой); дельта `openspec/changes/add-report/specs/report/spec.md`
+  (`REQ-REPORT-001…003`, `REQ-REPORT-004` сохраняется).
 - Контракты: `openspec/changes/add-report/design.md`,
   `openspec/changes/add-report/design/account-report.schema.json`,
   `openspec/changes/add-report/design/account-report-summary.schema.json`.
-- Существующие точки: `src/main/kotlin/com/example/doer/report/AccountReport.kt`,
-  `report/application/BuildAccountReport.kt`, `shared/Model.kt` (`AccountId`,
-  `Money`, `LedgerEvent`), `ledger/LedgerPort.kt`, `ledger/domain/LedgerFold.kt`,
-  `control/ControlModels.kt` (`AccountOpening`), `risk/PolicyContract.kt`
-  (`PolicyCertificate`, `PolicyTriple`, `CertificateAdmission`),
-  `validate/domain/GateM1.kt`.
-- Реализация кода/миграции — по `openspec/changes/add-report/tasks.md` (сессия 29 —
-  планирование; на момент сессии 29 `TrackRecordStore`, `AccountReportJson`,
-  миграция `report/2026-12-26-track-record.sql` ещё не созданы); статус
-  синхронизации основной спеки и архивация change — по задачам change.
-- Сессия: `docs/sessions/2026-12-25-29-add-report.md`.
+- Реализация (сессия 30, `add-report/tasks.md` 13/13):
+  - `src/main/kotlin/com/example/doer/shared/Model.kt` (`SourceId`);
+  - `report/AccountReport.kt` (`ReportPeriod`, `AccountMetrics`, `M4GoalProgress`,
+    `AccountM1Evidence`, `M1CriteriaView`, `AccountReport`),
+    `report/TrackRecordModels.kt` (`TrackRecordRecord` и агрегаты),
+    `report/AccountReportSummary.kt`, `report/TrackRecordStore.kt`,
+    `report/AutoResolutionSource.kt`;
+  - `report/domain/AccountMetricsCalculator.kt`, `TrackRecordAggregator.kt`,
+    `M1Criteria.kt`; `report/application/BuildAccountReport.kt`,
+    `BuildAccountReportSummary.kt`; `report/adapter/out/json/AccountReportJson.kt`;
+  - `report/adapter/out/jdbc/JdbcTrackRecordStore.kt`, `report/ReportConfiguration.kt`;
+  - публичный доступ к проекциям Ledger — `src/main/kotlin/com/example/doer/ledger/LedgerProjections.kt`
+    (делегирует `LedgerFold`, чтобы `report` не зависел от внутренних типов `ledger`);
+  - миграция `src/main/resources/db/changelog/report/2026-12-26-track-record.sql`
+    (`track_record_entry`), включена в `db/changelog/db.changelog-master.yaml`.
+- Тесты: `report/ReportModelsTest.kt`, `report/domain/AccountMetricsCalculatorTest.kt`,
+  `report/domain/TrackRecordAggregatorTest.kt`, `report/BuildAccountReportTest.kt`,
+  `report/BuildAccountReportSummaryTest.kt`, `report/AccountReportJsonTest.kt`,
+  `report/adapter/out/jdbc/TrackRecordStoreIT.kt`, `report/ReportModuleTest.kt`,
+  `report/AccountReportTest.kt`, обновлён `control/ControlServiceIT.kt`.
+- Change `add-report` активен (13/13 задач; архивация — следующий шаг).
+- Сессии: `docs/sessions/2026-12-25-29-add-report.md`,
+  `docs/sessions/2026-12-25-30-implement-add-report.md`.

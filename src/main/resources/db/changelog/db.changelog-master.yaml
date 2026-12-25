@@ -13,3 +13,5 @@ databaseChangeLog:
       file: db/changelog/risk/2026-12-26-risk-constitution.sql
   - include:
       file: db/changelog/staking/2026-12-26-staking-policy.sql
+  - include:
+      file: db/changelog/report/2026-12-26-track-record.sql

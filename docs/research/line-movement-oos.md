@@ -3,7 +3,7 @@ id: RES-02
 status: reviewed
 maturity: L2-specified
 updated: 2026-12-26
-sources: [RES-01, ADR-0038, ADR-0039, ADR-0040, sessions/2026-12-26-50-archive-movement-rest-in-repo, sessions/2026-12-26-51-line-movement-oos, sessions/2026-12-26-55-backfill-res02]
+sources: [RES-01, ADR-0038, ADR-0039, ADR-0040, ADR-0043, sessions/2026-12-26-50-archive-movement-rest-in-repo, sessions/2026-12-26-51-line-movement-oos, sessions/2026-12-26-55-backfill-res02, sessions/2026-12-26-58-reuse-archive-hypotheses]
 open_questions: []
 ---
 
@@ -83,6 +83,14 @@ exploratory-проверке (сессия 50, не коммитилась): н�
 - После просмотра результата на `rest/` запрещён перебор порогов/диапазонов/
   сезонов/букмекеров для «спасения» кандидата. Любой новый вариант — новая
   зарегистрированная гипотеза на новых данных, а не продолжение этой проверки.
+
+> **Поправка `ADR-0043` (сессия 58, только для будущих гипотез).** Для
+> exploratory-слоя `validate/hypothesis` требование «только на новых данных»
+> отменено: новые пре-регистрированные гипотезы могут повторно использовать
+> `data/archive-movement/` (срез и/или `rest/`). Пре-регистрация до прогона и
+> запрет перебора после результата сохраняются; результаты на переиспользованном
+> архиве не являются доказательством Gate M1. Вердикт и протокол `RES-02`
+> (`REJECT_CANDIDATE`) не меняются.
 
 ## Границы
 

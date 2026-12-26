@@ -3,7 +3,7 @@ id: RES-HYPOTHESIS
 status: draft
 maturity: L2-specified
 updated: 2026-12-26
-sources: [ADR-0040, ADR-0042, REQ-VALIDATE-008, REQ-VALIDATE-009, REQ-VALIDATE-010, REQ-VALIDATE-011, REQ-VALIDATE-012, REQ-VALIDATE-013, RES-02, sessions/2026-12-26-52-hypothesis-evaluation-change, sessions/2026-12-26-53-hypothesis-evaluation-apply, sessions/2026-12-26-54-archive-hypothesis-evaluation, sessions/2026-12-26-55-backfill-res02, sessions/2026-12-26-57-line-observation-source]
+sources: [ADR-0040, ADR-0042, ADR-0043, REQ-VALIDATE-008, REQ-VALIDATE-009, REQ-VALIDATE-010, REQ-VALIDATE-011, REQ-VALIDATE-012, REQ-VALIDATE-013, RES-02, sessions/2026-12-26-52-hypothesis-evaluation-change, sessions/2026-12-26-53-hypothesis-evaluation-apply, sessions/2026-12-26-54-archive-hypothesis-evaluation, sessions/2026-12-26-55-backfill-res02, sessions/2026-12-26-57-line-observation-source, sessions/2026-12-26-58-reuse-archive-hypotheses]
 open_questions: [Q-0046]
 ---
 
@@ -129,6 +129,7 @@ Ad-hoc OOS-проверка `RES-02` (сессия 51) остаётся в `docs
 реконструировано из сохранённых чисел, CLV Shin/proportional не
 пересчитывались (`null`), `in_sample` — заглушка, `input_hash` — digest
 manifest-строк использованных Parquet. Новые гипотезы движения линии
-проверяются только через `hypothesis-protocol-v1` на данных, не использованных
-для выбора гипотезы; `RES-02` в стратегию/бэктест не переносится, Gate M1 не
-меняется.
+проверяются через `hypothesis-protocol-v1`; по `ADR-0043` для exploratory-слоя
+допускается повторное использование `data/archive-movement/` с обязательной
+пре-регистрацией до прогона (результаты не являются Gate M1; `RES-02` в
+стратегию/бэктест не переносится, Gate M1 не меняется).

@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CAP-VALIDATE hypothesis protocol",
+  "description": "Пре-регистрированный неизменяемый протокол гипотезы hypothesis-protocol-v1 (REQ-VALIDATE-008, ADR-0040). Изменение после результата — новая версия и новое семейство; дробные значения — строки BigDecimal.",
+  "$defs": {
+    "DecimalString": {
+      "type": "string",
+      "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+    },
+    "Id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "DatasetSelector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "seasons", "tournaments", "league", "extra"],
+      "properties": {
+        "source": { "type": "string", "minLength": 1 },
+        "seasons": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "tournaments": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "league": { "type": ["string", "null"] },
+        "extra": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "HypothesisRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "parameters"],
+      "properties": {
+        "description": { "type": "string", "minLength": 1 },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "OosSplit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dimension", "in_sample", "out_of_sample"],
+      "properties": {
+        "dimension": { "enum": ["season", "tournament"] },
+        "in_sample": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "out_of_sample": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "ComparatorSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "description"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "DecisionRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alpha", "min_oos_events", "min_oos_bets", "min_clv_coverage"],
+      "properties": {
+        "alpha": { "$ref": "#/$defs/DecimalString" },
+        "min_oos_events": { "type": "integer", "minimum": 0 },
+        "min_oos_bets": { "type": "integer", "minimum": 0 },
+        "min_clv_coverage": { "$ref": "#/$defs/DecimalString" }
+      }
+    },
+    "MetricDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "reference", "direction"],
+      "properties": {
+        "description": { "type": "string", "minLength": 1 },
+        "reference": { "type": ["string", "null"] },
+        "direction": { "type": ["string", "null"] }
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "version",
+    "family_id",
+    "family_size",
+    "rule",
+    "dataset",
+    "split",
+    "comparator",
+    "primary_metric",
+    "decision_rule",
+    "metric_definition",
+    "seed",
+    "sources"
+  ],
+  "properties": {
+    "schema_version": { "const": "hypothesis-protocol-v1" },
+    "id": { "$ref": "#/$defs/Id" },
+    "version": { "type": "integer", "minimum": 1 },
+    "family_id": { "$ref": "#/$defs/Id" },
+    "family_size": { "type": "integer", "minimum": 1 },
+    "rule": { "$ref": "#/$defs/HypothesisRule" },
+    "dataset": { "$ref": "#/$defs/DatasetSelector" },
+    "split": { "$ref": "#/$defs/OosSplit" },
+    "comparator": { "$ref": "#/$defs/ComparatorSpec" },
+    "primary_metric": { "enum": ["CLV_SHIN", "ROI_NET"] },
+    "decision_rule": { "$ref": "#/$defs/DecisionRule" },
+    "metric_definition": { "$ref": "#/$defs/MetricDefinition" },
+    "seed": { "type": "integer" },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}

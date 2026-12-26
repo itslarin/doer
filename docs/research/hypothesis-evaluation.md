@@ -3,8 +3,8 @@ id: RES-HYPOTHESIS
 status: draft
 maturity: L2-specified
 updated: 2026-12-26
-sources: [ADR-0040, REQ-VALIDATE-008, REQ-VALIDATE-009, REQ-VALIDATE-010, REQ-VALIDATE-011, RES-02, sessions/2026-12-26-52-hypothesis-evaluation-change, sessions/2026-12-26-53-hypothesis-evaluation-apply, sessions/2026-12-26-54-archive-hypothesis-evaluation, sessions/2026-12-26-55-backfill-res02]
-open_questions: [Q-0045]
+sources: [ADR-0040, ADR-0042, REQ-VALIDATE-008, REQ-VALIDATE-009, REQ-VALIDATE-010, REQ-VALIDATE-011, REQ-VALIDATE-012, REQ-VALIDATE-013, RES-02, sessions/2026-12-26-52-hypothesis-evaluation-change, sessions/2026-12-26-53-hypothesis-evaluation-apply, sessions/2026-12-26-54-archive-hypothesis-evaluation, sessions/2026-12-26-55-backfill-res02, sessions/2026-12-26-57-line-observation-source]
+open_questions: [Q-0046]
 ---
 
 # Исследовательский слой гипотез: протокол, реестр и оценка
@@ -90,8 +90,30 @@ val code = cli.execute(
 
 Первый адаптер `ReplayObservationSource` строит наблюдения из существующего
 `ReplayRunSource`/`ReplayReport` по сезонам протокола; компаратор этим адаптером
-не строится (без компаратора решение — `INSUFFICIENT_DATA`). Тиковый/Parquet
-источник из `data/archive-movement/` — отдельный change (`Q-0045`).
+не строится (без компаратора решение — `INSUFFICIENT_DATA`).
+
+## Источник наблюдений из линий (`ADR-0042`)
+
+`LineObservationSource` (`validate/hypothesis/adapter/in/parquet`) реализует
+`ObservationSource` поверх `MarketLinePort` (`ADR-0041`) и
+`ParquetLineMatchSource` (`data/archive-movement/matches.parquet`, срез +
+`rest/`): на событие запрашивается `history` до `kickoff`, группируется по
+букмекеру, применяется `LineObservationRule` и строится `ObservationBatch`
+(кандидат + компаратор). `eventId=fixtureId`; `marketOutcome` и PnL считаются
+по счёту 90 минут (`stake*(odds−1)` / `−stake`), без результата
+`settled=false`, `won=null`, `pnl=0`; `closingOdds` — закрывающий снимок
+выбранного букмекера. `Observation` поддерживает `X1X2` и `OU_2_5` (`line=2.5`);
+`AH` и другие линии явно отвергаются.
+
+Первое правило `LineDropObservationRule` повторяет параметры протокола
+`RES-02` (`market=X1X2`, `side`, `h1_min/h1_max`, `drop_min`,
+`snapshot_h1_minutes_before_kickoff`, `odds_min_exclusive`,
+`overround_min_exclusive`, `overround_max_exclusive`, `epsilon`, `stake`):
+валидные котировки, `open`/`h1`/`close`, кандидат по падению и компаратор по
+диапазону без падения; отсутствие обязательного параметра — явный отказ.
+`LineObservationSource` делает один `history`-запрос на матч; для полного
+`rest/` возможна отдельная оптимизация батч/кэш без изменения контракта.
+`Gate M1`, `PolicyCertificate` и `EvaluateHypothesis` не меняются.
 
 ## Связь с `RES-02`
 

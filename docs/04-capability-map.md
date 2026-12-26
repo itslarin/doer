@@ -3,7 +3,7 @@ id: CAPMAP
 status: draft
 maturity: L1-outlined
 updated: 2026-12-26
-sources: [DOMAIN, RES-01, RES-02, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0031, ADR-0032, ADR-0033, ADR-0038, ADR-0039, ADR-0040, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-24-risk-contract-ledger-open-orders, sessions/2026-12-25-25-staking-policy-config-versions, sessions/2026-12-25-26-stop-start-admission, sessions/2026-12-25-27-archive-add-risk-staking, sessions/2026-12-25-28-choose-report-slice, sessions/2026-12-25-29-add-report, sessions/2026-12-25-30-implement-add-report, sessions/2026-12-25-31-archive-add-report, sessions/2026-12-25-32-choose-catalog-slice, sessions/2026-12-25-33-add-catalog, sessions/2026-12-25-34-implement-add-catalog, sessions/2026-12-25-35-archive-add-catalog, sessions/2026-12-25-36-choose-strategy-slice, sessions/2026-12-25-37-add-strategy, sessions/2026-12-25-40-full-archive-run, sessions/2026-12-25-41-archive-in-repo, sessions/2026-12-25-42-run-results-in-repo, sessions/2026-12-26-49-archive-movement-in-repo, sessions/2026-12-26-50-archive-movement-rest-in-repo, sessions/2026-12-26-51-line-movement-oos, sessions/2026-12-26-53-hypothesis-evaluation-apply, sessions/2026-12-26-54-archive-hypothesis-evaluation, sessions/2026-12-26-55-backfill-res02, sessions/2026-12-26-56-market-line-port]
+sources: [DOMAIN, RES-01, RES-02, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0031, ADR-0032, ADR-0033, ADR-0038, ADR-0039, ADR-0040, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-24-risk-contract-ledger-open-orders, sessions/2026-12-25-25-staking-policy-config-versions, sessions/2026-12-25-26-stop-start-admission, sessions/2026-12-25-27-archive-add-risk-staking, sessions/2026-12-25-28-choose-report-slice, sessions/2026-12-25-29-add-report, sessions/2026-12-25-30-implement-add-report, sessions/2026-12-25-31-archive-add-report, sessions/2026-12-25-32-choose-catalog-slice, sessions/2026-12-25-33-add-catalog, sessions/2026-12-25-34-implement-add-catalog, sessions/2026-12-25-35-archive-add-catalog, sessions/2026-12-25-36-choose-strategy-slice, sessions/2026-12-25-37-add-strategy, sessions/2026-12-25-40-full-archive-run, sessions/2026-12-25-41-archive-in-repo, sessions/2026-12-25-42-run-results-in-repo, sessions/2026-12-26-49-archive-movement-in-repo, sessions/2026-12-26-50-archive-movement-rest-in-repo, sessions/2026-12-26-51-line-movement-oos, sessions/2026-12-26-53-hypothesis-evaluation-apply, sessions/2026-12-26-54-archive-hypothesis-evaluation, sessions/2026-12-26-55-backfill-res02, sessions/2026-12-26-56-market-line-port, sessions/2026-12-26-57-line-observation-source]
 open_questions: [Q-0042, Q-0043, Q-0044, Q-0046]
 ---
 
@@ -126,6 +126,14 @@ track record и отчётность; проекции всех capability — �
   маппинга и live-адаптера; `AH`/произвольные тоталы — сырые линии, MVP
   `Market`/`ArchiveRunCli`/CSV не меняются; Gate M1 и `PolicyCertificate` не
   затрагиваются.
+- **Источник наблюдений из линий (`add-line-observation-source`, сессия 57;
+  `ADR-0042`):** change архивирован (`2026-12-26-add-line-observation-source`;
+  `REQ-VALIDATE-012…013` в `openspec/specs/validate/spec.md`) —
+  `LineObservationSource` строит `ObservationBatch` поверх `MarketLinePort` и
+  `ParquetLineMatchSource` (`matches.parquet` срез + `rest/`),
+  `LineDropObservationRule` читает параметры протокола `RES-02`; `Observation`
+  только `X1X2`/`OU_2_5`, `AH`/иные линии отвергаются; `EvaluateHypothesis`,
+  OOS, Gate M1 и `PolicyCertificate` не меняются.
 - **Исследовательский слой гипотез (`add-hypothesis-evaluation`, сессии 52–55;
   `ADR-0040`):** change архивирован
   (`2026-12-26-add-hypothesis-evaluation`; `REQ-VALIDATE-008…011` в

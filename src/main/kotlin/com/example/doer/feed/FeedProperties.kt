@@ -11,10 +11,13 @@ data class FeedProperties(
     val prematchLookbackHours: Int = 72,
     val settlementOffsetHours: Int = 48,
     val parserVersion: String = "feed-csv-v1",
+    /** Корень Parquet-архива для `MarketLinePort` (ADR-0044). */
+    val archiveMovementRoot: String = "data/archive-movement",
 ) {
     init {
         require(prematchLookbackHours >= 0) { "prematchLookbackHours не может быть отрицательным" }
         require(settlementOffsetHours >= 0) { "settlementOffsetHours не может быть отрицательным" }
         require(parserVersion.isNotBlank()) { "parserVersion обязателен" }
+        require(archiveMovementRoot.isNotBlank()) { "archiveMovementRoot обязателен" }
     }
 }

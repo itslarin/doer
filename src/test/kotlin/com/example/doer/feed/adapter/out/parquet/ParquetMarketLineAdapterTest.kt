@@ -3,6 +3,7 @@ package com.example.doer.feed.adapter.out.parquet
 import com.example.doer.feed.LineHistoryQuery
 import com.example.doer.feed.LineMarket
 import com.example.doer.feed.LineQuery
+import com.example.doer.feed.MarketLineBatchSource
 import com.example.doer.shared.BookmakerId
 import com.example.doer.shared.FixtureId
 import com.example.doer.shared.Selection
@@ -171,6 +172,52 @@ class ParquetMarketLineAdapterTest {
         assertDecimal("2.30", rest.odds[Selection.HOME])
         assertDecimal("3.30", rest.odds[Selection.DRAW])
         assertDecimal("3.10", rest.odds[Selection.AWAY])
+    }
+
+    @Test
+    fun `historyBatch совпадает с history по набору событий и фильтру линии`() {
+        val fixtures = listOf(fixture, FixtureId("1502095"))
+        val to = Instant.parse("2026-12-26T00:00:00Z")
+        val batchSource: MarketLineBatchSource = adapter
+        val batch = batchSource.historyBatch(fixtures, LineMarket.X1X2, Instant.EPOCH, to)
+        fixtures.forEach { id ->
+            val expected = adapter.history(
+                LineHistoryQuery(
+                    fixtureId = id,
+                    market = LineMarket.X1X2,
+                    from = Instant.EPOCH,
+                    to = to,
+                ),
+            )
+            assertEquals(expected, batch[id].orEmpty(), "X1X2 batch для ${id.value}")
+        }
+        val ouBatch = batchSource.historyBatch(
+            fixtures,
+            LineMarket.OU,
+            Instant.EPOCH,
+            to,
+            BigDecimal("2.5"),
+        )
+        fixtures.forEach { id ->
+            val expected = adapter.history(
+                LineHistoryQuery(
+                    fixtureId = id,
+                    market = LineMarket.OU,
+                    from = Instant.EPOCH,
+                    to = to,
+                    line = BigDecimal("2.5"),
+                ),
+            )
+            assertEquals(expected, ouBatch[id].orEmpty(), "OU 2.5 batch для ${id.value}")
+        }
+        assertTrue(
+            batchSource.historyBatch(
+                emptyList(),
+                LineMarket.X1X2,
+                Instant.EPOCH,
+                to,
+            ).isEmpty(),
+        )
     }
 
     @Test

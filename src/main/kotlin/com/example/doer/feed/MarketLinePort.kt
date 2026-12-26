@@ -130,3 +130,23 @@ interface MarketLinePort {
 
     fun history(query: LineHistoryQuery): List<MarketLine>
 }
+
+/**
+ * Опциональный батч-контракт для адаптеров `MarketLinePort`: вернуть историю
+ * по набору событий за один проход. Нужен тяжёлым потребителям
+ * (`LineObservationSource`), чтобы не делать отдельный запрос на каждый матч.
+ *
+ * Семантика та же, что у [MarketLinePort.history]: замкнутый `[from, to]`,
+ * без будущих тиков и интерполяции; результат — словарь по `FixtureId`,
+ * тики каждого события в хронологическом порядке. Без батч-реализации
+ * потребитель обязан откатиться на `history` по одному событию.
+ */
+interface MarketLineBatchSource {
+    fun historyBatch(
+        fixtureIds: Collection<FixtureId>,
+        market: LineMarket,
+        from: Instant,
+        to: Instant,
+        line: BigDecimal? = null,
+    ): Map<FixtureId, List<MarketLine>>
+}

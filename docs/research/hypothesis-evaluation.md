@@ -3,7 +3,7 @@ id: RES-HYPOTHESIS
 status: draft
 maturity: L2-specified
 updated: 2026-12-26
-sources: [ADR-0040, ADR-0042, ADR-0043, REQ-VALIDATE-008, REQ-VALIDATE-009, REQ-VALIDATE-010, REQ-VALIDATE-011, REQ-VALIDATE-012, REQ-VALIDATE-013, RES-02, sessions/2026-12-26-52-hypothesis-evaluation-change, sessions/2026-12-26-53-hypothesis-evaluation-apply, sessions/2026-12-26-54-archive-hypothesis-evaluation, sessions/2026-12-26-55-backfill-res02, sessions/2026-12-26-57-line-observation-source, sessions/2026-12-26-58-reuse-archive-hypotheses]
+sources: [ADR-0040, ADR-0042, ADR-0043, ADR-0044, REQ-VALIDATE-008, REQ-VALIDATE-009, REQ-VALIDATE-010, REQ-VALIDATE-011, REQ-VALIDATE-012, REQ-VALIDATE-013, RES-02, sessions/2026-12-26-52-hypothesis-evaluation-change, sessions/2026-12-26-53-hypothesis-evaluation-apply, sessions/2026-12-26-54-archive-hypothesis-evaluation, sessions/2026-12-26-55-backfill-res02, sessions/2026-12-26-57-line-observation-source, sessions/2026-12-26-58-reuse-archive-hypotheses, sessions/2026-12-26-59-line-http-api]
 open_questions: [Q-0046]
 ---
 
@@ -111,9 +111,10 @@ val code = cli.execute(
 `overround_min_exclusive`, `overround_max_exclusive`, `epsilon`, `stake`):
 валидные котировки, `open`/`h1`/`close`, кандидат по падению и компаратор по
 диапазону без падения; отсутствие обязательного параметра — явный отказ.
-`LineObservationSource` делает один `history`-запрос на матч; для полного
-`rest/` возможна отдельная оптимизация батч/кэш без изменения контракта.
-`Gate M1`, `PolicyCertificate` и `EvaluateHypothesis` не меняются.
+`LineObservationSource` использует опциональный `MarketLineBatchSource`:
+`ParquetMarketLineAdapter.historyBatch` читает пачки по 500 `match_id`, а при
+отсутствии батч-порта источник откатывается на `history` по одному событию
+(`ADR-0044`). `Gate M1`, `PolicyCertificate` и `EvaluateHypothesis` не меняются.
 
 ## Связь с `RES-02`
 

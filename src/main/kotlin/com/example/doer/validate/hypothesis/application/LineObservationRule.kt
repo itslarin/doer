@@ -72,6 +72,9 @@ interface LineObservationRule {
 
     val market: LineMarket
 
+    /** Опциональный фильтр линии `AH`/`OU` (для `X1X2` — `null`). */
+    val line: BigDecimal? get() = null
+
     fun evaluate(
         protocol: HypothesisProtocol,
         match: LineMatch,

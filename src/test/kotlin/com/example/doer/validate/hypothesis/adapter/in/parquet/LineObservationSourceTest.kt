@@ -4,6 +4,7 @@ import com.example.doer.feed.LineHistoryQuery
 import com.example.doer.feed.LineMarket
 import com.example.doer.feed.LineQuery
 import com.example.doer.feed.MarketLine
+import com.example.doer.feed.MarketLineBatchSource
 import com.example.doer.feed.MarketLinePort
 import com.example.doer.shared.BookmakerId
 import com.example.doer.shared.FixtureId
@@ -90,6 +91,36 @@ class LineObservationSourceTest {
         }
     }
 
+    private class BatchLinePort(
+        private val lines: Map<FixtureId, List<MarketLine>>,
+    ) : MarketLinePort, MarketLineBatchSource {
+        val historyQueries = mutableListOf<LineHistoryQuery>()
+        val batchCalls = mutableListOf<Collection<FixtureId>>()
+
+        override fun latest(query: LineQuery): List<MarketLine> = error("latest не должен вызываться")
+
+        override fun history(query: LineHistoryQuery): List<MarketLine> {
+            historyQueries += query
+            return emptyList()
+        }
+
+        override fun historyBatch(
+            fixtureIds: Collection<FixtureId>,
+            market: LineMarket,
+            from: Instant,
+            to: Instant,
+            line: BigDecimal?,
+        ): Map<FixtureId, List<MarketLine>> {
+            batchCalls += fixtureIds
+            return fixtureIds.associateWith { id ->
+                lines[id].orEmpty().filter {
+                    it.market == market && !it.at.isBefore(from) && !it.at.isAfter(to) &&
+                        (line == null || it.line?.compareTo(line) == 0)
+                }
+            }
+        }
+    }
+
     private fun match(homeGoals: Int? = 1, awayGoals: Int? = 2) = LineMatch(
         fixtureId = fixture,
         kickoff = kickoff,
@@ -144,6 +175,22 @@ class LineObservationSourceTest {
         assertEquals(1, outOfSample.size)
         assertTrue(batch.sourceVersion.startsWith("line-observation-v1:rule=line-drop-v1:market=X1X2"))
         assertEquals(batch.sourceVersion, source(port).observations(protocol).sourceVersion)
+    }
+
+    @Test
+    fun `батч-порт используется одним запросом вместо history на каждый матч`() {
+        val port = BatchLinePort(lines)
+        val source = LineObservationSource(
+            linePort = port,
+            matchSource = LineMatchSource { listOf(match()) },
+            rule = LineDropObservationRule(),
+        )
+        val batch = source.observations(protocol)
+        assertEquals(1, port.batchCalls.size)
+        assertTrue(port.historyQueries.isEmpty())
+        assertEquals(1, batch.observations.size)
+        assertEquals(2, batch.comparator!!.size)
+        assertEquals(0, BigDecimal("0.35").compareTo(batch.observations.single().pnl))
     }
 
     @Test

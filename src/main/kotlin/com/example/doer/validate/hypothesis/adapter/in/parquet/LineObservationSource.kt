@@ -3,6 +3,7 @@ package com.example.doer.validate.hypothesis.adapter.`in`.parquet
 import com.example.doer.feed.LineHistoryQuery
 import com.example.doer.feed.LineMarket
 import com.example.doer.feed.MarketLine
+import com.example.doer.feed.MarketLineBatchSource
 import com.example.doer.feed.MarketLinePort
 import com.example.doer.shared.Market
 import com.example.doer.validate.hypothesis.application.LineMatch
@@ -42,18 +43,37 @@ class LineObservationSource(
         val matches = matchSource.matches(protocol)
         val observations = mutableListOf<Observation>()
         val comparator = mutableListOf<Observation>()
-        for (match in matches) {
-            val lines = linePort.history(
-                LineHistoryQuery(
-                    fixtureId = match.fixtureId,
+        val batchSource = linePort as? MarketLineBatchSource
+        for (chunk in matches.chunked(BATCH_SIZE)) {
+            val linesByFixture = if (batchSource != null) {
+                batchSource.historyBatch(
+                    fixtureIds = chunk.map { it.fixtureId },
                     market = rule.market,
                     from = Instant.EPOCH,
-                    to = match.kickoff,
-                ),
-            ).groupBy { it.bookmakerId }
-            val result = rule.evaluate(protocol, match, lines)
-            observations += result.observations.map { it.toObservation(match) }
-            comparator += result.comparator.map { it.toObservation(match) }
+                    to = chunk.maxOf { it.kickoff },
+                    line = rule.line,
+                )
+            } else {
+                chunk.associate { match ->
+                    match.fixtureId to linePort.history(
+                        LineHistoryQuery(
+                            fixtureId = match.fixtureId,
+                            market = rule.market,
+                            from = Instant.EPOCH,
+                            to = match.kickoff,
+                            line = rule.line,
+                        ),
+                    )
+                }
+            }
+            for (match in chunk) {
+                val lines = linesByFixture[match.fixtureId].orEmpty()
+                    .filter { !it.at.isAfter(match.kickoff) }
+                    .groupBy { it.bookmakerId }
+                val result = rule.evaluate(protocol, match, lines)
+                observations += result.observations.map { it.toObservation(match) }
+                comparator += result.comparator.map { it.toObservation(match) }
+            }
         }
         val sourceVersion = buildString {
             append("line-observation-v1")
@@ -112,6 +132,10 @@ class LineObservationSource(
         }
 
         LineMarket.AH -> throw IllegalArgumentException("рынок AH не отображается в Observation")
+    }
+
+    private companion object {
+        const val BATCH_SIZE = 500
     }
 
     private fun outcomeFor(market: Market, match: LineMatch): com.example.doer.shared.Selection? {

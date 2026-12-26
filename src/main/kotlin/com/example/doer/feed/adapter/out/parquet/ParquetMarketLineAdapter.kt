@@ -4,6 +4,7 @@ import com.example.doer.feed.LineHistoryQuery
 import com.example.doer.feed.LineMarket
 import com.example.doer.feed.LineQuery
 import com.example.doer.feed.MarketLine
+import com.example.doer.feed.MarketLineBatchSource
 import com.example.doer.feed.MarketLinePort
 import com.example.doer.shared.BookmakerId
 import com.example.doer.shared.FixtureId
@@ -36,7 +37,7 @@ import java.util.Locale
  */
 class ParquetMarketLineAdapter(
     private val archiveRoot: Path = Path.of("data", "archive-movement"),
-) : MarketLinePort {
+) : MarketLinePort, MarketLineBatchSource {
 
     init {
         require(Files.isDirectory(archiveRoot)) {
@@ -69,6 +70,55 @@ class ParquetMarketLineAdapter(
             .filter { !it.at.isBefore(query.from) && !it.at.isAfter(query.to) }
             .sortedWith(compareBy<Tick>({ it.at }, { it.seq }, { it.bookmakerId.value }))
             .map { it.toMarketLine(query.fixtureId, query.market) }
+
+    override fun historyBatch(
+        fixtureIds: Collection<FixtureId>,
+        market: LineMarket,
+        from: Instant,
+        to: Instant,
+        line: BigDecimal?,
+    ): Map<FixtureId, List<MarketLine>> {
+        require(!to.isBefore(from)) { "to не может быть раньше from" }
+        require(market != LineMarket.X1X2 || line == null) { "для X1X2 фильтр line не задаётся" }
+        val matchIds = fixtureIds.mapNotNull { it.value.toLongOrNull() }.distinct()
+        if (matchIds.isEmpty()) return emptyMap()
+        val files = parquetFiles(market)
+        if (files.isEmpty()) return emptyMap()
+        val source = parquetSource(files)
+        val sqlPrefix = when (market) {
+            LineMarket.X1X2 ->
+                "SELECT match_id, bookmaker, ts_utc, seq, home, draw, away"
+
+            LineMarket.AH ->
+                "SELECT match_id, bookmaker, ts_utc, seq, line, home_odds, away_odds, suspended"
+
+            LineMarket.OU ->
+                "SELECT match_id, bookmaker, ts_utc, seq, line, over_odds, under_odds, suspended"
+        }
+        val ticksByFixture = HashMap<FixtureId, MutableList<Tick>>()
+        connection().use { connection ->
+            for (chunk in matchIds.chunked(BATCH_SIZE)) {
+                val placeholders = chunk.joinToString(",") { "?" }
+                val sql = "$sqlPrefix FROM $source WHERE match_id IN ($placeholders)"
+                connection.prepareStatement(sql).use { statement ->
+                    chunk.forEachIndexed { index, matchId -> statement.setLong(index + 1, matchId) }
+                    statement.executeQuery().use { rows ->
+                        while (rows.next()) {
+                            val matchId = rows.getLong("match_id")
+                            val tick = parseTick(rows, market) ?: continue
+                            if (tick.at.isBefore(from) || tick.at.isAfter(to)) continue
+                            if (!tick.matches(null, line)) continue
+                            ticksByFixture.getOrPut(FixtureId(matchId.toString())) { mutableListOf() } += tick
+                        }
+                    }
+                }
+            }
+        }
+        return ticksByFixture.mapValues { (fixtureId, ticks) ->
+            ticks.sortedWith(compareBy<Tick>({ it.at }, { it.seq }, { it.bookmakerId.value }))
+                .map { it.toMarketLine(fixtureId, market) }
+        }
+    }
 
     private data class Tick(
         val bookmakerId: BookmakerId,
@@ -122,22 +172,26 @@ class ParquetMarketLineAdapter(
                 statement.executeQuery().use { rows ->
                     val ticks = mutableListOf<Tick>()
                     while (rows.next()) {
-                        val rawTime = rows.getString("ts_utc") ?: continue
-                        val at = runCatching { Instant.parse(rawTime) }.getOrNull() ?: continue
-                        val rawBookmaker = rows.getString("bookmaker")?.trim().orEmpty()
-                        if (rawBookmaker.isEmpty()) continue
-                        val bookmaker = BookmakerId(canonicalBookmaker(rawBookmaker))
-                        val seq = rows.getLong("seq")
-                        val tick = when (market) {
-                            LineMarket.X1X2 -> x1x2Tick(rows, bookmaker, at, seq)
-                            LineMarket.AH -> ahTick(rows, bookmaker, at, seq)
-                            LineMarket.OU -> ouTick(rows, bookmaker, at, seq)
-                        }
-                        if (tick != null) ticks += tick
+                        val tick = parseTick(rows, market) ?: continue
+                        ticks += tick
                     }
                     ticks
                 }
             }
+        }
+    }
+
+    private fun parseTick(rows: ResultSet, market: LineMarket): Tick? {
+        val rawTime = rows.getString("ts_utc") ?: return null
+        val at = runCatching { Instant.parse(rawTime) }.getOrNull() ?: return null
+        val rawBookmaker = rows.getString("bookmaker")?.trim().orEmpty()
+        if (rawBookmaker.isEmpty()) return null
+        val bookmaker = BookmakerId(canonicalBookmaker(rawBookmaker))
+        val seq = rows.getLong("seq")
+        return when (market) {
+            LineMarket.X1X2 -> x1x2Tick(rows, bookmaker, at, seq)
+            LineMarket.AH -> ahTick(rows, bookmaker, at, seq)
+            LineMarket.OU -> ouTick(rows, bookmaker, at, seq)
         }
     }
 
@@ -249,6 +303,8 @@ class ParquetMarketLineAdapter(
     private fun canonicalBookmaker(raw: String): String = raw.trim().uppercase(Locale.ROOT)
 
     companion object {
+        private const val BATCH_SIZE = 500
+
         /** Числовой `match_id` архива в `FixtureId` (временная архивная идентичность, ADR-0041). */
         fun fixtureId(matchId: Long): FixtureId = FixtureId(matchId.toString())
     }

@@ -113,6 +113,12 @@ track record и отчётность; проекции всех capability — �
   кандидата «away, open→1h drop ≥ 0.03» на `rest/` — `REJECT_CANDIDATE`
   (`RES-02`, `spikes/line_movement_oos.py`); кандидат в стратегию/бэктест не
   переносится, границы `CAP-STRATEGY`/`CAP-VALIDATE` не меняются.
+- **Исследовательский слой гипотез (`add-hypothesis-evaluation`, planning
+  сессии 52; `Q-0047`):** активный change в `CAP-VALIDATE` — пре-регистрируемый
+  протокол `hypothesis-protocol-v1`, append-only реестр `data/hypotheses/`,
+  явное OOS-разбиение, семейная поправка Holm, отчёт `hypothesis-evaluation-v1`
+  и решения `CONTINUE_RESEARCH`/`REJECT_CANDIDATE`/`INSUFFICIENT_DATA`; это не
+  Gate M1 и не `PolicyCertificate`. Реализация — по tasks.md change.
 - **MVP-2:** `intake`, `detect` — человек как транспорт.
 - **Live:** реальные exec-адаптеры + принудительный допуск по сертификату.
 

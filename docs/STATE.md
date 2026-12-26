@@ -5,7 +5,11 @@ updated: 2026-12-26
 
 # Где мы
 
-**Фаза:** полный исследовательский архив движения линий сохранён в
+**Фаза:** сессия 52 — выбран срез A: исследовательский слой гипотез в
+`CAP-VALIDATE`, создан активный change `add-hypothesis-evaluation` (proposal,
+дельта `validate/spec.md` `REQ-VALIDATE-008…011`, design, tasks; `Q-0047`
+deferred; планирование завершено, `openspec validate add-hypothesis-evaluation
+--strict` — valid, код ещё не менялся). Ранее: полный исследовательский архив движения линий сохранён в
 `data/archive-movement/` (`ADR-0038`, `ADR-0039`, сессии 49/50): срез 8 лиг
 (23 596 матчей, 16 348 302 тика, 89 739 307 Б) + `rest/` 28 остальных турниров
 (40 001 матч, 20 681 901 тик, 115 372 192 Б, все файлы < 50 MiB);
@@ -175,7 +179,8 @@ CLV-метрика (Shin + proportional), отчёт валидации, gate M1
 | `research/line-movement-oos.md` (`RES-02`) | reviewed (отрицательный OOS-результат; кандидат отклонён) | L2 |
 | `openspec/specs/feed/spec.md` | accepted (7 требований; change `add-feed` архивирован 2026-12-25) | L2 |
 | `openspec/changes/archive/2026-12-25-add-feed/` | archived (37/37 задач; delta и design сохранены) | L2 |
-| `openspec/specs/validate/spec.md` | accepted (7 требований; change `add-validate` архивирован 2026-12-25) | **L3-implementable** |
+| `openspec/specs/validate/spec.md` | accepted (7 требований; change `add-validate` архивирован 2026-12-25; дельта `REQ-VALIDATE-008…011` в активном change `add-hypothesis-evaluation`) | **L3-implementable** |
+| `openspec/changes/add-hypothesis-evaluation/` | active (planning завершён сессией 52: proposal, дельта `validate` `REQ-VALIDATE-008…011`, design, tasks; реализация не начата) | L3 (план) |
 | `openspec/changes/archive/2026-12-25-add-validate/` | archived (21/21 задач; delta и design сохранены) | **L3-implementable** |
 | `openspec/specs/ledger|exec|risk|staking|control|report/spec.md` | accepted (по 6 спекам; `add-accounts`, `add-risk-staking` архивированы 2026-12-25; `report` синхронизирован сессией 30) | **L3-implementable** (все 6) |
 | `openspec/changes/archive/2026-12-25-add-accounts/` | archived (35/35 задач; delta, design и tasks сохранены) | **L3-implementable** |

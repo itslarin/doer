@@ -3,8 +3,8 @@ id: CAPMAP
 status: draft
 maturity: L1-outlined
 updated: 2026-12-26
-sources: [DOMAIN, RES-01, RES-02, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0031, ADR-0032, ADR-0033, ADR-0038, ADR-0039, ADR-0040, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-24-risk-contract-ledger-open-orders, sessions/2026-12-25-25-staking-policy-config-versions, sessions/2026-12-25-26-stop-start-admission, sessions/2026-12-25-27-archive-add-risk-staking, sessions/2026-12-25-28-choose-report-slice, sessions/2026-12-25-29-add-report, sessions/2026-12-25-30-implement-add-report, sessions/2026-12-25-31-archive-add-report, sessions/2026-12-25-32-choose-catalog-slice, sessions/2026-12-25-33-add-catalog, sessions/2026-12-25-34-implement-add-catalog, sessions/2026-12-25-35-archive-add-catalog, sessions/2026-12-25-36-choose-strategy-slice, sessions/2026-12-25-37-add-strategy, sessions/2026-12-25-40-full-archive-run, sessions/2026-12-25-41-archive-in-repo, sessions/2026-12-25-42-run-results-in-repo, sessions/2026-12-26-49-archive-movement-in-repo, sessions/2026-12-26-50-archive-movement-rest-in-repo, sessions/2026-12-26-51-line-movement-oos, sessions/2026-12-26-53-hypothesis-evaluation-apply, sessions/2026-12-26-54-archive-hypothesis-evaluation, sessions/2026-12-26-55-backfill-res02]
-open_questions: [Q-0042, Q-0043, Q-0044, Q-0045, Q-0046]
+sources: [DOMAIN, RES-01, RES-02, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0031, ADR-0032, ADR-0033, ADR-0038, ADR-0039, ADR-0040, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-24-risk-contract-ledger-open-orders, sessions/2026-12-25-25-staking-policy-config-versions, sessions/2026-12-25-26-stop-start-admission, sessions/2026-12-25-27-archive-add-risk-staking, sessions/2026-12-25-28-choose-report-slice, sessions/2026-12-25-29-add-report, sessions/2026-12-25-30-implement-add-report, sessions/2026-12-25-31-archive-add-report, sessions/2026-12-25-32-choose-catalog-slice, sessions/2026-12-25-33-add-catalog, sessions/2026-12-25-34-implement-add-catalog, sessions/2026-12-25-35-archive-add-catalog, sessions/2026-12-25-36-choose-strategy-slice, sessions/2026-12-25-37-add-strategy, sessions/2026-12-25-40-full-archive-run, sessions/2026-12-25-41-archive-in-repo, sessions/2026-12-25-42-run-results-in-repo, sessions/2026-12-26-49-archive-movement-in-repo, sessions/2026-12-26-50-archive-movement-rest-in-repo, sessions/2026-12-26-51-line-movement-oos, sessions/2026-12-26-53-hypothesis-evaluation-apply, sessions/2026-12-26-54-archive-hypothesis-evaluation, sessions/2026-12-26-55-backfill-res02, sessions/2026-12-26-56-market-line-port]
+open_questions: [Q-0042, Q-0043, Q-0044, Q-0046]
 ---
 
 # Карта capability
@@ -108,11 +108,24 @@ track record и отчётность; проекции всех capability — �
   матчей 2018–2026 (37 030 203 timestamped-тика, 4 букмекера, 3 рынка),
   сохранён двумя частями: срез 8 лиг (23 596 матчей, 16 348 302 тика,
   89 739 307 Б) + `rest/` 28 остальных турниров (40 001 матч, 20 681 901 тик,
-  115 372 192 Б); в `CAP-FEED`/`ArchiveRunCli` не интегрирован до отдельного
-  change (`Q-0045`); права первоисточника — `Q-0046`. Сессия 51: OOS-проверка
-  кандидата «away, open→1h drop ≥ 0.03» на `rest/` — `REJECT_CANDIDATE`
-  (`RES-02`, `spikes/line_movement_oos.py`); кандидат в стратегию/бэктест не
-  переносится, границы `CAP-STRATEGY`/`CAP-VALIDATE` не меняются.
+  115 372 192 Б); в `ArchiveRunCli`/CSV не входит, читается портом
+  `MarketLinePort`/`ParquetMarketLineAdapter` (`ADR-0041`, сессия 56,
+  `Q-0045` closed); права первоисточника — `Q-0046` (deferred). Сессия 51:
+  OOS-проверка кандидата «away, open→1h drop ≥ 0.03» на `rest/` —
+  `REJECT_CANDIDATE` (`RES-02`, `spikes/line_movement_oos.py`); кандидат в
+  стратегию/бэктест не переносится, границы `CAP-STRATEGY`/`CAP-VALIDATE` не
+  меняются.
+- **Порт рыночных линий (`add-market-line-port`, сессия 56; `ADR-0041`,
+  `Q-0045` closed):** change архивирован
+  (`2026-12-26-add-market-line-port`; `REQ-FEED-008…009` в
+  `openspec/specs/feed/spec.md`) — `MarketLinePort` (`latest`/`history`,
+  `LineMarket` `X1X2`/`AH`/`OU`, `MarketLine` c `at` — временем исполнимой
+  линии, без `observedAt`, `maxAge` для будущего live) и исторический
+  `ParquetMarketLineAdapter` для `data/archive-movement/` (срез + `rest/`,
+  DuckDB JDBC); только порт+адаптер, без нового хранилища, `CAP-CATALOG`
+  маппинга и live-адаптера; `AH`/произвольные тоталы — сырые линии, MVP
+  `Market`/`ArchiveRunCli`/CSV не меняются; Gate M1 и `PolicyCertificate` не
+  затрагиваются.
 - **Исследовательский слой гипотез (`add-hypothesis-evaluation`, сессии 52–55;
   `ADR-0040`):** change архивирован
   (`2026-12-26-add-hypothesis-evaluation`; `REQ-VALIDATE-008…011` в
@@ -123,8 +136,9 @@ track record и отчётность; проекции всех capability — �
   `family_size` (отсутствующие как `p=1`), отчёт `hypothesis-evaluation-v1` с
   `gate_m1_evidence=false`, решения
   `CONTINUE_RESEARCH`/`REJECT_CANDIDATE`/`INSUFFICIENT_DATA`, порт
-  `ObservationSource` (`ReplayObservationSource` из `ReplayReport`, тиковый
-  источник — отдельный change `Q-0045`) и `HypothesisCli`
+  `ObservationSource` (`ReplayObservationSource` из `ReplayReport`; тиковый
+  источник — через `MarketLinePort`, отдельное подключение потребителя) и
+  `HypothesisCli`
   (`register`/`evaluate`/`list`); 71 тест (70 из сессии 53 + проверка данных
   реестра в сессии 55).
   Сессия 55: `Q-0047` закрыт историческим backfill-ом `RES-02` в реестр

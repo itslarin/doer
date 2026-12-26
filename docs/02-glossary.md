@@ -2,8 +2,8 @@
 id: GLOSSARY
 status: draft
 maturity: L1-outlined
-updated: 2026-12-25
-sources: [VIS, SCOPE, S1, ADR-0010, ADR-0012, ADR-0017, ADR-0018, ADR-0019, ADR-0021, ADR-0022, ADR-0023, ADR-0024, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030]
+updated: 2026-12-26
+sources: [VIS, SCOPE, S1, ADR-0010, ADR-0012, ADR-0017, ADR-0018, ADR-0019, ADR-0021, ADR-0022, ADR-0023, ADR-0024, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0041]
 open_questions: [Q-0004, Q-0011, Q-0019, Q-0042, Q-0043]
 ---
 
@@ -65,6 +65,7 @@ open_questions: [Q-0004, Q-0011, Q-0019, Q-0042, Q-0043]
 | `TeamId` | Канонический идентификатор команды в каталоге; алиасы и каноническое имя нормализуются к нему (`CatalogAlias`/`CatalogNormalizer`, `ADR-0029`) |
 | `CatalogAlias` | Нормализованная метка (`TEAM`/`LEAGUE`) → каноническая сущность; конфликт меток отклоняется, не перезаписывается (`ADR-0029`) |
 | `PriceQuote` | Снимок коэффициента: заявленная / наблюдаемая / исполненная; несёт источник `BookmakerId` |
+| `MarketLine` | Снимок рыночной линии одного букмекера (`LineMarket`: `X1X2`/`AH`/`OU`): полный набор исходов, линия `AH`/`OU`, время исполнения `at` и источник `BookmakerId`; отдаётся портом `MarketLinePort` (`latest`/`history`), `asOf` — время исполнимой линии, без `observedAt` (`ADR-0041`) |
 | `Result` | Исход события. Резолвится и для событий, на которые не ставили |
 | `Venue` | Площадка исполнения: адаптер, кастодиальность, ликвидность, доступность |
 | `Bookmaker` | Источник котировки: букмекер, биржа или агрегат архива (`PINNACLE`, `MARKET_AVG`, `MARKET_MAX`). Идентифицируется `BookmakerId`; не равен `Venue` исполнения (`ADR-0021`) |

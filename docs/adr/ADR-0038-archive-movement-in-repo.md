@@ -4,7 +4,7 @@ status: accepted
 maturity: L2-specified
 updated: 2026-12-26
 sources: [ADR-0032, NFR-01, RES-01, sessions/2026-12-26-49-archive-movement-in-repo]
-open_questions: [Q-0045, Q-0046]
+open_questions: [Q-0046]
 ---
 # ADR-0038: Архив движения линий (Kaggle) — срез 8 лиг в репозитории
 
@@ -72,6 +72,7 @@ UTC-временем. Полный набор в репозиторий не п�
   проверено совпадением sha256 всех 5 файлов).
 - Документы: `docs/sessions/2026-12-26-49-archive-movement-in-repo.md`,
   `docs/STATE.md`, `docs/04-capability-map.md`, `docs/questions.md`
-  (`Q-0045`, `Q-0046`); `docs/adr/ADR-0038-archive-movement-in-repo.md`.
+  (`Q-0046`; `Q-0045` закрыт `ADR-0041` — порт `MarketLinePort` и
+  `ParquetMarketLineAdapter`); `docs/adr/ADR-0038-archive-movement-in-repo.md`.
 - Код приложения, `pom.xml`, `openspec/`, `data/archive/`, `data/runs/` — не
   менялись; `mvn verify`/`openspec validate` переиспользуются из сессии 48.

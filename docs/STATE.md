@@ -5,20 +5,23 @@ updated: 2026-12-26
 
 # Где мы
 
-**Фаза:** сессия 55 — `Q-0047` закрыт: исторический backfill `RES-02` в
-append-only реестр `data/hypotheses/`
-(`res-02-line-movement/away-open-to-h1-drop-0.03/protocol-v1.json`,
-`eval-20261226T145814Z-13f2d2cf1725.json`, `protocol_hash=13f2d2cf1725...`,
-`decision=REJECT_CANDIDATE`, `gate_m1_evidence=false`; явная пометка «не
-машинный пересчёт» в `dataset.extra`/`notice`/`reasons`). Схема, Gate M1,
-`PolicyCertificate`, денежные capability и `pom.xml` не менялись; активных
-change нет. Ранее: сессия 54 — `add-hypothesis-evaluation` архивирован
-(`openspec/changes/archive/2026-12-26-add-hypothesis-evaluation/`, 15/15 задач;
-`ADR-0040`, `REQ-VALIDATE-008…011` в `openspec/specs/validate/spec.md`);
-реализация — сессия 53 (`efe35b9`): пакет `validate/hypothesis`, 71 unit-тест
-(70 из сессии 53 + проверка данных реестра в сессии 55); `mvn verify` — 345
-unit + 15 IT, 0 failures/errors; `openspec validate --specs --strict` — 10
-passed; сессия 52 (`52880b6`) — планирование. Ранее: полный исследовательский архив движения линий сохранён в
+**Фаза:** сессия 56 — `add-market-line-port` реализован и архивирован
+(`openspec/changes/archive/2026-12-26-add-market-line-port/`, `ADR-0041`):
+в `CAP-FEED` добавлены `MarketLinePort` (`latest`/`history`, `LineMarket`
+`X1X2`/`AH`/`OU`, `MarketLine` c `at` — временем исполнимой линии, без
+`observedAt`) и исторический `ParquetMarketLineAdapter` для
+`data/archive-movement/` (срез + `rest/`, DuckDB JDBC); только порт+адаптер,
+без нового хранилища и live-адаптера; `REQ-FEED-008…009` синхронизированы в
+`openspec/specs/feed/spec.md`; `Q-0045` закрыт, `Q-0046` deferred; `mvn verify`
+— 352 unit + 15 IT, 0 failures/errors; `openspec validate --specs --strict` —
+10 passed; активных change нет. Ранее: сессия 55 — `Q-0047` закрыт:
+исторический backfill `RES-02` в `data/hypotheses/`
+(`res-02-line-movement/away-open-to-h1-drop-0.03/`, `REJECT_CANDIDATE`,
+`gate_m1_evidence=false`, пометка «не машинный пересчёт»); сессия 54 —
+`add-hypothesis-evaluation` архивирован (15/15, `ADR-0040`,
+`REQ-VALIDATE-008…011`); реализация — сессия 53 (`efe35b9`), 71 unit-тест в
+`validate/hypothesis`; `openspec validate --specs --strict` — 10 passed;
+сессия 52 (`52880b6`) — планирование. Ранее: полный исследовательский архив движения линий сохранён в
 `data/archive-movement/` (`ADR-0038`, `ADR-0039`, сессии 49/50): срез 8 лиг
 (23 596 матчей, 16 348 302 тика, 89 739 307 Б) + `rest/` 28 остальных турниров
 (40 001 матч, 20 681 901 тик, 115 372 192 Б, все файлы < 50 MiB);
@@ -186,8 +189,9 @@ CLV-метрика (Shin + proportional), отчёт валидации, gate M1
 | `05-nfr.md` | draft | L1 (числа ждут Q-0005, Q-0014 и др.) |
 | `research/venue-economics.md` | accepted | L2 |
 | `research/line-movement-oos.md` (`RES-02`) | reviewed (отрицательный OOS-результат; кандидат отклонён) | L2 |
-| `openspec/specs/feed/spec.md` | accepted (7 требований; change `add-feed` архивирован 2026-12-25) | L2 |
+| `openspec/specs/feed/spec.md` | accepted (9 требований: `REQ-FEED-001…007` — `add-feed` архивирован 2026-12-25; `REQ-FEED-008…009` — `add-market-line-port`, синхронизированы 2026-12-26) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-25-add-feed/` | archived (37/37 задач; delta и design сохранены) | L2 |
+| `openspec/changes/archive/2026-12-26-add-market-line-port/` | archived (порт `MarketLinePort`, `ParquetMarketLineAdapter`, `REQ-FEED-008…009`, `ADR-0041`; 352 unit + 15 IT) | **L3-implementable** |
 | `openspec/specs/validate/spec.md` | accepted (11 требований: `REQ-VALIDATE-001…007` — `add-validate` архивирован 2026-12-25; `REQ-VALIDATE-008…011` — `add-hypothesis-evaluation`, синхронизированы 2026-12-26) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-26-add-hypothesis-evaluation/` | archived (15/15 задач; спека `validate` `REQ-VALIDATE-008…011`, `design.md` + 2 JSON schema, `tasks.md`; `ADR-0040`) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-25-add-validate/` | archived (21/21 задач; delta и design сохранены) | **L3-implementable** |
@@ -207,11 +211,11 @@ CLV-метрика (Shin + proportional), отчёт валидации, gate M1
 | `openspec/changes/archive/2026-12-25-add-fixed-flat-staking/` | archived (5/5 задач; proposal, дельта `staking` `MODIFIED REQ-STAKING-001` + `ADDED REQ-STAKING-003`, design + `staking-policy-config.schema.json`, tasks) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-25-add-lower-upper-fixed-flat-staking/` | archived (5/5 задач; proposal, дельта `staking` `ADDED REQ-STAKING-004`, design + `staking-policy-config.schema.json`, tasks) | **L3-implementable** |
 | `data/archive/` | архив (70 CSV football-data.co.uk, `sha256sums.txt`, `README.md`; `ADR-0032`) | L3 (сырьё) |
-| `data/archive-movement/` | исследовательский архив движения линий (Kaggle v2, полный набор 36 турниров / 63 597 матчей: срез 8 лиг 2018–2026 — 5 zstd-Parquet, 23 596 матчей, 16 348 302 тика, 89 739 307 Б (`ADR-0038`); `rest/` — 28 остальных турниров, 40 001 матч, 20 681 901 тик, 115 372 192 Б (`ADR-0039`); `README.md`, `provenance.json`, `sha256sums.txt`, `rest/sha256sums.txt`, `build_slice.py` с `--complement`) | L2 (исследовательское сырьё) |
+| `data/archive-movement/` | исследовательский архив движения линий (Kaggle v2, полный набор 36 турниров / 63 597 матчей: срез 8 лиг 2018–2026 — 5 zstd-Parquet, 23 596 матчей, 16 348 302 тика, 89 739 307 Б (`ADR-0038`); `rest/` — 28 остальных турниров, 40 001 матч, 20 681 901 тик, 115 372 192 Б (`ADR-0039`); `README.md`, `provenance.json`, `sha256sums.txt`, `rest/sha256sums.txt`, `build_slice.py` с `--complement`); читается `ParquetMarketLineAdapter` (`ADR-0041`, `REQ-FEED-008…009`) без изменения файлов | L2 (исследовательское сырьё) |
 | `data/runs/` | версии результатов прогонов (4 каталога с датой/временем, `README.md`; `ADR-0033`, системное время — `ADR-0034`, `staking_policy` — v2/`ADR-0035`, `fixed-flat-fraction` — `ADR-0036`, lower/upper — `ADR-0037`, прогоны 1% — сессии 46/48) | L3 (результаты) |
 | `data/hypotheses/` | append-only реестр гипотез (протоколы `protocol-v<N>.json`, отчёты `eval-*.json`; `README.md`; `ADR-0040`; сырых данных нет; сессия 55 — исторический backfill `RES-02`: `res-02-line-movement/away-open-to-h1-drop-0.03/` с `protocol-v1.json` и `eval-20261226T145814Z-13f2d2cf1725.json`, `REJECT_CANDIDATE`, `gate_m1_evidence=false`, явная пометка «не машинный пересчёт»; `Q-0047` closed) | L2 (реестр гипотез) |
-| `docs/adr/` | 40 файлов, ADR-0001…0040 (`ADR-0006` superseded; `ADR-0023`/`ADR-0018` частично изменены `ADR-0026`; `ADR-0030`/`ADR-0031` — `ADR-0032`; `ADR-0038` дополнен `ADR-0039`) | L1–L3 |
-| код: `shared` (`SourceId`, `TeamId`, `AccountStatus`/`AccountStatusReader`), порты, `db/changelog`, `ledger`-адаптер/`LedgerFold`/`LedgerProjections`/`inAccountTransaction`/`OpenOrder`/`openOrders`, `catalog` (`Team`/`CatalogEvent`/`CatalogAlias`/`VenueMarketMapping`, `CatalogNormalizer`, `CatalogRegistry`, `CatalogService`, `CatalogSnapshotJson`, `CatalogApi`), `feed` (CSV + PIT, `LoadArchive` через `resolveEvent` и карантин `IDENTITY_UNRESOLVED`, coverage, `seasonMarketClv`, `kickoff_time_missing`, per-market `clvEligible`, `reparse` с lookback, `result` с offset, атрибуция ставки сезон/лига/вероятность/исход), `exec` (`OrderRequest.orderId`, `OrderReservationService` check-and-reserve с `RiskContext`, `PaperVenues`, paper), `risk` (`PolicyTriple`/`PolicyCertificate`/`Stratum`/`CertificateAdmission`, `AccountAdmissionService`, `RiskConstitution`/`RiskContext`, `AccountRiskGate`, `RiskConstitutionJson`, `RiskConstitutionStore`/JDBC, миграция `risk_constitution`), `staking` (`AccountStakingPolicyConfig`, `StakingPolicyConfigJson`, `StakingPolicyRegistry`/`Factory`/`StoreBackedStakingPolicyRegistry`, `StakingPolicyConfigStore`/JDBC, миграция `staking_policy_config`, `FlatStakingPolicy` с явным параметром), `control` (`User`/`AccountMembership`/роли/`AccountOpenAuthority`, `AccountOpeningRules` без количественных барьеров, `ControlService` с атомарным открытием счёта, `configureAccount`, `stopAccount`/`startAccount`, `ConfigChangeClassifier`, `AccountStatusRecord`/`AccountConfigStore`/JDBC, миграции `account_config_version`/`account_status`, `JdbcControlStore`, журнал открытий и ссылка на остановленный счёт), `report` (`AccountReport`/`AccountMetrics`/`TrackRecordModels`/`AccountReportSummary`/`TrackRecordStore`/`AutoResolutionSource`, `AccountMetricsCalculator`/`TrackRecordAggregator`/`M1Criteria`, `BuildAccountReport`/`BuildAccountReportSummary`, `AccountReportJson`, `JdbcTrackRecordStore`, миграция `track_record_entry`, строка открытия отдельно от касаний), `strategy` (`StrategyModels`, `BaselineStrategyParams`/`BaselineStrategyConfig`/`BaselineStrategyConfigJson`, `BaselineStrategy` `baseline-elo-form`, `StubStrategy`), `feed` (`ArchiveFeatureSource`, `ArchiveCatalogSeeder`/`ArchiveCsvFile`, `ArchiveFeedSession`), replay (через `OrderReservationService`), `validate` (контракт/JSON, `MarginRemoval`, `ClvCalculator`, `ClusterBootstrap`, `Strata`/Holm, `Calibration`, `RunSensitivity`, `ValidationReportBuilder`, `RunValidation`, `GateM1`, `ConstitutionThresholds`, `SizingStress`, `ArchiveRunner`/`ArchiveRunCli`), `validate.hypothesis` (протокол/реестр/OOS-оценка/семейная поправка/CLI гипотез, `ADR-0040`), `ledger.InMemoryLedger` | есть, собирается, тесты проходят (включая Testcontainers Postgres) | — |
+| `docs/adr/` | 41 файл, ADR-0001…0041 (`ADR-0006` superseded; `ADR-0023`/`ADR-0018` частично изменены `ADR-0026`; `ADR-0030`/`ADR-0031` — `ADR-0032`; `ADR-0038` дополнен `ADR-0039`) | L1–L3 |
+| код: `shared` (`SourceId`, `TeamId`, `AccountStatus`/`AccountStatusReader`), порты, `db/changelog`, `ledger`-адаптер/`LedgerFold`/`LedgerProjections`/`inAccountTransaction`/`OpenOrder`/`openOrders`, `catalog` (`Team`/`CatalogEvent`/`CatalogAlias`/`VenueMarketMapping`, `CatalogNormalizer`, `CatalogRegistry`, `CatalogService`, `CatalogSnapshotJson`, `CatalogApi`), `feed` (CSV + PIT, `LoadArchive` через `resolveEvent` и карантин `IDENTITY_UNRESOLVED`, coverage, `seasonMarketClv`, `kickoff_time_missing`, per-market `clvEligible`, `reparse` с lookback, `result` с offset, атрибуция ставки сезон/лига/вероятность/исход), `exec` (`OrderRequest.orderId`, `OrderReservationService` check-and-reserve с `RiskContext`, `PaperVenues`, paper), `risk` (`PolicyTriple`/`PolicyCertificate`/`Stratum`/`CertificateAdmission`, `AccountAdmissionService`, `RiskConstitution`/`RiskContext`, `AccountRiskGate`, `RiskConstitutionJson`, `RiskConstitutionStore`/JDBC, миграция `risk_constitution`), `staking` (`AccountStakingPolicyConfig`, `StakingPolicyConfigJson`, `StakingPolicyRegistry`/`Factory`/`StoreBackedStakingPolicyRegistry`, `StakingPolicyConfigStore`/JDBC, миграция `staking_policy_config`, `FlatStakingPolicy` с явным параметром), `control` (`User`/`AccountMembership`/роли/`AccountOpenAuthority`, `AccountOpeningRules` без количественных барьеров, `ControlService` с атомарным открытием счёта, `configureAccount`, `stopAccount`/`startAccount`, `ConfigChangeClassifier`, `AccountStatusRecord`/`AccountConfigStore`/JDBC, миграции `account_config_version`/`account_status`, `JdbcControlStore`, журнал открытий и ссылка на остановленный счёт), `report` (`AccountReport`/`AccountMetrics`/`TrackRecordModels`/`AccountReportSummary`/`TrackRecordStore`/`AutoResolutionSource`, `AccountMetricsCalculator`/`TrackRecordAggregator`/`M1Criteria`, `BuildAccountReport`/`BuildAccountReportSummary`, `AccountReportJson`, `JdbcTrackRecordStore`, миграция `track_record_entry`, строка открытия отдельно от касаний), `strategy` (`StrategyModels`, `BaselineStrategyParams`/`BaselineStrategyConfig`/`BaselineStrategyConfigJson`, `BaselineStrategy` `baseline-elo-form`, `StubStrategy`), `feed` (`ArchiveFeatureSource`, `ArchiveCatalogSeeder`/`ArchiveCsvFile`, `ArchiveFeedSession`), replay (через `OrderReservationService`), `validate` (контракт/JSON, `MarginRemoval`, `ClvCalculator`, `ClusterBootstrap`, `Strata`/Holm, `Calibration`, `RunSensitivity`, `ValidationReportBuilder`, `RunValidation`, `GateM1`, `ConstitutionThresholds`, `SizingStress`, `ArchiveRunner`/`ArchiveRunCli`), `validate.hypothesis` (протокол/реестр/OOS-оценка/семейная поправка/CLI гипотез, `ADR-0040`), `feed` (`MarketLinePort`/`ParquetMarketLineAdapter`, `ADR-0041`), `ledger.InMemoryLedger` | есть, собирается, тесты проходят (включая Testcontainers Postgres) | — |
 
 ## Ключевые числа (RES-01)
 27 997 матчей · маржа рынка 5.51%, Pinnacle 3.13% · sd движения линии 0.0765 ·
@@ -274,6 +278,7 @@ entry > close 35.7%; база `1.30–1.40` без падения: n = 2 148, RO
 | ADR-0038 | исследовательский архив движения линий в репозитории: срез 8 лиг Kaggle v2 (5 zstd-Parquet, 23 596 матчей, 16 348 302 тика, 89 739 307 Б), provenance/sha256, `Q-0045`/`Q-0046` | accepted (реализовано, сессия 49; дополнен `ADR-0039`) |
 | ADR-0039 | полный архив движения линий: `rest/` 28 турниров (5 файлов < 50 MiB, 40 001 матч, 20 681 901 тик, 115 372 192 Б), пересборка `--complement`; всего 36 турниров / 63 597 матчей | accepted (реализовано, сессия 50) |
 | ADR-0040 | исследовательский слой гипотез `CAP-VALIDATE`: протокол `hypothesis-protocol-v1`, append-only реестр `data/hypotheses/`, OOS-разбиение, семейная поправка Holm по `family_size`, отчёт `hypothesis-evaluation-v1` с `gate_m1_evidence=false`, CLI `register`/`evaluate`/`list`; `PolicyCertificate` не выдаётся; `Q-0047` закрыт backfill-ом `RES-02` (сессия 55) | accepted (реализовано, 71 тест в `validate/hypothesis`; архивировано 2026-12-26) |
+| ADR-0041 | порт рыночных линий `CAP-FEED`: `MarketLinePort` (`latest`/`history`, `X1X2`/`AH`/`OU`, `at` — время исполнимой линии, без `observedAt`), исторический `ParquetMarketLineAdapter` для `data/archive-movement/` (срез + `rest/`, DuckDB JDBC); без хранилища/live; `Q-0045` закрыт | accepted (реализовано, 7 тестов порта/адаптера; архивировано 2026-12-26) |
 
 ## Gate и exit criteria
 - **Gate 1 `CAP-VALIDATE`:** пройден и архивирован (`2026-12-25-add-validate`) — спека
@@ -283,6 +288,14 @@ entry > close 35.7%; база `1.30–1.40` без падения: n = 2 148, RO
   источник, контракт `validate-report.schema.json` машиночитаем, `openspec validate
   --specs --strict` зелёный (8 passed: `control`, `exec`, `feed`, `ledger`, `report`,
   `risk`, `staking`, `validate`).
+- **Change `add-market-line-port` (сессия 56, архивирован):** `ADR-0041`,
+  `REQ-FEED-008…009` синхронизированы в `openspec/specs/feed/spec.md`;
+  `MarketLinePort` (`latest`/`history`) и `ParquetMarketLineAdapter`
+  (`data/archive-movement/` + `rest/`, DuckDB JDBC); `Q-0045` closed,
+  `Q-0046` deferred; 7 новых тестов; `mvn verify` — 352 unit + 15 IT;
+  `openspec validate --specs --strict` — 10 passed; Gate M1,
+  `PolicyCertificate`, `ArchiveRunCli`, `ReplayRunner`, денежные capability и
+  live не менялись.
 - **Change `add-hypothesis-evaluation` (apply сессия 53, архивирован сессия
   54):** `ADR-0040`, `REQ-VALIDATE-008…011` синхронизированы в
   `openspec/specs/validate/spec.md` (у каждого требования сценарии и источник,
@@ -485,8 +498,7 @@ check-and-reserve), **Q-0039** (семантика свёртки исполне
 (`ADR-0022`), `Q-0037` (`ADR-0021`). Открыты: **Q-0005** — таблица «Числа, которых
 здесь нет» в `05-nfr.md`; **Q-0007** — доля авто-разрешения и TTL (CAP-INTAKE);
 **Q-0008** — валюта учёта (деньги); **Q-0019** — условия в ключе дедупа (CAP-INTAKE);
-**Q-0024** — execution haircut для live; **Q-0045** — интеграция
-`data/archive-movement/` (срез + `rest/`) в PIT-слой feed/replay (не текущий срез). Deferred: **Q-0001** (S2.5), **Q-0004**
+**Q-0024** — execution haircut для live. Deferred: **Q-0001** (S2.5), **Q-0004**
 (CAP-INTAKE), **Q-0011** (холодное состояние), **Q-0014** (пороги конституции),
 **Q-0020** (S2.5), **Q-0021** (экспрессы), **Q-0041** (длительность задержки
 ослабления/старта, `ADR-0027`), **Q-0042** (пороги fuzzy/probabilistic сопоставления
@@ -495,7 +507,10 @@ check-and-reserve), **Q-0039** (семантика свёртки исполне
 fail closed, не блокирует Gate 1), **Q-0044** (лимит/политика хранения и очистки
 версий результатов прогонов `data/runs/`; `ADR-0033`, пока храним все версии,
 не блокирует текущий срез), **Q-0046** (права первоисточника Kaggle-архива;
-live/продуктовое использование). Закрыт 2026-12-26 (сессия 55): **Q-0047** —
+live/продуктовое использование). Закрыт 2026-12-26 (сессия 56): **Q-0045** —
+контрактный порт `MarketLinePort` (`latest`/`history`) и исторический
+`ParquetMarketLineAdapter` для `data/archive-movement/` (`ADR-0041`, change
+`add-market-line-port` архивирован). Закрыт 2026-12-26 (сессия 55): **Q-0047** —
 исторический backfill `RES-02` в машинный реестр
 `data/hypotheses/res-02-line-movement/away-open-to-h1-drop-0.03/`
 (`ADR-0040`; схема и Gate M1 не менялись).
@@ -688,9 +703,19 @@ provenance и пометка «не машинный пересчёт» — в `
 (71 тест в `validate/hypothesis`); `mvn verify` — 345 unit + 15 IT, 0
 failures/errors; `openspec validate --specs --strict` — 10 passed;
 схема/Gate M1/денежные capability/`pom.xml` не менялись.
-**Следующая сессия 56:** `Q-0045`/`Q-0046` по приоритету либо следующая
-пре-регистрированная гипотеза через `HypothesisCli` на неиспользованных данных;
-`Q-0043` (итерация baseline), `CAP-INTAKE` (требует `Q-0007`/`Q-0019`/`Q-0004`),
-`CAP-DETECT` (MVP-2). Backfill `RES-02` не является основанием для переноса
-кандидата в стратегию/бэктест.
+**Сессия 56 (закрыта):** `add-market-line-port` реализован и архивирован:
+`MarketLinePort` (`latest`/`history`, `LineMarket` `X1X2`/`AH`/`OU`,
+`MarketLine` c `at` — временем исполнимой линии, без `observedAt`) и
+исторический `ParquetMarketLineAdapter` для `data/archive-movement/`
+(срез + `rest/`, DuckDB JDBC); `REQ-FEED-008…009` синхронизированы в
+`openspec/specs/feed/spec.md`; `ADR-0041`, `Q-0045` closed; только
+порт+адаптер, без хранилища/live; 7 новых тестов; `mvn verify` — 352 unit +
+15 IT, 0 failures/errors; `openspec validate --specs --strict` — 10 passed;
+`pom.xml` — только `duckdb_jdbc`; документы/сессия/коммит.
+**Следующая сессия 57:** подключить `ParquetMarketLineAdapter` к следующему
+потребителю (`ObservationSource`/исследовательскому слою) на неиспользованных
+данных либо `Q-0046`/live-предпосылки; `Q-0043` (итерация baseline),
+`CAP-INTAKE` (требует `Q-0007`/`Q-0019`/`Q-0004`), `CAP-DETECT` (MVP-2).
+Backfill `RES-02` не является основанием для переноса кандидата в
+стратегию/бэктест.
 Режим AL-1 paper, live нет; Gate M1 — целевой критерий.

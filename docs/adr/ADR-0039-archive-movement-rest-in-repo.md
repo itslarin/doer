@@ -4,7 +4,7 @@ status: accepted
 maturity: L2-specified
 updated: 2026-12-26
 sources: [ADR-0038, NFR-01, RES-01, sessions/2026-12-26-49-archive-movement-in-repo, sessions/2026-12-26-50-archive-movement-rest-in-repo]
-open_questions: [Q-0045, Q-0046]
+open_questions: [Q-0046]
 ---
 # ADR-0039: Полный архив движения линий в репозитории — срез + `rest/`
 
@@ -53,8 +53,9 @@ Parquet даёт 5 файлов 0,76 / 3,59 / 42,19 / 38,43 / 25,06 MiB (ито�
    `odds_ah` 39 507, `odds_ou` 39 508, `match_closing` 39 524 из 40 001.
 6. **Границы не меняются.** Это исследовательское сырьё; `ArchiveRunCli`,
    CSV-адаптер, PIT-слой, `data/archive/`, `data/runs/`, Gate M1, live и
-   `openspec/` не затрагиваются. `Q-0045` (интеграция в PIT-контракт) и
-   `Q-0046` (права первоисточника) остаются открытыми/deferred без изменений.
+   `openspec/` не затрагиваются. `Q-0045` закрыт `ADR-0041` (порт
+   `MarketLinePort` + `ParquetMarketLineAdapter`); `Q-0046` (права
+   первоисточника) остаётся deferred.
 7. **Изменение `ADR-0038`.** Пункт 2 `ADR-0038` в части «полный набор не хранится»
    и ограничение README «только 8 из 36 турниров» заменены настоящим решением;
    остальные положения `ADR-0038` (снимок, provenance, границы, альтернативы
@@ -90,5 +91,8 @@ Parquet даёт 5 файлов 0,76 / 3,59 / 42,19 / 38,43 / 25,06 MiB (ито�
 - Документы: `docs/adr/ADR-0038-archive-movement-in-repo.md` (ссылка на
   настоящее дополнение), `docs/sessions/2026-12-26-50-archive-movement-rest-in-repo.md`,
   `docs/STATE.md`, `docs/04-capability-map.md`, `docs/questions.md`.
+- `Q-0045` закрыт `ADR-0041` (сессия 56): `MarketLinePort` и
+  `ParquetMarketLineAdapter` читают обе части архива (`data/archive-movement/` +
+  `rest/`) без изменения файлов и без нового хранилища.
 - Код приложения, `pom.xml`, `openspec/`, `data/archive/`, `data/runs/` не
   менялись.

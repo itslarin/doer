@@ -1,0 +1,154 @@
+{
+  "id": "archive-movement",
+  "title": "Football odds movements 2018-2026 ? slice of 8 European leagues",
+  "source": {
+    "dataset": "Kaggle archangel0x01/football-odds-movements-2018-2026",
+    "url": "https://www.kaggle.com/datasets/archangel0x01/football-odds-movements-2018-2026",
+    "version": 2,
+    "api_download_url": "https://www.kaggle.com/api/v1/datasets/download/archangel0x01/football-odds-movements-2018-2026?datasetVersionNumber=2",
+    "license_declared_by_author": "MIT",
+    "retrieved_utc_date": "2026-12-26",
+    "author_note": "prices collected October 2026 from public odds comparison sites; timestamps UTC; quotes after kickoff dropped by author",
+    "full_dataset": {
+      "matches": 63597,
+      "csv_and_parquet_bytes": 2977867941,
+      "tables": [
+        "matches",
+        "match_closing",
+        "odds_1x2",
+        "odds_ah",
+        "odds_ou"
+      ]
+    }
+  },
+  "slice": {
+    "build_script": "data/archive-movement/build_slice.py",
+    "filter": {
+      "comp_keys": [
+        "ENG-PL",
+        "ENG-CH",
+        "ESP-LL",
+        "ITA-SA",
+        "GER-BL",
+        "FRA-L1",
+        "NED-ED",
+        "POR-LP"
+      ],
+      "seasons": [
+        "2018-2019",
+        "2019-2020",
+        "2020-2021",
+        "2021-2022",
+        "2022-2023",
+        "2023-2024",
+        "2024-2025",
+        "2025-2026"
+      ],
+      "match_ids": "all matches with comp_key in comp_keys"
+    },
+    "tables": {
+      "matches.parquet": {
+        "rows": 23596,
+        "bytes": 379291,
+        "sha256": "f51dec9de2fc9e409a4987ca390693d514d9984ed6d72f1bf7f1ce0f6c2f8a53",
+        "source_file": "matches.parquet",
+        "source_rows": 63597,
+        "source_bytes": 1563842,
+        "source_sha256": "980b8a715897f7cb1ab34e28821387add28143451812287f88203ca29e39078c"
+      },
+      "match_closing.parquet": {
+        "rows": 94352,
+        "bytes": 2324796,
+        "sha256": "5c0dbb8b95d4dabed5d780540c394600bd425905d3eb77fa5b4ea834adafeaea",
+        "source_file": "match_closing.parquet",
+        "source_rows": 251326,
+        "source_bytes": 7906900,
+        "source_sha256": "44c548611e172a54851cf3d53c105788e9985241f79c8fad9274470080b953c4"
+      },
+      "odds_1x2.parquet": {
+        "rows": 4942616,
+        "bytes": 32973873,
+        "sha256": "f120e644ea452b0902a46002a0a4086a63009aec80871ba4b68361d7da8b47fd",
+        "source_file": "odds_1x2.parquet",
+        "source_rows": 11607578,
+        "source_bytes": 108683244,
+        "source_sha256": "71ca6af6a71aaccac67020048f3a3f89ebb912c34e44554e0f54716c713e3a2f"
+      },
+      "odds_ah.parquet": {
+        "rows": 6997974,
+        "bytes": 32699876,
+        "sha256": "001624d1c9764475708b7b9a1533ed0cb0f1cf3499841f42b8fd4fd3db5d5741",
+        "source_file": "odds_ah.parquet",
+        "source_rows": 15614752,
+        "source_bytes": 112229665,
+        "source_sha256": "9d3eaf96c2bfe269ef3df47a0148a0e9e490aeb4e26af55dc6e04dd1d1bf7f90"
+      },
+      "odds_ou.parquet": {
+        "rows": 4407712,
+        "bytes": 21361471,
+        "sha256": "2f95a5d62b6e6800a991609357cfcc8a3765305206f6ca90499131cc60bec593",
+        "source_file": "odds_ou.parquet",
+        "source_rows": 9807873,
+        "source_bytes": 73124356,
+        "source_sha256": "113ff2975d1bf317327dec5c408ae00a58d28b8c321aae05fb751376f2129500"
+      }
+    },
+    "total_bytes": 89739307
+  },
+  "validation": {
+    "matches": 23596,
+    "matches_unique": 23596,
+    "kickoff_min_utc": "2018-08-03T19:00:00Z",
+    "kickoff_max_utc": "2026-05-24T19:45:00Z",
+    "odds_rows_total": 16348302,
+    "distinct_matches_by_table": {
+      "matches": 23596,
+      "match_closing": 23591,
+      "odds_1x2": 23589,
+      "odds_ah": 23590,
+      "odds_ou": 23590
+    },
+    "odds_rows_after_kickoff": 0,
+    "unresolved_match_ids": 0,
+    "phase_values": {
+      "odds_1x2": {
+        "prematch": 4848286,
+        "open": 94330
+      },
+      "odds_ah": {
+        "instant": 5481994,
+        "early": 1515980
+      },
+      "odds_ou": {
+        "instant": 3274925,
+        "early": 1132787
+      }
+    },
+    "bookmaker_rows": {
+      "odds_1x2": {
+        "Pinnacle": 2242865,
+        "SBOBET": 1305272,
+        "Singbet": 948619,
+        "Bet365": 445860
+      },
+      "odds_ah": {
+        "Singbet": 2207992,
+        "Bet365": 1835115,
+        "Pinnacle": 1682730,
+        "SBOBET": 1272137
+      },
+      "odds_ou": {
+        "Pinnacle": 1385533,
+        "Singbet": 1323543,
+        "Bet365": 1110209,
+        "SBOBET": 588427
+      },
+      "match_closing": {
+        "Bet365": 23591,
+        "Singbet": 23588,
+        "SBOBET": 23587,
+        "Pinnacle": 23586
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "id": "archive-movement",
-  "title": "Football odds movements 2018-2026 ? slice of 8 European leagues",
+  "title": "Football odds movements 2018-2026 ? slice of 8 European leagues + rest of tournaments",
   "source": {
     "dataset": "Kaggle archangel0x01/football-odds-movements-2018-2026",
     "url": "https://www.kaggle.com/datasets/archangel0x01/football-odds-movements-2018-2026",
@@ -149,6 +149,154 @@
         "SBOBET": 23587,
         "Pinnacle": 23586
       }
+    },
+    "rest": {
+      "matches": 40001,
+      "matches_unique": 40001,
+      "comp_keys": 28,
+      "kickoff_min_utc": "2018-07-05T12:45:00Z",
+      "kickoff_max_utc": "2026-06-11T00:00:00Z",
+      "odds_rows_total": 20681901,
+      "distinct_matches_by_table": {
+        "matches": 40001,
+        "match_closing": 39524,
+        "odds_1x2": 39503,
+        "odds_ah": 39507,
+        "odds_ou": 39508
+      },
+      "odds_rows_after_kickoff": 0,
+      "unresolved_match_ids": 0
+    },
+    "union_with_slice": {
+      "comp_keys_total": 36,
+      "matches": 63597,
+      "match_ids_overlap": 0,
+      "row_counts_sum_equals_full_dataset": {
+        "matches": {
+          "slice": 23596,
+          "rest": 40001,
+          "sum": 63597,
+          "full": 63597,
+          "ok": true
+        },
+        "match_closing": {
+          "slice": 94352,
+          "rest": 156974,
+          "sum": 251326,
+          "full": 251326,
+          "ok": true
+        },
+        "odds_1x2": {
+          "slice": 4942616,
+          "rest": 6664962,
+          "sum": 11607578,
+          "full": 11607578,
+          "ok": true
+        },
+        "odds_ah": {
+          "slice": 6997974,
+          "rest": 8616778,
+          "sum": 15614752,
+          "full": 15614752,
+          "ok": true
+        },
+        "odds_ou": {
+          "slice": 4407712,
+          "rest": 5400161,
+          "sum": 9807873,
+          "full": 9807873,
+          "ok": true
+        }
+      },
+      "parquet_bytes_in_repo": 205111499,
+      "original_full_parquet_bytes": 303508007
     }
+  },
+  "rest": {
+    "build_script": "data/archive-movement/build_slice.py",
+    "build_flag": "--complement",
+    "filter": {
+      "comp_keys": [
+        "ARG-PD",
+        "AUS-AL",
+        "BRA-SA",
+        "CON-LIB",
+        "ENG-EFL",
+        "ENG-FAC",
+        "ESP-CDR",
+        "GER-DFB",
+        "INT-FRL",
+        "ITA-CI",
+        "JPN-J1",
+        "JPN-J2",
+        "JPN-LC",
+        "KOR-K1",
+        "MEX-LMX",
+        "SCO-PR",
+        "UEFA-CL",
+        "UEFA-ECL",
+        "UEFA-EL",
+        "UEFA-NL",
+        "USA-MLS",
+        "WCQ-AFC",
+        "WCQ-CAF",
+        "WCQ-CONCACAF",
+        "WCQ-CONMEBOL",
+        "WCQ-OFC",
+        "WCQ-PO",
+        "WCQ-UEFA"
+      ],
+      "note": "all matches whose comp_key is not in slice.comp_keys; union with slice equals the full dataset (36 comp_keys)",
+      "match_ids": "all matches with comp_key not in slice.comp_keys"
+    },
+    "matches": 40001,
+    "tables": {
+      "matches.parquet": {
+        "rows": 40001,
+        "bytes": 792176,
+        "sha256": "fc222d15bc09937d2ce24414d4c869328e165f408cbbed04c8b5dc2fcf378f4c",
+        "source_file": "matches.parquet",
+        "source_rows": 63597,
+        "source_bytes": 1563842,
+        "source_sha256": "980b8a715897f7cb1ab34e28821387add28143451812287f88203ca29e39078c"
+      },
+      "match_closing.parquet": {
+        "rows": 156974,
+        "bytes": 3761410,
+        "sha256": "a40f5ac83c56f58a0bd1d39ae71a973b071f8672b213115d1366e4caf9d09992",
+        "source_file": "match_closing.parquet",
+        "source_rows": 251326,
+        "source_bytes": 7906900,
+        "source_sha256": "44c548611e172a54851cf3d53c105788e9985241f79c8fad9274470080b953c4"
+      },
+      "odds_1x2.parquet": {
+        "rows": 6664962,
+        "bytes": 44236936,
+        "sha256": "4533e39bd5b441eb715d8a2b61ec2f28129783a8c38d6c0470320a6d88fa383d",
+        "source_file": "odds_1x2.parquet",
+        "source_rows": 11607578,
+        "source_bytes": 108683244,
+        "source_sha256": "71ca6af6a71aaccac67020048f3a3f89ebb912c34e44554e0f54716c713e3a2f"
+      },
+      "odds_ah.parquet": {
+        "rows": 8616778,
+        "bytes": 40301864,
+        "sha256": "ee9416b94513a74138fc67de985c0547a3c8cd26db710f7c289cb029f5860f71",
+        "source_file": "odds_ah.parquet",
+        "source_rows": 15614752,
+        "source_bytes": 112229665,
+        "source_sha256": "9d3eaf96c2bfe269ef3df47a0148a0e9e490aeb4e26af55dc6e04dd1d1bf7f90"
+      },
+      "odds_ou.parquet": {
+        "rows": 5400161,
+        "bytes": 26279806,
+        "sha256": "d6fe9f85e99033435a80db1c2e71d5a57edf34a90259c3c993337b0e7ff9d309",
+        "source_file": "odds_ou.parquet",
+        "source_rows": 9807873,
+        "source_bytes": 73124356,
+        "source_sha256": "113ff2975d1bf317327dec5c408ae00a58d28b8c321aae05fb751376f2129500"
+      }
+    },
+    "total_bytes": 115372192
   }
 }

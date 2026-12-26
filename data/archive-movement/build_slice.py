@@ -7,7 +7,8 @@ Input: an unpacked copy of Kaggle dataset
      odds_1x2.parquet, odds_ah.parquet, odds_ou.parquet).
 
 Output: five zstd Parquet files filtered to the eight competitions in
-COMP_KEYS, written to --out-dir (default: this directory).
+COMP_KEYS (or, with --complement, all other competitions of the dataset),
+written to --out-dir (default: this directory).
 
 Requires: python + pyarrow.
 """
@@ -46,6 +47,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--source-dir", required=True, help="unpacked full Kaggle Parquet tables")
     ap.add_argument("--out-dir", default=str(Path(__file__).resolve().parent))
+    ap.add_argument("--complement", action="store_true",
+                    help="select all competitions NOT in COMP_KEYS instead of COMP_KEYS")
     args = ap.parse_args()
 
     src = Path(args.source_dir).resolve()
@@ -54,10 +57,12 @@ def main() -> None:
 
     matches = pq.read_table(src / "matches.parquet")
     comps = pa.array(COMP_KEYS, type=matches.schema.field("comp_key").type)
-    selected = matches.filter(pc.is_in(matches["comp_key"], value_set=comps))
+    in_slice = pc.is_in(matches["comp_key"], value_set=comps)
+    selected = matches.filter(pc.invert(in_slice) if args.complement else in_slice)
     ids = sorted(set(selected["match_id"].to_pylist()))
     id_set = pa.array(ids, type=pa.int64())
-    print(f"competitions={COMP_KEYS} matches={len(ids)}")
+    mode = "complement" if args.complement else "slice"
+    print(f"mode={mode} competitions={COMP_KEYS} matches={len(ids)}")
 
     lines = []
     for name in TABLES:

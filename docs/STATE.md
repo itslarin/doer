@@ -5,11 +5,12 @@ updated: 2026-12-26
 
 # Где мы
 
-**Фаза:** исследовательский архив движения линий сохранён в
-`data/archive-movement/` (`ADR-0038`, сессия 49: 5 zstd-Parquet, 89 739 307 байт,
-23 596 матчей 8 лиг, сезоны 2018/19–2025/26, 16 348 302 тика, `build_slice.py`,
-`provenance.json`, `sha256sums.txt`; `Q-0045`/`Q-0046`; в `ArchiveRunCli` не
-интегрирован). Ранее change `refine-archive-run` архивирован
+**Фаза:** полный исследовательский архив движения линий сохранён в
+`data/archive-movement/` (`ADR-0038`, `ADR-0039`, сессии 49/50): срез 8 лиг
+(23 596 матчей, 16 348 302 тика, 89 739 307 Б) + `rest/` 28 остальных турниров
+(40 001 матч, 20 681 901 тик, 115 372 192 Б, все файлы < 50 MiB);
+срез + `rest/` = полный набор 36 турниров / 63 597 матчей; `Q-0045`/`Q-0046`;
+в `ArchiveRunCli` не интегрирован. Ранее change `refine-archive-run` архивирован
 (`2026-12-25-refine-archive-run`, `ADR-0031`): `ArchiveRunCli` поддерживает
 `--seasons` (подкаталоги сезонов) и прежний `--season`, пишет
 `replay-summary.json`, `validation-report.json` (`validate-report-v1`),
@@ -187,9 +188,9 @@ CLV-метрика (Shin + proportional), отчёт валидации, gate M1
 | `openspec/changes/archive/2026-12-25-add-fixed-flat-staking/` | archived (5/5 задач; proposal, дельта `staking` `MODIFIED REQ-STAKING-001` + `ADDED REQ-STAKING-003`, design + `staking-policy-config.schema.json`, tasks) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-25-add-lower-upper-fixed-flat-staking/` | archived (5/5 задач; proposal, дельта `staking` `ADDED REQ-STAKING-004`, design + `staking-policy-config.schema.json`, tasks) | **L3-implementable** |
 | `data/archive/` | архив (70 CSV football-data.co.uk, `sha256sums.txt`, `README.md`; `ADR-0032`) | L3 (сырьё) |
-| `data/archive-movement/` | исследовательский архив движения линий (Kaggle v2, срез 8 лиг 2018–2026: 5 zstd-Parquet, 23 596 матчей, 16 348 302 тика, `README.md`, `provenance.json`, `sha256sums.txt`, `build_slice.py`; `ADR-0038`) | L2 (исследовательское сырьё) |
+| `data/archive-movement/` | исследовательский архив движения линий (Kaggle v2, полный набор 36 турниров / 63 597 матчей: срез 8 лиг 2018–2026 — 5 zstd-Parquet, 23 596 матчей, 16 348 302 тика, 89 739 307 Б (`ADR-0038`); `rest/` — 28 остальных турниров, 40 001 матч, 20 681 901 тик, 115 372 192 Б (`ADR-0039`); `README.md`, `provenance.json`, `sha256sums.txt`, `rest/sha256sums.txt`, `build_slice.py` с `--complement`) | L2 (исследовательское сырьё) |
 | `data/runs/` | версии результатов прогонов (4 каталога с датой/временем, `README.md`; `ADR-0033`, системное время — `ADR-0034`, `staking_policy` — v2/`ADR-0035`, `fixed-flat-fraction` — `ADR-0036`, lower/upper — `ADR-0037`, прогоны 1% — сессии 46/48) | L3 (результаты) |
-| `docs/adr/` | 38 файлов, ADR-0001…0038 (`ADR-0006` superseded; `ADR-0023`/`ADR-0018` частично изменены `ADR-0026`; `ADR-0030`/`ADR-0031` — `ADR-0032`) | L1–L3 |
+| `docs/adr/` | 39 файлов, ADR-0001…0039 (`ADR-0006` superseded; `ADR-0023`/`ADR-0018` частично изменены `ADR-0026`; `ADR-0030`/`ADR-0031` — `ADR-0032`; `ADR-0038` дополнен `ADR-0039`) | L1–L3 |
 | код: `shared` (`SourceId`, `TeamId`, `AccountStatus`/`AccountStatusReader`), порты, `db/changelog`, `ledger`-адаптер/`LedgerFold`/`LedgerProjections`/`inAccountTransaction`/`OpenOrder`/`openOrders`, `catalog` (`Team`/`CatalogEvent`/`CatalogAlias`/`VenueMarketMapping`, `CatalogNormalizer`, `CatalogRegistry`, `CatalogService`, `CatalogSnapshotJson`, `CatalogApi`), `feed` (CSV + PIT, `LoadArchive` через `resolveEvent` и карантин `IDENTITY_UNRESOLVED`, coverage, `seasonMarketClv`, `kickoff_time_missing`, per-market `clvEligible`, `reparse` с lookback, `result` с offset, атрибуция ставки сезон/лига/вероятность/исход), `exec` (`OrderRequest.orderId`, `OrderReservationService` check-and-reserve с `RiskContext`, `PaperVenues`, paper), `risk` (`PolicyTriple`/`PolicyCertificate`/`Stratum`/`CertificateAdmission`, `AccountAdmissionService`, `RiskConstitution`/`RiskContext`, `AccountRiskGate`, `RiskConstitutionJson`, `RiskConstitutionStore`/JDBC, миграция `risk_constitution`), `staking` (`AccountStakingPolicyConfig`, `StakingPolicyConfigJson`, `StakingPolicyRegistry`/`Factory`/`StoreBackedStakingPolicyRegistry`, `StakingPolicyConfigStore`/JDBC, миграция `staking_policy_config`, `FlatStakingPolicy` с явным параметром), `control` (`User`/`AccountMembership`/роли/`AccountOpenAuthority`, `AccountOpeningRules` без количественных барьеров, `ControlService` с атомарным открытием счёта, `configureAccount`, `stopAccount`/`startAccount`, `ConfigChangeClassifier`, `AccountStatusRecord`/`AccountConfigStore`/JDBC, миграции `account_config_version`/`account_status`, `JdbcControlStore`, журнал открытий и ссылка на остановленный счёт), `report` (`AccountReport`/`AccountMetrics`/`TrackRecordModels`/`AccountReportSummary`/`TrackRecordStore`/`AutoResolutionSource`, `AccountMetricsCalculator`/`TrackRecordAggregator`/`M1Criteria`, `BuildAccountReport`/`BuildAccountReportSummary`, `AccountReportJson`, `JdbcTrackRecordStore`, миграция `track_record_entry`, строка открытия отдельно от касаний), `strategy` (`StrategyModels`, `BaselineStrategyParams`/`BaselineStrategyConfig`/`BaselineStrategyConfigJson`, `BaselineStrategy` `baseline-elo-form`, `StubStrategy`), `feed` (`ArchiveFeatureSource`, `ArchiveCatalogSeeder`/`ArchiveCsvFile`, `ArchiveFeedSession`), replay (через `OrderReservationService`), `validate` (контракт/JSON, `MarginRemoval`, `ClvCalculator`, `ClusterBootstrap`, `Strata`/Holm, `Calibration`, `RunSensitivity`, `ValidationReportBuilder`, `RunValidation`, `GateM1`, `ConstitutionThresholds`, `SizingStress`, `ArchiveRunner`/`ArchiveRunCli`), `ledger.InMemoryLedger` | есть, собирается, тесты проходят (включая Testcontainers Postgres) | — |
 
 ## Ключевые числа (RES-01)
@@ -197,10 +198,13 @@ CLV-метрика (Shin + proportional), отчёт валидации, gate M1
 CLV: 225 ставок при крае 1% (vs 38 416 по ROI). Валидация только по ROI невозможна.
 Покрытие Pinnacle closing: 92% в целом, 46% в сезоне 25/26 (исключается ≈54%).
 
-## Ключевые числа архива движения линий (`ADR-0038`)
-23 596 матчей · 8 лиг · 8 сезонов (2018/19–2025/26) · 16 348 302 тика
-(1X2 4 942 616, AH 6 997 974, OU 4 407 712) · 4 букмекера · 3 рынка ·
-89 739 307 байт Parquet · 0 тиков после kickoff.
+## Ключевые числа архива движения линий (`ADR-0038`, `ADR-0039`)
+Срез: 23 596 матчей · 8 лиг · 8 сезонов (2018/19–2025/26) · 16 348 302 тика
+(1X2 4 942 616, AH 6 997 974, OU 4 407 712) · 89 739 307 Б.
+`rest/`: 40 001 матч · 28 турниров · 20 681 901 тик (1X2 6 664 962, AH 8 616 778,
+OU 5 400 161) · 115 372 192 Б. Итого полный набор: 36 турниров · 63 597 матчей ·
+37 030 203 тика · 205 111 499 Б Parquet в репо (оригинал 303 508 007 Б) ·
+4 букмекера · 3 рынка · 0 тиков после kickoff.
 
 ## Решения
 | ID | Суть | Статус |
@@ -437,7 +441,7 @@ check-and-reserve), **Q-0039** (семантика свёртки исполне
 здесь нет» в `05-nfr.md`; **Q-0007** — доля авто-разрешения и TTL (CAP-INTAKE);
 **Q-0008** — валюта учёта (деньги); **Q-0019** — условия в ключе дедупа (CAP-INTAKE);
 **Q-0024** — execution haircut для live; **Q-0045** — интеграция
-`data/archive-movement/` в PIT-слой feed/replay (не текущий срез). Deferred: **Q-0001** (S2.5), **Q-0004**
+`data/archive-movement/` (срез + `rest/`) в PIT-слой feed/replay (не текущий срез). Deferred: **Q-0001** (S2.5), **Q-0004**
 (CAP-INTAKE), **Q-0011** (холодное состояние), **Q-0014** (пороги конституции),
 **Q-0020** (S2.5), **Q-0021** (экспрессы), **Q-0041** (длительность задержки
 ослабления/старта, `ADR-0027`), **Q-0042** (пороги fuzzy/probabilistic сопоставления
@@ -585,11 +589,23 @@ v2 (MIT по метаданным), срез 8 лиг 2018–2026 — 5 zstd-Par
 (пересборка даёт те же sha256); `Q-0045`/`Q-0046`; `STATE.md`/`04-capability-map`/
 `questions.md`/сессия/коммит обновлены; код/`openspec`/`data/archive`/`data/runs`
 не менялись.
-**Следующая сессия 50:** выбрать следующий срез/шаг и Gate 1 (кандидаты:
-exploratory-проверка гипотез движения линий на `data/archive-movement/`;
-итерация baseline/калибровки с явной версией конфига `Q-0043` (значения
-deferred, текущий конфиг — exploratory); `CAP-INTAKE` — требует закрытия
-`Q-0007`/`Q-0019`/`Q-0004`; `CAP-DETECT` (MVP-2); полная `CAP-STRATEGY` с
-intake — после `CAP-INTAKE`; либо прогон `upper-fixed-flat-fraction`; решить в
-сессии выбора среза).
+**Сессия 50 (закрыта):** по запросу пользователя остальные 28 турниров
+Kaggle-архива сохранены в `data/archive-movement/rest/` (`ADR-0039` дополняет
+`ADR-0038`): 5 zstd-Parquet, 40 001 матч, 20 681 901 тик, 115 372 192 Б
+(0,76/3,59/42,19/38,43/25,06 MiB — все файлы < 50 MiB; оригинальные полные
+`odds_ah.parquet` 107,03 MiB и `odds_1x2.parquet` 103,65 MiB выше лимита
+GitHub 100 MiB, поэтому не коммитились как есть); срез + `rest/` = полный
+набор 36 турниров / 63 597 матчей (суммы строк 5/5 таблиц совпали, пересечение
+`match_id` 0, 0 тиков после kickoff); `build_slice.py --complement` пересобрал
+`rest/` побайтно; `provenance.json`/`README.md`/`STATE.md`/`04-capability-map`/
+`questions.md`/сессия/коммит обновлены; код/openspec не менялись. Ad-hoc
+exploratory-проверка диапазона 1.30–1.40 (не коммитилась): устойчивого ROI > 0
+после падения кэфа не найдено.
+**Следующая сессия 51:** выбрать следующий срез/шаг и Gate 1 (кандидаты:
+out-of-sample проверка кандидата «away, open→1h drop ≥ 0.03» на остальных 28
+турнирах `data/archive-movement/rest/`; итерация baseline/калибровки с явной
+версией конфига `Q-0043` (значения deferred, текущий конфиг — exploratory);
+`CAP-INTAKE` — требует закрытия `Q-0007`/`Q-0019`/`Q-0004`; `CAP-DETECT`
+(MVP-2); полная `CAP-STRATEGY` с intake — после `CAP-INTAKE`; либо прогон
+`upper-fixed-flat-fraction`; решить в сессии выбора среза).
 Режим AL-1 paper, live нет; Gate M1 — целевой критерий.

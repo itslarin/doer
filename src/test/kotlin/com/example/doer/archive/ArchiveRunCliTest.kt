@@ -50,6 +50,24 @@ class ArchiveRunCliTest {
         )
     }
 
+    private fun writeTotalsConfig(path: Path) {
+        val json = """
+            {
+              "schema_version": "strategy-config-v1",
+              "account_id": "$accountId",
+              "descriptor": { "name": "totals-poisson-ou25", "version": "v-totals-archive" },
+              "params": {
+                "window_matches": 10,
+                "smoothing_matches": "5",
+                "home_factor": "1.10",
+                "min_edge": "0.05",
+                "quote_bookmaker": "MARKET_AVG"
+              }
+            }
+        """.trimIndent()
+        Files.writeString(path, json, StandardCharsets.UTF_8)
+    }
+
     private fun prepareArchive(): Path {
         val archive = tempDir.resolve("archive")
         Files.createDirectories(archive.resolve("1819"))
@@ -280,6 +298,61 @@ class ArchiveRunCliTest {
         }
         assertTrue(oldFlag.message.orEmpty().contains("--staking-fraction"))
         assertTrue(Files.notExists(tempDir.resolve("staking-out")), "неудачный запуск не создаёт output-dir")
+    }
+
+    @Test
+    fun `totals стратегия выбирается по имени конфигурации в runs-dir`() {
+        val archive = prepareArchive()
+        val config = tempDir.resolve("totals-config.json")
+        writeTotalsConfig(config)
+        val runsDir = tempDir.resolve("runs-totals")
+
+        runCli(archive, runsDir, config, outputFlag = "--runs-dir")
+
+        val runDir = Files.list(runsDir).use { it.toList() }.single()
+        val summary = Files.readString(runDir.resolve("replay-summary.json"))
+        assertEquals("totals-poisson-ou25", JsonPath.read<String>(summary, "$.strategy"))
+        assertEquals("v-totals-archive", JsonPath.read<String>(summary, "$.strategy_version"))
+        assertEquals(true, JsonPath.read<Boolean>(summary, "$.produces_evidence"))
+
+        val validation = ValidationReportJson.decode(
+            Files.readString(runDir.resolve("validation-report.json")),
+        )
+        assertEquals("v-totals-archive", validation.input.strategyVersion)
+        assertTrue(validation.producesEvidence)
+
+        val manifest = Files.readString(runDir.resolve("run-manifest.json"))
+        assertEquals("totals-poisson-ou25", JsonPath.read<String>(manifest, "$.strategy.name"))
+        assertEquals("v-totals-archive", JsonPath.read<String>(manifest, "$.strategy.version"))
+        assertEquals("strategy-config-v1", JsonPath.read<String>(manifest, "$.strategy.config_schema_version"))
+
+        val storedConfig = Files.readString(runDir.resolve("strategy-config.json"))
+        assertEquals("totals-poisson-ou25", JsonPath.read<String>(storedConfig, "$.descriptor.name"))
+        assertEquals("5", JsonPath.read<String>(storedConfig, "$.params.smoothing_matches"))
+    }
+
+    @Test
+    fun `неизвестная стратегия отклоняется до создания runs-dir`() {
+        val archive = prepareArchive()
+        val config = tempDir.resolve("unknown-config.json")
+        Files.writeString(
+            config,
+            """
+                {
+                  "schema_version": "strategy-config-v1",
+                  "account_id": "$accountId",
+                  "descriptor": { "name": "unknown-strategy", "version": "v1" },
+                  "params": {}
+                }
+            """.trimIndent(),
+            StandardCharsets.UTF_8,
+        )
+        val runsDir = tempDir.resolve("runs-unknown")
+        val error = assertThrows(IllegalArgumentException::class.java) {
+            runCli(archive, runsDir, config, outputFlag = "--runs-dir")
+        }
+        assertTrue(error.message.orEmpty().contains("неизвестная стратегия"))
+        assertTrue(Files.notExists(runsDir), "неудачный запуск не создаёт runs-dir")
     }
 
     @Test

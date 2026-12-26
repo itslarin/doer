@@ -1,0 +1,12 @@
+{
+  "schema_version": "strategy-config-v1",
+  "account_id": "0190f5e0-0000-7000-8000-000000000001",
+  "descriptor": { "name": "totals-poisson-ou25", "version": "v-archive-2026-12-26-totals" },
+  "params": {
+    "window_matches": 10,
+    "smoothing_matches": "5",
+    "home_factor": "1.10",
+    "min_edge": "0.05",
+    "quote_bookmaker": "MARKET_AVG"
+  }
+}

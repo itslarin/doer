@@ -8,8 +8,8 @@ import com.example.doer.shared.Money
 import com.example.doer.staking.AccountStakingPolicyConfig
 import com.example.doer.staking.DefaultStakingPolicyFactory
 import com.example.doer.staking.StakingDescriptor
-import com.example.doer.strategy.BaselineStrategyConfig
-import com.example.doer.strategy.BaselineStrategyConfigJson
+import com.example.doer.strategy.StrategyConfig
+import com.example.doer.strategy.StrategyConfigJson
 import com.example.doer.validate.adapter.out.json.ValidationReportJson
 import java.math.BigDecimal
 import java.nio.file.Files
@@ -21,8 +21,9 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
 /**
- * Тонкий CLI архивного paper-прогона (`ADR-0030`, `ADR-0031`, `ADR-0033`):
- * читает CSV-файлы архива, `strategy-config-v1` JSON, явные параметры
+ * Тонкий CLI архивного paper-прогона (`ADR-0030`, `ADR-0031`, `ADR-0033`,
+ * `ADR-0045`): читает CSV-файлы архива, `strategy-config-v1` JSON
+ * (`baseline-elo-form` или `totals-poisson-ou25`), явные параметры
  * `StakingPolicy` и прогона, пишет `replay-summary.json`,
  * `validation-report.json` и `coverage-report.json`.
  *
@@ -69,7 +70,7 @@ object ArchiveRunCli {
         }
         val configPath = Path.of(values.required("strategy-config"))
         val configText = Files.readString(configPath).removePrefix("\uFEFF")
-        val config = BaselineStrategyConfigJson.decode(configText)
+        val config = StrategyConfigJson.decode(configText)
         val league = values.single("league")
         val seasonArg = values.single("season")
         val seasonsArg = values.single("seasons")
@@ -260,7 +261,7 @@ object ArchiveRunCli {
         archiveDir: String,
         seasons: List<String>,
         league: String?,
-        config: BaselineStrategyConfig,
+        config: StrategyConfig,
         stakingPolicy: AccountStakingPolicyConfig,
         values: Map<String, List<String>>,
         files: List<ArchiveCsvFile>,

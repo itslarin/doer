@@ -61,6 +61,11 @@ SignalAssessment (по каждому Signal, независимо)
 выбранного `BookmakerId`), параметры — явные, без дефолтов (`Q-0043`);
 `producesEvidence=true` — свойство реализации, не конфига; допуск всё равно даёт
 `GateM1`. OU 2.5, композиция/экспрессы и сигналы intake — вне baseline.
+Отдельный totals-плагин `totals-poisson-ou25` (`ADR-0045`): оценивает одиночную
+`OU_2_5` по PIT-фичам голов (`TotalsFeatures`: окно последних матчей команды,
+средний тотал лиги) и независимому Poisson; параметры явные, без дефолтов
+(`Q-0048`); в CSV-архиве нет полного Pinnacle closing `OU_2_5`, поэтому CLV/
+калибровка тоталов недоступны (`Q-0049`, Gate M1 не ослабляется).
 
 Track record `Source`/`Strategy` — append-only записи атрибуции в разрезе счёта
 (`TrackRecordRecord`): `sourceId` (`SourceId`), версия `Strategy` счёта, исход

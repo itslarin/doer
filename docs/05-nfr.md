@@ -3,8 +3,8 @@ id: NFR
 status: draft
 maturity: L1-outlined
 updated: 2026-12-26
-sources: [SCOPE, CAPMAP, RES-01, ADR-0006, ADR-0010, ADR-0012, ADR-0013, ADR-0016, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0040, REQ-FEED, REQ-REPORT, REQ-STRATEGY, REQ-VALIDATE]
-open_questions: [Q-0005, Q-0007, Q-0008, Q-0014, Q-0041]
+sources: [SCOPE, CAPMAP, RES-01, ADR-0006, ADR-0010, ADR-0012, ADR-0013, ADR-0016, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0040, ADR-0045, REQ-FEED, REQ-REPORT, REQ-STRATEGY, REQ-VALIDATE]
+open_questions: [Q-0005, Q-0007, Q-0008, Q-0014, Q-0041, Q-0048, Q-0049]
 ---
 
 # Нефункциональные требования
@@ -16,7 +16,7 @@ open_questions: [Q-0005, Q-0007, Q-0008, Q-0014, Q-0041]
 | ID | Требование | Метрика / критерий | Способ проверки |
 |---|---|---|---|
 | NFR-01 | Воспроизводимость данных: сырьё неизменяемо, производное пересобирается из него | sha256 файла + `parser_version` у каждой записи; повторный разбор без сети | тест: смена парсера → re-fold из сохранённого сырья (REQ-FEED-001) |
-| NFR-02 | Point-in-time корректность: запрос «на T» не возвращает будущего | 0 утечек; `CLOSING` недоступен до закрытия; `as_of=kickoff−lookback`, `as_of_known=false`; фичи стратегии (`FixtureFeatures`: Elo/форма/отдых) — только из результатов, известных к `asOf` (`ADR-0030`) | PointInTimeTest; аудит стратегий: нет доступа к `result` до settlement (`REQ-FEED-005`, `REQ-STRATEGY-002`) |
+| NFR-02 | Point-in-time корректность: запрос «на T» не возвращает будущего | 0 утечек; `CLOSING` недоступен до закрытия; `as_of=kickoff−lookback`, `as_of_known=false`; фичи стратегий (`FixtureFeatures`: Elo/форма/отдых; `TotalsFeatures`: окно голов/средний тотал лиги) — только из результатов, известных к `asOf` (`ADR-0030`, `ADR-0045`) | PointInTimeTest; аудит стратегий: нет доступа к `result` до settlement (`REQ-FEED-005`, `REQ-STRATEGY-002`, `REQ-STRATEGY-011`) |
 | NFR-03 | Деньги существуют только как ledger: проекции счёта — свёртка, изменений нет | в API/типах нет update/delete; fold по `commit_seq` с фильтром `account_id` | тип-уровень (`LedgerPort` без мутаций) + DB: append-only путь под локом якоря счёта (`ADR-0016`, `ADR-0017`) |
 | NFR-04 | Конверт закрыт на уровне счёта; live невозможен структурой | `DEPOSIT`: тип отсутствует; `ENVELOPE_OPENED`: ровно 1 на счёт (частичный уникальный индекс по `account_id`); пополнение счёта и переводы между счетами отсутствуют в словаре; live-классов нет на classpath; `Mode` без LIVE | схема БД (миграция счетов); `mvn dependency:tree` без `doer-venue-live`; компиляция без ветки live (`ADR-0006`, `ADR-0017`, `ADR-0013`) |
 | NFR-05 | Человек не касается денег в рабочем цикле | касаний счёта/размера ставки в рабочем цикле = 0 за период; открытие нового счёта — холодная provisioning-операция с отдельной ролью открытия, вне счётчика касаний и учитывается отдельно (`ADR-0019`, `ADR-0022`, `ADR-0023`, `ADR-0026`); операция «поставить X на Y» отсутствует в интерфейсах | счётчик касаний в отчёте (J-08, `account-report-v1`: `human_touches_in_work_cycle`; `ADR-0028`) + отдельный журнал открытий/строка открытия (`REQ-REPORT-004`); ревью API: нет такого входа (`ADR-0002`, `ADR-0019`) |
@@ -33,6 +33,8 @@ open_questions: [Q-0005, Q-0007, Q-0008, Q-0014, Q-0041]
 | валюта учёта | Q-0008 | ₽ vs USDT; до live — paper-единицы |
 | execution haircut | Q-0024 | измерим только на реальной площадке |
 | задержка ослабления лимитов и старта счёта (`control_change_delay`) | Q-0041 | параметр cold-конфигурации (`ADR-0027`); без значения отложенные операции отклоняются (fail closed) |
+| гиперпараметры totals-стратегии (`window_matches`, `smoothing_matches`, `home_factor`, `min_edge`) | Q-0048 | параметры cold-конфигурации `strategy-config-v1` без дефолтов (`ADR-0045`); без значения стратегия не выдаёт оценку (fail closed) |
+| эталон CLV/калибровки для `OU_2_5` | Q-0049 | в CSV-архиве нет полного Pinnacle closing `OU_2_5`; Gate M1 для тоталов отказывает `CLV_NOT_SIGNIFICANT`/`COVERAGE_INSUFFICIENT` до отдельного источника или решения (`ADR-0045`); Gate M1 не ослабляется |
 
 ## Правила
 - NFR не получает число, пока за ним нет способа проверки;

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CAP-STRATEGY totals Poisson config",
+  "description": "Машиночитаемая конфигурация стратегии totals-poisson-ou25 (REQ-STRATEGY-012, ADR-0045). Все параметры обязательны и явны; числовых дефолтов нет (Q-0048). Признак доказательности задаётся реализацией стратегии (REQ-STRATEGY-005), не конфигурацией.",
+  "$defs": {
+    "DecimalString": {
+      "type": "string",
+      "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+    },
+    "PositiveDecimal": {
+      "type": "string",
+      "pattern": "^[0-9]*\\.[0-9]*[1-9][0-9]*$|^[1-9][0-9]*(\\.[0-9]+)?$"
+    },
+    "NonNegativeDecimal": {
+      "type": "string",
+      "pattern": "^[0-9]+(\\.[0-9]+)?$"
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "account_id", "descriptor", "params"],
+  "properties": {
+    "schema_version": { "const": "strategy-config-v1" },
+    "account_id": { "type": "string", "minLength": 1 },
+    "descriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "const": "totals-poisson-ou25" },
+        "version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "params": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "window_matches",
+        "smoothing_matches",
+        "home_factor",
+        "min_edge",
+        "quote_bookmaker"
+      ],
+      "properties": {
+        "window_matches": { "type": "integer", "minimum": 1 },
+        "smoothing_matches": { "$ref": "#/$defs/PositiveDecimal" },
+        "home_factor": { "$ref": "#/$defs/PositiveDecimal" },
+        "min_edge": { "$ref": "#/$defs/NonNegativeDecimal" },
+        "quote_bookmaker": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

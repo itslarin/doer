@@ -22,6 +22,8 @@ import com.example.doer.staking.StakingPolicyRegistry
 import com.example.doer.strategy.BaselineStrategyParams
 import com.example.doer.strategy.FeatureSource
 import com.example.doer.strategy.StrategyPort
+import com.example.doer.strategy.TotalsFeatureSource
+import com.example.doer.strategy.TotalsPoissonStrategyParams
 import java.nio.file.Path
 
 /**
@@ -40,6 +42,12 @@ class ArchiveFeedSession private constructor(
 ) {
     fun featureSource(params: BaselineStrategyParams, settlementOffsetHours: Int): FeatureSource =
         ArchiveFeatureSource(store, registry, params, settlementOffsetHours)
+
+    fun totalsFeatureSource(
+        params: TotalsPoissonStrategyParams,
+        settlementOffsetHours: Int,
+    ): TotalsFeatureSource =
+        ArchiveTotalsFeatureSource(store, registry, params, settlementOffsetHours)
 
     fun replay(
         accountId: AccountId,

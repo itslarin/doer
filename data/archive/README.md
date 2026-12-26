@@ -44,11 +44,15 @@ java "-Dloader.main=com.example.doer.validate.ArchiveRunCli" `
   --seed 0 --replicates 1000
 ```
 
-`strategy-config.json` (`strategy-config-v1`) передаётся явно: числовые параметры
-baseline остаются параметрами `Q-0043` (§`ADR-0030`), без дефолтов в коде. Один
-из прогонов сессии 40 (exploratory, не сертификат и не значения по умолчанию):
-`quote_bookmaker=MARKET_AVG`, `min_edge=0.05`, Elo 1500/K20/home60, форма 5/0.3,
-отдых 7/0.1, ничья 0.25.
+`strategy-config.json` (`strategy-config-v1`) передаётся явно: стратегия
+выбирается по `descriptor.name` — `baseline-elo-form` (`Q-0043`, `ADR-0030`) или
+`totals-poisson-ou25` (`OU_2_5`, `Q-0048`, `ADR-0045`), без дефолтов в коде.
+Один из прогонов сессии 40 (exploratory, не сертификат и не значения по
+умолчанию): `quote_bookmaker=MARKET_AVG`, `min_edge=0.05`, Elo 1500/K20/home60,
+форма 5/0.3, отдых 7/0.1, ничья 0.25. Пример totals-прогона сессии 60:
+`window_matches=10`, `smoothing_matches=5`, `home_factor=1.10`,
+`min_edge=0.05`, `quote_bookmaker=MARKET_AVG` (тоже exploratory, не значения по
+умолчанию, не Gate M1; результат — `data/runs/2026-12-26T17-55-45Z/`).
 
 Артефакты прогона (`--runs-dir data/runs` создаёт версию с датой и временем в
 имени; см. `data/runs/README.md`, `ADR-0033`): `replay-summary.json`,

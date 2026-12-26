@@ -34,6 +34,14 @@ Raw-сырьё в версию не копируется: архив и его s
 - `2026-12-25T22-54-35Z/` — полный прогон `lower-fixed-flat-fraction` 1%:
   21 876 ставок, turnover 16 909 984.64, P&L −1 865 788.37, `REFUSED`
   (`CALIBRATION_FAILED`), `prob_ruin=1.0`, CVaR ≈ −1.0 (сессия 48).
+- `2026-12-26T17-55-45Z/` — первый exploratory-прогон totals-стратегии
+  `totals-poisson-ou25` версии `v-archive-2026-12-26-totals`
+  (`window_matches=10`, `smoothing_matches=5`, `home_factor=1.10`,
+  `min_edge=0.05`, `quote_bookmaker=MARKET_AVG`) с `flat-fraction 1.5%`:
+  17 528 ставок, turnover 22 979 376.33, P&L −1 773 481.4776 (ROI −7.72%),
+  `REFUSED` (`CLV_NOT_SIGNIFICANT`/`COVERAGE_INSUFFICIENT`: нет Pinnacle closing
+  `OU_2_5`, `Q-0049`; `ROI_BELOW_THRESHOLD`; калибровка недоступна;
+  `prob_ruin=1.0`, CVaR ≈ −1.0) — сессия 60, не Gate M1.
 
 ## Запуск с сохранением версии в репо
 
@@ -56,8 +64,10 @@ java "-Dloader.main=com.example.doer.validate.ArchiveRunCli" `
   --seed 0 --replicates 1000
 ```
 
-`strategy-config.json` передаётся явно (`Q-0043`, без дефолтов в коде); его
-копия сохраняется в версии. `StakingPolicy` задаётся по имени:
+`strategy-config.json` передаётся явно (`Q-0043`/`Q-0048`, без дефолтов в коде);
+его копия сохраняется в версии. Стратегия выбирается по `descriptor.name`:
+`baseline-elo-form` (1X2) или `totals-poisson-ou25` (`OU_2_5`, `ADR-0045`).
+`StakingPolicy` задаётся по имени:
 `--staking-policy <name>` (`flat-fraction` — доля текущего `available`;
 `fixed-flat-fraction` — доля первоначального размера счёта `X`, `ADR-0036`;
 `lower-fixed-flat-fraction`/`upper-fixed-flat-fraction` — min/max текущего

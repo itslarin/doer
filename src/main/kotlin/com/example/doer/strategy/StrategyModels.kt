@@ -43,6 +43,14 @@ fun interface FeatureSource {
     fun features(fixtureId: FixtureId, asOf: Instant): FixtureFeatures?
 }
 
+/** Конфигурация версии стратегии в общем конверте `strategy-config-v1`. */
+sealed interface StrategyConfig {
+    val schemaVersion: String
+    val accountId: AccountId
+    val descriptor: StrategyDescriptor
+    val quoteBookmaker: BookmakerId
+}
+
 /**
  * Параметры baseline-стратегии (`baseline-elo-form`, `Q-0043`): все обязательны,
  * числовых значений по умолчанию нет.
@@ -81,11 +89,13 @@ data class BaselineStrategyParams(
  * конфигурации; схема не содержит такого поля.
  */
 data class BaselineStrategyConfig(
-    val schemaVersion: String = SCHEMA_VERSION,
-    val accountId: AccountId,
-    val descriptor: StrategyDescriptor,
+    override val schemaVersion: String = SCHEMA_VERSION,
+    override val accountId: AccountId,
+    override val descriptor: StrategyDescriptor,
     val params: BaselineStrategyParams,
-) {
+) : StrategyConfig {
+    override val quoteBookmaker: BookmakerId get() = params.quoteBookmaker
+
     init {
         require(schemaVersion == SCHEMA_VERSION) { "schemaVersion должен быть $SCHEMA_VERSION" }
         require(accountId.value.isNotBlank()) { "accountId не может быть пустым" }

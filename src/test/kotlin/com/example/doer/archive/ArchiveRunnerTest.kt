@@ -1,17 +1,23 @@
 package com.example.doer.archive
 
 import com.example.doer.feed.ArchiveCsvFile
+import com.example.doer.feed.BetOutcome
 import com.example.doer.feed.FeedTestSupport
 import com.example.doer.validate.ArchiveRunRequest
 import com.example.doer.validate.ArchiveRunner
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.BookmakerId
+import com.example.doer.shared.Market
 import com.example.doer.shared.Money
+import com.example.doer.shared.Selection
 import com.example.doer.staking.AccountStakingPolicyConfig
 import com.example.doer.staking.StakingDescriptor
 import com.example.doer.strategy.BaselineStrategyConfig
 import com.example.doer.strategy.BaselineStrategyParams
+import com.example.doer.strategy.StrategyConfig
 import com.example.doer.strategy.StrategyDescriptor
+import com.example.doer.strategy.TotalsPoissonStrategyConfig
+import com.example.doer.strategy.TotalsPoissonStrategyParams
 import com.example.doer.validate.domain.RefusalCode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -67,14 +73,34 @@ class ArchiveRunnerTest {
         ),
     )
 
-    private fun request(files: List<ArchiveCsvFile>, sourceDir: Path) = ArchiveRunRequest(
+    private fun totalsConfig() = TotalsPoissonStrategyConfig(
+        accountId = account,
+        descriptor = StrategyDescriptor(
+            TotalsPoissonStrategyConfig.TOTALS_NAME,
+            "v-totals-archive",
+            producesEvidence = true,
+        ),
+        params = TotalsPoissonStrategyParams(
+            windowMatches = 2,
+            smoothingMatches = BigDecimal("1"),
+            homeFactor = BigDecimal("1.10"),
+            minEdge = BigDecimal("0"),
+            quoteBookmaker = BookmakerId("MARKET_AVG"),
+        ),
+    )
+
+    private fun request(
+        files: List<ArchiveCsvFile>,
+        sourceDir: Path,
+        strategyConfig: StrategyConfig = config(),
+    ) = ArchiveRunRequest(
         files = files,
         seasons = listOf("2425"),
         leagueCode = "E0",
         accountId = account,
         genesisAt = Instant.parse("2024-07-01T00:00:00Z"),
         bankroll = Money.of("300000"),
-        strategyConfig = config(),
+        strategyConfig = strategyConfig,
         stakingPolicy = AccountStakingPolicyConfig(
             accountId = account,
             descriptor = StakingDescriptor("flat-fraction", "archive"),
@@ -128,5 +154,40 @@ class ArchiveRunnerTest {
         assertEquals(first.replay.betsSettled, second.replay.betsSettled)
         assertEquals(0, first.replay.pnl.units.compareTo(second.replay.pnl.units))
         assertEquals(first.validation?.decision?.status, second.validation?.decision?.status)
+    }
+
+    @Test
+    fun `архивный прогон выбирает totals-стратегию и исполняет OU 2 5`() {
+        val file = ArchiveCsvFile(
+            name = "archive.csv",
+            bytes = csv(),
+            leagueCode = "E0",
+            season = "2425",
+            retrievedAt = Instant.parse("2024-09-01T00:00:00Z"),
+            url = "archive://archive.csv",
+        )
+        val result = ArchiveRunner().run(
+            request(
+                listOf(file),
+                tempDir.resolve("source-totals"),
+                totalsConfig(),
+            ),
+        )
+        assertEquals(TotalsPoissonStrategyConfig.TOTALS_NAME, result.replay.strategy.name)
+        assertEquals("v-totals-archive", result.replay.strategy.version)
+        assertTrue(result.replay.producesEvidence)
+        assertEquals(1, result.replay.betsPlaced)
+        assertEquals(1, result.replay.betsSettled)
+        val bet = result.replay.bets.single()
+        assertEquals(Market.OU_2_5, bet.market)
+        assertEquals(Selection.UNDER, bet.selection)
+        assertEquals(BetOutcome.WON, bet.outcome)
+
+        val validation = result.validation
+        assertNotNull(validation)
+        validation!!
+        assertEquals("v-totals-archive", validation.input.strategyVersion)
+        assertTrue(validation.producesEvidence)
+        assertFalse(validation.decision.reasons.any { it.code == RefusalCode.NOT_EVIDENCE })
     }
 }

@@ -15,6 +15,10 @@ import com.example.doer.staking.StakingPolicyRegistry
 import com.example.doer.staking.StakingPolicyResolution
 import com.example.doer.strategy.BaselineStrategy
 import com.example.doer.strategy.BaselineStrategyConfig
+import com.example.doer.strategy.StrategyConfig
+import com.example.doer.strategy.StrategyPort
+import com.example.doer.strategy.TotalsPoissonStrategy
+import com.example.doer.strategy.TotalsPoissonStrategyConfig
 import com.example.doer.validate.application.ReplayRunRequest
 import com.example.doer.validate.application.ReplayRunSource
 import com.example.doer.validate.application.RunValidation
@@ -32,7 +36,7 @@ data class ArchiveRunRequest(
     val accountId: AccountId,
     val genesisAt: Instant,
     val bankroll: Money,
-    val strategyConfig: BaselineStrategyConfig,
+    val strategyConfig: StrategyConfig,
     val stakingPolicy: AccountStakingPolicyConfig,
     val lookbackHours: Int,
     val settlementOffsetHours: Int,
@@ -75,9 +79,10 @@ data class ArchiveRunResult(
 )
 
 /**
- * Воспроизводимый paper-прогон архива (`REQ-STRATEGY-006`, `ADR-0030`):
- * CSV → `ArchiveFeedSession` (каталог/карантин/PIT-store/coverage) →
- * `ArchiveFeatureSource` + `BaselineStrategy` → `ReplayRunner`/`RunValidation` →
+ * Воспроизводимый paper-прогон архива (`REQ-STRATEGY-006`, `ADR-0030`,
+ * `ADR-0045`): CSV → `ArchiveFeedSession` (каталог/карантин/PIT-store/coverage)
+ * → стратегия и PIT-источник фич по конфигурации (`baseline-elo-form` или
+ * `totals-poisson-ou25`) → `ReplayRunner`/`RunValidation` →
  * `ReplayReport`/`ValidationReport`. Живёт в root-пакете `validate`, потому что
  * оркестрирует `RunValidation` и публичный root-API FEED.
  */
@@ -92,12 +97,19 @@ class ArchiveRunner {
             settlementOffsetHours = request.settlementOffsetHours,
             sourceFilesDir = request.sourceFilesDir,
         )
-        val strategy = BaselineStrategy(
-            session.featureSource(request.strategyConfig.params, request.settlementOffsetHours),
-            request.strategyConfig,
-        )
+        val strategy: StrategyPort = when (val config = request.strategyConfig) {
+            is BaselineStrategyConfig -> BaselineStrategy(
+                session.featureSource(config.params, request.settlementOffsetHours),
+                config,
+            )
+
+            is TotalsPoissonStrategyConfig -> TotalsPoissonStrategy(
+                session.totalsFeatureSource(config.params, request.settlementOffsetHours),
+                config,
+            )
+        }
         val risk = MinimalRiskGate()
-        val params = request.strategyConfig.params
+        val quoteBookmaker = request.strategyConfig.quoteBookmaker
 
         fun replay(
             lookbackHours: Int,
@@ -111,7 +123,7 @@ class ArchiveRunner {
             stakingPolicies = staking,
             risk = risk,
             paperVenueId = request.paperVenueId,
-            quoteBookmaker = params.quoteBookmaker,
+            quoteBookmaker = quoteBookmaker,
             lookbackHours = lookbackHours,
             settlementOffsetHours = settlementOffsetHours,
             season = season,

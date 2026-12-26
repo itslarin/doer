@@ -70,6 +70,19 @@ track record и отчётность; проекции всех capability — �
   дефолтов (`Q-0043`), интеграция в `ReplayRunner`/`RunValidation`, операционный
   слой архивного прогона (`ArchiveCatalogSeeder`/`ArchiveFeedSession`/`ArchiveRunner`);
   полные `SignalAssessment`/композиция из intake — после `CAP-INTAKE` (`ADR-0030`).
+- **Totals-плагин `totals-poisson-ou25` (`add-totals-poisson-strategy`, сессия 60;
+  `ADR-0045`):** change архивирован
+  (`2026-12-26-add-totals-poisson-strategy`; `REQ-STRATEGY-011…012` в
+  `openspec/specs/strategy/spec.md`) — `TotalsFeatures`/`TotalsFeatureSource`,
+  `ArchiveTotalsFeatureSource` (PIT-окно голов команды и средний тотал лиги),
+  `TotalsPoissonStrategy` (независимый Poisson `OU_2_5`, край по полному рынку
+  выбранного `BookmakerId`), totals-кодек/схема `strategy-config-v1` без
+  дефолтов (`Q-0048`) и выбор стратегии в `ArchiveRunner`/`ArchiveRunCli`;
+  baseline `baseline-elo-form`, `ReplayRunner`, `RunValidation`, Gate M1 и
+  `PolicyCertificate` не менялись. Первый exploratory-прогон
+  `data/runs/2026-12-26T17-55-45Z/`: 17 528 ставок, ROI −7.72%, `REFUSED`
+  (`CLV_NOT_SIGNIFICANT`/`COVERAGE_INSUFFICIENT`: нет Pinnacle closing `OU_2_5`,
+  `Q-0049` open; ROI ниже порога).
 - **Срез `refine-archive-run`:** change архивирован (`2026-12-25-refine-archive-run`,
   `ADR-0031`) — пакетный архивный прогон (`--seasons`, подкаталоги сезонов),
   артефакты `replay-summary.json`/`validation-report.json` (`validate-report-v1`)/

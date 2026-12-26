@@ -5,20 +5,27 @@ updated: 2026-12-26
 
 # Где мы
 
-**Фаза:** сессия 59 — `add-line-http-api` реализован и архивирован
-(`openspec/changes/archive/2026-12-26-add-line-http-api/`, `ADR-0044`):
-read-only HTTP API `GET /api/lines/latest` и `/history` с JSON
-`{"lines":[...]}`/`{"error":"..."}`, Spring-бины `MarketLinePort` и
-`ObservationSource`, опциональный `MarketLineBatchSource` (чанки по 500
-`match_id` в `ParquetMarketLineAdapter` и `LineObservationSource`);
-`REQ-FEED-010…011` синхронизированы в `openspec/specs/feed/spec.md` (11
-требований); `mvn clean verify` — 364 unit + 15 IT, 0 failures/errors;
+**Фаза:** сессия 60 — `add-totals-poisson-strategy` реализован и архивирован
+(`openspec/changes/archive/2026-12-26-add-totals-poisson-strategy/`, `ADR-0045`):
+totals-стратегия `totals-poisson-ou25` (PIT-фичи голов, независимый Poisson
+`OU_2_5`, явный `strategy-config-v1` без дефолтов, `Q-0048` deferred),
+`TotalsFeatures`/`ArchiveTotalsFeatureSource`, `TotalsPoissonStrategyConfigJson`/
+`StrategyConfigJson` и выбор стратегии в `ArchiveRunner`/`ArchiveRunCli`;
+`REQ-STRATEGY-011…012` синхронизированы в `openspec/specs/strategy/spec.md`
+(12 требований); `mvn clean verify` — 384 unit + 15 IT, 0 failures/errors;
 `openspec validate --specs --strict` — 10 passed; активных change нет;
-`Q-0046` deferred; маппинг `match_id` в `CAP-CATALOG` и auth/rate limit не
-входили. Ранее: сессия 58 — `ADR-0043` отменил требование «только новые
-данные» для exploratory-гипотез; сессия 57 — `add-line-observation-source`
-(`ADR-0042`); сессия 56 — `add-market-line-port` (`ADR-0041`, `Q-0045`
-закрыт); сессия 55 — backfill `RES-02` (`Q-0047` закрыт). Ранее: полный исследовательский архив движения линий сохранён в
+первый exploratory paper-прогон totals на полном архиве —
+`data/runs/2026-12-26T17-55-45Z/` (17 528 ставок, turnover 22 979 376.33,
+P&L −1 773 481.4776, ROI −7.72%, `REFUSED`: нет Pinnacle closing `OU_2_5` для
+CLV/калибровки — `Q-0049` open, ROI ниже порога; Gate M1 не ослаблен).
+Ранее: сессия 59 — `add-line-http-api` (`ADR-0044`; read-only HTTP API
+`/api/lines/latest`/`history`, Spring-бины `MarketLinePort` и
+`ObservationSource`, `MarketLineBatchSource` чанками по 500; 364 unit + 15 IT;
+`REQ-FEED-010…011`, `Q-0046` deferred); сессия 58 — `ADR-0043` отменил
+требование «только новые данные» для exploratory-гипотез; сессия 57 —
+`add-line-observation-source` (`ADR-0042`); сессия 56 — `add-market-line-port`
+(`ADR-0041`, `Q-0045` закрыт); сессия 55 — backfill `RES-02` (`Q-0047`
+закрыт). Ранее: полный исследовательский архив движения линий сохранён в
 `data/archive-movement/` (`ADR-0038`, `ADR-0039`, сессии 49/50): срез 8 лиг
 (23 596 матчей, 16 348 302 тика, 89 739 307 Б) + `rest/` 28 остальных турниров
 (40 001 матч, 20 681 901 тик, 115 372 192 Б, все файлы < 50 MiB);
@@ -190,6 +197,7 @@ CLV-метрика (Shin + proportional), отчёт валидации, gate M1
 | `openspec/changes/archive/2026-12-25-add-feed/` | archived (37/37 задач; delta и design сохранены) | L2 |
 | `openspec/changes/archive/2026-12-26-add-market-line-port/` | archived (порт `MarketLinePort`, `ParquetMarketLineAdapter`, `REQ-FEED-008…009`, `ADR-0041`; 352 unit + 15 IT) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-26-add-line-http-api/` | archived (HTTP API линий, Spring wiring, `MarketLineBatchSource`, `REQ-FEED-010…011`, `ADR-0044`; 364 unit + 15 IT) | **L3-implementable** |
+| `openspec/changes/archive/2026-12-26-add-totals-poisson-strategy/` | archived (totals-стратегия `totals-poisson-ou25`, PIT-фичи голов, totals-конфиг/схема, `REQ-STRATEGY-011…012`, `ADR-0045`, первый прогон `2026-12-26T17-55-45Z`; 384 unit + 15 IT) | **L3-implementable** |
 | `openspec/specs/validate/spec.md` | accepted (13 требований: `REQ-VALIDATE-001…007` — `add-validate` архивирован 2026-12-25; `REQ-VALIDATE-008…011` — `add-hypothesis-evaluation`, `REQ-VALIDATE-012…013` — `add-line-observation-source`, синхронизированы 2026-12-26) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-26-add-hypothesis-evaluation/` | archived (15/15 задач; спека `validate` `REQ-VALIDATE-008…011`, `design.md` + 2 JSON schema, `tasks.md`; `ADR-0040`) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-26-add-line-observation-source/` | archived (`LineObservationSource`, `ParquetLineMatchSource`, `LineDropObservationRule`, `REQ-VALIDATE-012…013`, `ADR-0042`; 359 unit + 15 IT) | **L3-implementable** |
@@ -201,7 +209,7 @@ CLV-метрика (Shin + proportional), отчёт валидации, gate M1
 | `openspec/changes/archive/2026-12-25-add-report/` | archived (13/13 задач; Gate 1 сессии 29, реализация/синхронизация сессии 30, архивация сессии 31; delta `report`, design + 2 JSON schema, tasks) | **L3-implementable** |
 | `openspec/specs/catalog/spec.md` | accepted (7 требований; синхронизирована сессией 34 с change `add-catalog`) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-25-add-catalog/` | archived (11/11 задач; Gate 1 сессии 33, реализация/синхронизация сессии 34, архивация сессии 35; спека `catalog`, design + JSON schema, tasks) | **L3-implementable** |
-| `openspec/specs/strategy/spec.md` | accepted (9 требований; `REQ-STRATEGY-008` — сессия 40, `REQ-STRATEGY-009` — сессия 42) | **L3-implementable** |
+| `openspec/specs/strategy/spec.md` | accepted (12 требований: `REQ-STRATEGY-001…007` — `add-strategy`, `008` — сессия 40, `009` — сессия 42, `010` — сессия 44, `011…012` — `add-totals-poisson-strategy`, сессия 60) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-25-add-strategy/` | archived (11/11 задач; Gate 1 сессии 37, реализация/синхронизация сессии 38, архивация сессии 39; спека `strategy`, design + JSON schema, tasks) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-25-refine-archive-run/` | archived (13/13 задач; proposal, дельта `strategy` `REQ-STRATEGY-008`, design + `coverage-report.schema.json`, tasks) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-25-add-run-history/` | archived (5/5 задач; proposal, дельта `strategy` `REQ-STRATEGY-009`, design + `run-manifest.schema.json`, tasks) | **L3-implementable** |
@@ -211,10 +219,10 @@ CLV-метрика (Shin + proportional), отчёт валидации, gate M1
 | `openspec/changes/archive/2026-12-25-add-lower-upper-fixed-flat-staking/` | archived (5/5 задач; proposal, дельта `staking` `ADDED REQ-STAKING-004`, design + `staking-policy-config.schema.json`, tasks) | **L3-implementable** |
 | `data/archive/` | архив (70 CSV football-data.co.uk, `sha256sums.txt`, `README.md`; `ADR-0032`) | L3 (сырьё) |
 | `data/archive-movement/` | исследовательский архив движения линий (Kaggle v2, полный набор 36 турниров / 63 597 матчей: срез 8 лиг 2018–2026 — 5 zstd-Parquet, 23 596 матчей, 16 348 302 тика, 89 739 307 Б (`ADR-0038`); `rest/` — 28 остальных турниров, 40 001 матч, 20 681 901 тик, 115 372 192 Б (`ADR-0039`); `README.md`, `provenance.json`, `sha256sums.txt`, `rest/sha256sums.txt`, `build_slice.py` с `--complement`); читается `ParquetMarketLineAdapter` (`ADR-0041`, `REQ-FEED-008…009`) и `ParquetLineMatchSource` (`ADR-0042`) без изменения файлов | L2 (исследовательское сырьё) |
-| `data/runs/` | версии результатов прогонов (4 каталога с датой/временем, `README.md`; `ADR-0033`, системное время — `ADR-0034`, `staking_policy` — v2/`ADR-0035`, `fixed-flat-fraction` — `ADR-0036`, lower/upper — `ADR-0037`, прогоны 1% — сессии 46/48) | L3 (результаты) |
+| `data/runs/` | версии результатов прогонов (5 каталогов с датой/временем, `README.md`; `ADR-0033`, системное время — `ADR-0034`, `staking_policy` — v2/`ADR-0035`, `fixed-flat-fraction` — `ADR-0036`, lower/upper — `ADR-0037`, прогоны 1% — сессии 46/48; totals `2026-12-26T17-55-45Z` — сессия 60, `REFUSED`, exploratory) | L3 (результаты) |
 | `data/hypotheses/` | append-only реестр гипотез (протоколы `protocol-v<N>.json`, отчёты `eval-*.json`; `README.md`; `ADR-0040`; сырых данных нет; сессия 55 — исторический backfill `RES-02`: `res-02-line-movement/away-open-to-h1-drop-0.03/` с `protocol-v1.json` и `eval-20261226T145814Z-13f2d2cf1725.json`, `REJECT_CANDIDATE`, `gate_m1_evidence=false`, явная пометка «не машинный пересчёт»; `Q-0047` closed) | L2 (реестр гипотез) |
-| `docs/adr/` | 44 файла, ADR-0001…0044 (`ADR-0006` superseded; `ADR-0023`/`ADR-0018` частично изменены `ADR-0026`; `ADR-0030`/`ADR-0031` — `ADR-0032`; `ADR-0038` дополнен `ADR-0039`) | L1–L3 |
-| код: `shared` (`SourceId`, `TeamId`, `AccountStatus`/`AccountStatusReader`), порты, `db/changelog`, `ledger`-адаптер/`LedgerFold`/`LedgerProjections`/`inAccountTransaction`/`OpenOrder`/`openOrders`, `catalog` (`Team`/`CatalogEvent`/`CatalogAlias`/`VenueMarketMapping`, `CatalogNormalizer`, `CatalogRegistry`, `CatalogService`, `CatalogSnapshotJson`, `CatalogApi`), `feed` (CSV + PIT, `LoadArchive` через `resolveEvent` и карантин `IDENTITY_UNRESOLVED`, coverage, `seasonMarketClv`, `kickoff_time_missing`, per-market `clvEligible`, `reparse` с lookback, `result` с offset, атрибуция ставки сезон/лига/вероятность/исход), `exec` (`OrderRequest.orderId`, `OrderReservationService` check-and-reserve с `RiskContext`, `PaperVenues`, paper), `risk` (`PolicyTriple`/`PolicyCertificate`/`Stratum`/`CertificateAdmission`, `AccountAdmissionService`, `RiskConstitution`/`RiskContext`, `AccountRiskGate`, `RiskConstitutionJson`, `RiskConstitutionStore`/JDBC, миграция `risk_constitution`), `staking` (`AccountStakingPolicyConfig`, `StakingPolicyConfigJson`, `StakingPolicyRegistry`/`Factory`/`StoreBackedStakingPolicyRegistry`, `StakingPolicyConfigStore`/JDBC, миграция `staking_policy_config`, `FlatStakingPolicy` с явным параметром), `control` (`User`/`AccountMembership`/роли/`AccountOpenAuthority`, `AccountOpeningRules` без количественных барьеров, `ControlService` с атомарным открытием счёта, `configureAccount`, `stopAccount`/`startAccount`, `ConfigChangeClassifier`, `AccountStatusRecord`/`AccountConfigStore`/JDBC, миграции `account_config_version`/`account_status`, `JdbcControlStore`, журнал открытий и ссылка на остановленный счёт), `report` (`AccountReport`/`AccountMetrics`/`TrackRecordModels`/`AccountReportSummary`/`TrackRecordStore`/`AutoResolutionSource`, `AccountMetricsCalculator`/`TrackRecordAggregator`/`M1Criteria`, `BuildAccountReport`/`BuildAccountReportSummary`, `AccountReportJson`, `JdbcTrackRecordStore`, миграция `track_record_entry`, строка открытия отдельно от касаний), `strategy` (`StrategyModels`, `BaselineStrategyParams`/`BaselineStrategyConfig`/`BaselineStrategyConfigJson`, `BaselineStrategy` `baseline-elo-form`, `StubStrategy`), `feed` (`ArchiveFeatureSource`, `ArchiveCatalogSeeder`/`ArchiveCsvFile`, `ArchiveFeedSession`), replay (через `OrderReservationService`), `validate` (контракт/JSON, `MarginRemoval`, `ClvCalculator`, `ClusterBootstrap`, `Strata`/Holm, `Calibration`, `RunSensitivity`, `ValidationReportBuilder`, `RunValidation`, `GateM1`, `ConstitutionThresholds`, `SizingStress`, `ArchiveRunner`/`ArchiveRunCli`), `validate.hypothesis` (протокол/реестр/OOS-оценка/семейная поправка/CLI гипотез, `ADR-0040`; `LineObservationSource`/`ParquetLineMatchSource`/`LineDropObservationRule`, `ADR-0042`), `feed` (`MarketLinePort`/`ParquetMarketLineAdapter`, `ADR-0041`; `MarketLineController`/`MarketLineConfiguration`/`MarketLineBatchSource`, `ADR-0044`), `ledger.InMemoryLedger` | есть, собирается, тесты проходят (включая Testcontainers Postgres) | — |
+| `docs/adr/` | 45 файлов, ADR-0001…0045 (`ADR-0006` superseded; `ADR-0023`/`ADR-0018` частично изменены `ADR-0026`; `ADR-0030`/`ADR-0031` — `ADR-0032`; `ADR-0038` дополнен `ADR-0039`) | L1–L3 |
+| код: `shared` (`SourceId`, `TeamId`, `AccountStatus`/`AccountStatusReader`), порты, `db/changelog`, `ledger`-адаптер/`LedgerFold`/`LedgerProjections`/`inAccountTransaction`/`OpenOrder`/`openOrders`, `catalog` (`Team`/`CatalogEvent`/`CatalogAlias`/`VenueMarketMapping`, `CatalogNormalizer`, `CatalogRegistry`, `CatalogService`, `CatalogSnapshotJson`, `CatalogApi`), `feed` (CSV + PIT, `LoadArchive` через `resolveEvent` и карантин `IDENTITY_UNRESOLVED`, coverage, `seasonMarketClv`, `kickoff_time_missing`, per-market `clvEligible`, `reparse` с lookback, `result` с offset, атрибуция ставки сезон/лига/вероятность/исход), `exec` (`OrderRequest.orderId`, `OrderReservationService` check-and-reserve с `RiskContext`, `PaperVenues`, paper), `risk` (`PolicyTriple`/`PolicyCertificate`/`Stratum`/`CertificateAdmission`, `AccountAdmissionService`, `RiskConstitution`/`RiskContext`, `AccountRiskGate`, `RiskConstitutionJson`, `RiskConstitutionStore`/JDBC, миграция `risk_constitution`), `staking` (`AccountStakingPolicyConfig`, `StakingPolicyConfigJson`, `StakingPolicyRegistry`/`Factory`/`StoreBackedStakingPolicyRegistry`, `StakingPolicyConfigStore`/JDBC, миграция `staking_policy_config`, `FlatStakingPolicy` с явным параметром), `control` (`User`/`AccountMembership`/роли/`AccountOpenAuthority`, `AccountOpeningRules` без количественных барьеров, `ControlService` с атомарным открытием счёта, `configureAccount`, `stopAccount`/`startAccount`, `ConfigChangeClassifier`, `AccountStatusRecord`/`AccountConfigStore`/JDBC, миграции `account_config_version`/`account_status`, `JdbcControlStore`, журнал открытий и ссылка на остановленный счёт), `report` (`AccountReport`/`AccountMetrics`/`TrackRecordModels`/`AccountReportSummary`/`TrackRecordStore`/`AutoResolutionSource`, `AccountMetricsCalculator`/`TrackRecordAggregator`/`M1Criteria`, `BuildAccountReport`/`BuildAccountReportSummary`, `AccountReportJson`, `JdbcTrackRecordStore`, миграция `track_record_entry`, строка открытия отдельно от касаний), `strategy` (`StrategyModels`/`StrategyConfig`, `BaselineStrategyParams`/`BaselineStrategyConfig`/`BaselineStrategyConfigJson`, `BaselineStrategy` `baseline-elo-form`, `TotalsStrategyModels`/`TotalsPoissonStrategy`/`TotalsPoissonStrategyConfigJson`/`StrategyConfigJson`/`StrategyJson`, `StubStrategy`), `feed` (`ArchiveFeatureSource`, `ArchiveTotalsFeatureSource`, `ArchiveCatalogSeeder`/`ArchiveCsvFile`, `ArchiveFeedSession`), replay (через `OrderReservationService`), `validate` (контракт/JSON, `MarginRemoval`, `ClvCalculator`, `ClusterBootstrap`, `Strata`/Holm, `Calibration`, `RunSensitivity`, `ValidationReportBuilder`, `RunValidation`, `GateM1`, `ConstitutionThresholds`, `SizingStress`, `ArchiveRunner`/`ArchiveRunCli` с выбором стратегии по `StrategyConfig`), `validate.hypothesis` (протокол/реестр/OOS-оценка/семейная поправка/CLI гипотез, `ADR-0040`; `LineObservationSource`/`ParquetLineMatchSource`/`LineDropObservationRule`, `ADR-0042`), `feed` (`MarketLinePort`/`ParquetMarketLineAdapter`, `ADR-0041`; `MarketLineController`/`MarketLineConfiguration`/`MarketLineBatchSource`, `ADR-0044`), `ledger.InMemoryLedger` | есть, собирается, тесты проходят (включая Testcontainers Postgres) | — |
 
 ## Ключевые числа (RES-01)
 27 997 матчей · маржа рынка 5.51%, Pinnacle 3.13% · sd движения линии 0.0765 ·
@@ -281,6 +289,7 @@ entry > close 35.7%; база `1.30–1.40` без падения: n = 2 148, RO
 | ADR-0042 | источник наблюдений из линий `CAP-VALIDATE`: `LineObservationSource` поверх `MarketLinePort` + `ParquetLineMatchSource` (`matches.parquet`), `LineDropObservationRule` по параметрам `RES-02`; `Observation` только `X1X2`/`OU_2_5`; OOS/Gate M1 не меняются | accepted (реализовано, 7 тестов; архивировано 2026-12-26) |
 | ADR-0043 | отмена требования «новые данные» для exploratory-гипотез `data/archive-movement/`: можно повторно использовать срез/`rest/` при обязательной пре-регистрации; результаты exploratory, не Gate M1; `RES-02` не переписан | accepted (сессия 58; код/схемы не менялись) |
 | ADR-0044 | read-only HTTP API `CAP-FEED` (`/api/lines/latest`/`history`), Spring-бины `MarketLinePort`/`ObservationSource`, опциональный `MarketLineBatchSource` и чанковое чтение Parquet/наблюдений; без auth/rate limit, без маппинга `match_id` в каталог | accepted (реализовано, 5 новых тестов; архивировано 2026-12-26) |
+| ADR-0045 | totals-стратегия `totals-poisson-ou25`: PIT-фичи голов (`TotalsFeatures`: окно команды + средний тотал лиги), независимый Poisson `OU_2_5`, явный `strategy-config-v1` (`totals-poisson-config.schema.json`, `Q-0048`), выбор стратегии в CLI/раннере; baseline/`ReplayRunner`/`RunValidation`/Gate M1 не менялись; `Q-0049` open (нет Pinnacle closing OU) | accepted (реализовано, 20 новых unit-тестов; change архивирован; первый exploratory-прогон `2026-12-26T17-55-45Z`) |
 
 ## Gate и exit criteria
 - **Gate 1 `CAP-VALIDATE`:** пройден и архивирован (`2026-12-25-add-validate`) — спека
@@ -298,6 +307,20 @@ entry > close 35.7%; база `1.30–1.40` без падения: n = 2 148, RO
   `openspec validate --specs --strict` — 10 passed; Gate M1,
   `PolicyCertificate`, `ArchiveRunCli`, `ReplayRunner`, денежные capability и
   live не менялись.
+- **Change `add-totals-poisson-strategy` (сессия 60, архивирован):** `ADR-0045`;
+  `REQ-STRATEGY-011…012` синхронизированы в `openspec/specs/strategy/spec.md`
+  (12 требований); `TotalsFeatures`/`TotalsFeatureSource`,
+  `ArchiveTotalsFeatureSource`, `TotalsPoissonStrategy` (`totals-poisson-ou25`),
+  totals-кодек/схема `totals-poisson-config.schema.json`, `StrategyConfigJson`
+  и выбор стратегии в `ArchiveRunner`/`ArchiveRunCli`; 20 новых unit-тестов;
+  `mvn clean verify` — 384 unit + 15 IT, 0 failures/errors; `openspec validate
+  --specs --strict` — 10 passed; первый exploratory paper-прогон
+  `data/runs/2026-12-26T17-55-45Z/` (17 528 ставок, turnover 22 979 376.33,
+  P&L −1 773 481.4776, ROI −7.72%, `REFUSED`: `CLV_NOT_SIGNIFICANT`/
+  `COVERAGE_INSUFFICIENT` — нет Pinnacle closing `OU_2_5`, `Q-0049` open;
+  `ROI_BELOW_THRESHOLD`, калибровка недоступна, `prob_ruin=1.0`); `Q-0048`
+  deferred; `ReplayRunner`/`RunValidation`/`GateM1`/`PolicyCertificate`/
+  `pom.xml`/`data/archive-movement/` не менялись.
 - **Change `add-line-http-api` (сессия 59, архивирован):** `ADR-0044`;
   `REQ-FEED-010…011` синхронизированы в `openspec/specs/feed/spec.md`;
   `MarketLineController` (`/api/lines/latest`, `/api/lines/history`),
@@ -519,7 +542,9 @@ check-and-reserve), **Q-0039** (семантика свёртки исполне
 (`ADR-0022`), `Q-0037` (`ADR-0021`). Открыты: **Q-0005** — таблица «Числа, которых
 здесь нет» в `05-nfr.md`; **Q-0007** — доля авто-разрешения и TTL (CAP-INTAKE);
 **Q-0008** — валюта учёта (деньги); **Q-0019** — условия в ключе дедупа (CAP-INTAKE);
-**Q-0024** — execution haircut для live. Deferred: **Q-0001** (S2.5), **Q-0004**
+**Q-0024** — execution haircut для live; **Q-0049** — источник полного Pinnacle
+closing для `OU_2_5` (эталон CLV/калибровки totals; блокирует Gate M1 для
+totals, не блокирует текущий срез; `ADR-0045`). Deferred: **Q-0001** (S2.5), **Q-0004**
 (CAP-INTAKE), **Q-0011** (холодное состояние), **Q-0014** (пороги конституции),
 **Q-0020** (S2.5), **Q-0021** (экспрессы), **Q-0041** (длительность задержки
 ослабления/старта, `ADR-0027`), **Q-0042** (пороги fuzzy/probabilistic сопоставления
@@ -528,7 +553,9 @@ check-and-reserve), **Q-0039** (семантика свёртки исполне
 fail closed, не блокирует Gate 1), **Q-0044** (лимит/политика хранения и очистки
 версий результатов прогонов `data/runs/`; `ADR-0033`, пока храним все версии,
 не блокирует текущий срез), **Q-0046** (права первоисточника Kaggle-архива;
-live/продуктовое использование). Закрыт 2026-12-26 (сессия 56): **Q-0045** —
+live/продуктовое использование), **Q-0048** (гиперпараметры/пороги
+totals-стратегии `totals-poisson-ou25`; параметр без дефолта, fail closed, не
+блокирует Gate 1; `ADR-0045`). Закрыт 2026-12-26 (сессия 56): **Q-0045** —
 контрактный порт `MarketLinePort` (`latest`/`history`) и исторический
 `ParquetMarketLineAdapter` для `data/archive-movement/` (`ADR-0041`, change
 `add-market-line-port` архивирован). Закрыт 2026-12-26 (сессия 55): **Q-0047** —
@@ -755,10 +782,20 @@ read-only HTTP API `/api/lines/latest`/`history`, Spring-бины `MarketLinePor
 синхронизированы (11 требований); `ADR-0044`; `mvn clean verify` — 364 unit +
 15 IT, 0 failures/errors; `openspec validate --specs --strict` — 10 passed;
 маппинг `match_id` в `CAP-CATALOG` и auth/rate limit вынесены отдельно.
-**Следующая сессия 60:** маппинг `data/archive-movement` в `CAP-CATALOG`
-(канонические `FixtureId`/алиасы) либо пре-регистрация/прогон новой
-`line-drop` гипотезы через `LineObservationSource` + `HypothesisCli` (по
-`ADR-0043` exploratory, не Gate M1). Backfill `RES-02` не является основанием
-для переноса кандидата в стратегию/бэктест; параметры новой гипотезы
-фиксируются до прогона.
+**Сессия 60 (закрыта):** `add-totals-poisson-strategy` реализован и
+архивирован: `TotalsFeatures`/`TotalsFeatureSource` и
+`ArchiveTotalsFeatureSource` (PIT-голы), `TotalsPoissonStrategy`
+(`totals-poisson-ou25`, `OU_2_5`), totals-конфиг/схема и `StrategyConfigJson`,
+выбор стратегии в `ArchiveRunner`/`ArchiveRunCli`; `REQ-STRATEGY-011…012`
+синхронизированы (12 требований); `ADR-0045`; `mvn clean verify` — 384 unit +
+15 IT, 0 failures/errors; `openspec validate --specs --strict` — 10 passed;
+первый exploratory-прогон totals — `data/runs/2026-12-26T17-55-45Z/`
+(17 528 ставок, ROI −7.72%, `REFUSED`: нет Pinnacle closing OU — `Q-0049` open,
+ROI ниже порога; `Q-0048` deferred).
+**Следующая сессия 61:** выбрать срез: (а) источник/контракт полного Pinnacle
+closing `OU_2_5` для CLV/калибровки totals (`Q-0049`, Gate M1 не ослабляется)
+или (б) маппинг `data/archive-movement` → `CAP-CATALOG` (канонические
+`FixtureId`/алиасы). Возможна отдельная версия totals-фич/модели с явной
+пре-регистрацией; `Q-0043`/`Q-0048` остаются deferred-параметрами. Backfill
+`RES-02` не является основанием для переноса кандидата в стратегию/бэктест.
 Режим AL-1 paper, live нет; Gate M1 — целевой критерий.

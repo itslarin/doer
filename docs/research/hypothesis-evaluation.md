@@ -3,8 +3,8 @@ id: RES-HYPOTHESIS
 status: draft
 maturity: L2-specified
 updated: 2026-12-26
-sources: [ADR-0040, REQ-VALIDATE-008, REQ-VALIDATE-009, REQ-VALIDATE-010, REQ-VALIDATE-011, RES-02, sessions/2026-12-26-52-hypothesis-evaluation-change, sessions/2026-12-26-53-hypothesis-evaluation-apply, sessions/2026-12-26-54-archive-hypothesis-evaluation]
-open_questions: [Q-0045, Q-0047]
+sources: [ADR-0040, REQ-VALIDATE-008, REQ-VALIDATE-009, REQ-VALIDATE-010, REQ-VALIDATE-011, RES-02, sessions/2026-12-26-52-hypothesis-evaluation-change, sessions/2026-12-26-53-hypothesis-evaluation-apply, sessions/2026-12-26-54-archive-hypothesis-evaluation, sessions/2026-12-26-55-backfill-res02]
+open_questions: [Q-0045]
 ---
 
 # Исследовательский слой гипотез: протокол, реестр и оценка
@@ -96,6 +96,17 @@ val code = cli.execute(
 ## Связь с `RES-02`
 
 Ad-hoc OOS-проверка `RES-02` (сессия 51) остаётся в `docs/research/line-movement-oos.md`
-и `spikes/line_movement_oos.py`; перенос старых проверок в машинный реестр —
-`Q-0047` (deferred). Новые гипотезы движения линии проверяются только через
-`hypothesis-protocol-v1` на данных, не использованных для выбора гипотезы.
+и `spikes/line_movement_oos.py`. По `Q-0047` (закрыт сессией 55) она
+перенесена в машинный реестр как **исторический backfill, не машинный
+пересчёт**:
+`data/hypotheses/res-02-line-movement/away-open-to-h1-drop-0.03/protocol-v1.json`
+и `eval-20261226T145814Z-13f2d2cf1725.json` (`REJECT_CANDIDATE`).
+Происхождение и ограничения помечены в `dataset.extra` (`backfill=true`,
+`backfill_of=RES-02`, исторические коммиты), `source_version`, `notice` и
+`reasons`: `roi_bootstrap` — исходный cluster-robust CI, `raw_p`
+реконструировано из сохранённых чисел, CLV Shin/proportional не
+пересчитывались (`null`), `in_sample` — заглушка, `input_hash` — digest
+manifest-строк использованных Parquet. Новые гипотезы движения линии
+проверяются только через `hypothesis-protocol-v1` на данных, не использованных
+для выбора гипотезы; `RES-02` в стратегию/бэктест не переносится, Gate M1 не
+меняется.

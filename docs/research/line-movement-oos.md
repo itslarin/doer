@@ -3,7 +3,7 @@ id: RES-02
 status: reviewed
 maturity: L2-specified
 updated: 2026-12-26
-sources: [RES-01, ADR-0038, ADR-0039, sessions/2026-12-26-50-archive-movement-rest-in-repo, sessions/2026-12-26-51-line-movement-oos]
+sources: [RES-01, ADR-0038, ADR-0039, ADR-0040, sessions/2026-12-26-50-archive-movement-rest-in-repo, sessions/2026-12-26-51-line-movement-oos, sessions/2026-12-26-55-backfill-res02]
 open_questions: []
 ---
 
@@ -133,6 +133,16 @@ exploratory-проверке (сессия 50, не коммитилась): н�
 **`REJECT_CANDIDATE`** — кандидат отклонён и не переносится в `CAP-STRATEGY`/
 бэктест/`CAP-VALIDATE`. Наблюдение сессии 50 (`+0.73%`, CI включают 0) вне
 выборки не воспроизвелось и сменилось значимым отрицательным ROI.
+
+**Машинный реестр (исторический backfill, сессия 55, `Q-0047` закрыт):**
+`data/hypotheses/res-02-line-movement/away-open-to-h1-drop-0.03/protocol-v1.json`
+(восстановленная пре-регистрация `4fbe91d`) и
+`eval-20261226T145814Z-13f2d2cf1725.json` (`REJECT_CANDIDATE`,
+`gate_m1_evidence=false`). Это перенос истории с явной пометкой «не машинный
+пересчёт» (`dataset.extra.backfill=true`), а не новое доказательство; схема
+`hypothesis-evaluation-v1` и Gate M1 не менялись. Ограничения сопоставления
+полей — в `notice`/`reasons` отчёта и
+`docs/sessions/2026-12-26-55-backfill-res02.md`.
 
 Воспроизведение:
 

@@ -1,0 +1,214 @@
+{
+  "schema_version": "hypothesis-evaluation-v1",
+  "protocol_id": "away-open-to-h1-drop-0.03",
+  "protocol_version": 1,
+  "protocol_hash": "13f2d2cf1725b93a63886512ddaae34247a7b9543acfee19dfe48f527859a576",
+  "family_id": "res-02-line-movement",
+  "family_size": 1,
+  "generated_at": "2026-12-26T14:58:14Z",
+  "source": {
+    "dataset": {
+      "source": "data/archive-movement/rest",
+      "seasons": [
+        "2018",
+        "2018-2019",
+        "2019",
+        "2019-2020",
+        "2019-2021",
+        "2020",
+        "2020-2021",
+        "2020-2022",
+        "2021",
+        "2021-2022",
+        "2022",
+        "2022-2023",
+        "2023",
+        "2023-2024",
+        "2023-2025",
+        "2024",
+        "2024-2025",
+        "2025",
+        "2025-2026",
+        "2026"
+      ],
+      "tournaments": [
+        "ARG-PD",
+        "AUS-AL",
+        "BRA-SA",
+        "CON-LIB",
+        "ENG-EFL",
+        "ENG-FAC",
+        "ESP-CDR",
+        "GER-DFB",
+        "INT-FRL",
+        "ITA-CI",
+        "JPN-J1",
+        "JPN-J2",
+        "JPN-LC",
+        "KOR-K1",
+        "MEX-LMX",
+        "SCO-PR",
+        "UEFA-CL",
+        "UEFA-ECL",
+        "UEFA-EL",
+        "UEFA-NL",
+        "USA-MLS",
+        "WCQ-AFC",
+        "WCQ-CAF",
+        "WCQ-CONCACAF",
+        "WCQ-CONMEBOL",
+        "WCQ-OFC",
+        "WCQ-PO",
+        "WCQ-UEFA"
+      ],
+      "league": null,
+      "extra": {
+        "archive_source": "Kaggle archangel0x01/football-odds-movements-2018-2026 v2 (ADR-0038/ADR-0039)",
+        "backfill": "true",
+        "backfill_of": "RES-02",
+        "historical_pre_registration_commit": "4fbe91d",
+        "historical_result_commit": "625a0d8",
+        "input_hash_basis": "sha256(matches.parquet + odds_1x2.parquet hashes из rest/sha256sums.txt); не EvaluateHypothesis.inputHash",
+        "input_manifest_sha256": "8d746f833333a511bc9df013d3246d03991e8a07743ff24242e164dafb448699",
+        "original_protocol": "docs/research/line-movement-oos.md",
+        "original_script": "spikes/line_movement_oos.py",
+        "seed_note": "RES-02 не использовал RNG/bootstrap; seed=0 обязателен схемой, машинный пересчёт не выполнялся"
+      }
+    },
+    "input_hash": "8d746f833333a511bc9df013d3246d03991e8a07743ff24242e164dafb448699",
+    "source_version": "RES-02 backfill (session 55): historical manifest archive-movement/rest (matches.parquet, odds_1x2.parquet); spikes/line_movement_oos.py@625a0d8; не машинный пересчёт EvaluateHypothesis"
+  },
+  "splits": {
+    "dimension": "tournament",
+    "in_sample": {
+      "labels": [
+        "ENG-CH",
+        "ENG-PL",
+        "ESP-LL",
+        "FRA-L1",
+        "GER-BL",
+        "ITA-SA",
+        "NED-ED",
+        "POR-LP"
+      ],
+      "metrics": {
+        "n_bets": 0,
+        "n_events": 0,
+        "n_settled_bets": 0,
+        "n_clv_bets": 0,
+        "clv_coverage": "0.0000000000",
+        "turnover": "0.0000000000",
+        "pnl": "0.0000000000",
+        "roi_net": "0.0000000000",
+        "clv_shin": null,
+        "clv_proportional": null,
+        "roi_bootstrap": null
+      }
+    },
+    "out_of_sample": {
+      "labels": [
+        "ARG-PD",
+        "AUS-AL",
+        "BRA-SA",
+        "CON-LIB",
+        "ENG-EFL",
+        "ENG-FAC",
+        "ESP-CDR",
+        "GER-DFB",
+        "INT-FRL",
+        "ITA-CI",
+        "JPN-J1",
+        "JPN-J2",
+        "JPN-LC",
+        "KOR-K1",
+        "MEX-LMX",
+        "SCO-PR",
+        "UEFA-CL",
+        "UEFA-ECL",
+        "UEFA-EL",
+        "UEFA-NL",
+        "USA-MLS",
+        "WCQ-AFC",
+        "WCQ-CAF",
+        "WCQ-CONCACAF",
+        "WCQ-CONMEBOL",
+        "WCQ-OFC",
+        "WCQ-PO",
+        "WCQ-UEFA"
+      ],
+      "metrics": {
+        "n_bets": 1200,
+        "n_events": 512,
+        "n_settled_bets": 1200,
+        "n_clv_bets": 1200,
+        "clv_coverage": "1.0000000000",
+        "turnover": "1200.0000000000",
+        "pnl": "-94.2900000000",
+        "roi_net": "-0.0785750000",
+        "clv_shin": null,
+        "clv_proportional": null,
+        "roi_bootstrap": {
+          "mean": "-0.0785750000",
+          "ci_low": "-0.1397710332",
+          "ci_high": "-0.0173789668",
+          "n_bets": 1200,
+          "n_events": 512
+        }
+      }
+    }
+  },
+  "comparator": {
+    "name": "baseline-h1-range-no-drop",
+    "metrics": {
+      "n_bets": 2148,
+      "n_events": 762,
+      "n_settled_bets": 2148,
+      "n_clv_bets": 2148,
+      "clv_coverage": "1.0000000000",
+      "turnover": "2148.0000000000",
+      "pnl": "-128.1800000000",
+      "roi_net": "-0.0596741155",
+      "clv_shin": null,
+      "clv_proportional": null,
+      "roi_bootstrap": {
+        "mean": "-0.0596741155",
+        "ci_low": "-0.1074692024",
+        "ci_high": "-0.0118790285",
+        "n_bets": 2148,
+        "n_events": 762
+      }
+    }
+  },
+  "calibration": null,
+  "family": {
+    "family_id": "res-02-line-movement",
+    "family_size": 1,
+    "raw_p": "0.994074833110",
+    "adjusted_p": "0.994074833110",
+    "alpha": "0.025",
+    "entries": [
+      {
+        "hypothesis_id": "away-open-to-h1-drop-0.03",
+        "version": 1,
+        "raw_p": "0.994074833110",
+        "adjusted_p": "0.994074833110",
+        "missing": false,
+        "target": true
+      }
+    ]
+  },
+  "decision": "REJECT_CANDIDATE",
+  "reasons": [
+    "основная метрика ROI_NET: mean=-0.0785750000, ci=[-0.1397710332, -0.0173789668], n_bets=1200, n_events=512",
+    "p_raw=0.994074833110, p_adjusted=0.994074833110, alpha=0.025, family_size=1",
+    "скорректированное p=0.994074833110 > alpha=0.025",
+    "эффект основной метрики не положителен: mean=-0.0785750000",
+    "исторический backfill RES-02: протокол зафиксирован до прогона (2026-12-26, сессия 51, 4fbe91d), результат — 625a0d8; исходный критерий: n>=100, матчей>=50, нижняя граница 95% cluster-robust CI ROI > 0, среднее сырого CLV > 0, доля entry>close > 50%; все три условия продления нарушены: ROI=-0.078575, 95% CI [-0.1397710332, -0.0173789668], CLV=-0.0064419194, entry>close=0.3566666667",
+    "компаратор RES-02 (без падения): n_bets=2148, n_events=762, ROI=-0.0596741155, 95% CI [-0.1074692024, -0.0118790285], CLV=-0.0060054107, entry>close=0.3566108007",
+    "in_sample (8 лиг) в исходном RES-02 не оценивался: срез использован только для выбора кандидата до пре-регистрации; в отчёте — нулевые метрики-заглушка; машинный пересчёт не выполнялся",
+    "ROI-интервал в roi_bootstrap — исходный cluster-robust 95% CI RES-02, не percentile bootstrap; p_raw вычислено из этих чисел формулой HypothesisDecision.oneSidedPValue; CLV Shin/proportional не пересчитывались (null)",
+    "решение REJECT_CANDIDATE соответствует вердикту RES-02; gate_m1_evidence=false; PolicyCertificate не выдаётся"
+  ],
+  "gate_m1_evidence": false,
+  "notice": "не доказательство Gate M1: исследовательский слой; PolicyCertificate не выдаётся; исторический backfill RES-02 (сессия 55), не машинный пересчёт: protocol и evaluation перенесены задним числом из docs/research/line-movement-oos.md; поля hypothesis-evaluation-v1, отсутствовавшие в RES-02 (p-значение, bootstrap-поля), реконструированы; см. reasons и dataset.extra"
+}

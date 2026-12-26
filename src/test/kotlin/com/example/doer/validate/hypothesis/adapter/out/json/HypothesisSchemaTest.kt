@@ -6,6 +6,7 @@ import com.example.doer.validate.hypothesis.domain.HypothesisRegistrySnapshot
 import com.example.doer.validate.hypothesis.domain.HypothesisRegistryValidator
 import com.example.doer.validate.hypothesis.domain.OosSplit
 import com.jayway.jsonpath.JsonPath
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -65,6 +66,54 @@ class HypothesisSchemaTest {
         assertTrue(protocolErrors.isEmpty(), protocolErrors.toString())
         val evaluationErrors = MiniSchemaValidator.validate(evaluationSchema, evaluationJson)
         assertTrue(evaluationErrors.isEmpty(), evaluationErrors.toString())
+    }
+
+    @Test
+    fun `записи data-hypotheses проходят схемы, инварианты реестра и RES-02`() {
+        val root = Path.of("data", "hypotheses")
+        assertTrue(Files.isDirectory(root), "каталог реестра гипотез не найден: $root")
+        val files = Files.walk(root).use { stream ->
+            stream.filter { Files.isRegularFile(it) && it.fileName.toString().endsWith(".json") }
+                .sorted()
+                .toList()
+        }
+        assertTrue(files.isNotEmpty(), "в реестре нет JSON-записей")
+        val protocols = files.filter { it.fileName.toString().startsWith("protocol-v") }.map { path ->
+            val text = Files.readString(path)
+            val errors = MiniSchemaValidator.validate(protocolSchema, text)
+            assertTrue(errors.isEmpty(), "$path: $errors")
+            HypothesisJson.decodeProtocol(text)
+        }
+        val evaluations = files.filter { it.fileName.toString().startsWith("eval-") }.map { path ->
+            val text = Files.readString(path)
+            val errors = MiniSchemaValidator.validate(evaluationSchema, text)
+            assertTrue(errors.isEmpty(), "$path: $errors")
+            HypothesisJson.decodeEvaluation(text)
+        }
+        val errors = HypothesisRegistryValidator.validate(HypothesisRegistrySnapshot(protocols, evaluations))
+        assertTrue(errors.isEmpty(), errors.toString())
+        for (evaluation in evaluations) {
+            val protocol = protocols.single {
+                it.id == evaluation.protocolId && it.version == evaluation.protocolVersion
+            }
+            assertEquals(HypothesisJson.protocolHash(protocol), evaluation.protocolHash)
+            assertEquals(false, evaluation.gateM1Evidence)
+        }
+
+        val protocol = protocols.single { it.id == "away-open-to-h1-drop-0.03" }
+        assertEquals("res-02-line-movement", protocol.familyId)
+        assertEquals("true", protocol.dataset.extra["backfill"])
+        assertEquals("RES-02", protocol.dataset.extra["backfill_of"])
+        val evaluation = evaluations.single { it.protocolId == protocol.id }
+        assertEquals("REJECT_CANDIDATE", evaluation.decision.name)
+        assertEquals(false, evaluation.gateM1Evidence)
+        assertEquals("0.994074833110", evaluation.family.rawP.toPlainString())
+        assertEquals("8d746f833333a511bc9df013d3246d03991e8a07743ff24242e164dafb448699", evaluation.source.inputHash)
+        assertTrue(evaluation.splits.outOfSample.metrics.nBets == 1200)
+        assertTrue(evaluation.splits.outOfSample.metrics.nEvents == 512)
+        assertEquals(2148, evaluation.comparator!!.metrics.nBets)
+        assertEquals(762, evaluation.comparator!!.metrics.nEvents)
+        assertTrue(files.any { it.fileName.toString() == FileHypothesisRegistry.evaluationFileNameFor(evaluation) })
     }
 
     @Test

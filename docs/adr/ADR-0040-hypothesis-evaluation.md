@@ -3,8 +3,8 @@ id: ADR-0040
 status: accepted
 maturity: L3-implementable
 updated: 2026-12-26
-sources: [ADR-0010, ADR-0012, ADR-0015, ADR-0024, RES-02, sessions/2026-12-26-52-hypothesis-evaluation-change, sessions/2026-12-26-53-hypothesis-evaluation-apply, sessions/2026-12-26-54-archive-hypothesis-evaluation]
-open_questions: [Q-0047]
+sources: [ADR-0010, ADR-0012, ADR-0015, ADR-0024, RES-02, sessions/2026-12-26-52-hypothesis-evaluation-change, sessions/2026-12-26-53-hypothesis-evaluation-apply, sessions/2026-12-26-54-archive-hypothesis-evaluation, sessions/2026-12-26-55-backfill-res02]
+open_questions: []
 ---
 # ADR-0040: Исследовательский слой проверки гипотез в `CAP-VALIDATE`
 
@@ -131,7 +131,9 @@ Python-скрипты (`spikes/line_movement_oos.py`, `RES-02`, сессия 51)
   в новом семействе.
 - Неполное семейство занижает поправку → отсутствующие гипотезы считаются
   `p = 1`; знаменатель берётся из протокола (`family_size`), а не из числа
-  найденных результатов (`Q-0047` — backfill старых ad-hoc проверок вне среза).
+  найденных результатов. `Q-0047` закрыт историческим backfill-ом `RES-02`
+  (сессия 55): запись явно помечена как перенос, не машинный пересчёт; схема
+  и подход не менялись.
 - Первый адаптер ограничен replay-отчётом и не строит компаратор → решение без
   компаратора `INSUFFICIENT_DATA`, явно и консервативно; тиковый источник —
   отдельный change (`Q-0045`).
@@ -158,18 +160,26 @@ Python-скрипты (`spikes/line_movement_oos.py`, `RES-02`, сессия 51)
   `FileHypothesisRegistry.kt`,
   `src/main/kotlin/com/example/doer/validate/hypothesis/adapter/in/replay/ReplayObservationSource.kt`,
   `src/main/kotlin/com/example/doer/validate/hypothesis/HypothesisCli.kt`.
-- Тесты: `src/test/kotlin/com/example/doer/validate/hypothesis/` (11 классов, 70
-  тестов: модели, валидатор реестра, JSON round-trip/детерминизм/схемы,
+- Тесты: `src/test/kotlin/com/example/doer/validate/hypothesis/` (11 классов, 71
+  тест: модели, валидатор реестра, JSON round-trip/детерминизм/схемы,
   файловый append-only реестр, OOS/метрики/bootstrap/калькуляция p, семейная
   поправка и совпадение с `Strata.holmBonferroni`, ветви решения, полный
-  сценарий use case, replay-адаптер, CLI). `mvn verify` — 344 unit + 15 IT,
-  0 failures/errors; точечно:
+  сценарий use case, replay-адаптер, CLI, проверка данных `data/hypotheses/`).
+  `mvn verify` — 345 unit + 15 IT, 0 failures/errors; точечно:
   `mvn -q test -Dtest="com.example.doer.validate.hypothesis.**"`.
 - Реестр и usage: `data/hypotheses/README.md` (append-only, без сырых данных),
   `docs/research/hypothesis-evaluation.md` (формат, команды CLI, границы).
+- Backfill `RES-02` (`Q-0047` закрыт сессией 55):
+  `data/hypotheses/res-02-line-movement/away-open-to-h1-drop-0.03/protocol-v1.json`
+  (пре-регистрация `4fbe91d`), `eval-20261226T145814Z-13f2d2cf1725.json`
+  (`REJECT_CANDIDATE`, `gate_m1_evidence=false`); provenance — `dataset.extra`
+  (`backfill=true`, `backfill_of=RES-02`), `notice`/`reasons`; это исторический
+  перенос, не машинный пересчёт, схема и Gate M1 не менялись.
 - Документы: `docs/STATE.md`, `docs/04-capability-map.md`, `docs/questions.md`
-  (`Q-0047` deferred), `docs/05-nfr.md` (пометка исследовательского слоя),
+  (`Q-0047` closed), `docs/05-nfr.md` (пометка исследовательского слоя),
   `docs/sessions/2026-12-26-52-hypothesis-evaluation-change.md`,
-  `docs/sessions/2026-12-26-53-hypothesis-evaluation-apply.md`.
+  `docs/sessions/2026-12-26-53-hypothesis-evaluation-apply.md`,
+  `docs/sessions/2026-12-26-54-archive-hypothesis-evaluation.md`,
+  `docs/sessions/2026-12-26-55-backfill-res02.md`.
 - Не менялись: `GateM1`, `PolicyCertificate`, `RunValidation`, `ArchiveRunCli`,
   `ReplayRunner`, `pom.xml`, live-адаптеры, основные спеки `openspec/specs/`.

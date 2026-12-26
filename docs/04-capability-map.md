@@ -3,8 +3,8 @@ id: CAPMAP
 status: draft
 maturity: L1-outlined
 updated: 2026-12-26
-sources: [DOMAIN, RES-01, RES-02, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0031, ADR-0032, ADR-0033, ADR-0038, ADR-0039, ADR-0040, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-24-risk-contract-ledger-open-orders, sessions/2026-12-25-25-staking-policy-config-versions, sessions/2026-12-25-26-stop-start-admission, sessions/2026-12-25-27-archive-add-risk-staking, sessions/2026-12-25-28-choose-report-slice, sessions/2026-12-25-29-add-report, sessions/2026-12-25-30-implement-add-report, sessions/2026-12-25-31-archive-add-report, sessions/2026-12-25-32-choose-catalog-slice, sessions/2026-12-25-33-add-catalog, sessions/2026-12-25-34-implement-add-catalog, sessions/2026-12-25-35-archive-add-catalog, sessions/2026-12-25-36-choose-strategy-slice, sessions/2026-12-25-37-add-strategy, sessions/2026-12-25-40-full-archive-run, sessions/2026-12-25-41-archive-in-repo, sessions/2026-12-25-42-run-results-in-repo, sessions/2026-12-26-49-archive-movement-in-repo, sessions/2026-12-26-50-archive-movement-rest-in-repo, sessions/2026-12-26-51-line-movement-oos, sessions/2026-12-26-53-hypothesis-evaluation-apply, sessions/2026-12-26-54-archive-hypothesis-evaluation]
-open_questions: [Q-0042, Q-0043, Q-0044, Q-0045, Q-0046, Q-0047]
+sources: [DOMAIN, RES-01, RES-02, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0031, ADR-0032, ADR-0033, ADR-0038, ADR-0039, ADR-0040, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-24-risk-contract-ledger-open-orders, sessions/2026-12-25-25-staking-policy-config-versions, sessions/2026-12-25-26-stop-start-admission, sessions/2026-12-25-27-archive-add-risk-staking, sessions/2026-12-25-28-choose-report-slice, sessions/2026-12-25-29-add-report, sessions/2026-12-25-30-implement-add-report, sessions/2026-12-25-31-archive-add-report, sessions/2026-12-25-32-choose-catalog-slice, sessions/2026-12-25-33-add-catalog, sessions/2026-12-25-34-implement-add-catalog, sessions/2026-12-25-35-archive-add-catalog, sessions/2026-12-25-36-choose-strategy-slice, sessions/2026-12-25-37-add-strategy, sessions/2026-12-25-40-full-archive-run, sessions/2026-12-25-41-archive-in-repo, sessions/2026-12-25-42-run-results-in-repo, sessions/2026-12-26-49-archive-movement-in-repo, sessions/2026-12-26-50-archive-movement-rest-in-repo, sessions/2026-12-26-51-line-movement-oos, sessions/2026-12-26-53-hypothesis-evaluation-apply, sessions/2026-12-26-54-archive-hypothesis-evaluation, sessions/2026-12-26-55-backfill-res02]
+open_questions: [Q-0042, Q-0043, Q-0044, Q-0045, Q-0046]
 ---
 
 # Карта capability
@@ -113,8 +113,8 @@ track record и отчётность; проекции всех capability — �
   кандидата «away, open→1h drop ≥ 0.03» на `rest/` — `REJECT_CANDIDATE`
   (`RES-02`, `spikes/line_movement_oos.py`); кандидат в стратегию/бэктест не
   переносится, границы `CAP-STRATEGY`/`CAP-VALIDATE` не меняются.
-- **Исследовательский слой гипотез (`add-hypothesis-evaluation`, сессии 52–54;
-  `ADR-0040`, `Q-0047`):** change архивирован
+- **Исследовательский слой гипотез (`add-hypothesis-evaluation`, сессии 52–55;
+  `ADR-0040`):** change архивирован
   (`2026-12-26-add-hypothesis-evaluation`; `REQ-VALIDATE-008…011` в
   `openspec/specs/validate/spec.md`) в
   `CAP-VALIDATE` — пре-регистрируемый протокол `hypothesis-protocol-v1` и
@@ -125,9 +125,13 @@ track record и отчётность; проекции всех capability — �
   `CONTINUE_RESEARCH`/`REJECT_CANDIDATE`/`INSUFFICIENT_DATA`, порт
   `ObservationSource` (`ReplayObservationSource` из `ReplayReport`, тиковый
   источник — отдельный change `Q-0045`) и `HypothesisCli`
-  (`register`/`evaluate`/`list`); 70 новых тестов. Это не Gate M1 и не
-  `PolicyCertificate`; Gate M1 и денежные capability не меняются; `Q-0047`
-  (backfill `RES-02`) deferred.
+  (`register`/`evaluate`/`list`); 71 тест (70 из сессии 53 + проверка данных
+  реестра в сессии 55).
+  Сессия 55: `Q-0047` закрыт историческим backfill-ом `RES-02` в реестр
+  (`data/hypotheses/res-02-line-movement/away-open-to-h1-drop-0.03/`,
+  `REJECT_CANDIDATE`, `gate_m1_evidence=false`; provenance и пометка «не
+  машинный пересчёт» в `dataset.extra`/`notice`/`reasons`). Это не Gate M1 и
+  не `PolicyCertificate`; Gate M1 и денежные capability не меняются.
 - **MVP-2:** `intake`, `detect` — человек как транспорт.
 - **Live:** реальные exec-адаптеры + принудительный допуск по сертификату.
 

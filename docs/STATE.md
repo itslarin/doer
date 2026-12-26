@@ -5,16 +5,20 @@ updated: 2026-12-26
 
 # Где мы
 
-**Фаза:** сессия 54 — change `add-hypothesis-evaluation` архивирован
+**Фаза:** сессия 55 — `Q-0047` закрыт: исторический backfill `RES-02` в
+append-only реестр `data/hypotheses/`
+(`res-02-line-movement/away-open-to-h1-drop-0.03/protocol-v1.json`,
+`eval-20261226T145814Z-13f2d2cf1725.json`, `protocol_hash=13f2d2cf1725...`,
+`decision=REJECT_CANDIDATE`, `gate_m1_evidence=false`; явная пометка «не
+машинный пересчёт» в `dataset.extra`/`notice`/`reasons`). Схема, Gate M1,
+`PolicyCertificate`, денежные capability и `pom.xml` не менялись; активных
+change нет. Ранее: сессия 54 — `add-hypothesis-evaluation` архивирован
 (`openspec/changes/archive/2026-12-26-add-hypothesis-evaluation/`, 15/15 задач;
-`ADR-0040`), дельта `validate` `REQ-VALIDATE-008…011` синхронизирована в
-`openspec/specs/validate/spec.md` (11 требований); активных change нет.
-Реализация — сессия 53 (`efe35b9`): пакет `validate/hypothesis` (протокол
-`hypothesis-protocol-v1`, append-only реестр `data/hypotheses/`, OOS-разбиение,
-семейная поправка Holm, отчёт `hypothesis-evaluation-v1`, адаптер
-`ReplayObservationSource`, `HypothesisCli`), 70 новых unit-тестов; `mvn verify`
-— 344 unit + 15 IT, 0 failures/errors; `openspec validate --specs --strict` —
-10 passed. Планирование — сессия 52 (`52880b6`). Ранее: полный исследовательский архив движения линий сохранён в
+`ADR-0040`, `REQ-VALIDATE-008…011` в `openspec/specs/validate/spec.md`);
+реализация — сессия 53 (`efe35b9`): пакет `validate/hypothesis`, 71 unit-тест
+(70 из сессии 53 + проверка данных реестра в сессии 55); `mvn verify` — 345
+unit + 15 IT, 0 failures/errors; `openspec validate --specs --strict` — 10
+passed; сессия 52 (`52880b6`) — планирование. Ранее: полный исследовательский архив движения линий сохранён в
 `data/archive-movement/` (`ADR-0038`, `ADR-0039`, сессии 49/50): срез 8 лиг
 (23 596 матчей, 16 348 302 тика, 89 739 307 Б) + `rest/` 28 остальных турниров
 (40 001 матч, 20 681 901 тик, 115 372 192 Б, все файлы < 50 MiB);
@@ -205,7 +209,7 @@ CLV-метрика (Shin + proportional), отчёт валидации, gate M1
 | `data/archive/` | архив (70 CSV football-data.co.uk, `sha256sums.txt`, `README.md`; `ADR-0032`) | L3 (сырьё) |
 | `data/archive-movement/` | исследовательский архив движения линий (Kaggle v2, полный набор 36 турниров / 63 597 матчей: срез 8 лиг 2018–2026 — 5 zstd-Parquet, 23 596 матчей, 16 348 302 тика, 89 739 307 Б (`ADR-0038`); `rest/` — 28 остальных турниров, 40 001 матч, 20 681 901 тик, 115 372 192 Б (`ADR-0039`); `README.md`, `provenance.json`, `sha256sums.txt`, `rest/sha256sums.txt`, `build_slice.py` с `--complement`) | L2 (исследовательское сырьё) |
 | `data/runs/` | версии результатов прогонов (4 каталога с датой/временем, `README.md`; `ADR-0033`, системное время — `ADR-0034`, `staking_policy` — v2/`ADR-0035`, `fixed-flat-fraction` — `ADR-0036`, lower/upper — `ADR-0037`, прогоны 1% — сессии 46/48) | L3 (результаты) |
-| `data/hypotheses/` | append-only реестр гипотез (протоколы `protocol-v<N>.json`, отчёты `eval-*.json`; `README.md`; `ADR-0040`; сырых данных нет) | L2 (реестр гипотез) |
+| `data/hypotheses/` | append-only реестр гипотез (протоколы `protocol-v<N>.json`, отчёты `eval-*.json`; `README.md`; `ADR-0040`; сырых данных нет; сессия 55 — исторический backfill `RES-02`: `res-02-line-movement/away-open-to-h1-drop-0.03/` с `protocol-v1.json` и `eval-20261226T145814Z-13f2d2cf1725.json`, `REJECT_CANDIDATE`, `gate_m1_evidence=false`, явная пометка «не машинный пересчёт»; `Q-0047` closed) | L2 (реестр гипотез) |
 | `docs/adr/` | 40 файлов, ADR-0001…0040 (`ADR-0006` superseded; `ADR-0023`/`ADR-0018` частично изменены `ADR-0026`; `ADR-0030`/`ADR-0031` — `ADR-0032`; `ADR-0038` дополнен `ADR-0039`) | L1–L3 |
 | код: `shared` (`SourceId`, `TeamId`, `AccountStatus`/`AccountStatusReader`), порты, `db/changelog`, `ledger`-адаптер/`LedgerFold`/`LedgerProjections`/`inAccountTransaction`/`OpenOrder`/`openOrders`, `catalog` (`Team`/`CatalogEvent`/`CatalogAlias`/`VenueMarketMapping`, `CatalogNormalizer`, `CatalogRegistry`, `CatalogService`, `CatalogSnapshotJson`, `CatalogApi`), `feed` (CSV + PIT, `LoadArchive` через `resolveEvent` и карантин `IDENTITY_UNRESOLVED`, coverage, `seasonMarketClv`, `kickoff_time_missing`, per-market `clvEligible`, `reparse` с lookback, `result` с offset, атрибуция ставки сезон/лига/вероятность/исход), `exec` (`OrderRequest.orderId`, `OrderReservationService` check-and-reserve с `RiskContext`, `PaperVenues`, paper), `risk` (`PolicyTriple`/`PolicyCertificate`/`Stratum`/`CertificateAdmission`, `AccountAdmissionService`, `RiskConstitution`/`RiskContext`, `AccountRiskGate`, `RiskConstitutionJson`, `RiskConstitutionStore`/JDBC, миграция `risk_constitution`), `staking` (`AccountStakingPolicyConfig`, `StakingPolicyConfigJson`, `StakingPolicyRegistry`/`Factory`/`StoreBackedStakingPolicyRegistry`, `StakingPolicyConfigStore`/JDBC, миграция `staking_policy_config`, `FlatStakingPolicy` с явным параметром), `control` (`User`/`AccountMembership`/роли/`AccountOpenAuthority`, `AccountOpeningRules` без количественных барьеров, `ControlService` с атомарным открытием счёта, `configureAccount`, `stopAccount`/`startAccount`, `ConfigChangeClassifier`, `AccountStatusRecord`/`AccountConfigStore`/JDBC, миграции `account_config_version`/`account_status`, `JdbcControlStore`, журнал открытий и ссылка на остановленный счёт), `report` (`AccountReport`/`AccountMetrics`/`TrackRecordModels`/`AccountReportSummary`/`TrackRecordStore`/`AutoResolutionSource`, `AccountMetricsCalculator`/`TrackRecordAggregator`/`M1Criteria`, `BuildAccountReport`/`BuildAccountReportSummary`, `AccountReportJson`, `JdbcTrackRecordStore`, миграция `track_record_entry`, строка открытия отдельно от касаний), `strategy` (`StrategyModels`, `BaselineStrategyParams`/`BaselineStrategyConfig`/`BaselineStrategyConfigJson`, `BaselineStrategy` `baseline-elo-form`, `StubStrategy`), `feed` (`ArchiveFeatureSource`, `ArchiveCatalogSeeder`/`ArchiveCsvFile`, `ArchiveFeedSession`), replay (через `OrderReservationService`), `validate` (контракт/JSON, `MarginRemoval`, `ClvCalculator`, `ClusterBootstrap`, `Strata`/Holm, `Calibration`, `RunSensitivity`, `ValidationReportBuilder`, `RunValidation`, `GateM1`, `ConstitutionThresholds`, `SizingStress`, `ArchiveRunner`/`ArchiveRunCli`), `validate.hypothesis` (протокол/реестр/OOS-оценка/семейная поправка/CLI гипотез, `ADR-0040`), `ledger.InMemoryLedger` | есть, собирается, тесты проходят (включая Testcontainers Postgres) | — |
 
@@ -227,7 +231,12 @@ OU 5 400 161) · 115 372 192 Б. Итого полный набор: 36 турн
 512 матчей, ROI −7.86% (SE 3.12%, 95% CI [−13.98, −1.74]), CLV средн. −0.64%,
 entry > close 35.7%; база `1.30–1.40` без падения: n = 2 148, ROI −5.97%
 (95% CI [−10.75, −1.19]). Вердикт `REJECT_CANDIDATE` (протокол зафиксирован до
-прогона); результат — exploratory, не Gate M1.
+прогона); результат — exploratory, не Gate M1. Backfill в реестр — сессия 55:
+`data/hypotheses/res-02-line-movement/away-open-to-h1-drop-0.03/`
+(`protocol-v1.json`, `eval-20261226T145814Z-13f2d2cf1725.json`; исторический
+перенос, не машинный пересчёт: `roi_bootstrap` — исходный cluster-robust CI,
+`raw_p` реконструировано из mean/CI, CLV Shin/proportional `null`, `in_sample`
+— заглушка; `Q-0047` closed).
 
 ## Решения
 | ID | Суть | Статус |
@@ -264,7 +273,7 @@ entry > close 35.7%; база `1.30–1.40` без падения: n = 2 148, RO
 | ADR-0037 | `LowerFixedFlatStakingPolicy`/`UpperFixedFlatStakingPolicy` (`lower/upper-fixed-flat-fraction`): доля `min`/`max(available, initialBankroll)`; lower фиксирует ставку при росте и масштабирует при падении, upper — наоборот; фабрика/контракт/CLI по имени | accepted (реализовано, сессия 47) |
 | ADR-0038 | исследовательский архив движения линий в репозитории: срез 8 лиг Kaggle v2 (5 zstd-Parquet, 23 596 матчей, 16 348 302 тика, 89 739 307 Б), provenance/sha256, `Q-0045`/`Q-0046` | accepted (реализовано, сессия 49; дополнен `ADR-0039`) |
 | ADR-0039 | полный архив движения линий: `rest/` 28 турниров (5 файлов < 50 MiB, 40 001 матч, 20 681 901 тик, 115 372 192 Б), пересборка `--complement`; всего 36 турниров / 63 597 матчей | accepted (реализовано, сессия 50) |
-| ADR-0040 | исследовательский слой гипотез `CAP-VALIDATE`: протокол `hypothesis-protocol-v1`, append-only реестр `data/hypotheses/`, OOS-разбиение, семейная поправка Holm по `family_size`, отчёт `hypothesis-evaluation-v1` с `gate_m1_evidence=false`, CLI `register`/`evaluate`/`list`; `PolicyCertificate` не выдаётся; `Q-0047` (deferred) | accepted (реализовано, 70 тестов; архивировано 2026-12-26) |
+| ADR-0040 | исследовательский слой гипотез `CAP-VALIDATE`: протокол `hypothesis-protocol-v1`, append-only реестр `data/hypotheses/`, OOS-разбиение, семейная поправка Holm по `family_size`, отчёт `hypothesis-evaluation-v1` с `gate_m1_evidence=false`, CLI `register`/`evaluate`/`list`; `PolicyCertificate` не выдаётся; `Q-0047` закрыт backfill-ом `RES-02` (сессия 55) | accepted (реализовано, 71 тест в `validate/hypothesis`; архивировано 2026-12-26) |
 
 ## Gate и exit criteria
 - **Gate 1 `CAP-VALIDATE`:** пройден и архивирован (`2026-12-25-add-validate`) — спека
@@ -277,12 +286,13 @@ entry > close 35.7%; база `1.30–1.40` без падения: n = 2 148, RO
 - **Change `add-hypothesis-evaluation` (apply сессия 53, архивирован сессия
   54):** `ADR-0040`, `REQ-VALIDATE-008…011` синхронизированы в
   `openspec/specs/validate/spec.md` (у каждого требования сценарии и источник,
-  блокирующих `Q` нет: `Q-0047` deferred), схемы
+  блокирующих `Q` нет: `Q-0047` закрыт backfill-ом `RES-02`, сессия 55), схемы
   `hypothesis-protocol.schema.json` и `hypothesis-evaluation.schema.json`,
-  пакет `validate/hypothesis` и `HypothesisCli`; 70 новых unit-тестов;
-  `mvn verify` — 344 unit + 15 IT, 0 failures/errors; `openspec validate
-  --specs --strict` — 10 passed; Gate M1, `PolicyCertificate`,
-  `RunValidation`, `ArchiveRunCli`, `ReplayRunner`, `pom.xml` не менялись.
+  пакет `validate/hypothesis` и `HypothesisCli`; 71 unit-тест (70 из сессии 53
+  + проверка данных реестра в сессии 55); `mvn verify` — 345 unit + 15 IT,
+  0 failures/errors; `openspec validate --specs --strict` — 10 passed; Gate M1,
+  `PolicyCertificate`, `RunValidation`, `ArchiveRunCli`, `ReplayRunner`,
+  `pom.xml` не менялись.
 - **Gate 1 `CAP-LEDGER`/`CAP-EXEC`:** пройден и архивирован
   (`2026-12-25-add-accounts`) — спеки `openspec/specs/ledger|exec/spec.md`
   `L3-implementable`, блокирующих `Q` нет (`Q-0022`/`Q-0039` закрыты `ADR-0025`),
@@ -485,9 +495,10 @@ check-and-reserve), **Q-0039** (семантика свёртки исполне
 fail closed, не блокирует Gate 1), **Q-0044** (лимит/политика хранения и очистки
 версий результатов прогонов `data/runs/`; `ADR-0033`, пока храним все версии,
 не блокирует текущий срез), **Q-0046** (права первоисточника Kaggle-архива;
-live/продуктовое использование), **Q-0047** (backfill старых ad-hoc проверок
-`RES-02` в машинный реестр гипотез; `ADR-0040`, отдельная задача данных,
-не блокирует).
+live/продуктовое использование). Закрыт 2026-12-26 (сессия 55): **Q-0047** —
+исторический backfill `RES-02` в машинный реестр
+`data/hypotheses/res-02-line-movement/away-open-to-h1-drop-0.03/`
+(`ADR-0040`; схема и Gate M1 не менялись).
 
 ## Следующая сессия
 **Срез (выбран, сессия 28):** `CAP-REPORT` — per-account отчёт (P&L, ROI на оборот,
@@ -666,8 +677,20 @@ passed; `data/hypotheses/README.md`/`docs/research/hypothesis-evaluation.md`;
 change нет; ссылки ADR/исследования/STATE обновлены на архивный путь;
 `mvn verify` переиспользуется из сессии 53 (344 unit + 15 IT), тест схем
 перепроверен на архивном пути. `STATE.md`/`04-capability-map.md`/сессия/коммит.
-**Следующая сессия 55:** `Q-0045`/`Q-0046`/`Q-0047` по приоритету либо
-следующая пре-регистрированная гипотеза через новый реестр; `Q-0043` (итерация
-baseline), `CAP-INTAKE` (требует `Q-0007`/`Q-0019`/`Q-0004`), `CAP-DETECT`
-(MVP-2).
+**Сессия 55 (закрыта):** `Q-0047` закрыт — исторический backfill `RES-02` в
+`data/hypotheses/res-02-line-movement/away-open-to-h1-drop-0.03/`
+(`protocol-v1.json`, `eval-20261226T145814Z-13f2d2cf1725.json`,
+`protocol_hash=13f2d2cf1725...`, `REJECT_CANDIDATE`, `gate_m1_evidence=false`);
+provenance и пометка «не машинный пересчёт» — в `dataset.extra`, `notice`,
+`reasons`; `data/hypotheses/README.md`, `RES-02`, `ADR-0040`,
+`docs/research/hypothesis-evaluation.md`, `STATE.md`, `04-capability-map.md`,
+`questions.md` и сессия обновлены; тест данных реестра в `HypothesisSchemaTest`
+(71 тест в `validate/hypothesis`); `mvn verify` — 345 unit + 15 IT, 0
+failures/errors; `openspec validate --specs --strict` — 10 passed;
+схема/Gate M1/денежные capability/`pom.xml` не менялись.
+**Следующая сессия 56:** `Q-0045`/`Q-0046` по приоритету либо следующая
+пре-регистрированная гипотеза через `HypothesisCli` на неиспользованных данных;
+`Q-0043` (итерация baseline), `CAP-INTAKE` (требует `Q-0007`/`Q-0019`/`Q-0004`),
+`CAP-DETECT` (MVP-2). Backfill `RES-02` не является основанием для переноса
+кандидата в стратегию/бэктест.
 Режим AL-1 paper, live нет; Gate M1 — целевой критерий.

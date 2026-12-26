@@ -3,7 +3,7 @@ id: RES-HYPOTHESIS
 status: draft
 maturity: L2-specified
 updated: 2026-12-26
-sources: [ADR-0040, REQ-VALIDATE-008, REQ-VALIDATE-009, REQ-VALIDATE-010, REQ-VALIDATE-011, RES-02, sessions/2026-12-26-52-hypothesis-evaluation-change, sessions/2026-12-26-53-hypothesis-evaluation-apply]
+sources: [ADR-0040, REQ-VALIDATE-008, REQ-VALIDATE-009, REQ-VALIDATE-010, REQ-VALIDATE-011, RES-02, sessions/2026-12-26-52-hypothesis-evaluation-change, sessions/2026-12-26-53-hypothesis-evaluation-apply, sessions/2026-12-26-54-archive-hypothesis-evaluation]
 open_questions: [Q-0045, Q-0047]
 ---
 
@@ -17,7 +17,7 @@ append-only. Это **не Gate M1** и **не `PolicyCertificate`**:
 
 ## Протокол `hypothesis-protocol-v1`
 
-Схема: `openspec/changes/add-hypothesis-evaluation/design/hypothesis-protocol.schema.json`
+Схема: `openspec/changes/archive/2026-12-26-add-hypothesis-evaluation/design/hypothesis-protocol.schema.json`
 (draft 2020-12, `additionalProperties: false`). Обязательные поля:
 
 - `id`, `version ≥ 1`, `family_id`, `family_size ≥ 1`;
@@ -56,7 +56,7 @@ append-only. Это **не Gate M1** и **не `PolicyCertificate`**:
 
 ## Отчёт `hypothesis-evaluation-v1`
 
-Схема: `openspec/changes/add-hypothesis-evaluation/design/hypothesis-evaluation.schema.json`.
+Схема: `openspec/changes/archive/2026-12-26-add-hypothesis-evaluation/design/hypothesis-evaluation.schema.json`.
 Сериализация детерминирована: канонический порядок полей/массивов/словарей,
 дробные значения — строки `BigDecimal` в plain-нотации, `generated_at` — UTC.
 `source.input_hash` — sha256 канонического входа (наблюдения, компаратор,

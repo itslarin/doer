@@ -3,7 +3,7 @@ id: ADR-0040
 status: accepted
 maturity: L3-implementable
 updated: 2026-12-26
-sources: [ADR-0010, ADR-0012, ADR-0015, ADR-0024, RES-02, sessions/2026-12-26-52-hypothesis-evaluation-change, sessions/2026-12-26-53-hypothesis-evaluation-apply]
+sources: [ADR-0010, ADR-0012, ADR-0015, ADR-0024, RES-02, sessions/2026-12-26-52-hypothesis-evaluation-change, sessions/2026-12-26-53-hypothesis-evaluation-apply, sessions/2026-12-26-54-archive-hypothesis-evaluation]
 open_questions: [Q-0047]
 ---
 # ADR-0040: Исследовательский слой проверки гипотез в `CAP-VALIDATE`
@@ -16,7 +16,7 @@ Python-скрипты (`spikes/line_movement_oos.py`, `RES-02`, сессия 51)
 в репозитории. В `CAP-VALIDATE` есть `ClvCalculator`, `Strata` (Holm по стратам
 рынок × лига), `ClusterBootstrap`, `Calibration` и `GateM1`, но
 `ValidationSample` — ручной флаг запроса, а реестра гипотез и семейной поправки
-нет (`REQ-VALIDATE-008…011`, `openspec/changes/add-hypothesis-evaluation/`).
+нет (`REQ-VALIDATE-008…011`, `openspec/changes/archive/2026-12-26-add-hypothesis-evaluation/`).
 
 Границы: денежные capability, `GateM1`, `PolicyCertificate`, `RunValidation`,
 `ArchiveRunCli`, `ReplayRunner` и `pom.xml` не меняются; live-адаптеров нет
@@ -143,11 +143,11 @@ Python-скрипты (`spikes/line_movement_oos.py`, `RES-02`, сессия 51)
   выбора остаётся за исследователем.
 
 ## Где реализовано/обеспечено
-- Каноническая спека-дельта: `openspec/changes/add-hypothesis-evaluation/specs/validate/spec.md`
+- Каноническая спека-дельта: `openspec/changes/archive/2026-12-26-add-hypothesis-evaluation/specs/validate/spec.md`
   (`REQ-VALIDATE-008…011`, у каждого требования сценарии и источник),
-  `openspec/changes/add-hypothesis-evaluation/design.md`, схема
-  `openspec/changes/add-hypothesis-evaluation/design/hypothesis-protocol.schema.json`,
-  схема `openspec/changes/add-hypothesis-evaluation/design/hypothesis-evaluation.schema.json`.
+  `openspec/changes/archive/2026-12-26-add-hypothesis-evaluation/design.md`, схема
+  `openspec/changes/archive/2026-12-26-add-hypothesis-evaluation/design/hypothesis-protocol.schema.json`,
+  схема `openspec/changes/archive/2026-12-26-add-hypothesis-evaluation/design/hypothesis-evaluation.schema.json`.
 - Домен и контракт: `src/main/kotlin/com/example/doer/validate/hypothesis/domain/HypothesisModels.kt`
   (протокол, отчёт, наблюдения, инварианты, `gateM1Evidence = false`),
   `HypothesisRegistryValidator.kt`, `EvaluateHypothesis.kt`,

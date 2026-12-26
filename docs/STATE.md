@@ -5,14 +5,16 @@ updated: 2026-12-26
 
 # Где мы
 
-**Фаза:** сессия 53 — apply change `add-hypothesis-evaluation` в `CAP-VALIDATE`
-(активен до ревью/архивации): пакет `validate/hypothesis` (протокол
+**Фаза:** сессия 54 — change `add-hypothesis-evaluation` архивирован
+(`openspec/changes/archive/2026-12-26-add-hypothesis-evaluation/`, 15/15 задач;
+`ADR-0040`), дельта `validate` `REQ-VALIDATE-008…011` синхронизирована в
+`openspec/specs/validate/spec.md` (11 требований); активных change нет.
+Реализация — сессия 53 (`efe35b9`): пакет `validate/hypothesis` (протокол
 `hypothesis-protocol-v1`, append-only реестр `data/hypotheses/`, OOS-разбиение,
 семейная поправка Holm, отчёт `hypothesis-evaluation-v1`, адаптер
-`ReplayObservationSource`, `HypothesisCli`), `ADR-0040` accepted; 70 новых
-unit-тестов; `mvn verify` — 344 unit + 15 IT, 0 failures/errors;
-`openspec validate add-hypothesis-evaluation --strict` — valid. Планирование —
-сессия 52 (`52880b6`). Ранее: полный исследовательский архив движения линий сохранён в
+`ReplayObservationSource`, `HypothesisCli`), 70 новых unit-тестов; `mvn verify`
+— 344 unit + 15 IT, 0 failures/errors; `openspec validate --specs --strict` —
+10 passed. Планирование — сессия 52 (`52880b6`). Ранее: полный исследовательский архив движения линий сохранён в
 `data/archive-movement/` (`ADR-0038`, `ADR-0039`, сессии 49/50): срез 8 лиг
 (23 596 матчей, 16 348 302 тика, 89 739 307 Б) + `rest/` 28 остальных турниров
 (40 001 матч, 20 681 901 тик, 115 372 192 Б, все файлы < 50 MiB);
@@ -182,8 +184,8 @@ CLV-метрика (Shin + proportional), отчёт валидации, gate M1
 | `research/line-movement-oos.md` (`RES-02`) | reviewed (отрицательный OOS-результат; кандидат отклонён) | L2 |
 | `openspec/specs/feed/spec.md` | accepted (7 требований; change `add-feed` архивирован 2026-12-25) | L2 |
 | `openspec/changes/archive/2026-12-25-add-feed/` | archived (37/37 задач; delta и design сохранены) | L2 |
-| `openspec/specs/validate/spec.md` | accepted (7 требований; change `add-validate` архивирован 2026-12-25; дельта `REQ-VALIDATE-008…011` в активном change `add-hypothesis-evaluation`) | **L3-implementable** |
-| `openspec/changes/add-hypothesis-evaluation/` | active (сессия 53: реализация, 70 тестов, `ADR-0040`, схемы, `data/hypotheses/README.md`, `docs/research/hypothesis-evaluation.md`; ждёт ревью/архивации) | **L3-implementable** |
+| `openspec/specs/validate/spec.md` | accepted (11 требований: `REQ-VALIDATE-001…007` — `add-validate` архивирован 2026-12-25; `REQ-VALIDATE-008…011` — `add-hypothesis-evaluation`, синхронизированы 2026-12-26) | **L3-implementable** |
+| `openspec/changes/archive/2026-12-26-add-hypothesis-evaluation/` | archived (15/15 задач; спека `validate` `REQ-VALIDATE-008…011`, `design.md` + 2 JSON schema, `tasks.md`; `ADR-0040`) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-25-add-validate/` | archived (21/21 задач; delta и design сохранены) | **L3-implementable** |
 | `openspec/specs/ledger|exec|risk|staking|control|report/spec.md` | accepted (по 6 спекам; `add-accounts`, `add-risk-staking` архивированы 2026-12-25; `report` синхронизирован сессией 30) | **L3-implementable** (все 6) |
 | `openspec/changes/archive/2026-12-25-add-accounts/` | archived (35/35 задач; delta, design и tasks сохранены) | **L3-implementable** |
@@ -262,7 +264,7 @@ entry > close 35.7%; база `1.30–1.40` без падения: n = 2 148, RO
 | ADR-0037 | `LowerFixedFlatStakingPolicy`/`UpperFixedFlatStakingPolicy` (`lower/upper-fixed-flat-fraction`): доля `min`/`max(available, initialBankroll)`; lower фиксирует ставку при росте и масштабирует при падении, upper — наоборот; фабрика/контракт/CLI по имени | accepted (реализовано, сессия 47) |
 | ADR-0038 | исследовательский архив движения линий в репозитории: срез 8 лиг Kaggle v2 (5 zstd-Parquet, 23 596 матчей, 16 348 302 тика, 89 739 307 Б), provenance/sha256, `Q-0045`/`Q-0046` | accepted (реализовано, сессия 49; дополнен `ADR-0039`) |
 | ADR-0039 | полный архив движения линий: `rest/` 28 турниров (5 файлов < 50 MiB, 40 001 матч, 20 681 901 тик, 115 372 192 Б), пересборка `--complement`; всего 36 турниров / 63 597 матчей | accepted (реализовано, сессия 50) |
-| ADR-0040 | исследовательский слой гипотез `CAP-VALIDATE`: протокол `hypothesis-protocol-v1`, append-only реестр `data/hypotheses/`, OOS-разбиение, семейная поправка Holm по `family_size`, отчёт `hypothesis-evaluation-v1` с `gate_m1_evidence=false`, CLI `register`/`evaluate`/`list`; `PolicyCertificate` не выдаётся; `Q-0047` (deferred) | accepted (реализовано, 70 тестов; change активен до архивации) |
+| ADR-0040 | исследовательский слой гипотез `CAP-VALIDATE`: протокол `hypothesis-protocol-v1`, append-only реестр `data/hypotheses/`, OOS-разбиение, семейная поправка Holm по `family_size`, отчёт `hypothesis-evaluation-v1` с `gate_m1_evidence=false`, CLI `register`/`evaluate`/`list`; `PolicyCertificate` не выдаётся; `Q-0047` (deferred) | accepted (реализовано, 70 тестов; архивировано 2026-12-26) |
 
 ## Gate и exit criteria
 - **Gate 1 `CAP-VALIDATE`:** пройден и архивирован (`2026-12-25-add-validate`) — спека
@@ -272,15 +274,15 @@ entry > close 35.7%; база `1.30–1.40` без падения: n = 2 148, RO
   источник, контракт `validate-report.schema.json` машиночитаем, `openspec validate
   --specs --strict` зелёный (8 passed: `control`, `exec`, `feed`, `ledger`, `report`,
   `risk`, `staking`, `validate`).
-- **Change `add-hypothesis-evaluation` (apply, сессия 53; активен до
-  ревью/архивации):** `ADR-0040`, дельта `validate` `REQ-VALIDATE-008…011`
-  (у каждого требования сценарии и источник, блокирующих `Q` нет: `Q-0047`
-  deferred), схемы `hypothesis-protocol.schema.json` и
-  `hypothesis-evaluation.schema.json`, пакет `validate/hypothesis` и
-  `HypothesisCli`; 70 новых unit-тестов; `mvn verify` — 344 unit + 15 IT, 0
-  failures/errors; `openspec validate add-hypothesis-evaluation --strict` —
-  valid; Gate M1, `PolicyCertificate`, `RunValidation`, `ArchiveRunCli`,
-  `ReplayRunner`, `pom.xml` не менялись.
+- **Change `add-hypothesis-evaluation` (apply сессия 53, архивирован сессия
+  54):** `ADR-0040`, `REQ-VALIDATE-008…011` синхронизированы в
+  `openspec/specs/validate/spec.md` (у каждого требования сценарии и источник,
+  блокирующих `Q` нет: `Q-0047` deferred), схемы
+  `hypothesis-protocol.schema.json` и `hypothesis-evaluation.schema.json`,
+  пакет `validate/hypothesis` и `HypothesisCli`; 70 новых unit-тестов;
+  `mvn verify` — 344 unit + 15 IT, 0 failures/errors; `openspec validate
+  --specs --strict` — 10 passed; Gate M1, `PolicyCertificate`,
+  `RunValidation`, `ArchiveRunCli`, `ReplayRunner`, `pom.xml` не менялись.
 - **Gate 1 `CAP-LEDGER`/`CAP-EXEC`:** пройден и архивирован
   (`2026-12-25-add-accounts`) — спеки `openspec/specs/ledger|exec/spec.md`
   `L3-implementable`, блокирующих `Q` нет (`Q-0022`/`Q-0039` закрыты `ADR-0025`),
@@ -656,10 +658,16 @@ ROI −7.86% (95% CI [−13.98, −1.74]), CLV −0.64%, entry > close 35.7%;
 `validate/hypothesis`: 11 классов) + 15 IT, 0 failures/errors; `openspec
 validate add-hypothesis-evaluation --strict` — valid, `--specs --strict` — 10
 passed; `data/hypotheses/README.md`/`docs/research/hypothesis-evaluation.md`;
-`STATE.md`/`04-capability-map.md`/`05-nfr.md`/вопросы обновлены. Change
-активен, ждёт ревью.
-**Следующая сессия 54:** ревью `add-hypothesis-evaluation` и архивация change
-(`openspec/changes/archive/2026-12-26-add-hypothesis-evaluation/`); далее —
-`Q-0045`/`Q-0046`/`Q-0047` по приоритету либо следующая пре-регистрированная
-гипотеза через новый реестр.
+`STATE.md`/`04-capability-map.md`/`05-nfr.md`/вопросы обновлены.
+**Сессия 54 (закрыта):** ревью и архивация `add-hypothesis-evaluation` (15/15
+задач; `openspec/changes/archive/2026-12-26-add-hypothesis-evaluation/`);
+`REQ-VALIDATE-008…011` синхронизированы в `openspec/specs/validate/spec.md`
+(11 требований); `openspec validate --specs --strict` — 10 passed; активных
+change нет; ссылки ADR/исследования/STATE обновлены на архивный путь;
+`mvn verify` переиспользуется из сессии 53 (344 unit + 15 IT), тест схем
+перепроверен на архивном пути. `STATE.md`/`04-capability-map.md`/сессия/коммит.
+**Следующая сессия 55:** `Q-0045`/`Q-0046`/`Q-0047` по приоритету либо
+следующая пре-регистрированная гипотеза через новый реестр; `Q-0043` (итерация
+baseline), `CAP-INTAKE` (требует `Q-0007`/`Q-0019`/`Q-0004`), `CAP-DETECT`
+(MVP-2).
 Режим AL-1 paper, live нет; Gate M1 — целевой критерий.

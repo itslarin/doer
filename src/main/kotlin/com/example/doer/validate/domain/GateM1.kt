@@ -2,7 +2,8 @@ package com.example.doer.validate.domain
 
 import com.example.doer.risk.PolicyCertificate
 import com.example.doer.risk.Stratum
-import com.example.doer.shared.Market
+import com.example.doer.shared.MarketKey
+import com.example.doer.shared.toMarketKey
 import java.math.BigDecimal
 import java.math.RoundingMode
 import kotlin.math.abs
@@ -64,7 +65,7 @@ object GateM1 {
         }
 
         val declaredStrata = declaredStrata(draft)
-        val clvByStratum = draft.clv.associateBy { Stratum(it.market, it.league) to it.method }
+        val clvByStratum = draft.clv.associateBy { Stratum(it.market.toMarketKey(), it.league) to it.method }
         val holmShin = Strata.holmBonferroni(
             pValues(declaredStrata, clvByStratum, MarginMethod.SHIN),
             BigDecimal(ALPHA),
@@ -89,7 +90,7 @@ object GateM1 {
             ) {
                 reasons += RefusalReason(
                     RefusalCode.CLV_SIGN_MISMATCH,
-                    "CLV ${stratum.market}/${stratum.league}: Shin mean=${shin.summary.mean.toPlainString()} " +
+                    "CLV ${stratum.market.value}/${stratum.league}: Shin mean=${shin.summary.mean.toPlainString()} " +
                         "и proportional mean=${proportional.summary.mean.toPlainString()} имеют разный знак",
                 )
             }
@@ -100,7 +101,7 @@ object GateM1 {
             } else {
                 reasons += RefusalReason(
                     RefusalCode.CLV_NOT_SIGNIFICANT,
-                    "CLV ${stratum.market}/${stratum.league}: " +
+                    "CLV ${stratum.market.value}/${stratum.league}: " +
                         "Shin(${describe(shin, stratum, holmShin)}), " +
                         "proportional(${describe(proportional, stratum, holmProportional)})",
                 )
@@ -185,13 +186,13 @@ object GateM1 {
     }
 
     private val STRATUM_ORDER: Comparator<Stratum> =
-        compareBy<Stratum>({ it.market.ordinal }, { it.league })
+        compareBy<Stratum>({ it.market.value }, { it.league })
 
     private fun declaredStrata(draft: ValidationReportDraft): List<Stratum> {
-        val clvStrata = draft.clv.map { Stratum(it.market, it.league) }
+        val clvStrata = draft.clv.map { Stratum(it.market.toMarketKey(), it.league) }
         val roiStrata = draft.roi
             .filter { it.market != null && it.league != null && !it.referenceOnly }
-            .map { Stratum(it.market!!, it.league!!) }
+            .map { Stratum(it.market!!.toMarketKey(), it.league!!) }
         return (clvStrata + roiStrata).distinct().sortedWith(STRATUM_ORDER)
     }
 
@@ -265,25 +266,26 @@ object GateM1 {
 
     private fun coverageViolation(
         draft: ValidationReportDraft,
-        declaredMarkets: Set<Market>,
+        declaredMarkets: Set<MarketKey>,
     ): String? {
         val relevant = draft.coverage.filter {
-            it.season in draft.input.seasons && (declaredMarkets.isEmpty() || it.market in declaredMarkets)
+            it.season in draft.input.seasons &&
+                (declaredMarkets.isEmpty() || it.market.toMarketKey() in declaredMarkets)
         }
         if (relevant.isEmpty()) {
-            return "покрытие не раскрыто для сезонов ${draft.input.seasons} и рынков $declaredMarkets"
+            return "покрытие не раскрыто для сезонов ${draft.input.seasons} и рынков ${declaredMarkets.map { it.value }}"
         }
         val fullSeasons = draft.input.seasons.filter { season ->
             val entries = relevant.filter { it.season == season }
             declaredMarkets.isNotEmpty() &&
-                declaredMarkets.all { market -> entries.any { it.market == market } } &&
+                declaredMarkets.all { market -> entries.any { it.market.toMarketKey() == market } } &&
                 entries.none { it.limitedCoverage }
         }
         if (fullSeasons.isEmpty()) {
             val summary = relevant
-                .sortedWith(compareBy({ it.season }, { it.market.ordinal }))
+                .sortedWith(compareBy({ it.season }, { it.market.toMarketKey().value }))
                 .joinToString("; ") {
-                    "сезон ${it.season} ${it.market}: покрытие ${it.clvEligibleShare.toPlainString()}, " +
+                    "сезон ${it.season} ${it.market.toMarketKey().value}: покрытие ${it.clvEligibleShare.toPlainString()}, " +
                         "исключено ${it.excludedFromClvShare.toPlainString()}, limited=${it.limitedCoverage}"
                 }
             return "нет сезона с полным покрытием Pinnacle для допуска; $summary"

@@ -106,9 +106,8 @@ seam**: домен/фиды/стратегии/валидация баскетб
 8. **Расчёт FT (`Q-0051` закрыт 2026-12-27).** Все три рынка FT считаются по
    финальному счёту включая овертайм (`home_score`/`away_score` архива;
    `shootout` всегда false). `ML` — 2-way победитель включая OT. `Spread` —
-   главная point spread линия как handicap домашней команды: `adjusted_home =
-   home_score + line` (отрицательная линия — home отдаёт очки); `>0` — home,
-   `<0` — away, `=0` — push. `Totals` — сумма очков `home_score + away_score`
+   главная point spread линия как handicap домашней команды: `margin = home_score + line − away_score`
+   (отрицательная линия — home отдаёт очки); `>0` — home, `<0` — away, `=0` — push. `Totals` — сумма очков `home_score + away_score`
    против линии: `>` — over, `<` — under, `=0` — push. Push на целой линии —
    возврат ставки с нулевой прибылью: в общем Ledger это
    `PositionSettled(payout=stake, profit=0)` (не `PositionVoided`/`VOID`), в
@@ -201,28 +200,39 @@ seam**: домен/фиды/стратегии/валидация баскетб
   обобщения) закрыты 2026-12-27.
 
 ## Где реализовано/обеспечено
-- Change `openspec/changes/add-mvp0b-basketball/` (сессия 64, Gate 1 `MVP-0b`
-  открыт change-ом; реализация/импорт данных ещё не выполнены): proposal,
-  design с канонической грамматикой `MarketKey` и wildcard `allowed_markets`,
-  tasks, дельты `risk` (`REQ-RISK-004`), `ledger` (`REQ-LEDGER-008`),
-  `validate` (`REQ-VALIDATE-014`) и новые capability `basketball`,
-  `basketball-feed`, `basketball-strategy`, `basketball-validate`.
-- Машиночитаемые контракты change: `design/market-key.schema.json`,
-  `design/risk-constitution.schema.json`, `design/validate-report.schema.json`,
-  `design/basketball-coverage-report.schema.json`,
-  `design/basketball-validation-report.schema.json`,
-  `design/basketball-strategy-config.schema.json`.
-- Код, `pom.xml`, основные `openspec/specs/`, тесты, `data/` и
-  `openspec/changes/archive/` в сессии 64 не менялись; архив Odds-API.io 2025-26
-  с атрибуцией CC BY 4.0 ещё не импортирован. `Q-0056` (содержательная
-  стратегия) зарегистрирован как deferred и не блокирует Gate 1.
-- Зафиксировано в discovery-слое: этот ADR, `docs/questions.md`
-  (`Q-0050…Q-0053` closed; `Q-0054`/`Q-0055`/`Q-0056` deferred),
-  `docs/01-scope.md` (строка баскетбола), `docs/04-capability-map.md`
-  (граница `MVP-0b` и новые capability), `docs/02-glossary.md` (`MarketKey`,
-  `PUSH`, консенсусный CLV), `docs/STATE.md` (реестр решений/открытых
-  вопросов), `docs/sessions/2026-12-27-63-mvp0b-rules-clv-seam.md`,
-  `docs/sessions/2026-12-27-64-open-gate1-mvp0b.md`.
-- Реализация начнётся с применения change `add-mvp0b-basketball` (общий
-  `MarketKey`, типы/фид/стратегия-заглушка/валидация/отчёты) и импорта архива
-  Odds-API.io 2025-26 с атрибуцией CC BY 4.0.
+- Change `add-mvp0b-basketball` реализован и архивирован
+  (`openspec/changes/archive/2026-12-27-add-mvp0b-basketball/`, 30/30 задач):
+  общий `MarketKey` (`src/main/kotlin/com/example/doer/shared/MarketKey.kt`) в
+  `LegIntent`, `RiskConstitution`, `AccountRiskGate`, `Stratum`/
+  `PolicyCertificate`, `Strata`/`GateM1`, `LedgerEventCodec` и валидационных
+  отчётах; `allowed_markets` — `MarketKey` с wildcard `*` по параметрам
+  (линии), legacy enum отклоняется.
+- Баскетбольный срез: `src/main/kotlin/com/example/doer/basketball/`
+  (`domain` — типы/ключ/каталог/FT-расчёт/`PUSH`; `catalog` — 30 команд NBA и
+  детерминированный `FixtureId`; `feed` — CSV-адаптер Odds-API.io 2025-26,
+  PIT `CLOSING`, карантин, `basketball-coverage-report-v1`;
+  `strategy` — порт/конфиг/заглушка `stub-basketball-home-ml`;
+  `validate` — 2-way Shin/proportional, консенсусный CLV, paper-раннер,
+  `basketball-validation-report-v1`, CLI). `SPREAD` считается как
+  `homeScore + line − awayScore`.
+- Спеки синхронизированы в `openspec/specs/` (`basketball`,
+  `basketball-feed`, `basketball-strategy`, `basketball-validate`,
+  `risk`, `ledger`, `validate`); сырьё импортировано в
+  `data/basketball/odds-api-io-2025-26/` без изменений с `README.md`,
+  `ATTRIBUTION.md` (CC BY 4.0), `sha256sums.txt`; paper-прогон —
+  `data/basketball/runs/2026-12-27T03-44-37Z/` (заглушка,
+  `producesEvidence=false`, 919 ставок, ROI −6.05%, исследовательский CLV,
+  `gate_m1_evidence=false`, `certificate=null`).
+- Тесты: `MarketKeyTest`, `LedgerEventCodecTest`, `BasketballDomainTest`,
+  `BasketballArchiveLoaderTest`, `BasketballStrategyTest`,
+  `BasketballValidateTest`, `BasketballArchiveRunCliTest`; футбольные
+  тесты/фикстуры обновлены под `MarketKey`; `mvn clean verify` и
+  `openspec validate --specs --strict` (14 passed) зелёные.
+- Инварианты сохранены: единый risk-гейт/Ledger/`StakingPolicy`, Gate M1 и
+  Pinnacle-эталон не ослаблены, баскетбольный `PolicyCertificate` не выдаётся,
+  live-адаптеров нет (`ADR-0013`). `Q-0056` (содержательная стратегия)
+  остаётся deferred.
+- Discovery-слой: `docs/questions.md` (`Q-0056` deferred; итоги сессии 65),
+  `docs/01-scope.md`, `docs/02-glossary.md`, `docs/04-capability-map.md`,
+  `docs/STATE.md`, `docs/sessions/2026-12-27-64-open-gate1-mvp0b.md`,
+  `docs/sessions/2026-12-27-65-apply-mvp0b.md`.

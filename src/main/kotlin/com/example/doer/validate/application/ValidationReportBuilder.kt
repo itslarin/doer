@@ -5,6 +5,8 @@ import com.example.doer.feed.CoverageReport
 import com.example.doer.feed.ReplayBet
 import com.example.doer.feed.ReplayReport
 import com.example.doer.shared.Market
+import com.example.doer.shared.MarketKey
+import com.example.doer.shared.toMarketKey
 import com.example.doer.shared.Selection
 import com.example.doer.shared.selections
 import com.example.doer.validate.domain.Calibration
@@ -164,9 +166,9 @@ class ValidationReportBuilder(
         bootstrap: ClusterBootstrap,
     ): List<ClvEntry> {
         val entries = mutableListOf<ClvEntry>()
-        val strata = bets.map { Stratum(it.bet.market, it.league) }.distinct().sortedWith(STRATUM_ORDER)
+        val strata = bets.map { Stratum(it.bet.market.toMarketKey(), it.league) }.distinct().sortedWith(STRATUM_ORDER)
         for (stratum in strata) {
-            val items = bets.filter { it.bet.market == stratum.market && it.league == stratum.league }
+            val items = bets.filter { it.bet.market.toMarketKey() == stratum.market && it.league == stratum.league }
             val clvBets = items.map { item ->
                 ClvBet(
                     fixtureId = item.bet.fixtureId,
@@ -190,7 +192,7 @@ class ValidationReportBuilder(
                     "CLV-агрегат ${stratum.market}/${stratum.league}/$method без bootstrap-интервала"
                 }
                 entries += ClvEntry(
-                    market = stratum.market,
+                    market = items.first().bet.market,
                     league = stratum.league,
                     method = method,
                     summary = MetricSummary(
@@ -212,7 +214,7 @@ class ValidationReportBuilder(
         items: List<SeasonBet>,
         coverage: CoverageReport,
     ): Boolean {
-        val marketEntries = coverage.seasonMarketClv.filter { it.market == stratum.market }
+        val marketEntries = coverage.seasonMarketClv.filter { it.market.toMarketKey() == stratum.market }
         val seasonLimited = marketEntries.any { entry ->
             entry.matchesClvEligible < entry.matchesTotal
         }
@@ -222,12 +224,12 @@ class ValidationReportBuilder(
 
     private fun buildRoi(bets: List<SeasonBet>): List<RoiEntry> {
         val entries = mutableListOf<RoiEntry>()
-        val strata = bets.map { Stratum(it.bet.market, it.league) }.distinct().sortedWith(STRATUM_ORDER)
+        val strata = bets.map { Stratum(it.bet.market.toMarketKey(), it.league) }.distinct().sortedWith(STRATUM_ORDER)
         for (stratum in strata) {
-            val items = bets.filter { it.bet.market == stratum.market && it.league == stratum.league }
+            val items = bets.filter { it.bet.market.toMarketKey() == stratum.market && it.league == stratum.league }
             val settled = items.filter { it.bet.outcome != BetOutcome.PENDING }
             entries += roiEntry(
-                market = stratum.market,
+                market = items.first().bet.market,
                 league = stratum.league,
                 scope = RoiScope.ALL_MATCHES,
                 settled = settled,
@@ -235,7 +237,7 @@ class ValidationReportBuilder(
             )
             val covered = settled.filter { it.bet.closingMarketOdds != null }
             entries += roiEntry(
-                market = stratum.market,
+                market = items.first().bet.market,
                 league = stratum.league,
                 scope = RoiScope.CLV_COVERED,
                 settled = covered,
@@ -300,6 +302,6 @@ class ValidationReportBuilder(
     private companion object {
         const val SCALE = 10
         val STRATUM_ORDER: Comparator<Stratum> =
-            compareBy<Stratum>({ it.market.ordinal }, { it.league })
+            compareBy<Stratum>({ it.market.value }, { it.league })
     }
 }

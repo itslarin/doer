@@ -116,11 +116,15 @@ data class Assessment(
 data class LegIntent(
     val venueId: VenueId,
     val fixtureId: FixtureId,
-    val market: Market,
+    val market: MarketKey,
     val selection: Selection,
     val stake: Money,
     val minOdds: BigDecimal,
-)
+) {
+    init {
+        require(!market.isWildcard) { "LegIntent.market не может содержать wildcard '*': ${market.value}" }
+    }
+}
 
 /** Одиночная ставка = bundle из одной ноги. Арбитраж = bundle из N (ADR-0014). */
 data class BundleIntent(

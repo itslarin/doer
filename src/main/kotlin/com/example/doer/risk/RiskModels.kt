@@ -4,7 +4,7 @@ import com.example.doer.ledger.PortfolioSnapshot
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.Exposure
 import com.example.doer.shared.FixtureId
-import com.example.doer.shared.Market
+import com.example.doer.shared.MarketKey
 import com.example.doer.shared.Money
 import com.example.doer.shared.VenueId
 import java.math.BigDecimal
@@ -22,7 +22,7 @@ data class RiskConstitution(
     val maxDrawdownFraction: BigDecimal,
     val maxConcurrentOrders: Int,
     val allowedVenues: Set<VenueId>,
-    val allowedMarkets: Set<Market>,
+    val allowedMarkets: Set<MarketKey>,
 ) {
     init {
         require(accountId.value.isNotBlank()) { "accountId не может быть пустым" }

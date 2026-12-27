@@ -29,16 +29,16 @@
 
 ### Requirement: REQ-BASKETBALL-002 Расчёт FT-рынков и PUSH
 Нормативность: MUST.
-Все FT-рынки считаются по финальному счёту включая OT; regulation-счёт не используется. `ML` — 2-way победитель; `SPREAD` — `homeScore + line`; `TOTALS` — сумма против линии. Равенство на целой линии — `PUSH` (не `VOID`/убыток); в Ledger — `PositionSettled(payout=stake, profit=0)`, не `PositionVoided`. Равный итог ML, нет/невалиден результат, `shootout=true` → `PENDING`/карантин.
+Все FT-рынки считаются по финальному счёту включая OT; regulation-счёт не используется. `ML` — 2-way победитель; `SPREAD` — `homeScore + line − awayScore`; `TOTALS` — сумма против линии. Равенство на целой линии — `PUSH` (не `VOID`/убыток); в Ledger — `PositionSettled(payout=stake, profit=0)`, не `PositionVoided`. Равный итог ML, нет/невалиден результат, `shootout=true` → `PENDING`/карантин.
 Источник: `ADR-0047` (п. 2, 8), `Q-0051`, `REQ-LEDGER-007`, `Q-0055`.
 
 #### Scenario: Овертайм входит во все три рынка
 - **WHEN** матч завершён в овертайме со счётом `home=112`, `away=108`, `SPREAD` линией `-2.5` и `TOTALS` линией `219.5`
-- **THEN** `ML` — `HOME`, `SPREAD` (`112 + (-2.5) = 109.5 > 0`) — `HOME`, `TOTALS` (`220 > 219.5`) — `OVER`
+- **THEN** `ML` — `HOME`, `SPREAD` (`112 + (-2.5) − 108 = 1.5 > 0`) — `HOME`, `TOTALS` (`220 > 219.5`) — `OVER`
 - **AND** regulation-счёт и флаг OT не меняют результат FT-расчёта
 
 #### Scenario: Push на целой линии
-- **WHEN** `TOTALS` с целой линией `220` при счёте `112:108` или `SPREAD` с целой линией `-4` при счёте `110:106` рассчитан
+- **WHEN** `TOTALS` с целой линией `220` при счёте `112:108` или `SPREAD` с целой линией `-4` при счёте `110:106` (`110 - 4 − 106 = 0`) рассчитан
 - **THEN** исход — `PUSH`, в Ledger записан `PositionSettled(payout=stake, profit=0)`
 - **AND** `PositionVoided` не используется, исход не считается убытком и не даёт `LOST`
 

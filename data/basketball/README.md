@@ -1,0 +1,20 @@
+# Баскетбольные данные `MVP-0b`
+
+## Содержимое
+
+- `odds-api-io-2025-26/` — неизменённый снимок free/open-датасета
+  **Odds-API.io Historical Closing Odds Sample 2025-26** (v1.1.0, CC BY 4.0):
+  `events.csv`, `closing_odds.csv`, `coverage.csv`, `DATA_DICTIONARY.md`,
+  `LICENSE.txt`, а также `README.md`, `ATTRIBUTION.md`, `sha256sums.txt`.
+  Обязательная атрибуция: Closing odds data from Odds-API.io
+  (https://odds-api.io/historical-odds-api), licensed under CC BY 4.0.
+- `runs/<UTC timestamp>/` — версии отчётов paper-прогонов `MVP-0b`
+  (`basketball-validation-report.json`, `basketball-coverage-report.json`,
+  конфигурация стратегии/конституции); сырьё в версии не дублируется.
+
+## Ограничения среза (`ADR-0047`)
+
+Только NBA, только полное время (FT): moneyline 2-way, point spread/handicap,
+total; главные линии целые/`.5`. Без Pinnacle: CLV только исследовательский
+консенсус ≥3 букмекеров на одной линии (`Q-0052`), не Gate M1; баскетбольный
+`PolicyCertificate` не выдаётся, live отсутствует (`ADR-0013`).

@@ -2,6 +2,7 @@ package com.example.doer.validate.hypothesis.domain
 
 import com.example.doer.risk.Stratum
 import com.example.doer.shared.Market
+import com.example.doer.shared.toMarketKey
 import com.example.doer.validate.domain.Strata
 import com.example.doer.validate.hypothesis.HypothesisTestSupport
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -121,7 +122,7 @@ class FamilyCorrectionTest {
         )
         val strataResult = Strata.holmBonferroni(
             pValues.mapIndexed { index, (_, p) ->
-                Stratum(Market.X1X2, "L${index + 1}") to p
+                Stratum(Market.X1X2.toMarketKey(), "L${index + 1}") to p
             }.toMap(),
             alpha = BigDecimal("0.05"),
         )

@@ -1,18 +1,25 @@
 package com.example.doer.risk
 
+import com.jayway.jsonpath.JsonPath
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.Market
+import com.example.doer.shared.MarketKey
+import com.example.doer.shared.toMarketKey
 import com.example.doer.shared.VenueId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
+import java.nio.file.Files
+import java.nio.file.Path
 import java.time.Instant
+import java.util.regex.Pattern
 
 class RiskConstitutionContractTest {
     private val account = AccountId("acc-1")
     private val venues = setOf(VenueId("PAPER"), VenueId("SIM"))
-    private val markets = setOf(Market.X1X2, Market.OU_2_5)
+    private val markets = setOf(Market.X1X2.toMarketKey(), Market.OU_2_5.toMarketKey())
 
     private fun valid() = RiskConstitution(
         accountId = account,
@@ -66,7 +73,7 @@ class RiskConstitutionContractTest {
             RiskConstitutionJson.decode(base.replace("\"PAPER\"", "\"PAPER\",\"PAPER\""))
         }
         assertThrows(IllegalArgumentException::class.java) {
-            RiskConstitutionJson.decode(base.replace("OU_2_5", "UNKNOWN"))
+            RiskConstitutionJson.decode(base.replace("football:ou:ft:2.5", "football:ou:ft:UNKNOWN"))
         }
         assertThrows(IllegalArgumentException::class.java) {
             RiskConstitutionJson.decode(base.replace("\"0.05\"", "0.05"))
@@ -74,6 +81,43 @@ class RiskConstitutionContractTest {
         assertThrows(IllegalArgumentException::class.java) {
             RiskConstitutionJson.decode("not-json")
         }
+    }
+
+    @Test
+    fun `wildcard MarketKey в конституции допустим, legacy enum отклоняется`() {
+        val wildcard = valid().copy(
+            allowedMarkets = setOf(
+                MarketKey("basketball:ml:ft"),
+                MarketKey("basketball:spread:ft:*"),
+            ),
+        )
+        val encoded = RiskConstitutionJson.encode(wildcard)
+        assertTrue(encoded.contains("basketball:spread:ft:*"))
+        assertEquals(wildcard.allowedMarkets, RiskConstitutionJson.decode(encoded).allowedMarkets)
+        assertThrows(IllegalArgumentException::class.java) {
+            RiskConstitutionJson.decode(RiskConstitutionJson.encode(valid()).replace("football:1x2:ft", "X1X2"))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            RiskConstitutionJson.decode(RiskConstitutionJson.encode(valid()).replace("football:1x2:ft", "football:1x2"))
+        }
+    }
+
+    @Test
+    fun `JSON-схема конституции фиксирует MarketKey и wildcard allowed_markets`() {
+        val schema = listOf(
+            Path.of("openspec/changes/add-mvp0b-basketball/design/risk-constitution.schema.json"),
+            Path.of("openspec/changes/archive/2026-12-27-add-mvp0b-basketball/design/risk-constitution.schema.json"),
+        ).first { Files.exists(it) }.let(Files::readString)
+        assertEquals(
+            "#/\$defs/AllowedMarketKey",
+            JsonPath.read(schema, "$.properties.limits.properties.allowed_markets.items['\$ref']"),
+        )
+        val pattern = JsonPath.read<String>(schema, "$['\$defs'].AllowedMarketKey.pattern")
+        assertTrue(Pattern.matches(pattern, "football:1x2:ft"))
+        assertTrue(Pattern.matches(pattern, "basketball:spread:ft:*"))
+        assertTrue(Pattern.matches(pattern, "basketball:totals:ft:220.5"))
+        assertTrue(!Pattern.matches(pattern, "X1X2"))
+        assertTrue(!Pattern.matches(pattern, "basketball:spread"))
     }
 
     @Test
@@ -86,7 +130,7 @@ class RiskConstitutionContractTest {
             bankroll = BigDecimal("300000"),
             issuedAt = Instant.parse("2026-12-25T10:00:00Z"),
             reportId = "r-1",
-            admittedStrata = listOf(Stratum(Market.X1X2, "E0")),
+            admittedStrata = listOf(Stratum(Market.X1X2.toMarketKey(), "E0")),
         )
         assertEquals(CertificateAdmission.Admitted, CertificateAdmission.check(certificate, triple))
         assertEquals(CertificateAdmission.CertificateMissing, CertificateAdmission.check(null, triple))

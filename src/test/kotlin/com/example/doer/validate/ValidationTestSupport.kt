@@ -2,6 +2,7 @@ package com.example.doer.validate
 
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.Market
+import com.example.doer.shared.toMarketKey
 import com.example.doer.validate.domain.CalibrationEntry
 import com.example.doer.validate.domain.ClvEntry
 import com.example.doer.validate.domain.CoverageEntry
@@ -190,7 +191,7 @@ object ValidationTestSupport {
                 bankroll = BigDecimal("300000.00"),
                 issuedAt = issuedAt,
                 reportId = "report-1",
-                admittedStrata = listOf(Stratum(Market.X1X2, "E0")),
+                admittedStrata = listOf(Stratum(Market.X1X2.toMarketKey(), "E0")),
             ),
         ),
     )

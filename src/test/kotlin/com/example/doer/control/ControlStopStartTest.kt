@@ -15,6 +15,7 @@ import com.example.doer.shared.BundleIntent
 import com.example.doer.shared.FixtureId
 import com.example.doer.shared.LegIntent
 import com.example.doer.shared.Market
+import com.example.doer.shared.toMarketKey
 import com.example.doer.shared.Money
 import com.example.doer.shared.OrderHandle
 import com.example.doer.shared.OrderId
@@ -76,7 +77,7 @@ class ControlStopStartTest {
     private fun leg(fixture: String) = LegIntent(
         venueId = venueId,
         fixtureId = FixtureId(fixture),
-        market = Market.X1X2,
+        market = Market.X1X2.toMarketKey(),
         selection = Selection.HOME,
         stake = Money.of("100"),
         minOdds = BigDecimal("2.0"),
@@ -113,7 +114,7 @@ class ControlStopStartTest {
             LegIntent(
                 venueId = venueId,
                 fixtureId = FixtureId("f-3"),
-                market = Market.X1X2,
+                market = Market.X1X2.toMarketKey(),
                 selection = Selection.HOME,
                 stake = Money.of(stake),
                 minOdds = BigDecimal("2.0"),

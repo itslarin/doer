@@ -4,6 +4,7 @@ import com.example.doer.ledger.InMemoryLedgerPort
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.LedgerEvent
 import com.example.doer.shared.Market
+import com.example.doer.shared.toMarketKey
 import com.example.doer.shared.Money
 import com.example.doer.shared.ReplayClock
 import com.example.doer.shared.VenueId
@@ -35,7 +36,7 @@ class AccountAdmissionServiceTest {
         maxDrawdownFraction = BigDecimal("0.20"),
         maxConcurrentOrders = 2,
         allowedVenues = setOf(VenueId("PAPER")),
-        allowedMarkets = setOf(Market.X1X2),
+        allowedMarkets = setOf(Market.X1X2.toMarketKey()),
     )
 
     private fun policy(accountId: AccountId, version: String) = AccountStakingPolicyConfig(
@@ -51,7 +52,7 @@ class AccountAdmissionServiceTest {
         bankroll = triple.bankroll,
         issuedAt = now,
         reportId = "r-1",
-        admittedStrata = listOf(Stratum(Market.X1X2, "E0")),
+        admittedStrata = listOf(Stratum(Market.X1X2.toMarketKey(), "E0")),
     )
 
     private fun seedAccount(accountId: AccountId, bankroll: String = "1000") {

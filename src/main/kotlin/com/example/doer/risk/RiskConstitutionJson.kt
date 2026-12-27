@@ -1,7 +1,7 @@
 package com.example.doer.risk
 
 import com.example.doer.shared.AccountId
-import com.example.doer.shared.Market
+import com.example.doer.shared.MarketKey
 import com.example.doer.shared.VenueId
 import tools.jackson.databind.json.JsonMapper
 import java.math.BigDecimal
@@ -24,7 +24,7 @@ object RiskConstitutionJson {
                 "max_drawdown_fraction" to constitution.maxDrawdownFraction.toPlainString(),
                 "max_concurrent_orders" to constitution.maxConcurrentOrders,
                 "allowed_venues" to constitution.allowedVenues.map { it.value }.sorted(),
-                "allowed_markets" to constitution.allowedMarkets.map { it.name }.sorted(),
+                "allowed_markets" to constitution.allowedMarkets.map { it.value }.sorted(),
             ),
         ),
     )
@@ -45,8 +45,8 @@ object RiskConstitutionJson {
         )
         val venues = parseStringList(limits["allowed_venues"], "allowed_venues")
         val markets = parseStringList(limits["allowed_markets"], "allowed_markets").map {
-            runCatching { Market.valueOf(it) }.getOrElse {
-                throw IllegalArgumentException("неизвестный рынок в allowed_markets: $it")
+            runCatching { MarketKey(it) }.getOrElse {
+                throw IllegalArgumentException("невалидный MarketKey в allowed_markets: $it")
             }
         }
         return RiskConstitution(

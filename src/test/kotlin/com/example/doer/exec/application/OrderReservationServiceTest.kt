@@ -11,6 +11,7 @@ import com.example.doer.shared.FixtureId
 import com.example.doer.shared.LedgerEvent
 import com.example.doer.shared.LegIntent
 import com.example.doer.shared.Market
+import com.example.doer.shared.toMarketKey
 import com.example.doer.shared.Money
 import com.example.doer.shared.OrderId
 import com.example.doer.shared.ReplayClock
@@ -44,7 +45,7 @@ class OrderReservationServiceTest {
             LegIntent(
                 venueId = venue,
                 fixtureId = fixture,
-                market = Market.X1X2,
+                market = Market.X1X2.toMarketKey(),
                 selection = Selection.HOME,
                 stake = Money.of(stake),
                 minOdds = BigDecimal("2.0"),

@@ -9,6 +9,8 @@ import com.example.doer.shared.Exposure
 import com.example.doer.shared.FixtureId
 import com.example.doer.shared.LegIntent
 import com.example.doer.shared.Market
+import com.example.doer.shared.MarketKey
+import com.example.doer.shared.toMarketKey
 import com.example.doer.shared.Money
 import com.example.doer.shared.ReplayClock
 import com.example.doer.shared.RiskReject
@@ -40,7 +42,7 @@ class AccountRiskGateTest {
         drawdown: String = "0.20",
         concurrent: Int = 2,
         venues: Set<VenueId> = setOf(venue),
-        markets: Set<Market> = setOf(Market.X1X2),
+        markets: Set<MarketKey> = setOf(Market.X1X2.toMarketKey()),
     ) = RiskConstitution(
         accountId = accountId,
         version = version,
@@ -81,7 +83,7 @@ class AccountRiskGateTest {
         stake: String = "50",
         accountId: AccountId = accountA,
         venueId: VenueId = venue,
-        market: Market = Market.X1X2,
+        market: MarketKey = Market.X1X2.toMarketKey(),
         minOdds: String = "2.0",
         fixtureId: FixtureId = fixture,
     ) = BundleIntent(
@@ -127,7 +129,7 @@ class AccountRiskGateTest {
     fun `площадка и рынок вне конституции отклоняются`() {
         activate(constitution(accountA))
         assertEquals(RiskReject.VENUE_NOT_ALLOWED, rejectCode(gate.decide(intent(venueId = otherVenue), context())))
-        assertEquals(RiskReject.MARKET_NOT_ALLOWED, rejectCode(gate.decide(intent(market = Market.OU_2_5), context())))
+        assertEquals(RiskReject.MARKET_NOT_ALLOWED, rejectCode(gate.decide(intent(market = Market.OU_2_5.toMarketKey()), context())))
     }
 
     @Test
@@ -159,6 +161,32 @@ class AccountRiskGateTest {
         assertEquals(
             RiskReject.INSUFFICIENT_AVAILABLE,
             rejectCode(gate.decide(intent(stake = "50"), context(available = "40", bankroll = "40"))),
+        )
+    }
+
+    @Test
+    fun `MarketKey wildcard разрешает линию, а другие семейства отклоняет`() {
+        activate(
+            constitution(
+                accountA,
+                markets = setOf(
+                    MarketKey("basketball:ml:ft"),
+                    MarketKey("basketball:spread:ft:*"),
+                ),
+            ),
+        )
+        assertTrue(
+            gate.decide(intent(market = MarketKey("basketball:ml:ft")), context()) is BundleDecision.Accepted,
+        )
+        assertTrue(
+            gate.decide(intent(market = MarketKey("basketball:spread:ft:-3.5")), context()) is BundleDecision.Accepted,
+        )
+        assertTrue(
+            gate.decide(intent(market = MarketKey("basketball:spread:ft:2")), context()) is BundleDecision.Accepted,
+        )
+        assertEquals(
+            RiskReject.MARKET_NOT_ALLOWED,
+            rejectCode(gate.decide(intent(market = MarketKey("basketball:totals:ft:220.5")), context())),
         )
     }
 

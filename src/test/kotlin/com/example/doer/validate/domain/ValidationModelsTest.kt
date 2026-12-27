@@ -3,6 +3,7 @@ package com.example.doer.validate.domain
 import com.example.doer.risk.Stratum
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.Market
+import com.example.doer.shared.toMarketKey
 import com.example.doer.validate.ValidationTestSupport
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -59,7 +60,7 @@ class ValidationModelsTest {
         invalid { certificate.copy(accountId = AccountId("")) }
         invalid { certificate.copy(bankroll = BigDecimal("-1")) }
         invalid { certificate.copy(admittedStrata = emptyList()) }
-        invalid { Stratum(Market.X1X2, " ") }
+        invalid { Stratum(Market.X1X2.toMarketKey(), " ") }
     }
 
     @Test

@@ -3,6 +3,8 @@ package com.example.doer.validate.domain
 import com.example.doer.risk.Stratum
 import com.example.doer.shared.FixtureId
 import com.example.doer.shared.Market
+import com.example.doer.shared.toFootballMarket
+import com.example.doer.shared.toMarketKey
 import com.example.doer.shared.Selection
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -52,7 +54,8 @@ data class CalibrationOutcome(
         get() = available && strategyLogLoss!! > marketLogLoss!!
 
     fun toEntry(): CalibrationEntry = CalibrationEntry(
-        market = stratum.market,
+        market = stratum.market.toFootballMarket()
+            ?: error("калибровка поддерживает только футбольные MarketKey: ${stratum.market.value}"),
         league = stratum.league,
         strategyLogLoss = strategyLogLoss ?: BigDecimal.ZERO,
         marketLogLoss = marketLogLoss ?: BigDecimal.ZERO,
@@ -80,9 +83,9 @@ class Calibration(
     private val method: MarginMethod = MarginMethod.SHIN,
 ) {
     fun evaluate(observations: List<CalibrationObservation>): CalibrationReport {
-        val grouped = observations.groupBy { Stratum(it.market, it.league) }
+        val grouped = observations.groupBy { Stratum(it.market.toMarketKey(), it.league) }
         val entries = grouped.entries
-            .sortedWith(compareBy({ it.key.market.ordinal }, { it.key.league }))
+            .sortedWith(compareBy({ it.key.market.value }, { it.key.league }))
             .map { (stratum, group) -> evaluateStratum(stratum, group) }
         return CalibrationReport(entries)
     }

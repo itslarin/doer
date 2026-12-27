@@ -9,6 +9,7 @@ import com.example.doer.shared.Ids
 import com.example.doer.shared.LedgerEvent
 import com.example.doer.shared.LegIntent
 import com.example.doer.shared.Market
+import com.example.doer.shared.toMarketKey
 import com.example.doer.shared.Money
 import com.example.doer.shared.OrderId
 import com.example.doer.shared.Selection
@@ -155,7 +156,7 @@ class JdbcLedgerAdapterTest {
         val fixture = FixtureId("f-1")
         val order = OrderId("o-1")
         val bundle = BundleId("b-1")
-        val leg = LegIntent(venue, fixture, Market.X1X2, Selection.HOME, Money.of("100"), BigDecimal("2.0"))
+        val leg = LegIntent(venue, fixture, Market.X1X2.toMarketKey(), Selection.HOME, Money.of("100"), BigDecimal("2.0"))
         val events = listOf(
             VenueLedgerEvent.FundsAllocated(now, account, venue, Money.of("500")),
             VenueLedgerEvent.FundsReturned(now, account, venue, Money.of("100")),
@@ -183,7 +184,7 @@ class JdbcLedgerAdapterTest {
         val b = openAccount("1000")
         val fixture = FixtureId("f-1")
         val order = OrderId("o-1")
-        val leg = LegIntent(venue, fixture, Market.X1X2, Selection.HOME, Money.of("100"), BigDecimal("2.0"))
+        val leg = LegIntent(venue, fixture, Market.X1X2.toMarketKey(), Selection.HOME, Money.of("100"), BigDecimal("2.0"))
         listOf(
             VenueLedgerEvent.FundsReserved(now, a, venue, order, Money.of("100")),
             VenueLedgerEvent.OrderPlaced(now, a, venue, order, BundleId("b-1"), leg),

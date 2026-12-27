@@ -4,6 +4,7 @@ import com.example.doer.risk.PolicyCertificate
 import com.example.doer.risk.Stratum
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.Market
+import com.example.doer.shared.MarketKey
 import com.example.doer.validate.domain.CalibrationEntry
 import com.example.doer.validate.domain.ClvEntry
 import com.example.doer.validate.domain.CoverageEntry
@@ -244,10 +245,10 @@ object ValidationReportJson {
         "issued_at" to Json.Str(issuedAt.toString()),
         "report_id" to Json.Str(reportId),
         "admitted_strata" to Json.Arr(
-            admittedStrata.sortedWith(compareBy({ it.market.ordinal }, { it.league }))
+            admittedStrata.sortedWith(compareBy({ it.market.value }, { it.league }))
                 .map { stratum ->
                     obj(
-                        "market" to Json.Str(stratum.market.name),
+                        "market" to Json.Str(stratum.market.value),
                         "league" to Json.Str(stratum.league),
                     )
                 },
@@ -364,7 +365,7 @@ object ValidationReportJson {
         admittedStrata = list("admitted_strata").map { item ->
             val map = item.obj()
             Stratum(
-                market = Market.valueOf(map.str("market")),
+                market = MarketKey.concrete(map.str("market")),
                 league = map.str("league"),
             )
         },

@@ -5,7 +5,7 @@ import com.example.doer.shared.BundleId
 import com.example.doer.shared.FixtureId
 import com.example.doer.shared.LedgerEvent
 import com.example.doer.shared.LegIntent
-import com.example.doer.shared.Market
+import com.example.doer.shared.MarketKey
 import com.example.doer.shared.Money
 import com.example.doer.shared.OrderId
 import com.example.doer.shared.Selection
@@ -57,7 +57,7 @@ internal object LedgerEventCodec {
                     "leg" to mapOf(
                         "venueId" to event.leg.venueId.value,
                         "fixtureId" to event.leg.fixtureId.value,
-                        "market" to event.leg.market.name,
+                        "market" to event.leg.market.value,
                         "selection" to event.leg.selection.name,
                         "stake" to event.leg.stake.units.toPlainString(),
                         "minOdds" to event.leg.minOdds.toPlainString(),
@@ -149,7 +149,7 @@ internal object LedgerEventCodec {
                     leg = LegIntent(
                         venueId = VenueId(leg.reqString("venueId")),
                         fixtureId = FixtureId(leg.reqString("fixtureId")),
-                        market = Market.valueOf(leg.reqString("market")),
+                        market = MarketKey.concrete(leg.reqString("market")),
                         selection = Selection.valueOf(leg.reqString("selection")),
                         stake = Money.of(leg.reqString("stake")),
                         minOdds = leg.reqString("minOdds").toBigDecimal(),

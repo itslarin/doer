@@ -1,13 +1,13 @@
 package com.example.doer.risk
 
 import com.example.doer.shared.AccountId
-import com.example.doer.shared.Market
+import com.example.doer.shared.MarketKey
 import java.math.BigDecimal
 import java.time.Instant
 
 /** Страта допуска политики: рынок × лига. Канонический тип `risk` (ADR-0027). */
 data class Stratum(
-    val market: Market,
+    val market: MarketKey,
     val league: String,
 ) {
     init {

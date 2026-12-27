@@ -12,6 +12,7 @@ import com.example.doer.shared.AccountId
 import com.example.doer.shared.BookmakerId
 import com.example.doer.shared.LedgerEvent
 import com.example.doer.shared.Market
+import com.example.doer.shared.toMarketKey
 import com.example.doer.shared.Money
 import com.example.doer.shared.ReplayClock
 import com.example.doer.shared.VenueId
@@ -158,7 +159,10 @@ class ValidationReportBuilderTest {
 
         val json = ValidationReportJson.encode(report)
         assertEquals(report, ValidationReportJson.decode(json))
-        val schema = Files.readString(Path.of("openspec/changes/archive/2026-12-25-add-validate/design/validate-report.schema.json"))
+        val schema = listOf(
+            Path.of("openspec/changes/add-mvp0b-basketball/design/validate-report.schema.json"),
+            Path.of("openspec/changes/archive/2026-12-27-add-mvp0b-basketball/design/validate-report.schema.json"),
+        ).first { Files.exists(it) }.let(Files::readString)
         val schemaKeys = (JsonPath.read<Any>(schema, "$.properties") as Map<*, *>).keys
         val reportKeys = (JsonPath.read<Any>(json, "$") as Map<*, *>).keys
         assertEquals(schemaKeys, reportKeys)
@@ -225,7 +229,7 @@ class ValidationReportBuilderTest {
         assertEquals(DecisionStatus.GRANTED, report.decision.status)
         val certificate = report.decision.certificate
         assertNotNull(certificate)
-        assertEquals(listOf(Stratum(Market.X1X2, "E0")), certificate!!.admittedStrata)
+        assertEquals(listOf(Stratum(Market.X1X2.toMarketKey(), "E0")), certificate!!.admittedStrata)
         assertEquals("report-two-seasons", certificate.reportId)
         assertEquals(0, report.roi.first { it.market == null && it.scope == RoiScope.ALL_MATCHES }.roiNet.compareTo(BigDecimal("0.1")))
     }

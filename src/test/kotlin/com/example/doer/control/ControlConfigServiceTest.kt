@@ -7,6 +7,8 @@ import com.example.doer.risk.RiskConstitution
 import com.example.doer.risk.RiskConstitutionJson
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.Market
+import com.example.doer.shared.MarketKey
+import com.example.doer.shared.toMarketKey
 import com.example.doer.shared.Money
 import com.example.doer.shared.ReplayClock
 import com.example.doer.shared.UserId
@@ -77,7 +79,7 @@ class ControlConfigServiceTest {
         drawdown: String = "0.20",
         concurrent: Int = 2,
         venues: Set<VenueId> = setOf(VenueId("PAPER")),
-        markets: Set<Market> = setOf(Market.X1X2),
+        markets: Set<MarketKey> = setOf(Market.X1X2.toMarketKey()),
     ): String = RiskConstitutionJson.encode(
         RiskConstitution(
             accountId = accountId,

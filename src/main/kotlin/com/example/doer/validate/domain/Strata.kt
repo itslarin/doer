@@ -1,7 +1,7 @@
 package com.example.doer.validate.domain
 
 import com.example.doer.risk.Stratum
-import com.example.doer.shared.Market
+import com.example.doer.shared.MarketKey
 import java.math.BigDecimal
 import java.util.TreeMap
 
@@ -48,7 +48,7 @@ data class HolmResult(
  */
 object Strata {
     private val STRATUM_ORDER: Comparator<Stratum> =
-        compareBy<Stratum>({ it.market.ordinal }, { it.league })
+        compareBy<Stratum>({ it.market.value }, { it.league })
 
     fun <T> partition(
         observations: List<T>,
@@ -78,7 +78,7 @@ object Strata {
 
         val count = pValues.size
         val ordered = pValues.entries.sortedWith(
-            compareBy<Map.Entry<Stratum, BigDecimal>>({ it.value }, { it.key.league }, { it.key.market.ordinal }),
+            compareBy<Map.Entry<Stratum, BigDecimal>>({ it.value }, { it.key.league }, { it.key.market.value }),
         )
         val adjusted = LinkedHashMap<Stratum, HolmEntry>()
         var runningMax = BigDecimal.ZERO
@@ -95,10 +95,10 @@ object Strata {
         }
         return HolmResult(
             alpha = alpha,
-            entries = adjusted.values.sortedWith(compareBy({ it.stratum.market.ordinal }, { it.stratum.league })),
+            entries = adjusted.values.sortedWith(compareBy({ it.stratum.market.value }, { it.stratum.league })),
         )
     }
 
     /** Удобный конструктор страты для тестов и вызывающих. */
-    fun stratum(market: Market, league: String): Stratum = Stratum(market, league)
+    fun stratum(market: MarketKey, league: String): Stratum = Stratum(market, league)
 }

@@ -6,6 +6,7 @@ import com.example.doer.risk.RiskConstitutionStore
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.Ids
 import com.example.doer.shared.Market
+import com.example.doer.shared.toMarketKey
 import com.example.doer.shared.VenueId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -76,7 +77,7 @@ class RiskConstitutionStoreIT {
         maxDrawdownFraction = BigDecimal("0.20"),
         maxConcurrentOrders = 2,
         allowedVenues = setOf(VenueId("PAPER")),
-        allowedMarkets = setOf(Market.X1X2),
+        allowedMarkets = setOf(Market.X1X2.toMarketKey()),
     )
 
     @Test

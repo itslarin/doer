@@ -5,23 +5,23 @@ updated: 2026-12-27
 
 # Где мы
 
-**Фаза:** сессия 64 — Gate 1 `MVP-0b` открыт change-ом `add-mvp0b-basketball`
-(активен, не реализован): proposal, design, tasks, дельты `risk`
-(`REQ-RISK-004`), `ledger` (`REQ-LEDGER-008`), `validate` (`REQ-VALIDATE-014`) и
-новые capability `basketball`, `basketball-feed`, `basketball-strategy`,
-`basketball-validate`; схемы в `openspec/changes/add-mvp0b-basketball/design/`
-(`market-key`, `risk-constitution`, `validate-report`,
-`basketball-coverage-report`, `basketball-validation-report`,
-`basketball-strategy-config`). Зафиксированы каноническая грамматика `MarketKey`
-(`sport:family:period[:params]`), `allowed_markets` с wildcard `*` по линии,
-FT-расчёт/`PUSH`, адаптер Odds-API.io 2025-26 (CC BY 4.0), исследовательский
-консенсусный CLV/покрытие и контракт стратегии-заглушки
-(`stub-basketball-home-ml`, `producesEvidence=false`); содержательная
-стратегия/модель/фичи — `Q-0056` deferred (не блокирует Gate 1). Код, основные
-`openspec/specs/`, `pom.xml`, тесты, `data/` и архив не менялись; данные
-Odds-API.io в репозиторий не добавлены. `openspec validate
-add-mvp0b-basketball --strict` и `--specs --strict` (10 passed) зелёные;
-`Q-0051…Q-0053` closed; `Q-0054`/`Q-0055`/`Q-0056` deferred.
+**Фаза:** сессия 65 — change `add-mvp0b-basketball` применён и архивирован
+(`openspec/changes/archive/2026-12-27-add-mvp0b-basketball/`, 30/30 задач):
+общий `MarketKey` (`sport:family:period[:params]`, `allowed_markets` с wildcard `*`
+по линии) в `LegIntent`/`RiskConstitution`/`AccountRiskGate`/`Stratum`/
+`PolicyCertificate`/`LedgerEventCodec`/стратах; новые capability `basketball`
+(FT/`PUSH`/каталог), `basketball-feed` (Odds-API.io 2025-26, PIT, покрытие),
+`basketball-strategy` (контракт/конфиг/заглушка), `basketball-validate`
+(исследовательский консенсусный CLV, paper-прогон/отчёт); основные спеки
+синхронизированы (`openspec validate --specs --strict` — 14 passed); сырьё
+импортировано в `data/basketball/odds-api-io-2025-26/` с атрибуцией CC BY 4.0;
+paper-прогон `data/basketball/runs/2026-12-27T03-44-37Z/` (заглушка,
+`producesEvidence=false`: 919 ставок, ROI −6.05%, CLV Shin −0.0501 / proportional
+−0.0418, 2 ставки вне CLV, `gate_m1_evidence=false`, `certificate=null`).
+`mvn clean verify` — 420 unit + 15 IT, 0 failures/errors. Gate M1/Pinnacle/
+`PolicyCertificate` не ослаблены; live нет (`ADR-0013`); `Q-0054`/`Q-0055`/
+`Q-0056` deferred.
+Ранее: сессия 64 — Gate 1 `MVP-0b` открыт change-ом `add-mvp0b-basketball`.
 Ранее: сессия 63 — discovery `MVP-0b` (`ADR-0047`): закрыты `Q-0051` (FT/push/OT),
 `Q-0052` (исследовательский консенсусный CLV), `Q-0053` (`MarketKey` в
 денежно-рисковом контуре и стратах); `Q-0050` closed в сессии 62 (источник
@@ -224,13 +224,15 @@ CLV-метрика (Shin + proportional), отчёт валидации, gate M1
 | `openspec/changes/archive/2026-12-26-add-line-http-api/` | archived (HTTP API линий, Spring wiring, `MarketLineBatchSource`, `REQ-FEED-010…011`, `ADR-0044`; 364 unit + 15 IT) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-26-add-totals-poisson-strategy/` | archived (totals-стратегия `totals-poisson-ou25`, PIT-фичи голов, totals-конфиг/схема, `REQ-STRATEGY-011…012`, `ADR-0045`, первый прогон `2026-12-26T17-55-45Z`; 384 unit + 15 IT) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-27-add-pinnacle-ou-closing/` | archived (маппинг `PC>2.5`/`PC<2.5` → Pinnacle closing `OU_2_5`, `feed-csv-v2`, `REQ-FEED-012`, `ADR-0046`, `Q-0049` closed, перепрогон `2026-12-27T00-06-49Z`; 388 unit + 15 IT) | **L3-implementable** |
-| `openspec/changes/add-mvp0b-basketball/` | active change (Gate 1 `MVP-0b` открыт сессией 64; proposal, design, tasks, дельты `risk`/`ledger`/`validate` + 4 новые capability, 6 JSON schema; не реализован и не архивирован) | L3-implementable (deltas) |
-| `openspec/specs/basketball*` | новые capability только в change (основные `openspec/specs/` не синхронизированы до архивирования); `risk`/`ledger`/`validate` — дельты `REQ-RISK-004`/`REQ-LEDGER-008`/`REQ-VALIDATE-014` | L2-specified → Gate 1 открыт change-ом |
-| `openspec/specs/validate/spec.md` | accepted (13 требований: `REQ-VALIDATE-001…007` — `add-validate` архивирован 2026-12-25; `REQ-VALIDATE-008…011` — `add-hypothesis-evaluation`, `REQ-VALIDATE-012…013` — `add-line-observation-source`, синхронизированы 2026-12-26) | **L3-implementable** |
+| `openspec/changes/archive/2026-12-27-add-mvp0b-basketball/` | archived (30/30 задач; proposal, design, tasks, 6 JSON schema, дельты `risk`/`ledger`/`validate`, 4 новые capability; Gate 1 сессии 64, реализация/архивация сессии 65) | **L3-implementable** |
+| `openspec/specs/basketball|basketball-feed|basketball-strategy|basketball-validate/spec.md` | accepted (14 требований: `REQ-BASKETBALL-001…003`, `REQ-BASKETBALL-FEED-001…003`, `REQ-BASKETBALL-STRATEGY-001…002`, `REQ-BASKETBALL-VALIDATE-001…003`); `risk`/`ledger`/`validate` — `REQ-RISK-004`/`REQ-LEDGER-008`/`REQ-VALIDATE-014`; `openspec validate --specs --strict` — 14 passed | **L3-implementable** |
+| `data/basketball/` | Odds-API.io 2025-26 v1.1.0 (CC BY 4.0, `README.md`, `ATTRIBUTION.md`, `sha256sums.txt`, неизменённые CSV; `ADR-0047`); `runs/2026-12-27T03-44-37Z/` — paper-прогон заглушки (919 ставок, ROI −6.05%, исследовательский CLV, `gate_m1_evidence=false`) | L3 (сырьё/результаты) |
+| код: `basketball` (`domain`, `catalog`, `feed`, `strategy`, `validate`), общий `MarketKey` | реализовано; `MarketKey` в `shared`/`risk`/`ledger`/`validate`; `basketball/domain` (ключ, FT/`PUSH`, `BasketballResult`), `basketball/catalog` (`BasketballCatalog`), `basketball/feed` (`BasketballArchiveLoader`, `BasketballFeedStore`, покрытие/`Json`), `basketball/strategy` (порт/конфиг/заглушка), `basketball/validate` (margin removal, консенсусный CLV, `BasketballReplayRunner`, `BasketballArchiveRunner`/`Cli`, отчёты/`Json`) | **L3-implementable** |
+| `openspec/specs/validate/spec.md` | accepted (14 требований: `REQ-VALIDATE-001…007` — `add-validate` архивирован 2026-12-25; `REQ-VALIDATE-008…011` — `add-hypothesis-evaluation`, `REQ-VALIDATE-012…013` — `add-line-observation-source`, синхронизированы 2026-12-26; `REQ-VALIDATE-014` — `add-mvp0b-basketball`, сессия 65) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-26-add-hypothesis-evaluation/` | archived (15/15 задач; спека `validate` `REQ-VALIDATE-008…011`, `design.md` + 2 JSON schema, `tasks.md`; `ADR-0040`) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-26-add-line-observation-source/` | archived (`LineObservationSource`, `ParquetLineMatchSource`, `LineDropObservationRule`, `REQ-VALIDATE-012…013`, `ADR-0042`; 359 unit + 15 IT) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-25-add-validate/` | archived (21/21 задач; delta и design сохранены) | **L3-implementable** |
-| `openspec/specs/ledger|exec|risk|staking|control|report/spec.md` | accepted (по 6 спекам; `add-accounts`, `add-risk-staking` архивированы 2026-12-25; `report` синхронизирован сессией 30) | **L3-implementable** (все 6) |
+| `openspec/specs/ledger|exec|risk|staking|control|report/spec.md` | accepted (по 6 спекам; `add-accounts`, `add-risk-staking` архивированы 2026-12-25; `report` синхронизирован сессией 30; `risk` + `REQ-RISK-004`, `ledger` + `REQ-LEDGER-008` — `add-mvp0b-basketball`, сессия 65) | **L3-implementable** (все 6) |
 | `openspec/changes/archive/2026-12-25-add-accounts/` | archived (35/35 задач; delta, design и tasks сохранены) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-25-remove-account-opening-barriers/` | archived (delta `control`/`report`, design, tasks) | **L3-implementable** |
 | `openspec/changes/archive/2026-12-25-add-risk-staking/` | archived (14/14 задач; delta `risk`/`staking`/`control`, design + 2 JSON schema, tasks) | **L3-implementable** |
@@ -319,7 +321,7 @@ entry > close 35.7%; база `1.30–1.40` без падения: n = 2 148, RO
 | ADR-0044 | read-only HTTP API `CAP-FEED` (`/api/lines/latest`/`history`), Spring-бины `MarketLinePort`/`ObservationSource`, опциональный `MarketLineBatchSource` и чанковое чтение Parquet/наблюдений; без auth/rate limit, без маппинга `match_id` в каталог | accepted (реализовано, 5 новых тестов; архивировано 2026-12-26) |
 | ADR-0045 | totals-стратегия `totals-poisson-ou25`: PIT-фичи голов (`TotalsFeatures`: окно команды + средний тотал лиги), независимый Poisson `OU_2_5`, явный `strategy-config-v1` (`totals-poisson-config.schema.json`, `Q-0048`), выбор стратегии в CLI/раннере; baseline/`ReplayRunner`/`RunValidation`/Gate M1 не менялись; `Q-0049` открыт на момент решения и закрыт `ADR-0046` | accepted (реализовано, 20 новых unit-тестов; change архивирован; первый exploratory-прогон `2026-12-26T17-55-45Z`) |
 | ADR-0046 | Pinnacle closing `OU_2_5` из CSV-архива: `PC>2.5`/`PC<2.5` → `PINNACLE/OU_2_5/CLOSING`, `feed-csv-v2`, частичные `PC`-колонки — отказ схемы, невалидная пара — карантин; `Q-0049` closed; перепрогон totals `2026-12-27T00-06-49Z` (CLV/калибровка считаются, `CALIBRATION_FAILED`, `REFUSED`); Gate M1 не ослаблен | accepted (реализовано, 4 новых unit-теста; change архивирован; `Q-0049` closed) |
-| ADR-0047 | Баскетбол — параллельный срез `MVP-0b` (3b-paper): футбольные доменные правила/рынки и L3-спеки `catalog`/`feed`/`strategy` не меняются; свои домен/фиды/стратегии/валидация/отчёты; **первый срез — FT only**: moneyline (2-way), point spread/handicap, total; H1/Q1–Q4 и четвертные линии отложены (`Q-0055`); источник — **Odds-API.io Historical Closing Odds Sample 2025-26** (CC BY 4.0; 963 матча, 10 букмекеров, closing ML/Spread/Totals, финальный счёт/OT; без Pinnacle/периодов/четвертных линий; `Q-0050` closed); денежный путь единый (`LedgerPort`/`RiskPort`/`StakingPolicy`); FT-рынки по финальному счёту с OT, push на целой линии — `PositionSettled(payout=stake, profit=0)`/`PUSH` (`Q-0051` closed); CLV — только исследовательский консенсус ≥3 букмекеров на одной линии (Shin/proportional, не Gate M1; `Q-0052` closed); общий спортивно-нейтральный `MarketKey` в `LegIntent`/`RiskConstitution`/`PolicyContract`/`LedgerEventCodec`/стратах валидации, спортивные типы/правила раздельно, обратная совместимость не поддерживается (`Q-0053` closed); остальная генерализация — после обзора (`Q-0054`); Gate M1/`PolicyCertificate` не меняются | accepted (решение о направлении, источнике, расчёте, CLV и seam; change `add-mvp0b-basketball` создан, Gate 1 `MVP-0b` открыт change-ом в сессии 64; код/данные не реализованы; `Q-0054`/`Q-0055`/`Q-0056` deferred) |
+| ADR-0047 | Баскетбол — параллельный срез `MVP-0b` (3b-paper): футбольные доменные правила/рынки и L3-спеки `catalog`/`feed`/`strategy` не меняются; свои домен/фиды/стратегии/валидация/отчёты; **первый срез — FT only**: moneyline (2-way), point spread/handicap, total; H1/Q1–Q4 и четвертные линии отложены (`Q-0055`); источник — **Odds-API.io Historical Closing Odds Sample 2025-26** (CC BY 4.0; 963 матча, 10 букмекеров, closing ML/Spread/Totals, финальный счёт/OT; без Pinnacle/периодов/четвертных линий; `Q-0050` closed); денежный путь единый (`LedgerPort`/`RiskPort`/`StakingPolicy`); FT-рынки по финальному счёту с OT, push на целой линии — `PositionSettled(payout=stake, profit=0)`/`PUSH` (`Q-0051` closed); CLV — только исследовательский консенсус ≥3 букмекеров на одной линии (Shin/proportional, не Gate M1; `Q-0052` closed); общий спортивно-нейтральный `MarketKey` в `LegIntent`/`RiskConstitution`/`PolicyContract`/`LedgerEventCodec`/стратах валидации, спортивные типы/правила раздельно, обратная совместимость не поддерживается (`Q-0053` closed); остальная генерализация — после обзора (`Q-0054`); Gate M1/`PolicyCertificate` не меняются | accepted (решение о направлении, источнике, расчёте, CLV и seam; change `add-mvp0b-basketball` реализован и архивирован в сессии 65; `Q-0054`/`Q-0055`/`Q-0056` deferred) |
 
 ## Gate и exit criteria
 - **Gate 1 `CAP-VALIDATE`:** пройден и архивирован (`2026-12-25-add-validate`) — спека
@@ -329,17 +331,18 @@ entry > close 35.7%; база `1.30–1.40` без падения: n = 2 148, RO
   источник, контракт `validate-report.schema.json` машиночитаем, `openspec validate
   --specs --strict` зелёный (8 passed: `control`, `exec`, `feed`, `ledger`, `report`,
   `risk`, `staking`, `validate`).
-- **Change `add-mvp0b-basketball` (сессия 64, активен; Gate 1 `MVP-0b` открыт change-ом):**
-  `ADR-0047`, `Q-0051…Q-0053`; дельты `risk` (`REQ-RISK-004`), `ledger`
-  (`REQ-LEDGER-008`), `validate` (`REQ-VALIDATE-014`) и новые capability
-  `basketball`, `basketball-feed`, `basketball-strategy`, `basketball-validate`;
-  схемы `market-key.schema.json`, `risk-constitution.schema.json`,
-  `validate-report.schema.json`, `basketball-coverage-report.schema.json`,
-  `basketball-validation-report.schema.json`,
-  `basketball-strategy-config.schema.json`; `openspec validate
-  add-mvp0b-basketball --strict` — valid, `openspec validate --specs --strict`
-  — 10 passed; код, основные спеки, тесты, `pom.xml`, `data/` и архив не
-  менялись; `Q-0056` deferred (не блокирует Gate 1); реализация — сессия 65.
+- **Change `add-mvp0b-basketball` (сессия 64 Gate 1; реализован и архивирован в сессии 65):**
+  `ADR-0047`, `Q-0051…Q-0053`; `openspec/changes/archive/2026-12-27-add-mvp0b-basketball/`
+  (30/30 задач); дельты `risk` (`REQ-RISK-004`), `ledger` (`REQ-LEDGER-008`),
+  `validate` (`REQ-VALIDATE-014`) и новые capability `basketball`,
+  `basketball-feed`, `basketball-strategy`, `basketball-validate`
+  синхронизированы в `openspec/specs/`; `openspec validate --specs --strict`
+  — 14 passed; `mvn clean verify` — 420 unit + 15 IT, 0 failures/errors;
+  импорт сырья в `data/basketball/odds-api-io-2025-26/` (CC BY 4.0) и
+  paper-прогон `data/basketball/runs/2026-12-27T03-44-37Z/` (919 ставок,
+  ROI −6.05%, исследовательский CLV, `gate_m1_evidence=false`,
+  `certificate=null`); `Q-0056` deferred; Gate M1/футбольные прогоны/live не
+  затронуты.
 - **Change `add-market-line-port` (сессия 56, архивирован):** `ADR-0041`,
   `REQ-FEED-008…009` синхронизированы в `openspec/specs/feed/spec.md`;
   `MarketLinePort` (`latest`/`history`) и `ParquetMarketLineAdapter`
@@ -621,8 +624,8 @@ CLV/калибровка totals теперь считаются, модель п
 Закрыт 2026-12-27 (сессия 62): **Q-0050** — при ограничениях «только NBA +
 free/open» первый срез `MVP-0b` сужен до FT, источник — Odds-API.io Historical
 Closing Odds Sample 2025-26 (CC BY 4.0; 963 матча, 10 букмекеров, closing
-ML/Spread/Totals, финальный счёт/OT; без Pinnacle и периодов); данные пока не
-добавлены (`ADR-0047`). Закрыты 2026-12-27 (сессия 63): **Q-0051** — расчёт FT:
+ML/Spread/Totals, финальный счёт/OT; без Pinnacle и периодов); данные
+импортированы в сессии 65 (`data/basketball/odds-api-io-2025-26/`). Закрыты 2026-12-27 (сессия 63): **Q-0051** — расчёт FT:
 финальный счёт включая OT; push на целой линии — `PositionSettled(payout=stake,
 profit=0)` и исход `PUSH`; **Q-0052** — CLV только исследовательский: консенсус
 ≥3 букмекеров на одной линии (Shin основной, proportional контроль, знак
@@ -914,10 +917,23 @@ Spread 80.3%, Totals 72.2%; `ADR-0010`/`ADR-0012`/`GateM1`/`PolicyCertificate`
 `04-capability-map.md`, `STATE.md`, сессия 64 обновлены. Код/спеки/тесты/
 `pom.xml`/`data/` не менялись; данные Odds-API.io не импортированы;
 Gate M1 не ослаблен.
-**Сессия 65 (следующая):** применить change `add-mvp0b-basketball` (задачи
-1.x завершены; 2.x — `MarketKey` seam и обновление футбольных тестов; 3.x–6.x —
-домен/feed/стратегия-заглушка/валидация/отчёты, импорт архива Odds-API.io
-2025-26 с атрибуцией CC BY 4.0, paper-прогон; 7.x — синхронизация основных
-спек, `mvn clean verify`, `openspec validate --specs --strict`, архивирование).
-Режим AL-1 paper, live-адаптеров нет (`ADR-0013`), Gate M1 не пройден;
-`Q-0056` остаётся deferred до отдельного решения по содержательной стратегии.
+**Сессия 65 (закрыта):** change `add-mvp0b-basketball` применён и архивирован
+(`openspec/changes/archive/2026-12-27-add-mvp0b-basketball/`, 30/30 задач):
+общий `MarketKey` в `LegIntent`/`RiskConstitution`/`AccountRiskGate`/`Stratum`/
+`PolicyCertificate`/`LedgerEventCodec`/`Strata`/`GateM1`/отчётах (wildcard `*` по
+линии в `allowed_markets`, legacy enum отклоняется); баскетбольный домен/каталог/
+FT-`PUSH` (`SPREAD = homeScore + line − awayScore`), feed Odds-API.io 2025-26
+(PIT `CLOSING`, карантин, покрытие), стратегия-заглушка, исследовательский
+консенсусный CLV (Shin/proportional), paper-раннер/CLI и отчёты; сырьё
+импортировано в `data/basketball/odds-api-io-2025-26/` (CC BY 4.0, атрибуция,
+sha256); paper-прогон `data/basketball/runs/2026-12-27T03-44-37Z/`: 919 ставок,
+ROI −6.05%, CLV Shin −0.0501 / proportional −0.0418, 2 ставки вне CLV, 1 строка
+карантина, `gate_m1_evidence=false`, `certificate=null`. Спеки синхронизированы
+(14 требований, `--specs --strict` — 14 passed); `mvn clean verify` — 420 unit +
+15 IT, 0 failures/errors. `Q-0056` (содержательная стратегия) deferred; Gate M1/
+Pinnacle/футбольные прогоны не ослаблены, live нет (`ADR-0013`).
+**Сессия 66 (следующая):** направление не выбрано; варианты — закрыть `Q-0056`
+(содержательная баскетбольная стратегия/модель/фичи) отдельным change с
+пре-регистрацией гипотезы, либо перейти к следующему срезу/вопросу из
+`STATE.md`/`questions.md`; `Q-0054`/`Q-0055` остаются deferred. Режим AL-1
+paper, live-адаптеров нет (`ADR-0013`), Gate M1 не пройден.

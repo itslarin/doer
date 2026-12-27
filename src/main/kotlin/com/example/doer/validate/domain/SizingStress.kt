@@ -11,6 +11,7 @@ import com.example.doer.shared.BundleIntent
 import com.example.doer.shared.FixtureId
 import com.example.doer.shared.LegIntent
 import com.example.doer.shared.Market
+import com.example.doer.shared.toMarketKey
 import com.example.doer.shared.Money
 import com.example.doer.shared.Selection
 import com.example.doer.shared.VenueId
@@ -224,7 +225,7 @@ class SizingStress(
                             LegIntent(
                                 venueId = venueId,
                                 fixtureId = bet.fixtureId,
-                                market = bet.market,
+                                market = bet.market.toMarketKey(),
                                 selection = bet.selection,
                                 stake = proposed,
                                 minOdds = bet.odds,

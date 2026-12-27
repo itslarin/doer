@@ -18,6 +18,7 @@ import com.example.doer.shared.FixtureId
 import com.example.doer.shared.Ids
 import com.example.doer.shared.LegIntent
 import com.example.doer.shared.Market
+import com.example.doer.shared.toMarketKey
 import com.example.doer.shared.MatchResult
 import com.example.doer.shared.Money
 import com.example.doer.shared.OrderId
@@ -218,7 +219,7 @@ class ReplayRunner(
         val leg = LegIntent(
             venueId = venue.venueId,
             fixtureId = step.fixtureId,
-            market = market,
+            market = market.toMarketKey(),
             selection = assessment.selection,
             stake = stake,
             minOdds = quote.odds,

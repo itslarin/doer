@@ -3,6 +3,7 @@ package com.example.doer.validate.domain
 import com.example.doer.risk.Stratum
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.Market
+import com.example.doer.shared.toMarketKey
 import com.example.doer.validate.ValidationTestSupport
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -64,7 +65,7 @@ class GateM1Test {
         assertEquals(0, BigDecimal("300000.00").compareTo(certificate.bankroll))
         assertEquals(report.reportId, certificate.reportId)
         assertEquals(report.generatedAt, certificate.issuedAt)
-        assertEquals(listOf(Stratum(Market.X1X2, "E0")), certificate.admittedStrata)
+        assertEquals(listOf(Stratum(Market.X1X2.toMarketKey(), "E0")), certificate.admittedStrata)
     }
 
     @Test

@@ -50,10 +50,12 @@ class AccountRiskGate(
                 "площадка ${leg.venueId.value} не разрешена конституцией счёта ${intent.accountId.value}",
             )
         }
-        intent.legs.firstOrNull { it.market !in constitution.allowedMarkets }?.let { leg ->
+        intent.legs.firstOrNull { leg ->
+            constitution.allowedMarkets.none { allowed -> leg.market.matchesAllowed(allowed) }
+        }?.let { leg ->
             return BundleDecision.Rejected(
                 RiskReject.MARKET_NOT_ALLOWED,
-                "рынок ${leg.market} не разрешён конституцией счёта ${intent.accountId.value}",
+                "рынок ${leg.market.value} не разрешён конституцией счёта ${intent.accountId.value}",
             )
         }
         if (context.openOrders >= constitution.maxConcurrentOrders) {

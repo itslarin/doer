@@ -2,6 +2,7 @@ package com.example.doer.validate.domain
 
 import com.example.doer.risk.Stratum
 import com.example.doer.shared.Market
+import com.example.doer.shared.toMarketKey
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -13,9 +14,9 @@ class StrataTest {
 
     private data class Row(val market: Market, val league: String, val id: Int)
 
-    private val x1x2E0 = Stratum(Market.X1X2, "E0")
-    private val ouE0 = Stratum(Market.OU_2_5, "E0")
-    private val x1x2E1 = Stratum(Market.X1X2, "E1")
+    private val x1x2E0 = Stratum(Market.X1X2.toMarketKey(), "E0")
+    private val ouE0 = Stratum(Market.OU_2_5.toMarketKey(), "E0")
+    private val x1x2E1 = Stratum(Market.X1X2.toMarketKey(), "E1")
 
     @Test
     fun `группировка по рынку и лиге, пул только справочный и не входит в допуск`() {
@@ -25,7 +26,7 @@ class StrataTest {
             Row(Market.X1X2, "E0", 3),
             Row(Market.X1X2, "E1", 4),
         )
-        val partition = Strata.partition(rows) { Stratum(it.market, it.league) }
+        val partition = Strata.partition(rows) { Stratum(it.market.toMarketKey(), it.league) }
 
         assertEquals(setOf(x1x2E0, ouE0, x1x2E1), partition.strata.keys)
         assertEquals(listOf(2, 3), partition.strata.getValue(x1x2E0).map { it.id })

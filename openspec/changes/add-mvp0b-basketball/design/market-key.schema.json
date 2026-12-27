@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MarketKey",
+  "description": "Спортивно-нейтральный ключ рынка общего денежно-рискового контура (ADR-0047, Q-0053). Каноническая строка sport:family:period[:params]; семантику допустимых sport/family/period/params определяет и проверяет спортивный модуль, общий контур ключ не интерпретирует. Конкретный ключ ноги не содержит wildcard; wildcard '*' в params допустим только в RiskConstitution.allowed_markets.",
+  "$defs": {
+    "MarketKey": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*:[a-z0-9][a-z0-9-]*:[a-z0-9][a-z0-9-]*(?::[-+]?[a-z0-9][a-z0-9._-]*)?$"
+    },
+    "AllowedMarketKey": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*:[a-z0-9][a-z0-9-]*:[a-z0-9][a-z0-9-]*(?::(?:\\*|[-+]?[a-z0-9][a-z0-9._-]*))?$"
+    }
+  }
+}

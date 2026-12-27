@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BasketballStrategyConfig",
+  "description": "Явная конфигурация баскетбольной стратегии MVP-0b (basketball-strategy-config-v1, REQ-BASKETBALL-STRATEGY-002). Без значений по умолчанию и без поля produces_evidence. В этом change известна только заглушка stub-basketball-home-ml с пустыми params; содержательная модель/параметры — Q-0056 (новый change/схема).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "descriptor",
+    "quote_bookmaker",
+    "params"
+  ],
+  "properties": {
+    "descriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "const": "stub-basketball-home-ml"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "quote_bookmaker": {
+      "type": "string",
+      "minLength": 1
+    },
+    "params": {
+      "type": "object",
+      "additionalProperties": false,
+      "maxProperties": 0
+    }
+  }
+}

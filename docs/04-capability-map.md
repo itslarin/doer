@@ -3,8 +3,8 @@ id: CAPMAP
 status: draft
 maturity: L1-outlined
 updated: 2026-12-27
-sources: [DOMAIN, RES-01, RES-02, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0031, ADR-0032, ADR-0033, ADR-0038, ADR-0039, ADR-0040, ADR-0045, ADR-0046, ADR-0047, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-24-risk-contract-ledger-open-orders, sessions/2026-12-25-25-staking-policy-config-versions, sessions/2026-12-25-26-stop-start-admission, sessions/2026-12-25-27-archive-add-risk-staking, sessions/2026-12-25-28-choose-report-slice, sessions/2026-12-25-29-add-report, sessions/2026-12-25-30-implement-add-report, sessions/2026-12-25-31-archive-add-report, sessions/2026-12-25-32-choose-catalog-slice, sessions/2026-12-25-33-add-catalog, sessions/2026-12-25-34-implement-add-catalog, sessions/2026-12-25-35-archive-add-catalog, sessions/2026-12-25-36-choose-strategy-slice, sessions/2026-12-25-37-add-strategy, sessions/2026-12-25-40-full-archive-run, sessions/2026-12-25-41-archive-in-repo, sessions/2026-12-25-42-run-results-in-repo, sessions/2026-12-26-49-archive-movement-in-repo, sessions/2026-12-26-50-archive-movement-rest-in-repo, sessions/2026-12-26-51-line-movement-oos, sessions/2026-12-26-53-hypothesis-evaluation-apply, sessions/2026-12-26-54-archive-hypothesis-evaluation, sessions/2026-12-26-55-backfill-res02, sessions/2026-12-26-56-market-line-port, sessions/2026-12-26-57-line-observation-source, sessions/2026-12-26-58-reuse-archive-hypotheses, sessions/2026-12-26-59-line-http-api, sessions/2026-12-26-60-add-totals-poisson-strategy, sessions/2026-12-27-61-pinnacle-ou-closing, sessions/2026-12-27-62-basketball-parallel-slice, sessions/2026-12-27-63-mvp0b-rules-clv-seam]
-open_questions: [Q-0042, Q-0043, Q-0044, Q-0046, Q-0055]
+sources: [DOMAIN, RES-01, RES-02, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0031, ADR-0032, ADR-0033, ADR-0038, ADR-0039, ADR-0040, ADR-0045, ADR-0046, ADR-0047, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-24-risk-contract-ledger-open-orders, sessions/2026-12-25-25-staking-policy-config-versions, sessions/2026-12-25-26-stop-start-admission, sessions/2026-12-25-27-archive-add-risk-staking, sessions/2026-12-25-28-choose-report-slice, sessions/2026-12-25-29-add-report, sessions/2026-12-25-30-implement-add-report, sessions/2026-12-25-31-archive-add-report, sessions/2026-12-25-32-choose-catalog-slice, sessions/2026-12-25-33-add-catalog, sessions/2026-12-25-34-implement-add-catalog, sessions/2026-12-25-35-archive-add-catalog, sessions/2026-12-25-36-choose-strategy-slice, sessions/2026-12-25-37-add-strategy, sessions/2026-12-25-40-full-archive-run, sessions/2026-12-25-41-archive-in-repo, sessions/2026-12-25-42-run-results-in-repo, sessions/2026-12-26-49-archive-movement-in-repo, sessions/2026-12-26-50-archive-movement-rest-in-repo, sessions/2026-12-26-51-line-movement-oos, sessions/2026-12-26-53-hypothesis-evaluation-apply, sessions/2026-12-26-54-archive-hypothesis-evaluation, sessions/2026-12-26-55-backfill-res02, sessions/2026-12-26-56-market-line-port, sessions/2026-12-26-57-line-observation-source, sessions/2026-12-26-58-reuse-archive-hypotheses, sessions/2026-12-26-59-line-http-api, sessions/2026-12-26-60-add-totals-poisson-strategy, sessions/2026-12-27-61-pinnacle-ou-closing, sessions/2026-12-27-62-basketball-parallel-slice, sessions/2026-12-27-63-mvp0b-rules-clv-seam, sessions/2026-12-27-64-open-gate1-mvp0b]
+open_questions: [Q-0042, Q-0043, Q-0044, Q-0046, Q-0055, Q-0056]
 ---
 
 # Карта capability
@@ -23,6 +23,10 @@ open_questions: [Q-0042, Q-0043, Q-0044, Q-0046, Q-0055]
 | `CAP-VALIDATE` | backtest, OOS/walk-forward, CLV, MC сайзинга, стресс, `PolicyCertificate` | стратегиями и политиками как объектами | J-07 | **MVP-0** |
 | `CAP-REPORT` | отчёты, track record Source/Strategy, метрики по счёту, отдельный учёт открытий | сырыми данными | J-08 | MVP-1 |
 | `CAP-CONTROL` | версии конфигурации счёта, отложенное ослабление, cold-state, режимы AL × paper/live, стоп, роли/членство и доступ, журнал открытий | содержанием стратегий и лимитов | J-04, J-05 | MVP-1 |
+| `CAP-BASKETBALL` | доменные типы баскетбола, `BasketballMarketKey`/`MarketKey`, каталог NBA, расчёт FT и `PUSH` | ценами, результатами, деньгами | J-01, J-07 | **MVP-0b** |
+| `CAP-BASKETBALL-FEED` | адаптер Odds-API.io 2025-26 (NBA), provenance/CC BY 4.0, PIT закрытия/результаты, карантин, покрытие консенсуса | идентичностью, стратегиями, деньгами | J-01, J-07 | **MVP-0b** |
+| `CAP-BASKETBALL-STRATEGY` | `BasketballStrategyPort`/оценка, явный `basketball-strategy-config-v1`, заглушка (`producesEvidence=false`) | ставкой, лимитами, ордерами | J-01, J-07 | **MVP-0b** |
+| `CAP-BASKETBALL-VALIDATE` | исследовательский консенсусный CLV, paper-прогон/отчёт `MVP-0b`, границы не-Gate M1 | Gate M1/сертификатом, live | J-07 | **MVP-0b** |
 
 ## Владение journeys
 J-01 → STRATEGY · J-02, J-03 → INTAKE · J-04, J-05 → CONTROL · J-06 → LEDGER · J-07 → VALIDATE · J-08 → REPORT.
@@ -222,6 +226,20 @@ closed) — в `LegIntent`, `RiskConstitution`, `PolicyContract`/`Stratum`/
 баскетбольный `PolicyCertificate` (не выдаётся) и запрет live (`ADR-0013`) не
 меняются; на этом архиве Gate M1 для баскетбола недостижим.
 
+**Change `add-mvp0b-basketball` (сессия 64, Gate 1 открыт change-ом, не реализован):**
+дельты `risk` (`REQ-RISK-004` — `MarketKey` в `LegIntent`/`RiskConstitution`/
+`Stratum`/`PolicyCertificate`, wildcard `*` в `allowed_markets`),
+`ledger` (`REQ-LEDGER-008` — канонический `MarketKey` в `OrderPlaced`),
+`validate` (`REQ-VALIDATE-014` — `MarketKey` в `Strata`/`GateM1`/
+`PolicyCertificate`); новые capability `basketball`, `basketball-feed`,
+`basketball-strategy`, `basketball-validate`; схемы в
+`openspec/changes/add-mvp0b-basketball/design/` (`market-key`, обновлённые
+`risk-constitution`/`validate-report`, `basketball-coverage-report`,
+`basketball-validation-report`, `basketball-strategy-config`). Содержательная
+баскетбольная модель/фичи/параметры — `Q-0056` deferred (не блокирует Gate 1);
+данные Odds-API.io 2025-26 в `data/` ещё не импортированы; реализация —
+следующая сессия после apply.
+
 ## Статистические требования к MVP-0
 1. Модель, baseline, калибровка, ROI и CLV — по каждому рынку отдельно, пул только справочно.
 2. Поправка на множественное тестирование по числу страт (рынок × лига).
@@ -259,6 +277,10 @@ closed) — в `LegIntent`, `RiskConstitution`, `PolicyContract`/`Stratum`/
   резерва в matched-позицию, остаток резерва освобождается отменой/истечением/
   терминальным `ORDER_FILLED`; `Available(venue) = Bankroll − суммарный Reserved`
   счёта; `Exposure.net = gross` до `Q-0015`; `REQ-LEDGER-007`).
+- `Q-0056` — deferred: содержательная баскетбольная стратегия/модель/фичи/параметры
+  (`ADR-0047`, change `add-mvp0b-basketball`); не блокирует Gate 1 `MVP-0b` — в
+  change только контракт/конфиг/заглушка `producesEvidence=false`.
+
 - `Q-0041` — deferred: числовая длительность `control_change_delay` (`ADR-0027`);
   параметр cold-конфигурации, без значения отложенные ослабление/старт отклоняются
   (fail closed), не блокирует Gate 1; `Q-0014` — параметры лимитов конституции.

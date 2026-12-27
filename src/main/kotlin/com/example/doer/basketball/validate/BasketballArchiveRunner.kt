@@ -5,10 +5,14 @@ import com.example.doer.basketball.feed.BasketballCoverageReport
 import com.example.doer.basketball.feed.BasketballCoverageReportBuilder
 import com.example.doer.basketball.feed.BasketballFeedLoadResult
 import com.example.doer.basketball.feed.BasketballFeedStore
+import com.example.doer.basketball.strategy.BasketballFeedFeatureSource
 import com.example.doer.basketball.strategy.BasketballStrategyConfig
-import com.example.doer.basketball.strategy.BasketballStrategyConfigJson
+import com.example.doer.basketball.strategy.BasketballStrategyConfigs
 import com.example.doer.basketball.strategy.BasketballStrategyDescriptor
 import com.example.doer.basketball.strategy.BasketballStrategyPort
+import com.example.doer.basketball.strategy.BasketballStrategySpec
+import com.example.doer.basketball.strategy.BasketballTotalsPaceConfig
+import com.example.doer.basketball.strategy.BasketballTotalsPaceStrategy
 import com.example.doer.basketball.strategy.StubBasketballStrategy
 import com.example.doer.exec.PaperVenues
 import com.example.doer.ledger.InMemoryLedger
@@ -33,7 +37,7 @@ data class BasketballArchiveRunRequest(
     val bankroll: Money,
     val genesisAt: Instant,
     val seasons: List<String>,
-    val strategyConfig: BasketballStrategyConfig,
+    val strategyConfig: BasketballStrategySpec,
     val stakingPolicy: AccountStakingPolicyConfig,
     val constitution: RiskConstitution,
     val settlementOffsetHours: Int,
@@ -79,11 +83,12 @@ class BasketballArchiveRunner(
         request: BasketballArchiveRunRequest,
     ): BasketballArchiveRunResult {
         // Конфигурации проверяются до загрузки архива (fail closed, без дефолтов).
-        val strategy = strategyFor(request.strategyConfig)
+        validateStrategyConfig(request.strategyConfig)
         val staking = fixedStaking(request.stakingPolicy)
         val loaded = loader.load(eventsCsv, closingOddsCsv)
         val store = BasketballFeedStore(loaded)
         val coverage = coverageBuilder.build(loaded)
+        val strategy = strategyFor(request.strategyConfig, store, request.settlementOffsetHours)
 
         val earliestKickoff = store.fixtures(request.seasons.toSet()).minOfOrNull { it.kickoff }
         if (earliestKickoff != null) {
@@ -105,7 +110,6 @@ class BasketballArchiveRunner(
             ledger = ledger,
             clock = clock,
             accountId = request.accountId,
-            quoteBookmaker = request.strategyConfig.quoteBookmaker,
             settlementOffsetHours = request.settlementOffsetHours,
         )
         val replay = replayRunner.replay(request.seasons)
@@ -129,7 +133,7 @@ class BasketballArchiveRunner(
                         name = request.stakingPolicy.descriptor.name,
                         version = request.stakingPolicy.descriptor.version,
                     ),
-                    quoteBookmaker = request.strategyConfig.quoteBookmaker,
+                    quoteBookmaker = strategy.priceSource,
                 ),
                 configuration = BasketballValidationConfiguration(
                     settlementOffsetHours = request.settlementOffsetHours,
@@ -143,11 +147,26 @@ class BasketballArchiveRunner(
         return BasketballArchiveRunResult(loaded, coverage, replay, report)
     }
 
-    private fun strategyFor(config: BasketballStrategyConfig): BasketballStrategyPort =
-        when (config.name) {
-            BasketballStrategyConfig.STUB_NAME -> StubBasketballStrategy(config)
-            else -> throw IllegalArgumentException("неизвестная баскетбольная стратегия: ${config.name}")
+    private fun validateStrategyConfig(config: BasketballStrategySpec) {
+        when (config) {
+            is BasketballStrategyConfig -> require(config.name == BasketballStrategyConfig.STUB_NAME) {
+                "неизвестная баскетбольная стратегия: ${config.name}"
+            }
+            is BasketballTotalsPaceConfig -> Unit
         }
+    }
+
+    private fun strategyFor(
+        config: BasketballStrategySpec,
+        store: BasketballFeedStore,
+        settlementOffsetHours: Int,
+    ): BasketballStrategyPort = when (config) {
+        is BasketballStrategyConfig -> StubBasketballStrategy(config)
+        is BasketballTotalsPaceConfig -> BasketballTotalsPaceStrategy(
+            featureSource = BasketballFeedFeatureSource(store, settlementOffsetHours, config.windowMatches),
+            config = config,
+        )
+    }
 
     private fun fixedStaking(config: AccountStakingPolicyConfig): StakingPolicyRegistry {
         val policy = DefaultStakingPolicyFactory().create(config)
@@ -168,6 +187,6 @@ class BasketballArchiveRunner(
     }
 
     companion object {
-        fun parseStrategyConfig(json: String): BasketballStrategyConfig = BasketballStrategyConfigJson.decode(json)
+        fun parseStrategyConfig(json: String): BasketballStrategySpec = BasketballStrategyConfigs.decode(json)
     }
 }

@@ -46,7 +46,6 @@ class BasketballReplayRunner(
     private val ledger: LedgerPort,
     private val clock: ReplayClock,
     private val accountId: AccountId,
-    private val quoteBookmaker: BookmakerId,
     private val settlementOffsetHours: Int,
 ) {
     init {
@@ -155,16 +154,13 @@ class BasketballReplayRunner(
         val quotes = store.quotes(step.fixtureId, step.at)
         if (quotes.isEmpty()) return
         val assessment = strategy.assess(step.fixtureId, quotes, step.at) ?: return
-        val marketQuotes = quotes.filter {
-            it.bookmakerId == quoteBookmaker &&
-                it.market == assessment.market &&
-                !it.asOf.isAfter(step.at)
-        }
-        if (marketQuotes.map { it.selection }.toSet() != assessment.market.selections) return
-        val quote = marketQuotes
-            .filter { it.selection == assessment.selection }
-            .maxByOrNull { it.asOf }
-            ?: return
+        val entry = strategy.entryPrice(
+            fixtureId = step.fixtureId,
+            market = assessment.market,
+            selection = assessment.selection,
+            quotes = quotes,
+            asOf = step.at,
+        ) ?: return
         val portfolio = ledger.portfolio(accountId)
         val available = ledger.available(accountId, venue.venueId)
         val context = StakingContext(
@@ -187,7 +183,7 @@ class BasketballReplayRunner(
             market = assessment.market.toMarketKey(),
             selection = assessment.selection,
             stake = stake,
-            minOdds = quote.odds,
+            minOdds = entry.odds,
         )
         val bundle = BundleIntent(
             bundleId = BundleId(Ids.newId().toString()),
@@ -228,7 +224,7 @@ class BasketballReplayRunner(
         }
         if (view.filled.isPositive) {
             val fills = view.fills
-            val odds = if (fills.isEmpty()) quote.odds else fills.last().odds
+            val odds = fills.lastOrNull()?.odds ?: entry.odds
             val season = store.season(step.fixtureId) ?: return
             tickets += Ticket(
                 orderId = handle.orderId,
@@ -236,7 +232,7 @@ class BasketballReplayRunner(
                 season = season,
                 market = assessment.market,
                 selection = assessment.selection,
-                bookmakerId = quoteBookmaker,
+                bookmakerId = entry.bookmakerId,
                 stake = view.filled,
                 odds = odds,
                 placedAt = step.at,

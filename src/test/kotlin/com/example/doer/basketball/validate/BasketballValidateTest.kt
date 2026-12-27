@@ -321,7 +321,6 @@ class BasketballValidateTest {
             ledger = ledger,
             clock = clock,
             accountId = account,
-            quoteBookmaker = BookmakerId("Bet365"),
             settlementOffsetHours = 48,
         )
         val result = runner.replay(listOf("2025-26"))
@@ -351,7 +350,6 @@ class BasketballValidateTest {
             ledger = blockedLedger,
             clock = blockedClock,
             accountId = account,
-            quoteBookmaker = BookmakerId("Bet365"),
             settlementOffsetHours = 48,
         )
         val blocked = blockedRunner.replay(listOf("2025-26"))

@@ -1,0 +1,1 @@
+{"descriptor":{"name":"basketball-totals-pace-ou","version":"v0"},"params":{"window_matches":10,"shrinkage_matches":5,"home_factor":"1.0","sigma":"20.0","min_edge":"0.05","min_consensus_bookmakers":1}}

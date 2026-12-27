@@ -1,0 +1,1 @@
+{"account_id":"basketball-totals-1","version":"totals-c-v1","limits":{"max_stake_fraction_of_available":"0.05","max_event_exposure_fraction":"0.10","max_drawdown_fraction":"0.50","max_concurrent_orders":20,"allowed_venues":["PAPER"],"allowed_markets":["basketball:totals:ft:*"]}}

@@ -4,6 +4,7 @@ import com.example.doer.basketball.domain.BasketballMarketKey
 import com.example.doer.basketball.domain.BasketballMarketType
 import com.example.doer.basketball.domain.Period
 import com.example.doer.basketball.feed.BasketballQuote
+import com.example.doer.shared.BookmakerId
 import com.example.doer.shared.FixtureId
 import com.example.doer.shared.Selection
 import java.math.BigDecimal
@@ -13,8 +14,7 @@ import java.time.Instant
 /**
  * Заглушка `MVP-0b` (`REQ-BASKETBALL-STRATEGY-001`): HOME на `ML` выбранного
  * `quote_bookmaker` при полной 2-way котировке. `producesEvidence = false` —
- * не доказательство и не модель; содержательная стратегия — отдельное решение
- * (`Q-0056`).
+ * не доказательство и не модель.
  */
 class StubBasketballStrategy(
     private val config: BasketballStrategyConfig,
@@ -31,6 +31,8 @@ class StubBasketballStrategy(
         version = config.version,
         producesEvidence = false,
     )
+
+    override val priceSource: BookmakerId get() = config.quoteBookmaker
 
     override fun assess(
         fixtureId: FixtureId,
@@ -57,6 +59,25 @@ class StubBasketballStrategy(
             fairProb = fairProb,
             edge = edge,
         )
+    }
+
+    override fun entryPrice(
+        fixtureId: FixtureId,
+        market: BasketballMarketKey,
+        selection: Selection,
+        quotes: List<BasketballQuote>,
+        asOf: Instant,
+    ): BasketballEntryPrice? {
+        if (!market.allows(selection)) return null
+        val eligible = quotes.filter {
+            it.fixtureId == fixtureId &&
+                it.market == market &&
+                it.bookmakerId == config.quoteBookmaker &&
+                !it.asOf.isAfter(asOf)
+        }
+        if (eligible.map { it.selection }.toSet() != market.selections) return null
+        val quote = eligible.filter { it.selection == selection }.maxByOrNull { it.asOf } ?: return null
+        return BasketballEntryPrice(quote.odds, config.quoteBookmaker)
     }
 
     private companion object {

@@ -3,8 +3,8 @@ id: ADR-0047
 status: accepted
 maturity: L2-specified
 updated: 2026-12-27
-sources: [ADR-0010, ADR-0012, ADR-0013, ADR-0015, ADR-0024, ADR-0030, ADR-0041, ADR-0045, REQ-STRATEGY-007, REQ-CATALOG-003, REQ-VALIDATE-001, REQ-VALIDATE-006, Q-0050, Q-0051, Q-0052, Q-0053, Q-0054, Q-0055, Q-0056, sessions/2026-12-27-64-open-gate1-mvp0b]
-open_questions: [Q-0054, Q-0055, Q-0056]
+sources: [ADR-0010, ADR-0012, ADR-0013, ADR-0015, ADR-0024, ADR-0030, ADR-0041, ADR-0045, ADR-0048, REQ-STRATEGY-007, REQ-CATALOG-003, REQ-VALIDATE-001, REQ-VALIDATE-006, Q-0050, Q-0051, Q-0052, Q-0053, Q-0054, Q-0055, Q-0056, sessions/2026-12-27-64-open-gate1-mvp0b, sessions/2026-12-27-66-basketball-totals-strategy]
+open_questions: [Q-0054, Q-0055]
 ---
 # ADR-0047: Баскетбол — параллельный срез MVP-0b с тонким денежным seam
 
@@ -191,10 +191,9 @@ seam**: домен/фиды/стратегии/валидация баскетб
   (deferred; `MarketKey` в денежно-рисковом контуре уже обобщён по `Q-0053`).
 - `Q-0055` — расширение на H1/Q1–Q4 и четвертные линии/`HALF_WIN`/`HALF_LOSS`
   после появления подходящего free/open архива (deferred).
-- `Q-0056` — содержательная баскетбольная стратегия/модель/PIT-фичи/параметры
-  (deferred; не блокирует Gate 1 `MVP-0b`: change вводит только контракт,
-  конфиг и заглушку `producesEvidence=false`
-  для сквозного paper-прогона; отдельный change после решения).
+- `Q-0056` — закрыт 2026-12-27 (сессия 66, `ADR-0048`): выбрана PIT-модель
+  средних очков + нормальное распределение тотала и консенсусная входная цена
+  `MARKET_AVG`; change `add-basketball-totals-strategy` архивирован.
 - `Q-0050` (источник/сужение до FT), `Q-0051` (расчёт FT/push), `Q-0052`
   (исследовательский CLV без Pinnacle), `Q-0053` (`MarketKey`/граница
   обобщения) закрыты 2026-12-27.

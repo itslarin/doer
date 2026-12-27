@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BasketballTotalsStrategyConfig",
+  "description": "Явная конфигурация basketball-totals-pace-ou (basketball-totals-strategy-config-v1, ADR-0048, Q-0056): без дефолтов и без produces_evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "descriptor",
+    "params"
+  ],
+  "properties": {
+    "descriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "const": "basketball-totals-pace-ou"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "params": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "window_matches",
+        "shrinkage_matches",
+        "home_factor",
+        "sigma",
+        "min_edge",
+        "min_consensus_bookmakers"
+      ],
+      "properties": {
+        "window_matches": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "shrinkage_matches": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "home_factor": {
+          "type": "string",
+          "pattern": "^(?:[0-9]+(?:\\.[0-9]+)?)$"
+        },
+        "sigma": {
+          "type": "string",
+          "pattern": "^(?:[0-9]+(?:\\.[0-9]+)?)$"
+        },
+        "min_edge": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(?:\\.[0-9]+)?$"
+        },
+        "min_consensus_bookmakers": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

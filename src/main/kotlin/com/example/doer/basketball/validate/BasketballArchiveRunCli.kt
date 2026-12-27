@@ -1,7 +1,7 @@
 package com.example.doer.basketball.validate
 
 import com.example.doer.basketball.feed.BasketballCoverageReportJson
-import com.example.doer.basketball.strategy.BasketballStrategyConfigJson
+import com.example.doer.basketball.strategy.BasketballStrategyConfigs
 import com.example.doer.risk.RiskConstitutionJson
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.Money
@@ -27,7 +27,7 @@ object BasketballArchiveRunCli {
         val options = parse(args)
         val archiveDir = Path.of(options.require("--archive-dir"))
         val outputDir = Path.of(options.require("--output-dir"))
-        val strategyConfig = BasketballStrategyConfigJson.decode(
+        val strategyConfig = BasketballStrategyConfigs.decode(
             Files.readString(Path.of(options.require("--strategy-config"))),
         )
         val constitution = RiskConstitutionJson.decode(

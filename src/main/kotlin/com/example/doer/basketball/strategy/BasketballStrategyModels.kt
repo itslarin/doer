@@ -9,6 +9,12 @@ import com.example.doer.shared.Selection
 import java.math.BigDecimal
 import java.time.Instant
 
+/** Общий тип конфигурации баскетбольной стратегии для выбора кодеком по name. */
+sealed interface BasketballStrategySpec {
+    val name: String
+    val version: String
+}
+
 data class BasketballStrategyDescriptor(
     val name: String,
     val version: String,
@@ -42,18 +48,40 @@ data class BasketballAssessment(
     )
 }
 
+/** Цена входа, выбранная стратегией (одиночная книга или консенсус `MARKET_AVG`). */
+data class BasketballEntryPrice(
+    val odds: BigDecimal,
+    val bookmakerId: BookmakerId,
+) {
+    init {
+        require(odds > BigDecimal.ONE) { "odds входа должен быть > 1.0" }
+        require(bookmakerId.value.isNotBlank()) { "bookmakerId не может быть пустым" }
+    }
+}
+
 interface BasketballStrategyPort {
     val descriptor: BasketballStrategyDescriptor
 
+    /** Источник цены входа для отчёта: `quote_bookmaker` одиночной книги или `MARKET_AVG`. */
+    val priceSource: BookmakerId
+
     fun assess(fixtureId: FixtureId, quotes: List<BasketballQuote>, asOf: Instant): BasketballAssessment?
+
+    fun entryPrice(
+        fixtureId: FixtureId,
+        market: BasketballMarketKey,
+        selection: Selection,
+        quotes: List<BasketballQuote>,
+        asOf: Instant,
+    ): BasketballEntryPrice?
 }
 
 data class BasketballStrategyConfig(
-    val name: String,
-    val version: String,
+    override val name: String,
+    override val version: String,
     val quoteBookmaker: BookmakerId,
     val params: Map<String, String> = emptyMap(),
-) {
+) : BasketballStrategySpec {
     init {
         require(name.isNotBlank()) { "descriptor.name не может быть пустым" }
         require(version.isNotBlank()) { "descriptor.version не может быть пустой" }

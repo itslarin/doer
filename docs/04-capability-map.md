@@ -3,8 +3,8 @@ id: CAPMAP
 status: draft
 maturity: L1-outlined
 updated: 2026-12-27
-sources: [DOMAIN, RES-01, RES-02, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0031, ADR-0032, ADR-0033, ADR-0038, ADR-0039, ADR-0040, ADR-0045, ADR-0046, ADR-0047, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-24-risk-contract-ledger-open-orders, sessions/2026-12-25-25-staking-policy-config-versions, sessions/2026-12-25-26-stop-start-admission, sessions/2026-12-25-27-archive-add-risk-staking, sessions/2026-12-25-28-choose-report-slice, sessions/2026-12-25-29-add-report, sessions/2026-12-25-30-implement-add-report, sessions/2026-12-25-31-archive-add-report, sessions/2026-12-25-32-choose-catalog-slice, sessions/2026-12-25-33-add-catalog, sessions/2026-12-25-34-implement-add-catalog, sessions/2026-12-25-35-archive-add-catalog, sessions/2026-12-25-36-choose-strategy-slice, sessions/2026-12-25-37-add-strategy, sessions/2026-12-25-40-full-archive-run, sessions/2026-12-25-41-archive-in-repo, sessions/2026-12-25-42-run-results-in-repo, sessions/2026-12-26-49-archive-movement-in-repo, sessions/2026-12-26-50-archive-movement-rest-in-repo, sessions/2026-12-26-51-line-movement-oos, sessions/2026-12-26-53-hypothesis-evaluation-apply, sessions/2026-12-26-54-archive-hypothesis-evaluation, sessions/2026-12-26-55-backfill-res02, sessions/2026-12-26-56-market-line-port, sessions/2026-12-26-57-line-observation-source, sessions/2026-12-26-58-reuse-archive-hypotheses, sessions/2026-12-26-59-line-http-api, sessions/2026-12-26-60-add-totals-poisson-strategy, sessions/2026-12-27-61-pinnacle-ou-closing, sessions/2026-12-27-62-basketball-parallel-slice, sessions/2026-12-27-63-mvp0b-rules-clv-seam, sessions/2026-12-27-64-open-gate1-mvp0b, sessions/2026-12-27-65-apply-mvp0b]
-open_questions: [Q-0042, Q-0043, Q-0044, Q-0046, Q-0055, Q-0056]
+sources: [DOMAIN, RES-01, RES-02, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0031, ADR-0032, ADR-0033, ADR-0038, ADR-0039, ADR-0040, ADR-0045, ADR-0046, ADR-0047, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-24-risk-contract-ledger-open-orders, sessions/2026-12-25-25-staking-policy-config-versions, sessions/2026-12-25-26-stop-start-admission, sessions/2026-12-25-27-archive-add-risk-staking, sessions/2026-12-25-28-choose-report-slice, sessions/2026-12-25-29-add-report, sessions/2026-12-25-30-implement-add-report, sessions/2026-12-25-31-archive-add-report, sessions/2026-12-25-32-choose-catalog-slice, sessions/2026-12-25-33-add-catalog, sessions/2026-12-25-34-implement-add-catalog, sessions/2026-12-25-35-archive-add-catalog, sessions/2026-12-25-36-choose-strategy-slice, sessions/2026-12-25-37-add-strategy, sessions/2026-12-25-40-full-archive-run, sessions/2026-12-25-41-archive-in-repo, sessions/2026-12-25-42-run-results-in-repo, sessions/2026-12-26-49-archive-movement-in-repo, sessions/2026-12-26-50-archive-movement-rest-in-repo, sessions/2026-12-26-51-line-movement-oos, sessions/2026-12-26-53-hypothesis-evaluation-apply, sessions/2026-12-26-54-archive-hypothesis-evaluation, sessions/2026-12-26-55-backfill-res02, sessions/2026-12-26-56-market-line-port, sessions/2026-12-26-57-line-observation-source, sessions/2026-12-26-58-reuse-archive-hypotheses, sessions/2026-12-26-59-line-http-api, sessions/2026-12-26-60-add-totals-poisson-strategy, sessions/2026-12-27-61-pinnacle-ou-closing, sessions/2026-12-27-62-basketball-parallel-slice, sessions/2026-12-27-63-mvp0b-rules-clv-seam, sessions/2026-12-27-64-open-gate1-mvp0b, sessions/2026-12-27-65-apply-mvp0b, sessions/2026-12-27-66-basketball-totals-strategy]
+open_questions: [Q-0042, Q-0043, Q-0044, Q-0046, Q-0055]
 ---
 
 # Карта capability
@@ -25,7 +25,7 @@ open_questions: [Q-0042, Q-0043, Q-0044, Q-0046, Q-0055, Q-0056]
 | `CAP-CONTROL` | версии конфигурации счёта, отложенное ослабление, cold-state, режимы AL × paper/live, стоп, роли/членство и доступ, журнал открытий | содержанием стратегий и лимитов | J-04, J-05 | MVP-1 |
 | `CAP-BASKETBALL` | доменные типы баскетбола, `BasketballMarketKey`/`MarketKey`, каталог NBA, расчёт FT и `PUSH` | ценами, результатами, деньгами | J-01, J-07 | **MVP-0b** |
 | `CAP-BASKETBALL-FEED` | адаптер Odds-API.io 2025-26 (NBA), provenance/CC BY 4.0, PIT закрытия/результаты, карантин, покрытие консенсуса | идентичностью, стратегиями, деньгами | J-01, J-07 | **MVP-0b** |
-| `CAP-BASKETBALL-STRATEGY` | `BasketballStrategyPort`/оценка, явный `basketball-strategy-config-v1`, заглушка (`producesEvidence=false`) | ставкой, лимитами, ордерами | J-01, J-07 | **MVP-0b** |
+| `CAP-BASKETBALL-STRATEGY` | `BasketballStrategyPort`/оценка/`entryPrice`, заглушка (`producesEvidence=false`) и `basketball-totals-pace-ou` (PIT-модель тотала + консенсус `MARKET_AVG`), явные конфиги | ставкой, лимитами, ордерами | J-01, J-07 | **MVP-0b** |
 | `CAP-BASKETBALL-VALIDATE` | исследовательский консенсусный CLV, paper-прогон/отчёт `MVP-0b`, границы не-Gate M1 | Gate M1/сертификатом, live | J-07 | **MVP-0b** |
 
 ## Владение journeys
@@ -242,9 +242,20 @@ passed); схемы — в архиве change. Реализованы доме�
 `data/basketball/odds-api-io-2025-26/` (CC BY 4.0, атрибуция, sha256);
 paper-прогон `data/basketball/runs/2026-12-27T03-44-37Z/` (919 ставок,
 ROI −6.05%, CLV отрицательный, 2 ставки вне CLV, `gate_m1_evidence=false`,
-`certificate=null`). Содержательная модель/фичи/параметры — `Q-0056`
-deferred; Gate M1/Pinnacle/футбольные прогоны не ослаблены, live нет
-(`ADR-0013`).
+`certificate=null`). Gate M1/Pinnacle/футбольные прогоны не ослаблены,
+live нет (`ADR-0013`).
+
+**Стратегия тотала (`add-basketball-totals-strategy`, сессия 66; `ADR-0048`,
+`Q-0056` closed):** change архивирован
+(`openspec/changes/archive/2026-12-27-add-basketball-totals-strategy/`, 8/8
+задач); `basketball-totals-pace-ou` — PIT-средние очки команд + нормальное
+распределение вероятности тотала (только полуцелые линии), консенсусная
+входная цена `MARKET_AVG` (полуцелая линия с максимумом книг, среднее сырых
+кэфов, `min_consensus_bookmakers`); `BasketballStrategyPort.priceSource`/
+`entryPrice`; `basketball-totals-strategy-config-v1`; paper-прогон
+`data/basketball/runs/2026-12-27T04-09-27Z/` — 626 ставок, ROI −9.23%,
+CLV Shin −0.0553 / proportional −0.0554, `gate_m1_evidence=false`,
+`certificate=null` (отрицательный результат, не Gate M1).
 
 ## Статистические требования к MVP-0
 1. Модель, baseline, калибровка, ROI и CLV — по каждому рынку отдельно, пул только справочно.
@@ -283,9 +294,9 @@ deferred; Gate M1/Pinnacle/футбольные прогоны не ослабл
   резерва в matched-позицию, остаток резерва освобождается отменой/истечением/
   терминальным `ORDER_FILLED`; `Available(venue) = Bankroll − суммарный Reserved`
   счёта; `Exposure.net = gross` до `Q-0015`; `REQ-LEDGER-007`).
-- `Q-0056` — deferred: содержательная баскетбольная стратегия/модель/фичи/параметры
-  (`ADR-0047`, change `add-mvp0b-basketball`); не блокирует Gate 1 `MVP-0b` — в
-  change только контракт/конфиг/заглушка `producesEvidence=false`.
+- `Q-0056` — закрыт 2026-12-27 (`ADR-0048`, сессия 66): PIT-модель тотала
+  `basketball-totals-pace-ou` и консенсусная цена `MARKET_AVG`; change
+  `add-basketball-totals-strategy` архивирован.
 
 - `Q-0041` — deferred: числовая длительность `control_change_delay` (`ADR-0027`);
   параметр cold-конфигурации, без значения отложенные ослабление/старт отклоняются

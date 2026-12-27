@@ -13,6 +13,13 @@
   Domain, файл `nba_2008-2026.csv`, 24 440 матчей 2007-10-30…2026-06-13,
   сводные spread/total/moneyline; не per-book closing и не подключён к feed
   `MVP-0b`); provenance/атрибуция — в `ATTRIBUTION.md`/`provenance.json`.
+- `nba-betting-github-v0.1.1/` — выгрузка данных из GitHub-релиза
+  **NBA-Betting/NBA_Betting v0.1.1** (MIT, asset `nba_betting_database.zip`,
+  SHA-256 `3ac78323…b37db`): CSV.gz всех таблиц SQLite, кроме производной
+  `all_features_json` (~1,38 ГБ JSON, не помещается в git); `games` 59 053
+  матча 1976-10-21…2026-11-01, `predictions` 45 710, `lines` 31,
+  `team_nbastats_*` ~766 тыс. строк; только spread/исходы, без тоталов; не
+  подключён к feed `MVP-0b`; provenance/атрибуция — в `ATTRIBUTION.md`/`provenance.json`.
 - `runs/<UTC timestamp>/` — версии отчётов paper-прогонов `MVP-0b`
   (`basketball-validation-report.json`, `basketball-coverage-report.json`,
   конфигурация стратегии/конституции); сырьё в версии не дублируется.

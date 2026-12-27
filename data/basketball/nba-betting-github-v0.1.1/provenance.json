@@ -1,0 +1,24 @@
+{
+  "project": "NBA-Betting/NBA_Betting",
+  "release_tag": "v0.1.1",
+  "release_name": "v0.1.1 - Data Refresh (Oct 2026)",
+  "release_url": "https://github.com/NBA-Betting/NBA_Betting/releases/tag/v0.1.1",
+  "asset_name": "nba_betting_database.zip",
+  "asset_bytes": 262803558,
+  "asset_sha256": "3ac78323161088e103ac1087e7dad53cb14796c13bc15afa89ae2a5a3d3b37db",
+  "repository_license": "MIT",
+  "retrieved_at_utc": "2026-12-27T04:50:00Z",
+  "extracted_database": {
+    "name": "nba_betting.db",
+    "bytes": 1644437504,
+    "sha256": "f58c70aabbd539da4b7a810f3bef6135089d9cb5ec0a15ed5dcb02dcb4e58a98"
+  },
+  "committed": "CSV.gz exports of all tables except all_features_json (see tables.json/schema.sql); raw DB/asset not committed due size > GitHub 100 MB limit",
+  "omitted_tables": {
+    "all_features_json": {
+      "rows": 37844,
+      "raw_data_bytes": 1380130245,
+      "note": "derived feature matrix (JSON per game); available in release asset"
+    }
+  }
+}

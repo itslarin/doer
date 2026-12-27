@@ -1,0 +1,220 @@
+{
+  "exported": {
+    "bets": {
+      "file": "bets.csv.gz",
+      "rows": 0,
+      "columns": [
+        "game_id",
+        "bet_datetime",
+        "bet_status",
+        "bet_amount",
+        "bet_price",
+        "bet_location",
+        "bet_profit_loss",
+        "bet_direction",
+        "bet_line"
+      ],
+      "bytes": 94
+    },
+    "betting_account": {
+      "file": "betting_account.csv.gz",
+      "rows": 1,
+      "columns": [
+        "datetime",
+        "balance"
+      ],
+      "bytes": 70
+    },
+    "games": {
+      "file": "games.csv.gz",
+      "rows": 59053,
+      "columns": [
+        "game_id",
+        "game_datetime",
+        "home_team",
+        "away_team",
+        "open_line",
+        "home_score",
+        "away_score",
+        "game_completed",
+        "scores_last_update",
+        "odds_last_update"
+      ],
+      "bytes": 767639
+    },
+    "lines": {
+      "file": "lines.csv.gz",
+      "rows": 31,
+      "columns": [
+        "game_id",
+        "open_line",
+        "open_line_price",
+        "current_line",
+        "current_line_price",
+        "line_last_update"
+      ],
+      "bytes": 601
+    },
+    "predictions": {
+      "file": "predictions.csv.gz",
+      "rows": 45710,
+      "columns": [
+        "game_id",
+        "model_variant",
+        "predicted_at",
+        "open_spread",
+        "prediction_spread",
+        "home_cover_prob",
+        "home_cover_pred",
+        "predicted_margin",
+        "pick",
+        "confidence"
+      ],
+      "bytes": 1317466
+    },
+    "team_nbastats_general_advanced": {
+      "file": "team_nbastats_general_advanced.csv.gz",
+      "rows": 190335,
+      "columns": [
+        "team_name",
+        "to_date",
+        "season",
+        "season_type",
+        "games",
+        "gp",
+        "w",
+        "l",
+        "w_pct",
+        "min",
+        "e_off_rating",
+        "off_rating",
+        "e_def_rating",
+        "def_rating",
+        "e_net_rating",
+        "net_rating",
+        "ast_pct",
+        "ast_to",
+        "ast_ratio",
+        "oreb_pct",
+        "dreb_pct",
+        "reb_pct",
+        "tm_tov_pct",
+        "efg_pct",
+        "ts_pct",
+        "e_pace",
+        "pace",
+        "pace_per40",
+        "poss",
+        "pie"
+      ],
+      "bytes": 6432248
+    },
+    "team_nbastats_general_fourfactors": {
+      "file": "team_nbastats_general_fourfactors.csv.gz",
+      "rows": 192303,
+      "columns": [
+        "team_name",
+        "to_date",
+        "season",
+        "season_type",
+        "games",
+        "gp",
+        "w",
+        "l",
+        "w_pct",
+        "min",
+        "efg_pct",
+        "fta_rate",
+        "tm_tov_pct",
+        "oreb_pct",
+        "opp_efg_pct",
+        "opp_fta_rate",
+        "opp_tov_pct",
+        "opp_oreb_pct"
+      ],
+      "bytes": 3167538
+    },
+    "team_nbastats_general_opponent": {
+      "file": "team_nbastats_general_opponent.csv.gz",
+      "rows": 191437,
+      "columns": [
+        "team_name",
+        "to_date",
+        "season",
+        "season_type",
+        "games",
+        "gp",
+        "w",
+        "l",
+        "w_pct",
+        "min",
+        "opp_fgm",
+        "opp_fga",
+        "opp_fg_pct",
+        "opp_fg3m",
+        "opp_fg3a",
+        "opp_fg3_pct",
+        "opp_ftm",
+        "opp_fta",
+        "opp_ft_pct",
+        "opp_oreb",
+        "opp_dreb",
+        "opp_reb",
+        "opp_ast",
+        "opp_tov",
+        "opp_stl",
+        "opp_blk",
+        "opp_blka",
+        "opp_pf",
+        "opp_pfd",
+        "opp_pts",
+        "plus_minus"
+      ],
+      "bytes": 5809985
+    },
+    "team_nbastats_general_traditional": {
+      "file": "team_nbastats_general_traditional.csv.gz",
+      "rows": 191884,
+      "columns": [
+        "team_name",
+        "to_date",
+        "season",
+        "season_type",
+        "games",
+        "gp",
+        "w",
+        "l",
+        "w_pct",
+        "min",
+        "fgm",
+        "fga",
+        "fg_pct",
+        "fg3m",
+        "fg3a",
+        "fg3_pct",
+        "ftm",
+        "fta",
+        "ft_pct",
+        "oreb",
+        "dreb",
+        "reb",
+        "ast",
+        "tov",
+        "stl",
+        "blk",
+        "blka",
+        "pf",
+        "pfd",
+        "pts",
+        "plus_minus"
+      ],
+      "bytes": 5875576
+    }
+  },
+  "omitted": {
+    "all_features_json": {
+      "rows": 37844,
+      "raw_bytes": 1380130245
+    }
+  }
+}

@@ -32,6 +32,7 @@ object SchemaVariants {
     private val knownColumns: Set<String> = required.values.flatten().toSet() + "Time"
 
     private val pinnacleClosing = setOf("PSCH", "PSCD", "PSCA")
+    private val pinnacleOuClosing = setOf("PC>2.5", "PC<2.5")
 
     fun detect(header: List<String>): SchemaVariant {
         val columns = header.map { it.trim().removePrefix("\uFEFF") }.filter { it.isNotEmpty() }.toSet()
@@ -52,6 +53,15 @@ object SchemaVariants {
                         columns.sorted(),
                         mapOf(variant to absent),
                         "нераспознанная схема: неполный набор Pinnacle closing, не хватает ${absent.sorted()}",
+                    )
+                }
+                val partialPinnacleOu = pinnacleOuClosing.filter { it in columns }
+                if (partialPinnacleOu.isNotEmpty() && partialPinnacleOu.size != pinnacleOuClosing.size) {
+                    val absent = pinnacleOuClosing - columns
+                    throw UnknownSchemaException(
+                        columns.sorted(),
+                        mapOf(variant to absent),
+                        "нераспознанная схема: неполный набор Pinnacle closing OU 2.5, не хватает ${absent.sorted()}",
                     )
                 }
             }

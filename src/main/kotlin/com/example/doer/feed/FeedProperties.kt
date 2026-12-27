@@ -10,7 +10,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties
 data class FeedProperties(
     val prematchLookbackHours: Int = 72,
     val settlementOffsetHours: Int = 48,
-    val parserVersion: String = "feed-csv-v1",
+    val parserVersion: String = "feed-csv-v2",
     /** Корень Parquet-архива для `MarketLinePort` (ADR-0044). */
     val archiveMovementRoot: String = "data/archive-movement",
 ) {

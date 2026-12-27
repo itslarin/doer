@@ -2,8 +2,8 @@
 id: CAPMAP
 status: draft
 maturity: L1-outlined
-updated: 2026-12-26
-sources: [DOMAIN, RES-01, RES-02, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0031, ADR-0032, ADR-0033, ADR-0038, ADR-0039, ADR-0040, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-24-risk-contract-ledger-open-orders, sessions/2026-12-25-25-staking-policy-config-versions, sessions/2026-12-25-26-stop-start-admission, sessions/2026-12-25-27-archive-add-risk-staking, sessions/2026-12-25-28-choose-report-slice, sessions/2026-12-25-29-add-report, sessions/2026-12-25-30-implement-add-report, sessions/2026-12-25-31-archive-add-report, sessions/2026-12-25-32-choose-catalog-slice, sessions/2026-12-25-33-add-catalog, sessions/2026-12-25-34-implement-add-catalog, sessions/2026-12-25-35-archive-add-catalog, sessions/2026-12-25-36-choose-strategy-slice, sessions/2026-12-25-37-add-strategy, sessions/2026-12-25-40-full-archive-run, sessions/2026-12-25-41-archive-in-repo, sessions/2026-12-25-42-run-results-in-repo, sessions/2026-12-26-49-archive-movement-in-repo, sessions/2026-12-26-50-archive-movement-rest-in-repo, sessions/2026-12-26-51-line-movement-oos, sessions/2026-12-26-53-hypothesis-evaluation-apply, sessions/2026-12-26-54-archive-hypothesis-evaluation, sessions/2026-12-26-55-backfill-res02, sessions/2026-12-26-56-market-line-port, sessions/2026-12-26-57-line-observation-source, sessions/2026-12-26-58-reuse-archive-hypotheses, sessions/2026-12-26-59-line-http-api]
+updated: 2026-12-27
+sources: [DOMAIN, RES-01, RES-02, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0031, ADR-0032, ADR-0033, ADR-0038, ADR-0039, ADR-0040, ADR-0045, ADR-0046, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-24-risk-contract-ledger-open-orders, sessions/2026-12-25-25-staking-policy-config-versions, sessions/2026-12-25-26-stop-start-admission, sessions/2026-12-25-27-archive-add-risk-staking, sessions/2026-12-25-28-choose-report-slice, sessions/2026-12-25-29-add-report, sessions/2026-12-25-30-implement-add-report, sessions/2026-12-25-31-archive-add-report, sessions/2026-12-25-32-choose-catalog-slice, sessions/2026-12-25-33-add-catalog, sessions/2026-12-25-34-implement-add-catalog, sessions/2026-12-25-35-archive-add-catalog, sessions/2026-12-25-36-choose-strategy-slice, sessions/2026-12-25-37-add-strategy, sessions/2026-12-25-40-full-archive-run, sessions/2026-12-25-41-archive-in-repo, sessions/2026-12-25-42-run-results-in-repo, sessions/2026-12-26-49-archive-movement-in-repo, sessions/2026-12-26-50-archive-movement-rest-in-repo, sessions/2026-12-26-51-line-movement-oos, sessions/2026-12-26-53-hypothesis-evaluation-apply, sessions/2026-12-26-54-archive-hypothesis-evaluation, sessions/2026-12-26-55-backfill-res02, sessions/2026-12-26-56-market-line-port, sessions/2026-12-26-57-line-observation-source, sessions/2026-12-26-58-reuse-archive-hypotheses, sessions/2026-12-26-59-line-http-api, sessions/2026-12-26-60-add-totals-poisson-strategy, sessions/2026-12-27-61-pinnacle-ou-closing]
 open_questions: [Q-0042, Q-0043, Q-0044, Q-0046]
 ---
 
@@ -81,8 +81,16 @@ track record и отчётность; проекции всех capability — �
   baseline `baseline-elo-form`, `ReplayRunner`, `RunValidation`, Gate M1 и
   `PolicyCertificate` не менялись. Первый exploratory-прогон
   `data/runs/2026-12-26T17-55-45Z/`: 17 528 ставок, ROI −7.72%, `REFUSED`
-  (`CLV_NOT_SIGNIFICANT`/`COVERAGE_INSUFFICIENT`: нет Pinnacle closing `OU_2_5`,
-  `Q-0049` open; ROI ниже порога).
+  (`CLV_NOT_SIGNIFICANT`/`COVERAGE_INSUFFICIENT`: тогда не был подключён
+  Pinnacle closing `OU_2_5`; `Q-0049` закрыт в сессии 61).
+- **Pinnacle closing OU 2.5 (`add-pinnacle-ou-closing`, сессия 61; `ADR-0046`):**
+  change архивирован (`2026-12-27-add-pinnacle-ou-closing`; `REQ-FEED-012` в
+  `openspec/specs/feed/spec.md`) — `PC>2.5`/`PC<2.5` маппятся в
+  `PINNACLE/OU_2_5/CLOSING`, `parserVersion=feed-csv-v2`, частичные `PC`-
+  колонки отклоняются, невалидная пара — карантин; `Q-0049` закрыт. Перепрогон
+  totals `data/runs/2026-12-27T00-06-49Z/`: 27 966 загружено, 31 в карантине,
+  17 532 ставки, ROI −7.69%, `REFUSED` (`CALIBRATION_FAILED` по всем 10 лигам;
+  CLV 20 записей отрицательные; Gate M1 не ослаблен).
 - **Срез `refine-archive-run`:** change архивирован (`2026-12-25-refine-archive-run`,
   `ADR-0031`) — пакетный архивный прогон (`--seasons`, подкаталоги сезонов),
   артефакты `replay-summary.json`/`validation-report.json` (`validate-report-v1`)/

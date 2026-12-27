@@ -3,8 +3,8 @@ id: NFR
 status: draft
 maturity: L1-outlined
 updated: 2026-12-26
-sources: [SCOPE, CAPMAP, RES-01, ADR-0006, ADR-0010, ADR-0012, ADR-0013, ADR-0016, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0040, ADR-0045, REQ-FEED, REQ-REPORT, REQ-STRATEGY, REQ-VALIDATE]
-open_questions: [Q-0005, Q-0007, Q-0008, Q-0014, Q-0041, Q-0048, Q-0049]
+sources: [SCOPE, CAPMAP, RES-01, ADR-0006, ADR-0010, ADR-0012, ADR-0013, ADR-0016, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0040, ADR-0045, ADR-0046, REQ-FEED, REQ-REPORT, REQ-STRATEGY, REQ-VALIDATE]
+open_questions: [Q-0005, Q-0007, Q-0008, Q-0014, Q-0041, Q-0048]
 ---
 
 # Нефункциональные требования
@@ -34,7 +34,10 @@ open_questions: [Q-0005, Q-0007, Q-0008, Q-0014, Q-0041, Q-0048, Q-0049]
 | execution haircut | Q-0024 | измерим только на реальной площадке |
 | задержка ослабления лимитов и старта счёта (`control_change_delay`) | Q-0041 | параметр cold-конфигурации (`ADR-0027`); без значения отложенные операции отклоняются (fail closed) |
 | гиперпараметры totals-стратегии (`window_matches`, `smoothing_matches`, `home_factor`, `min_edge`) | Q-0048 | параметры cold-конфигурации `strategy-config-v1` без дефолтов (`ADR-0045`); без значения стратегия не выдаёт оценку (fail closed) |
-| эталон CLV/калибровки для `OU_2_5` | Q-0049 | в CSV-архиве нет полного Pinnacle closing `OU_2_5`; Gate M1 для тоталов отказывает `CLV_NOT_SIGNIFICANT`/`COVERAGE_INSUFFICIENT` до отдельного источника или решения (`ADR-0045`); Gate M1 не ослабляется |
+
+Эталон CLV/калибровки для `OU_2_5` больше не отсутствует: `PC>2.5`/`PC<2.5`
+маппятся в Pinnacle closing (`REQ-FEED-012`, `ADR-0046`); покрытие 25/26 (44,5%)
+остаётся ограничением (`Q-0025`), Gate M1 не ослабляется.
 
 ## Правила
 - NFR не получает число, пока за ним нет способа проверки;

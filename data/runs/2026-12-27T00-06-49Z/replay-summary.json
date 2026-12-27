@@ -1,0 +1,19 @@
+{
+  "seasons": ["1920", "2021", "2122", "2223", "2324", "2425", "2526"],
+  "seeded_fixtures": 27966,
+  "seeded_teams": 269,
+  "seeded_rejected_rows": 31,
+  "loaded_fixtures": 27966,
+  "quarantined": 31,
+  "strategy": "totals-poisson-ou25",
+  "strategy_version": "v-archive-2026-12-26-totals",
+  "staking_policy": "flat-fraction",
+  "staking_policy_version": "archive-v1",
+  "produces_evidence": true,
+  "bets_placed": 17532,
+  "bets_settled": 17532,
+  "turnover": "23046670.90",
+  "pnl": "-1771795.1095",
+  "validation_status": "REFUSED",
+  "validation_strategy_version": "v-archive-2026-12-26-totals"
+}

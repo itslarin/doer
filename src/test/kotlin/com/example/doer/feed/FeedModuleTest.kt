@@ -35,7 +35,7 @@ class FeedModuleTest {
     fun `модуль feed поднимается в изоляции и читает параметры архива`() {
         assertEquals(72, properties.prematchLookbackHours)
         assertEquals(48, properties.settlementOffsetHours)
-        assertEquals("feed-csv-v1", properties.parserVersion)
+        assertEquals("feed-csv-v2", properties.parserVersion)
         assertEquals("data/archive-movement", properties.archiveMovementRoot)
         assertTrue(marketLinePort is ParquetMarketLineAdapter)
         assertEquals(Path.of("data", "archive-movement"), Path.of(properties.archiveMovementRoot))

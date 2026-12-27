@@ -12,6 +12,10 @@
   (25 строк уходят в карантин `LoadArchive`).
 - **Раскладка:** `data/archive/<season>/<league>.csv`.
 - **Точность:** `sha256sums.txt` (sha256 каждого файла, порядок по пути).
+- **Pinnacle closing OU 2.5:** колонки `PC>2.5`/`PC<2.5` (заполнены в 25 689
+  из 27 997 строк; 25/26 — 44,5%); маппятся `feed-csv-v2` в
+  `PINNACLE/OU_2_5/CLOSING` (`ADR-0046`, `REQ-FEED-012`); 3 `0/0` и 3 строки
+  с overround <1 уходят в карантин.
 
 Сырьё считается неизменяемым (`NFR-01`): повторный прогон без сети использует эти
 файлы; `SourceFileStore` пишет sha256/provenance в `source/` результата.
@@ -53,6 +57,9 @@ java "-Dloader.main=com.example.doer.validate.ArchiveRunCli" `
 `window_matches=10`, `smoothing_matches=5`, `home_factor=1.10`,
 `min_edge=0.05`, `quote_bookmaker=MARKET_AVG` (тоже exploratory, не значения по
 умолчанию, не Gate M1; результат — `data/runs/2026-12-26T17-55-45Z/`).
+Перепрогон сессии 61 после подключения `PC>2.5`/`PC<2.5` (Pinnacle closing OU,
+`feed-csv-v2`) — `data/runs/2026-12-27T00-06-49Z/`: калибровка/CLV считаются,
+но модель их проваливает (`CALIBRATION_FAILED`), `REFUSED`.
 
 Артефакты прогона (`--runs-dir data/runs` создаёт версию с датой и временем в
 имени; см. `data/runs/README.md`, `ADR-0033`): `replay-summary.json`,

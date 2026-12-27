@@ -126,6 +126,41 @@ class CoverageReportTest {
     }
 
     @Test
+    fun `Pinnacle closing OU 2 5 даёт clvEligibleShare и покрытие по рынку`() {
+        val env = FeedTestSupport.env(tempDir)
+        FeedTestSupport.registerFixture(env.registry, "E0", LocalDate.of(2024, 8, 10), "Alpha", "Beta")
+        FeedTestSupport.registerFixture(env.registry, "E0", LocalDate.of(2024, 8, 11), "Gamma", "Delta")
+        val header = "Div,Date,Time,HomeTeam,AwayTeam,FTHG,FTAG,FTR," +
+            "AvgH,AvgD,AvgA,AvgCH,AvgCD,AvgCA,Avg>2.5,Avg<2.5,AvgC>2.5,AvgC<2.5," +
+            "PSCH,PSCD,PSCA,PC>2.5,PC<2.5"
+        val avg = "2.00,3.50,4.00,2.10,3.40,3.80,1.90,1.90,1.95,1.85"
+        val bytes = FeedTestSupport.csv(
+            header,
+            "E0,10/08/24,15:00,Alpha,Beta,1,0,H,$avg,2.05,3.50,4.00,2.05,1.85",
+            "E0,11/08/24,15:00,Gamma,Delta,1,0,H,$avg,,,,,",
+        )
+        env.loader.load(
+            url = "https://example.test/E0-pc-coverage.csv",
+            bytes = bytes,
+            retrievedAt = FeedTestSupport.T0,
+            leagueCode = "E0",
+            season = "2425",
+        )
+        val report = BuildCoverageReport(env.store).build()
+        val pinnacleOu = report.row("2425", Market.OU_2_5, pinnacle, Snapshot.CLOSING)
+        assertEquals(2, pinnacleOu.matchesTotal)
+        assertEquals(1, pinnacleOu.matchesWithQuote)
+        assertShare("0.5", pinnacleOu.share)
+        assertShare("0.5", pinnacleOu.clvEligibleShare)
+
+        val ou = report.seasonMarketClv.single { it.season == "2425" && it.market == Market.OU_2_5 }
+        assertEquals(2, ou.matchesTotal)
+        assertEquals(1, ou.matchesClvEligible)
+        assertShare("0.5", ou.clvEligibleShare)
+        assertShare("0.5", ou.excludedFromClvShare)
+    }
+
+    @Test
     fun `матч без Pinnacle closing непригоден для CLV, но остаётся в покрытии ROI`() {
         val env = loadedEnv()
         val report = BuildCoverageReport(env.store).build()

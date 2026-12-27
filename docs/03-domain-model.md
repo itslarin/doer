@@ -64,8 +64,9 @@ SignalAssessment (по каждому Signal, независимо)
 Отдельный totals-плагин `totals-poisson-ou25` (`ADR-0045`): оценивает одиночную
 `OU_2_5` по PIT-фичам голов (`TotalsFeatures`: окно последних матчей команды,
 средний тотал лиги) и независимому Poisson; параметры явные, без дефолтов
-(`Q-0048`); в CSV-архиве нет полного Pinnacle closing `OU_2_5`, поэтому CLV/
-калибровка тоталов недоступны (`Q-0049`, Gate M1 не ослабляется).
+(`Q-0048`); Pinnacle closing `OU_2_5` берётся из `PC>2.5`/`PC<2.5` CSV-архива
+(`ADR-0046`, `REQ-FEED-012`), поэтому CLV и калибровка тоталов считаются;
+покрытие 25/26 ограничено (`Q-0025`), Gate M1 не ослабляется.
 
 Track record `Source`/`Strategy` — append-only записи атрибуции в разрезе счёта
 (`TrackRecordRecord`): `sourceId` (`SourceId`), версия `Strategy` счёта, исход

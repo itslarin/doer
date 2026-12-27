@@ -26,6 +26,21 @@ class SchemaUnknownTest {
     }
 
     @Test
+    fun `частичный набор PC 2 5 closing колонок отклоняется как неизвестная схема`() {
+        val header = listOf(
+            "Div", "Date", "Time", "HomeTeam", "AwayTeam", "FTHG", "FTAG", "FTR",
+            "AvgH", "AvgD", "AvgA", "AvgCH", "AvgCD", "AvgCA",
+            "Avg>2.5", "Avg<2.5", "AvgC>2.5", "AvgC<2.5",
+            "PSCH", "PSCD", "PSCA", "PC>2.5",
+        )
+        val error = assertThrows(UnknownSchemaException::class.java) {
+            SchemaVariants.detect(header)
+        }
+        assertTrue(error.message.orEmpty().contains("Pinnacle closing OU 2.5"))
+        assertTrue(error.message.orEmpty().contains("PC<2.5"))
+    }
+
+    @Test
     fun `неизвестная схема - ни одна запись не попадает в основной набор, файл не сохраняется`() {
         val env = FeedTestSupport.env(tempDir)
         val bytes = FeedTestSupport.csv(

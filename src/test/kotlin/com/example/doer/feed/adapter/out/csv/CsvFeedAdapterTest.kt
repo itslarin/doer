@@ -158,6 +158,86 @@ class CsvFeedAdapterTest {
     }
 
     @Test
+    fun `PC 2 5 маппится в Pinnacle closing OU и помечает рынок clvEligible`() {
+        val env = FeedTestSupport.env(tempDir)
+        FeedTestSupport.registerFixture(env.registry, "E0", LocalDate.of(2024, 8, 10), "Alpha", "Beta")
+        val header = "Div,Date,Time,HomeTeam,AwayTeam,FTHG,FTAG,FTR," +
+            "AvgH,AvgD,AvgA,AvgCH,AvgCD,AvgCA,Avg>2.5,Avg<2.5,AvgC>2.5,AvgC<2.5," +
+            "PSCH,PSCD,PSCA,PC>2.5,PC<2.5"
+        val row = "E0,10/08/24,15:00,Alpha,Beta,1,0,H," +
+            "2.00,3.50,4.00,2.10,3.40,3.80,1.90,1.90,1.95,1.85," +
+            "2.05,3.50,4.00,2.05,1.85"
+        val result = env.loader.load(
+            url = "https://example.test/E0-pc.csv",
+            bytes = FeedTestSupport.csv(header, row),
+            retrievedAt = FeedTestSupport.T0,
+            leagueCode = "E0",
+            season = "2425",
+        )
+        assertEquals(LoadStatus.LOADED, result.status)
+        assertEquals(1, result.acceptedFixtures)
+        assertEquals(0, result.quarantined)
+
+        val fixture = fixtureId(env, LocalDate.of(2024, 8, 10), "Alpha", "Beta")
+        val kickoff = env.store.kickoff(fixture)!!
+        val quotes = env.store.quotes(fixture, FeedTestSupport.AFTER_ALL)
+        assertEquals(15, quotes.size)
+        val pinnacleOu = quotes.filter {
+            it.bookmakerId == BookmakerId("PINNACLE") &&
+                it.market == Market.OU_2_5 &&
+                it.snapshot == Snapshot.CLOSING
+        }
+        assertEquals(2, pinnacleOu.size)
+        assertEquals(
+            mapOf(Selection.OVER to BigDecimal("2.05"), Selection.UNDER to BigDecimal("1.85")),
+            pinnacleOu.associate { it.selection to it.odds },
+        )
+        assertTrue(pinnacleOu.all { it.asOf == kickoff && it.asOfKnown })
+        assertTrue(quotes.filter { it.market == Market.OU_2_5 }.all { it.clvEligible })
+        assertTrue(quotes.filter { it.market == Market.X1X2 }.all { it.clvEligible })
+    }
+
+    @Test
+    fun `пустые PC пропускаются, неполная или невалидная пара уходит в карантин`() {
+        val env = FeedTestSupport.env(tempDir)
+        FeedTestSupport.registerFixture(env.registry, "E0", LocalDate.of(2024, 8, 10), "Alpha", "Beta")
+        val header = "Div,Date,Time,HomeTeam,AwayTeam,FTHG,FTAG,FTR," +
+            "AvgH,AvgD,AvgA,AvgCH,AvgCD,AvgCA,Avg>2.5,Avg<2.5,AvgC>2.5,AvgC<2.5," +
+            "PSCH,PSCD,PSCA,PC>2.5,PC<2.5"
+        val avg = "2.00,3.50,4.00,2.10,3.40,3.80,1.90,1.90,1.95,1.85"
+        val bytes = FeedTestSupport.csv(
+            header,
+            "E0,10/08/24,15:00,Alpha,Beta,1,0,H,$avg,,,,,",
+            "E0,11/08/24,15:00,Gamma,Delta,1,0,H,$avg,,,,2.05,",
+            "E0,12/08/24,15:00,Echo,Foxtrot,1,0,H,$avg,,,,0,1.90",
+            "E0,13/08/24,15:00,Golf,Hotel,1,0,H,$avg,,,,2.60,1.84",
+        )
+        val result = env.loader.load(
+            url = "https://example.test/E0-pc-invalid.csv",
+            bytes = bytes,
+            retrievedAt = FeedTestSupport.T0,
+            leagueCode = "E0",
+            season = "2425",
+        )
+        assertEquals(LoadStatus.LOADED, result.status)
+        assertEquals(1, result.acceptedFixtures)
+        assertEquals(3, result.quarantined)
+        assertEquals(
+            setOf(
+                QuarantineReason.MISSING_SELECTION,
+                QuarantineReason.ODDS_OUT_OF_RANGE,
+                QuarantineReason.OVERROUND_IMPLAUSIBLE,
+            ),
+            env.quarantine.entries().map { it.reason }.toSet(),
+        )
+        val fixture = fixtureId(env, LocalDate.of(2024, 8, 10), "Alpha", "Beta")
+        val quotes = env.store.quotes(fixture, FeedTestSupport.AFTER_ALL)
+        assertEquals(10, quotes.size)
+        assertTrue(quotes.none { it.bookmakerId == BookmakerId("PINNACLE") })
+        assertTrue(quotes.none { it.clvEligible })
+    }
+
+    @Test
     fun `BOM и битая строка - BOM читается, битая строка в карантин без тихого исправления`() {
         val env = FeedTestSupport.env(tempDir)
         FeedTestSupport.registerAvgSample(env.registry)

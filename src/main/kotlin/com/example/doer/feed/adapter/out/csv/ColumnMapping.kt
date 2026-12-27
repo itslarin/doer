@@ -114,6 +114,16 @@ data class ColumnMapping(
                             required = false,
                         )
                     }
+                    if (columns.containsAll(setOf("PC>2.5", "PC<2.5"))) {
+                        quoteGroups += QuoteColumns(
+                            PINNACLE, Market.OU_2_5, Snapshot.CLOSING,
+                            mapOf(
+                                Selection.OVER to "PC>2.5",
+                                Selection.UNDER to "PC<2.5",
+                            ),
+                            required = false,
+                        )
+                    }
                 }
             }
             return ColumnMapping(structure, quoteGroups)

@@ -22,6 +22,7 @@ import com.example.doer.validate.domain.RefusalCode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -38,16 +39,17 @@ class ArchiveRunnerTest {
         "Div", "Date", "Time", "HomeTeam", "AwayTeam", "FTHG", "FTAG", "FTR",
         "AvgH", "AvgD", "AvgA", "AvgCH", "AvgCD", "AvgCA",
         "Avg>2.5", "Avg<2.5", "AvgC>2.5", "AvgC<2.5", "PSCH", "PSCD", "PSCA",
+        "PC>2.5", "PC<2.5",
     )
     private val row1 = listOf(
         "E0", "01/08/24", "15:00", "Alpha", "Beta", "1", "0", "H",
         "2.00", "3.50", "4.00", "2.10", "3.40", "3.80",
-        "1.90", "1.90", "1.95", "1.85", "2.05", "3.50", "4.00",
+        "1.90", "1.90", "1.95", "1.85", "2.05", "3.50", "4.00", "2.05", "1.85",
     )
     private val row2 = listOf(
         "E0", "10/08/24", "15:00", "Alpha", "Beta", "1", "0", "H",
         "2.00", "3.50", "4.00", "2.10", "3.40", "3.80",
-        "1.90", "1.90", "1.95", "1.85", "2.05", "3.50", "4.00",
+        "1.90", "1.90", "1.95", "1.85", "2.05", "3.50", "4.00", "2.05", "1.85",
     )
 
     private fun csv(): ByteArray = FeedTestSupport.csv(
@@ -182,6 +184,8 @@ class ArchiveRunnerTest {
         assertEquals(Market.OU_2_5, bet.market)
         assertEquals(Selection.UNDER, bet.selection)
         assertEquals(BetOutcome.WON, bet.outcome)
+        assertNotNull(bet.closingMarketOdds)
+        assertEquals(setOf(Selection.OVER, Selection.UNDER), bet.closingMarketOdds!!.keys)
 
         val validation = result.validation
         assertNotNull(validation)
@@ -189,5 +193,9 @@ class ArchiveRunnerTest {
         assertEquals("v-totals-archive", validation.input.strategyVersion)
         assertTrue(validation.producesEvidence)
         assertFalse(validation.decision.reasons.any { it.code == RefusalCode.NOT_EVIDENCE })
+        assertTrue(validation.clv.any { it.market == Market.OU_2_5 && it.league == "E0" })
+        val calibration = validation.calibration.single { it.market == Market.OU_2_5 && it.league == "E0" }
+        assertEquals(1, calibration.nBets)
+        assertNull(calibration.note)
     }
 }

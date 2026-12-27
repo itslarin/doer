@@ -8,6 +8,11 @@
   `LICENSE.txt`, а также `README.md`, `ATTRIBUTION.md`, `sha256sums.txt`.
   Обязательная атрибуция: Closing odds data from Odds-API.io
   (https://odds-api.io/historical-odds-api), licensed under CC BY 4.0.
+- `kaggle-nba-betting-2008-2026/` — неизменённый снимок Kaggle
+  `cviaxmiwnptr/nba-betting-data-october-2007-to-june-2024` (v4, CC0: Public
+  Domain, файл `nba_2008-2026.csv`, 24 440 матчей 2007-10-30…2026-06-13,
+  сводные spread/total/moneyline; не per-book closing и не подключён к feed
+  `MVP-0b`); provenance/атрибуция — в `ATTRIBUTION.md`/`provenance.json`.
 - `runs/<UTC timestamp>/` — версии отчётов paper-прогонов `MVP-0b`
   (`basketball-validation-report.json`, `basketball-coverage-report.json`,
   конфигурация стратегии/конституции); сырьё в версии не дублируется.

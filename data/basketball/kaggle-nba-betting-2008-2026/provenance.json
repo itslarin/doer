@@ -1,0 +1,24 @@
+{
+  "dataset_ref": "cviaxmiwnptr/nba-betting-data-october-2007-to-june-2024",
+  "url": "https://www.kaggle.com/datasets/cviaxmiwnptr/nba-betting-data-october-2007-to-june-2024",
+  "title": "NBA Betting Data | October 2007 to June 2026",
+  "creator": "cviaxmiwnptr",
+  "version": 4,
+  "last_updated_kaggle": "2026-06-15T05:27:31.363Z",
+  "license": "CC0: Public Domain",
+  "retrieved_at_utc": "2026-12-27T04:45:31Z",
+  "download_api": "https://www.kaggle.com/api/v1/datasets/download/cviaxmiwnptr/nba-betting-data-october-2007-to-june-2024",
+  "files": [
+    {
+      "name": "nba_2008-2026.csv",
+      "bytes": 2493308,
+      "rows": 24440,
+      "date_min": "2007-10-30",
+      "date_max": "2026-06-13",
+      "season_min": 2008,
+      "season_max": 2026,
+      "sha256": "729eb2ead85c14affbb81ae9a4c611fee9790b8dd3d1d7824e1ddba14410a8c4"
+    }
+  ],
+  "upstream_sources_note": "Sportsbook Reviews Online (2007-10-30..2023-01-16) and ESPN (2023-01-17 onward); see dataset description."
+}

@@ -5,19 +5,24 @@ updated: 2026-12-27
 
 # Где мы
 
-**Фаза:** сессия 62 — discovery/выбор баскетбольного среза `MVP-0b`
-(`ADR-0047`, `docs/sessions/2026-12-27-62-basketball-parallel-slice.md`):
-выбран 3b-paper с тонким денежным seam; ограничения — только NBA и только
-free/open; после проверки 13 кандидатов первый срез сужен до **FT**
-(moneyline 2-way, point spread/handicap, total), H1/Q1–Q4 отложены (`Q-0055`).
-Источник (`Q-0050` closed): **Odds-API.io Historical Closing Odds Sample
-2025-26** (HuggingFace, v1.1.0), **CC BY 4.0**, 963 матча NBA (9 дек 2025 —
-14 июн 2026), 23 047 строк closing odds, 10 букмекеров; closing
-`ML`/`Spread`/`Totals` на FT, финальный счёт/OT; Pinnacle, периодов и
-четвертных линий нет. Данные в репозиторий не добавлены; код/спеки/change не
-менялись; Gate 1 `MVP-0b` не открыт. Открыты `Q-0051` (правила расчёта FT),
-`Q-0052` (эталон CLV без Pinnacle), `Q-0053` (форма тонкого seam);
-`Q-0054`/`Q-0055` — deferred. Ранее: сессия 61 — `add-pinnacle-ou-closing`
+**Фаза:** сессия 63 — discovery `MVP-0b` (правила FT, CLV, `MarketKey`):
+закрыты `Q-0051` (все FT-рынки по финальному счёту включая OT; push на целой
+линии — `PositionSettled(payout=stake, profit=0)` и отдельный исход `PUSH`),
+`Q-0052` (CLV — только исследовательский консенсус ≥3 букмекеров на одной
+линии, Shin основной/proportional контроль, не Gate M1), `Q-0053` (общий
+спортивно-нейтральный `MarketKey` в `LegIntent`/`RiskConstitution`/
+`PolicyContract`/`LedgerEventCodec`/стратах валидации; спортивные типы и
+правила раздельно; обратная совместимость не поддерживается) (`ADR-0047`,
+`docs/sessions/2026-12-27-63-mvp0b-rules-clv-seam.md`). Баскетбольный срез —
+`MVP-0b` (3b-paper с единым денежным путём); первый срез — **FT**: moneyline
+2-way, point spread/handicap, total; H1/Q1–Q4 и четвертные линии отложены
+(`Q-0055`). Источник (`Q-0050` closed, сессия 62): **Odds-API.io Historical
+Closing Odds Sample 2025-26** (HuggingFace, v1.1.0, **CC BY 4.0**; 963 матча NBA,
+23 047 строк closing odds, 10 букмекеров; финальный счёт/OT; без Pinnacle,
+периодов и четвертных линий); данные в репозиторий не добавлены. Код/спеки/
+change/`pom.xml`/`data/` не менялись; Gate 1 `MVP-0b` не открыт (нужен change с
+дельтами/схемами). `Q-0051…Q-0053` закрыты; `Q-0054`/`Q-0055` — deferred.
+Ранее: сессия 61 — `add-pinnacle-ou-closing`
 реализован и архивирован
 (`openspec/changes/archive/2026-12-27-add-pinnacle-ou-closing/`, `ADR-0046`):
 `PC>2.5`/`PC<2.5` из `data/archive/` маппятся в `PINNACLE/OU_2_5/CLOSING`,
@@ -237,7 +242,7 @@ CLV-метрика (Shin + proportional), отчёт валидации, gate M1
 | `data/archive-movement/` | исследовательский архив движения линий (Kaggle v2, полный набор 36 турниров / 63 597 матчей: срез 8 лиг 2018–2026 — 5 zstd-Parquet, 23 596 матчей, 16 348 302 тика, 89 739 307 Б (`ADR-0038`); `rest/` — 28 остальных турниров, 40 001 матч, 20 681 901 тик, 115 372 192 Б (`ADR-0039`); `README.md`, `provenance.json`, `sha256sums.txt`, `rest/sha256sums.txt`, `build_slice.py` с `--complement`); читается `ParquetMarketLineAdapter` (`ADR-0041`, `REQ-FEED-008…009`) и `ParquetLineMatchSource` (`ADR-0042`) без изменения файлов | L2 (исследовательское сырьё) |
 | `data/runs/` | версии результатов прогонов (6 каталогов с датой/временем, `README.md`; `ADR-0033`, системное время — `ADR-0034`, `staking_policy` — v2/`ADR-0035`, `fixed-flat-fraction` — `ADR-0036`, lower/upper — `ADR-0037`, прогоны 1% — сессии 46/48; totals `2026-12-26T17-55-45Z` — сессия 60 и `2026-12-27T00-06-49Z` — сессия 61 с Pinnacle closing, оба `REFUSED`, exploratory) | L3 (результаты) |
 | `data/hypotheses/` | append-only реестр гипотез (протоколы `protocol-v<N>.json`, отчёты `eval-*.json`; `README.md`; `ADR-0040`; сырых данных нет; сессия 55 — исторический backfill `RES-02`: `res-02-line-movement/away-open-to-h1-drop-0.03/` с `protocol-v1.json` и `eval-20261226T145814Z-13f2d2cf1725.json`, `REJECT_CANDIDATE`, `gate_m1_evidence=false`, явная пометка «не машинный пересчёт»; `Q-0047` closed) | L2 (реестр гипотез) |
-| `docs/adr/` | 47 файлов, ADR-0001…0047 (`ADR-0006` superseded; `ADR-0023`/`ADR-0018` частично изменены `ADR-0026`; `ADR-0030`/`ADR-0031` — `ADR-0032`; `ADR-0038` дополнен `ADR-0039`; `ADR-0045` дополнен `ADR-0046`; `ADR-0047` — баскетбольный срез `MVP-0b`: FT-only первый срез, источник Odds-API.io sample CC BY 4.0, без кода) | L1–L3 |
+| `docs/adr/` | 47 файлов, ADR-0001…0047 (`ADR-0006` superseded; `ADR-0023`/`ADR-0018` частично изменены `ADR-0026`; `ADR-0030`/`ADR-0031` — `ADR-0032`; `ADR-0038` дополнен `ADR-0039`; `ADR-0045` дополнен `ADR-0046`; `ADR-0047` — баскетбольный срез `MVP-0b`: FT-only, источник Odds-API.io CC BY 4.0, расчёт FT/push, исследовательский CLV, `MarketKey`; `Q-0051…Q-0053` closed; без кода) | L1–L3 |
 | код: `shared` (`SourceId`, `TeamId`, `AccountStatus`/`AccountStatusReader`), порты, `db/changelog`, `ledger`-адаптер/`LedgerFold`/`LedgerProjections`/`inAccountTransaction`/`OpenOrder`/`openOrders`, `catalog` (`Team`/`CatalogEvent`/`CatalogAlias`/`VenueMarketMapping`, `CatalogNormalizer`, `CatalogRegistry`, `CatalogService`, `CatalogSnapshotJson`, `CatalogApi`), `feed` (CSV + PIT, `LoadArchive` через `resolveEvent` и карантин `IDENTITY_UNRESOLVED`, coverage, `seasonMarketClv`, `kickoff_time_missing`, per-market `clvEligible`, `reparse` с lookback, `result` с offset, атрибуция ставки сезон/лига/вероятность/исход), `exec` (`OrderRequest.orderId`, `OrderReservationService` check-and-reserve с `RiskContext`, `PaperVenues`, paper), `risk` (`PolicyTriple`/`PolicyCertificate`/`Stratum`/`CertificateAdmission`, `AccountAdmissionService`, `RiskConstitution`/`RiskContext`, `AccountRiskGate`, `RiskConstitutionJson`, `RiskConstitutionStore`/JDBC, миграция `risk_constitution`), `staking` (`AccountStakingPolicyConfig`, `StakingPolicyConfigJson`, `StakingPolicyRegistry`/`Factory`/`StoreBackedStakingPolicyRegistry`, `StakingPolicyConfigStore`/JDBC, миграция `staking_policy_config`, `FlatStakingPolicy` с явным параметром), `control` (`User`/`AccountMembership`/роли/`AccountOpenAuthority`, `AccountOpeningRules` без количественных барьеров, `ControlService` с атомарным открытием счёта, `configureAccount`, `stopAccount`/`startAccount`, `ConfigChangeClassifier`, `AccountStatusRecord`/`AccountConfigStore`/JDBC, миграции `account_config_version`/`account_status`, `JdbcControlStore`, журнал открытий и ссылка на остановленный счёт), `report` (`AccountReport`/`AccountMetrics`/`TrackRecordModels`/`AccountReportSummary`/`TrackRecordStore`/`AutoResolutionSource`, `AccountMetricsCalculator`/`TrackRecordAggregator`/`M1Criteria`, `BuildAccountReport`/`BuildAccountReportSummary`, `AccountReportJson`, `JdbcTrackRecordStore`, миграция `track_record_entry`, строка открытия отдельно от касаний), `strategy` (`StrategyModels`/`StrategyConfig`, `BaselineStrategyParams`/`BaselineStrategyConfig`/`BaselineStrategyConfigJson`, `BaselineStrategy` `baseline-elo-form`, `TotalsStrategyModels`/`TotalsPoissonStrategy`/`TotalsPoissonStrategyConfigJson`/`StrategyConfigJson`/`StrategyJson`, `StubStrategy`), `feed` (`ArchiveFeatureSource`, `ArchiveTotalsFeatureSource`, `ArchiveCatalogSeeder`/`ArchiveCsvFile`, `ArchiveFeedSession`; CSV `ColumnMapping` с `PINNACLE/OU_2_5/CLOSING` из `PC>2.5`/`PC<2.5`, `SchemaVariants` с проверкой частичных `PC`-колонок, `FeedProperties.parserVersion=feed-csv-v2`), replay (через `OrderReservationService`), `validate` (контракт/JSON, `MarginRemoval`, `ClvCalculator`, `ClusterBootstrap`, `Strata`/Holm, `Calibration`, `RunSensitivity`, `ValidationReportBuilder`, `RunValidation`, `GateM1`, `ConstitutionThresholds`, `SizingStress`, `ArchiveRunner`/`ArchiveRunCli` с выбором стратегии по `StrategyConfig`), `validate.hypothesis` (протокол/реестр/OOS-оценка/семейная поправка/CLI гипотез, `ADR-0040`; `LineObservationSource`/`ParquetLineMatchSource`/`LineDropObservationRule`, `ADR-0042`), `feed` (`MarketLinePort`/`ParquetMarketLineAdapter`, `ADR-0041`; `MarketLineController`/`MarketLineConfiguration`/`MarketLineBatchSource`, `ADR-0044`), `ledger.InMemoryLedger` | есть, собирается, тесты проходят (включая Testcontainers Postgres) | — |
 
 ## Ключевые числа (RES-01)
@@ -307,7 +312,7 @@ entry > close 35.7%; база `1.30–1.40` без падения: n = 2 148, RO
 | ADR-0044 | read-only HTTP API `CAP-FEED` (`/api/lines/latest`/`history`), Spring-бины `MarketLinePort`/`ObservationSource`, опциональный `MarketLineBatchSource` и чанковое чтение Parquet/наблюдений; без auth/rate limit, без маппинга `match_id` в каталог | accepted (реализовано, 5 новых тестов; архивировано 2026-12-26) |
 | ADR-0045 | totals-стратегия `totals-poisson-ou25`: PIT-фичи голов (`TotalsFeatures`: окно команды + средний тотал лиги), независимый Poisson `OU_2_5`, явный `strategy-config-v1` (`totals-poisson-config.schema.json`, `Q-0048`), выбор стратегии в CLI/раннере; baseline/`ReplayRunner`/`RunValidation`/Gate M1 не менялись; `Q-0049` открыт на момент решения и закрыт `ADR-0046` | accepted (реализовано, 20 новых unit-тестов; change архивирован; первый exploratory-прогон `2026-12-26T17-55-45Z`) |
 | ADR-0046 | Pinnacle closing `OU_2_5` из CSV-архива: `PC>2.5`/`PC<2.5` → `PINNACLE/OU_2_5/CLOSING`, `feed-csv-v2`, частичные `PC`-колонки — отказ схемы, невалидная пара — карантин; `Q-0049` closed; перепрогон totals `2026-12-27T00-06-49Z` (CLV/калибровка считаются, `CALIBRATION_FAILED`, `REFUSED`); Gate M1 не ослаблен | accepted (реализовано, 4 новых unit-теста; change архивирован; `Q-0049` closed) |
-| ADR-0047 | Баскетбол — параллельный срез `MVP-0b` (3b-paper): футбольный MVP-0 и его L3-спеки не меняются; свои домен/фиды/стратегии/валидация/отчёты; **первый срез — FT only**: moneyline (2-way), point spread/handicap, total; H1/Q1–Q4 отложены (`Q-0055`); источник — **Odds-API.io Historical Closing Odds Sample 2025-26** (CC BY 4.0; 963 матча, 10 букмекеров, closing ML/Spread/Totals, финальный счёт/OT; без Pinnacle/периодов/четвертных линий; `Q-0050` closed); денежный путь единый (`LedgerPort`/`RiskPort`/`StakingPolicy`), тонкий seam по `Q-0053`; правила расчёта — `Q-0051`, эталон CLV без Pinnacle — `Q-0052`, генерализация — после обзора (`Q-0054`); Gate M1/`PolicyCertificate` не меняются | accepted (решение о направлении и источнике; код/данные/change не добавлены; Gate 1 `MVP-0b` не открыт; см. `Q-0051…Q-0055`) |
+| ADR-0047 | Баскетбол — параллельный срез `MVP-0b` (3b-paper): футбольные доменные правила/рынки и L3-спеки `catalog`/`feed`/`strategy` не меняются; свои домен/фиды/стратегии/валидация/отчёты; **первый срез — FT only**: moneyline (2-way), point spread/handicap, total; H1/Q1–Q4 и четвертные линии отложены (`Q-0055`); источник — **Odds-API.io Historical Closing Odds Sample 2025-26** (CC BY 4.0; 963 матча, 10 букмекеров, closing ML/Spread/Totals, финальный счёт/OT; без Pinnacle/периодов/четвертных линий; `Q-0050` closed); денежный путь единый (`LedgerPort`/`RiskPort`/`StakingPolicy`); FT-рынки по финальному счёту с OT, push на целой линии — `PositionSettled(payout=stake, profit=0)`/`PUSH` (`Q-0051` closed); CLV — только исследовательский консенсус ≥3 букмекеров на одной линии (Shin/proportional, не Gate M1; `Q-0052` closed); общий спортивно-нейтральный `MarketKey` в `LegIntent`/`RiskConstitution`/`PolicyContract`/`LedgerEventCodec`/стратах валидации, спортивные типы/правила раздельно, обратная совместимость не поддерживается (`Q-0053` closed); остальная генерализация — после обзора (`Q-0054`); Gate M1/`PolicyCertificate` не меняются | accepted (решение о направлении, источнике, расчёте, CLV и seam; код/данные/change не добавлены; Gate 1 `MVP-0b` не открыт; `Q-0054`/`Q-0055` deferred) |
 
 ## Gate и exit criteria
 - **Gate 1 `CAP-VALIDATE`:** пройден и архивирован (`2026-12-25-add-validate`) — спека
@@ -599,12 +604,16 @@ CLV/калибровка totals теперь считаются, модель п
 free/open» первый срез `MVP-0b` сужен до FT, источник — Odds-API.io Historical
 Closing Odds Sample 2025-26 (CC BY 4.0; 963 матча, 10 букмекеров, closing
 ML/Spread/Totals, финальный счёт/OT; без Pinnacle и периодов); данные пока не
-добавлены (`ADR-0047`). Открыты по баскетбольному срезу `MVP-0b` (`ADR-0047`):
-**Q-0051** (правила расчёта FT: OT, push, пригодность главной point spread
-линии как `asian handicap`), **Q-0052** (эталон закрытия/CLV без Pinnacle,
-консенсус или букмекер, покрытие), **Q-0053** (форма тонкого денежного seam);
-deferred: **Q-0054** (генерализация после первого сквозного прогона),
-**Q-0055** (расширение на H1/Q1–Q4 после free/open архива).
+добавлены (`ADR-0047`). Закрыты 2026-12-27 (сессия 63): **Q-0051** — расчёт FT:
+финальный счёт включая OT; push на целой линии — `PositionSettled(payout=stake,
+profit=0)` и исход `PUSH`; **Q-0052** — CLV только исследовательский: консенсус
+≥3 букмекеров на одной линии (Shin основной, proportional контроль, знак
+совпадает), не Gate M1; **Q-0053** — общий спортивно-нейтральный `MarketKey` в
+денежно-рисковом контуре и стратах валидации, спортивные типы/правила
+раздельно, обратная совместимость не поддерживается. Deferred: **Q-0054**
+(остальная генерализация после первого сквозного прогона; `MarketKey` уже
+обобщён), **Q-0055** (расширение на H1/Q1–Q4 и четвертные линии после
+free/open архива).
 
 ## Следующая сессия
 **Срез (выбран, сессия 28):** `CAP-REPORT` — per-account отчёт (P&L, ROI на оборот,
@@ -855,9 +864,26 @@ Historical Closing Odds Sample 2025-26 (HuggingFace, v1.1.0, CC BY 4.0;
 код/спеки/change/`pom.xml`/`data/` не менялись, Gate 1 `MVP-0b` не открыт.
 Прежние варианты сессии 62 (новая totals-модель/гипотеза или маппинг
 `data/archive-movement` → `CAP-CATALOG`) отложены.
-**Сессия 63 (следующая):** закрыть `Q-0051` (правила расчёта FT: OT для
-Spread/Totals, push, пригодность главной point spread линии), `Q-0052` (эталон
-CLV без Pinnacle: консенсус/букмекер, снятие маржи, покрытие) и `Q-0053`
-(форма тонкого денежного seam); затем Gate 1 `MVP-0b`, change с дельтами и
-подключение выбранного архива с атрибуцией CC BY 4.0. До этого код/спеки
-`MVP-0b` и `data/` не менять; Gate M1 и live-запрет (`ADR-0013`) действуют.
+**Сессия 63 (закрыта):** discovery `MVP-0b` (`ADR-0047`): закрыты `Q-0051`
+(все FT-рынки по финальному счёту включая OT; push на целой линии —
+`PositionSettled(payout=stake, profit=0)` и отдельный исход `PUSH`, не `VOID`),
+`Q-0052` (CLV только исследовательский: консенсус ≥3 букмекеров на одной линии,
+Shin основной/proportional контроль с совпадением знака, равновесное среднее;
+ставки без эталона вне CLV, но в ROI; покрытие строк ≥3 книги: ML 99.9%,
+Spread 80.3%, Totals 72.2%; `ADR-0010`/`ADR-0012`/`GateM1`/`PolicyCertificate`
+не меняются, на архиве Gate M1 для баскетбола недостижим) и `Q-0053` (общий
+спортивно-нейтральный `MarketKey` в `LegIntent`/`RiskConstitution`/
+`PolicyContract`/`Stratum`/`PolicyCertificate`/`LedgerEventCodec`/стратах
+валидации; спортивные типы/правила/settlement/фиды/каталог/стратегии/CLV
+раздельно и маппятся в ключ на границе; обратная совместимость не
+поддерживается, legacy/dual-format не делаем; точная грамматика и состав
+`allowedMarkets` — в change/design); обновлены `docs/questions.md`,
+`docs/01-scope.md`, `docs/02-glossary.md`, `docs/04-capability-map.md`,
+сессия 63. Код/спеки/change/`pom.xml`/данные/тесты не менялись; данные архива
+в репозиторий не добавлены; Gate 1 `MVP-0b` не открыт; Gate M1 не ослаблен.
+**Сессия 64 (следующая):** открыть Gate 1 `MVP-0b`: оформить change с
+дельтами/схемами/контрактами (включая `MarketKey` в общем контуре, баскетбольные
+доменные типы/расчёт/CLV), синхронизировать L3-спеки и только затем
+реализовывать срез и подключать архив Odds-API.io 2025-26 с атрибуцией CC BY
+4.0. Режим AL-1 paper, live-адаптеров нет (`ADR-0013`), Gate M1 не пройден;
+до открытия Gate 1 код/спеки `MVP-0b` и `data/` не менять.

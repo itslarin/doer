@@ -3,8 +3,8 @@ id: CAPMAP
 status: draft
 maturity: L1-outlined
 updated: 2026-12-27
-sources: [DOMAIN, RES-01, RES-02, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0031, ADR-0032, ADR-0033, ADR-0038, ADR-0039, ADR-0040, ADR-0045, ADR-0046, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-24-risk-contract-ledger-open-orders, sessions/2026-12-25-25-staking-policy-config-versions, sessions/2026-12-25-26-stop-start-admission, sessions/2026-12-25-27-archive-add-risk-staking, sessions/2026-12-25-28-choose-report-slice, sessions/2026-12-25-29-add-report, sessions/2026-12-25-30-implement-add-report, sessions/2026-12-25-31-archive-add-report, sessions/2026-12-25-32-choose-catalog-slice, sessions/2026-12-25-33-add-catalog, sessions/2026-12-25-34-implement-add-catalog, sessions/2026-12-25-35-archive-add-catalog, sessions/2026-12-25-36-choose-strategy-slice, sessions/2026-12-25-37-add-strategy, sessions/2026-12-25-40-full-archive-run, sessions/2026-12-25-41-archive-in-repo, sessions/2026-12-25-42-run-results-in-repo, sessions/2026-12-26-49-archive-movement-in-repo, sessions/2026-12-26-50-archive-movement-rest-in-repo, sessions/2026-12-26-51-line-movement-oos, sessions/2026-12-26-53-hypothesis-evaluation-apply, sessions/2026-12-26-54-archive-hypothesis-evaluation, sessions/2026-12-26-55-backfill-res02, sessions/2026-12-26-56-market-line-port, sessions/2026-12-26-57-line-observation-source, sessions/2026-12-26-58-reuse-archive-hypotheses, sessions/2026-12-26-59-line-http-api, sessions/2026-12-26-60-add-totals-poisson-strategy, sessions/2026-12-27-61-pinnacle-ou-closing]
-open_questions: [Q-0042, Q-0043, Q-0044, Q-0046]
+sources: [DOMAIN, RES-01, RES-02, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0031, ADR-0032, ADR-0033, ADR-0038, ADR-0039, ADR-0040, ADR-0045, ADR-0046, ADR-0047, sessions/2026-12-25-13-add-validate, sessions/2026-12-25-20-execution-fold-reserve, sessions/2026-12-25-21-q0038-no-opening-barriers, sessions/2026-12-25-23-add-risk-staking, sessions/2026-12-25-24-risk-contract-ledger-open-orders, sessions/2026-12-25-25-staking-policy-config-versions, sessions/2026-12-25-26-stop-start-admission, sessions/2026-12-25-27-archive-add-risk-staking, sessions/2026-12-25-28-choose-report-slice, sessions/2026-12-25-29-add-report, sessions/2026-12-25-30-implement-add-report, sessions/2026-12-25-31-archive-add-report, sessions/2026-12-25-32-choose-catalog-slice, sessions/2026-12-25-33-add-catalog, sessions/2026-12-25-34-implement-add-catalog, sessions/2026-12-25-35-archive-add-catalog, sessions/2026-12-25-36-choose-strategy-slice, sessions/2026-12-25-37-add-strategy, sessions/2026-12-25-40-full-archive-run, sessions/2026-12-25-41-archive-in-repo, sessions/2026-12-25-42-run-results-in-repo, sessions/2026-12-26-49-archive-movement-in-repo, sessions/2026-12-26-50-archive-movement-rest-in-repo, sessions/2026-12-26-51-line-movement-oos, sessions/2026-12-26-53-hypothesis-evaluation-apply, sessions/2026-12-26-54-archive-hypothesis-evaluation, sessions/2026-12-26-55-backfill-res02, sessions/2026-12-26-56-market-line-port, sessions/2026-12-26-57-line-observation-source, sessions/2026-12-26-58-reuse-archive-hypotheses, sessions/2026-12-26-59-line-http-api, sessions/2026-12-26-60-add-totals-poisson-strategy, sessions/2026-12-27-61-pinnacle-ou-closing]
+open_questions: [Q-0042, Q-0043, Q-0044, Q-0046, Q-0051, Q-0052, Q-0053, Q-0055]
 ---
 
 # Карта capability
@@ -193,6 +193,21 @@ track record и отчётность; проекции всех capability — �
 Рынок и лига — **размерности стратификации**, не ограничения скоупа.
 Фичи выводятся из самого архива (Elo, форма, домашний фактор, дни отдыха) — внешние фиды не нужны.
 Метрики: **CLV — первичная, ROI — подтверждающая** (`ADR-0010`).
+
+## Границы MVP-0b: баскетбол (параллельный срез, `ADR-0047`)
+Баскетбол не меняет футбольный MVP-0 и его L3-спеки; это отдельный срез
+`MVP-0b` со своими доменными типами, каталогом, feed-адаптером, стратегиями,
+конфигами и отчётами. Первый срез рынков — **только FT**: moneyline (2-way),
+point spread/handicap и total; H1 и четверти отложены до free/open-архива с
+периодными котировками и счётом (`Q-0055`). Выбран источник (`Q-0050` closed):
+free/open sample Odds-API.io 2025-26 (CC BY 4.0; 963 матча NBA, 10 букмекеров,
+closing ML/Spread/Totals, финальный счёт/OT; без Pinnacle, периодов и
+четвертных/alternate линий); данные в репозиторий пока не добавлены. Правила
+расчёта FT (`Q-0051`), эталон CLV без Pinnacle (`Q-0052`) и тонкий seam
+(`Q-0053`) открыты. Денежный путь остаётся единым (`LedgerPort`, `RiskPort`,
+`OrderReservationService`, `StakingPolicy`); второй risk-гейт не создаётся.
+Генерализация в общее ядро отложена до обзора после первого сквозного прогона
+(`Q-0054`). Gate M1, `PolicyCertificate` и запрет live (`ADR-0013`) не меняются.
 
 ## Статистические требования к MVP-0
 1. Модель, baseline, калибровка, ROI и CLV — по каждому рынку отдельно, пул только справочно.

@@ -3,7 +3,7 @@ id: CAPMAP
 status: draft
 maturity: L1-outlined
 updated: 2027-01-01
-sources: [DOMAIN, ARCH, RES-01, RES-LEDGER, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0040, ADR-0047, ADR-0049, ADR-0050]
+sources: [DOMAIN, ARCH, RES-01, RES-LEDGER, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0040, ADR-0047, ADR-0049, ADR-0050, ADR-0051]
 open_questions: [Q-0005, Q-0007, Q-0008, Q-0019, Q-0024, Q-0042, Q-0043, Q-0044, Q-0048, Q-0055, Q-0057, Q-0058, Q-0059]
 ---
 
@@ -58,7 +58,9 @@ J-07 → VALIDATE · J-08 → REPORT.
 - **Единый исполнитель (paper/архив):** `catalog` → `feed` → `strategy` →
   `staking` → `risk` (единый `AccountRiskGate`) → `exec` (paper) → `ledger` →
   `report`/`control`. `MarketKey` — общий спортивно-нейтральный ключ в
-  денежно-рисковом контуре (`ADR-0047`).
+  денежно-рисковом контуре (`ADR-0047`). Спортивные слои кода — подпакеты
+  `*.football` и `*.basketball` внутри capability-модулей, общие механизмы —
+  в корне модулей (`ADR-0050`, `ADR-0051`).
 - **Валидация (`CAP-VALIDATE`):** replay-бэктест, CLV (Shin основной +
   proportional контроль; `ADR-0012`), gate M1 как исследовательская метрика
   (`ADR-0010`, `ADR-0024`), протокол гипотез и append-only реестр

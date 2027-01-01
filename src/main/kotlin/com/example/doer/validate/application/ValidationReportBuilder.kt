@@ -1,14 +1,14 @@
 package com.example.doer.validate.application
 
-import com.example.doer.feed.BetOutcome
-import com.example.doer.feed.CoverageReport
-import com.example.doer.feed.ReplayBet
-import com.example.doer.feed.ReplayReport
-import com.example.doer.shared.Market
+import com.example.doer.feed.football.BetOutcome
+import com.example.doer.feed.football.CoverageReport
+import com.example.doer.feed.football.ReplayBet
+import com.example.doer.feed.football.ReplayReport
+import com.example.doer.shared.football.Market
 import com.example.doer.shared.MarketKey
-import com.example.doer.shared.toMarketKey
+import com.example.doer.shared.football.toMarketKey
 import com.example.doer.shared.Selection
-import com.example.doer.shared.selections
+import com.example.doer.shared.football.selections
 import com.example.doer.validate.domain.Calibration
 import com.example.doer.validate.domain.CalibrationObservation
 import com.example.doer.validate.domain.ClusterBootstrap

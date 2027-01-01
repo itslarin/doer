@@ -1,7 +1,7 @@
 package com.example.doer.validate.hypothesis.domain
 
 import com.example.doer.shared.FixtureId
-import com.example.doer.shared.selections
+import com.example.doer.shared.football.selections
 import com.example.doer.validate.domain.Calibration
 import com.example.doer.validate.domain.CalibrationEntry
 import com.example.doer.validate.domain.CalibrationObservation

@@ -36,16 +36,8 @@ import java.time.Instant
 }
 
 // ---------- словесные типы ----------
-enum class Market { X1X2, OU_2_5 }
 enum class Selection { HOME, DRAW, AWAY, OVER, UNDER }
 enum class Snapshot { PREMATCH, CLOSING }
-
-/** Полный набор исходов рынка; частичный набор не является рынком для эталона. */
-val Market.selections: Set<Selection>
-    get() = when (this) {
-        Market.X1X2 -> setOf(Selection.HOME, Selection.DRAW, Selection.AWAY)
-        Market.OU_2_5 -> setOf(Selection.OVER, Selection.UNDER)
-    }
 
 /** Live-режим добавляется отдельным изменением по ADR-0049; сейчас только paper. */
 enum class Mode { PAPER }
@@ -68,41 +60,6 @@ enum class RiskReject {
     MIN_ODDS_UNMET,
     CONSTITUTION_INCOMPLETE,
     ACCOUNT_STOPPED,
-}
-
-// ---------- данные рынка ----------
-data class Quote(
-    val bookmakerId: BookmakerId,
-    val fixtureId: FixtureId,
-    val market: Market,
-    val selection: Selection,
-    val snapshot: Snapshot,
-    val odds: BigDecimal,
-    val kickoff: Instant?,
-    /** Для PREMATCH = kickoff − lookback; для CLOSING ≈ kickoff. */
-    val asOf: Instant,
-    /** false для PREMATCH: точное время сбора источником не документировано. */
-    val asOfKnown: Boolean,
-    val lookbackHoursApplied: Int? = null,
-    val clvEligible: Boolean = false,
-)
-
-data class MatchResult(
-    val fixtureId: FixtureId,
-    val status: ResultStatus,
-    val goalsHome: Int? = null,
-    val goalsAway: Int? = null,
-) {
-    val outcome1x2: Selection?
-        get() = if (status != ResultStatus.FINISHED) null else when {
-            goalsHome!! > goalsAway!! -> Selection.HOME
-            goalsHome < goalsAway -> Selection.AWAY
-            else -> Selection.DRAW
-        }
-
-    val outcomeOu25: Selection?
-        get() = if (status != ResultStatus.FINISHED) null
-        else if (goalsHome!! + goalsAway!! > 2) Selection.OVER else Selection.UNDER
 }
 
 // ---------- решение ----------

@@ -67,7 +67,7 @@ supersedes: []
   `VenueLedgerEvent`; ID-поля с суффиксом `Id`; `DEPOSIT`/переводов между счетами нет.
 - Порты в разрезе счёта: `ledger/LedgerPort.kt`, `risk/RiskPort.kt`,
   `staking/StakingPort.kt`, `exec/VenuePort.kt`; ID-параметры в `feed/PricePort.kt`,
-  `feed/HistoryPort.kt`, `strategy/StrategyPort.kt`.
+  `feed/football/HistoryPort.kt`, `strategy/StrategyPort.kt`.
 - Адаптер и свёртка: `src/main/kotlin/com/example/doer/ledger/adapter/outbound/jdbc/JdbcLedgerAdapter.kt`
   (append под `FOR UPDATE` якоря счёта, `events` по `commit_seq`, проекции из fold),
   `src/main/kotlin/com/example/doer/ledger/adapter/outbound/jdbc/LedgerEventCodec.kt`,

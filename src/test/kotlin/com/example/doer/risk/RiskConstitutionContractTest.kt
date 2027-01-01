@@ -2,9 +2,9 @@ package com.example.doer.risk
 
 import com.jayway.jsonpath.JsonPath
 import com.example.doer.shared.AccountId
-import com.example.doer.shared.Market
+import com.example.doer.shared.football.Market
 import com.example.doer.shared.MarketKey
-import com.example.doer.shared.toMarketKey
+import com.example.doer.shared.football.toMarketKey
 import com.example.doer.shared.VenueId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows

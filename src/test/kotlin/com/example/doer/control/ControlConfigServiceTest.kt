@@ -6,9 +6,9 @@ import com.example.doer.risk.InMemoryRiskConstitutionStore
 import com.example.doer.risk.RiskConstitution
 import com.example.doer.risk.RiskConstitutionJson
 import com.example.doer.shared.AccountId
-import com.example.doer.shared.Market
+import com.example.doer.shared.football.Market
 import com.example.doer.shared.MarketKey
-import com.example.doer.shared.toMarketKey
+import com.example.doer.shared.football.toMarketKey
 import com.example.doer.shared.Money
 import com.example.doer.shared.ReplayClock
 import com.example.doer.shared.UserId

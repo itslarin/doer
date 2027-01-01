@@ -148,11 +148,11 @@ open_questions: [Q-0014, Q-0024]
     ROI=0/ROI=−2% на общих репликах; порог просадки из конституции счёта, в paper —
     отчётный порог `paperDrawdownThreshold`);
   - feed-шов —
-    `src/main/kotlin/com/example/doer/feed/ReplayReport.kt` (сезон/лига/вероятность
+    `src/main/kotlin/com/example/doer/feed/football/ReplayReport.kt` (сезон/лига/вероятность
     стратегии/исход рынка), `CoverageReport.kt` (`seasonMarketClv`),
-    `src/main/kotlin/com/example/doer/feed/application/BuildCoverageReport.kt`,
-    `src/main/kotlin/com/example/doer/feed/HistoryPort.kt` (`leagueCode`),
-    `src/main/kotlin/com/example/doer/feed/adapter/inbound/replay/ReplayRunner.kt`;
+    `src/main/kotlin/com/example/doer/feed/football/BuildCoverageReport.kt`,
+    `src/main/kotlin/com/example/doer/feed/football/HistoryPort.kt` (`leagueCode`),
+    `src/main/kotlin/com/example/doer/feed/football/ReplayRunner.kt`;
     `CsvFeedAdapter.kt` уже трактует время архива как `Europe/London`, пустое `Time` —
     23:59.
   - Тесты (каталог `src/test/kotlin/com/example/doer/`): `validate/domain/GateM1Test.kt`,
@@ -162,8 +162,8 @@ open_questions: [Q-0014, Q-0024]
     `validate/application/RunSensitivityTest.kt`,
     `validate/adapter/outbound/json/ValidationReportJsonTest.kt`,
     `validate/domain/CalibrationTest.kt`, `ClusterBootstrapTest.kt`, `StrataTest.kt`,
-    `ClvCalculatorTest.kt`, `MarginRemovalTest.kt`, `feed/CoverageReportTest.kt`,
-    `feed/adapter/inbound/replay/ReplayRunnerTest.kt`, `ReplaySmokeIT.kt`.
+    `ClvCalculatorTest.kt`, `MarginRemovalTest.kt`, `feed/football/CoverageReportTest.kt`,
+    `feed/football/ReplayRunnerTest.kt`, `ReplaySmokeIT.kt`.
   - Срез закрыт (21/21). Пороги `Q-0014` —
     параметр `ConstitutionThresholds`, не константа кода.
 - Документы: `docs/questions.md` (`Q-0025`, `Q-0028`, `Q-0029`, `Q-0040` закрыты),

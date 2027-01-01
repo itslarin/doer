@@ -1,6 +1,6 @@
 package com.example.doer.validate.hypothesis
 
-import com.example.doer.shared.Market
+import com.example.doer.shared.football.Market
 import com.example.doer.shared.Selection
 import com.example.doer.validate.domain.CalibrationEntry
 import com.example.doer.validate.domain.MetricSummary

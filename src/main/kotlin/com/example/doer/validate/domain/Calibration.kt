@@ -2,9 +2,9 @@ package com.example.doer.validate.domain
 
 import com.example.doer.risk.Stratum
 import com.example.doer.shared.FixtureId
-import com.example.doer.shared.Market
-import com.example.doer.shared.toFootballMarket
-import com.example.doer.shared.toMarketKey
+import com.example.doer.shared.football.Market
+import com.example.doer.shared.football.toFootballMarket
+import com.example.doer.shared.football.toMarketKey
 import com.example.doer.shared.Selection
 import java.math.BigDecimal
 import java.math.RoundingMode

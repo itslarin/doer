@@ -3,7 +3,7 @@ package com.example.doer.strategy
 
 import com.example.doer.shared.Assessment
 import com.example.doer.shared.FixtureId
-import com.example.doer.shared.Quote
+import com.example.doer.shared.football.Quote
 import java.time.Instant
 
 /**

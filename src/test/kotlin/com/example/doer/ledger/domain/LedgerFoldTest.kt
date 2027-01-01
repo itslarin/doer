@@ -5,8 +5,8 @@ import com.example.doer.shared.BundleId
 import com.example.doer.shared.FixtureId
 import com.example.doer.shared.LedgerEvent
 import com.example.doer.shared.LegIntent
-import com.example.doer.shared.Market
-import com.example.doer.shared.toMarketKey
+import com.example.doer.shared.football.Market
+import com.example.doer.shared.football.toMarketKey
 import com.example.doer.shared.Money
 import com.example.doer.shared.OrderId
 import com.example.doer.shared.Selection

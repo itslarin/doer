@@ -70,13 +70,13 @@ live-адаптера и без нового хранилища.
 
 ## Где реализовано/обеспечено
 - API: `src/main/kotlin/com/example/doer/feed/adapter/inbound/web/MarketLineController.kt`.
-- Spring: `src/main/kotlin/com/example/doer/feed/MarketLineConfiguration.kt`,
-  `src/main/kotlin/com/example/doer/validate/hypothesis/adapter/inbound/parquet/LineObservationConfiguration.kt`;
+- Spring: `src/main/kotlin/com/example/doer/feed/football/MarketLineConfiguration.kt`,
+  `src/main/kotlin/com/example/doer/validate/football/LineObservationConfiguration.kt`;
   `FeedProperties.archiveMovementRoot`.
 - Батч: `src/main/kotlin/com/example/doer/feed/MarketLinePort.kt`
   (`MarketLineBatchSource`),
-  `src/main/kotlin/com/example/doer/feed/adapter/outbound/parquet/ParquetMarketLineAdapter.kt`,
-  `src/main/kotlin/com/example/doer/validate/hypothesis/adapter/inbound/parquet/LineObservationSource.kt`.
+  `src/main/kotlin/com/example/doer/feed/football/ParquetMarketLineAdapter.kt`,
+  `src/main/kotlin/com/example/doer/validate/football/LineObservationSource.kt`.
 - Тесты: `MarketLineControllerTest`, `ParquetMarketLineAdapterTest`
   (`historyBatch`), `LineObservationSourceTest` (batch/fallback), `FeedModuleTest`
   (Spring wiring).

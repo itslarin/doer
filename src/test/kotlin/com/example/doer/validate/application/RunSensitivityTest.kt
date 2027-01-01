@@ -1,12 +1,12 @@
 package com.example.doer.validate.application
 
-import com.example.doer.feed.FeedTestSupport
-import com.example.doer.feed.BetOutcome
-import com.example.doer.feed.ClvSkeleton
-import com.example.doer.feed.ReplayBet
-import com.example.doer.feed.ReplayReport
+import com.example.doer.feed.football.FeedTestSupport
+import com.example.doer.feed.football.BetOutcome
+import com.example.doer.feed.football.ClvSkeleton
+import com.example.doer.feed.football.ReplayBet
+import com.example.doer.feed.football.ReplayReport
 import com.example.doer.shared.FixtureId
-import com.example.doer.shared.Market
+import com.example.doer.shared.football.Market
 import com.example.doer.shared.Money
 import com.example.doer.shared.Selection
 import com.example.doer.strategy.StrategyDescriptor

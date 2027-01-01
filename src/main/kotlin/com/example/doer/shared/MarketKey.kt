@@ -69,15 +69,4 @@ value class MarketKey(val value: String) {
     }
 }
 
-/** Футбольный слой: маппинг канонического `Market` в общий `MarketKey` на границе. */
-fun Market.toMarketKey(): MarketKey = when (this) {
-    Market.X1X2 -> MarketKey("football:1x2:ft")
-    Market.OU_2_5 -> MarketKey("football:ou:ft:2.5")
-}
 
-/** Обратный футбольный маппинг на границе футбольных отчётов/калибровки. */
-fun MarketKey.toFootballMarket(): Market? = when (value) {
-    "football:1x2:ft" -> Market.X1X2
-    "football:ou:ft:2.5" -> Market.OU_2_5
-    else -> null
-}

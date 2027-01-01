@@ -1,5 +1,8 @@
 package com.example.doer.shared
 
+import com.example.doer.shared.football.Market
+import com.example.doer.shared.football.toMarketKey
+
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows

@@ -1,8 +1,8 @@
 package com.example.doer.validate.domain
 
-import com.example.doer.shared.Market
+import com.example.doer.shared.football.Market
 import com.example.doer.shared.Selection
-import com.example.doer.shared.selections
+import com.example.doer.shared.football.selections
 import java.math.BigDecimal
 import java.math.RoundingMode
 import kotlin.math.abs

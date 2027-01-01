@@ -1,5 +1,8 @@
 package com.example.doer.shared
 
+import com.example.doer.shared.football.MatchResult
+import com.example.doer.shared.football.Quote
+
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test

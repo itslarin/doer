@@ -2,8 +2,8 @@
 id: ADR-0042
 status: accepted
 maturity: L3-implementable
-updated: 2026-12-26
-sources: [ADR-0040, ADR-0041, ADR-0038, ADR-0039]
+updated: 2027-01-01
+sources: [ADR-0040, ADR-0041]
 open_questions: [Q-0046]
 ---
 # ADR-0042: Источник наблюдений из рыночных линий для исследовательских гипотез

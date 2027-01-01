@@ -2,8 +2,8 @@
 id: ADR-0041
 status: accepted
 maturity: L3-implementable
-updated: 2026-12-26
-sources: [ ADR-0021, ADR-0024, ADR-0038, ADR-0039, ADR-0040]
+updated: 2027-01-01
+sources: [ADR-0021, ADR-0024, ADR-0040, NFR-01, RES-01]
 open_questions: [Q-0046]
 ---
 # ADR-0041: Порт рыночных линий и исторический Parquet-адаптер
@@ -13,8 +13,8 @@ open_questions: [Q-0046]
 и `HistoryPort.quotes(fixtureId, asOf)`, но они работают со снимками `Quote`
 (`PREMATCH`/`CLOSING`, `Market = X1X2 | OU_2_5`) и не отдают тиковую историю
 движения линии или рынки `AH`/произвольные тоталы. Архив
-`data/archive-movement/` (срез 8 лиг + `rest/` 28 турниров, `ADR-0038`/`ADR-0039`)
-содержит timestamped-тики 1X2, азиатского гандикапа и тотала, но `Q-0045`
+`data/archive-movement/` (срез 8 лиг + `rest/` 28 турниров) содержит
+timestamped-тики 1X2, азиатского гандикапа и тотала, но `Q-0045`
 оставался открытым: контрактной интеграции в PIT-слой не было.
 
 Пользователь выбрал вариант «только порт и адаптеры» и зафиксировал семантику:
@@ -61,6 +61,45 @@ open_questions: [Q-0046]
    `CAP-CATALOG`. Условия будущего API-провайдера — отдельный вопрос, не
    покрываемый `Q-0046` автоматически.
 
+## Архив движения линий в репозитории
+
+- **Источник и снимок.** Kaggle `archangel0x01/football-odds-movements-2018-2026`
+  версии 2 (36 турниров, 63 597 матчей, 4 букмекера, 3 рынка, ~37 млн обновлений
+  с UTC-временем). Снимок — на 2026-12-26, а не «последняя версия с сайта»;
+  лицензия по метаданным автора — `MIT`, атрибуция `archangel0x01`; права
+  первоисточника — `Q-0046` (deferred, не блокирует paper-исследование).
+- **Две части в репозитории.** Срез 8 лиг (`ENG-PL`, `ENG-CH`, `ESP-LL`,
+  `ITA-SA`, `GER-BL`, `FRA-L1`, `NED-ED`, `POR-LP`; сезоны 2018-2019 …
+  2025-2026): 23 596 матчей, 5 zstd-Parquet-файлов, 89 739 307 Б, 16 348 302
+  тика (`odds_1x2` 4 942 616, `odds_ah` 6 997 974, `odds_ou` 4 407 712,
+  `match_closing` 94 352). `rest/` — остальные 28 турниров (все `comp_key` вне
+  среза): 40 001 матч, 5 zstd-Parquet-файлов, 115 372 192 Б, 20 681 901 тик
+  (`match_closing` 156 974, `odds_1x2` 6 664 962, `odds_ah` 8 616 778,
+  `odds_ou` 5 400 161). Срез + `rest/` = полный набор: `match_id` не
+  пересекаются; `matches` 63 597, `match_closing` 251 326, `odds_1x2`
+  11 607 578, `odds_ah` 15 614 752, `odds_ou` 9 807 873; в репозитории
+  205 111 499 Б. Оригинальные полные Parquet (303 508 007 Б) как есть не
+  коммитятся: `odds_ah` 112 229 665 Б (≈107 MiB) и `odds_1x2` 108 683 244 Б
+  (≈103,7 MiB) выше лимита GitHub 100 MiB на файл; каждый файл обеих частей
+  < 50 MiB.
+- **Provenance и целостность.** `data/archive-movement/README.md` (источник,
+  схема таблиц, проверки, ограничения), `provenance.json` (URL, версия,
+  лицензия, фильтры среза/`rest/`, хеши исходных и пересобранных файлов,
+  счётчики, проверка объединения), `sha256sums.txt` (корень и `rest/`),
+  `build_slice.py` с `--complement` для пересборки `rest/` (требует `pyarrow`;
+  побайтное совпадение sha256 проверено 2026-12-26 для всех 10 файлов).
+  Проверки: 0 неразрешённых `match_id`, 0 тиков после `kickoff_utc`,
+  40 001 уникальный `match_id` в `rest/`; сырьё неизменяемо (`NFR-01`).
+- **Границы.** Исследовательский архив для анализа движения линий; не меняет
+  CSV-адаптер, `ArchiveRunCli`, PIT-семантику, `data/archive/`, `data/runs/`,
+  Gate M1 и live-границы. Интеграция в PIT-слой — через `MarketLinePort` и
+  `ParquetMarketLineAdapter` (`REQ-FEED-008`, `REQ-FEED-009`).
+- **Альтернативы.** Оригинальные полные Parquet как есть + Git LFS (~303 МБ) —
+  отклонено: два файла > 100 MiB требуют LFS и дают больший объём; шарды
+  оригинальных файлов по row groups — сложнее проверять и дублирует срез;
+  только срез 8 лиг — отклонено запросом пользователя; README + скрипт
+  загрузки без данных — нет офлайн-воспроизводимости.
+
 ## Рассмотренные альтернативы
 - **Расширить существующие `PricePort`/`HistoryPort` и `Quote`.** Отклонено:
   `Quote` привязан к `PREMATCH`/`CLOSING` и `Market` MVP-0, не выражает тики
@@ -99,6 +138,9 @@ open_questions: [Q-0046]
 - Тесты: `src/test/kotlin/com/example/doer/feed/MarketLinePortTest.kt`,
   `src/test/kotlin/com/example/doer/feed/adapter/outbound/parquet/ParquetMarketLineAdapterTest.kt`.
 - Спека: `openspec/specs/feed/spec.md` (`REQ-FEED-008`, `REQ-FEED-009`).
+- Архив: `data/archive-movement/` (`README.md`, `provenance.json`,
+  `sha256sums.txt`, `build_slice.py`, `rest/`), проверка целостности
+  `sha256sum -c sha256sums.txt` в корне и `rest/`.
 - Документы: `docs/STATE.md`, `docs/04-capability-map.md`, `docs/02-glossary.md`,
   `docs/questions.md` (`Q-0045` closed, `Q-0046` deferred).
 - Не менялись: `GateM1`, `PolicyCertificate`, `RunValidation`, `ArchiveRunCli`,

@@ -6,7 +6,7 @@ import com.example.doer.shared.BookmakerId
 /**
  * Детерминированный JSON-кодек конфигурации totals-стратегии
  * `strategy-config-v1` по схеме `openspec/schemas/totals-poisson-config.schema.json`
- * (`REQ-STRATEGY-012`, `ADR-0045`).
+ * (`REQ-STRATEGY-012`, `ADR-0030`).
  *
  * Схема не содержит `produces_evidence`: флаг берётся из реализации (`true`);
  * лишние/недостающие поля отклоняются.

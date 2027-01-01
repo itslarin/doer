@@ -2,8 +2,8 @@
 id: ADR-0040
 status: accepted
 maturity: L3-implementable
-updated: 2026-12-26
-sources: [ADR-0010, ADR-0012, ADR-0015, ADR-0024, RES-02]
+updated: 2027-01-01
+sources: [ADR-0010, ADR-0012, ADR-0024, ADR-0041, ADR-0042, RES-02]
 open_questions: []
 ---
 # ADR-0040: Исследовательский слой проверки гипотез в `CAP-VALIDATE`
@@ -107,6 +107,37 @@ Python-скрипты (`spikes/line_movement_oos.py`, `RES-02`) не фикси�
    `list` показывает семейства, протоколы и последнее решение (`НЕ ОЦЕНЁН`,
    если оценки нет).
 
+10. **Повторное использование `data/archive-movement/` для исследовательских
+    гипотез.** Новые пре-регистрированные exploratory-гипотезы слоя
+    `validate/hypothesis` могут использовать `data/archive-movement/` (срез и/или
+    `rest/`) повторно, без требования неиспользованных ранее данных.
+    - Пре-регистрация остаётся обязательной: протокол (`hypothesis-protocol-v1`)
+      с правилом, параметрами, семейством, `family_size`, OOS-разбиением и
+      критерием решения фиксируется до прогона и не меняется после результата
+      (`REQ-VALIDATE-008`). Перебор порогов/подгрупп после результата запрещён;
+      новая гипотеза — отдельная запись/семейство, а не продолжение `RES-02`.
+    - Переиспользование — только exploratory: `gate_m1_evidence=false`,
+      `PolicyCertificate` не выдаётся; результат не является доказательством
+      Gate M1 и не ослабляет `ADR-0010`/`ADR-0024`. Для Gate M1 по-прежнему нужно
+      собственное out-of-sample доказательство края (CLV/ROI) и история счёта;
+      независимость данных для Gate M1 не отменяется.
+    - Провенанс переиспользования фиксируется в `dataset.extra` протокола
+      (например `archive_reuse=true`, `prior_family=res-02-line-movement`,
+      `prior_result=REJECT_CANDIDATE`); `sources` ссылается на `ADR-0040`,
+      `ADR-0042` и `RES-02`. `family_size` честно отражает заявленное семейство;
+      ограничение независимости выборки указывается в описании/`dataset.extra` и
+      учитывается при интерпретации.
+    - История `RES-02` (вердикт `REJECT_CANDIDATE`, протокол и `eval-*.json`) не
+      меняется; поправка в `docs/research/results-ledger.md` действует только для
+      будущих гипотез. Схемы `hypothesis-protocol-v1`/`hypothesis-evaluation-v1`,
+      `EvaluateHypothesis`, `LineObservationSource`, Gate M1, `PolicyCertificate`,
+      денежные capability и live-границы не меняются.
+    - Альтернативы: оставить правило новых данных (отклонено — для текущего
+      архива блокирует новые гипотезы при отсутствии новых источников); считать
+      переиспользование полноценным OOS/Gate M1 (отклонено — выборка уже
+      просмотрена, независимость нарушена); разрешить без пре-регистрации
+      (отклонено — p-hacking).
+
 ## Рассмотренные альтернативы
 - **Расширить `ValidationRunRequest` флагами `family_size`/OOS.** Отклонено:
   смешивает допуск счёта (Gate M1) и исследование, ломает `validate-report-v1`
@@ -170,11 +201,13 @@ Python-скрипты (`spikes/line_movement_oos.py`, `RES-02`) не фикси�
   `docs/research/results-ledger.md` (формат, команды CLI, границы).
 - Backfill `RES-02` (`Q-0047` закрыт):
   `data/hypotheses/res-02-line-movement/away-open-to-h1-drop-0.03/protocol-v1.json`
-  (пре-регистрация `4fbe91d`), `eval-20261226T145814Z-13f2d2cf1725.json`
+  (пре-регистрация `4fbe91d`), `eval-20261226T145814Z-544a589d1006.json`
   (`REJECT_CANDIDATE`, `gate_m1_evidence=false`); provenance — `dataset.extra`
   (`backfill=true`, `backfill_of=RES-02`), `notice`/`reasons`; это исторический
   перенос, не машинный пересчёт, схема и Gate M1 не менялись.
 - Документы: `docs/STATE.md`, `docs/04-capability-map.md`, `docs/questions.md`
-  (`Q-0047` closed), `docs/05-nfr.md` (пометка исследовательского слоя).
+  (`Q-0047` closed), `docs/05-nfr.md` (пометка исследовательского слоя),
+  `docs/research/results-ledger.md` (правило повторного использования
+  `data/archive-movement/` для exploratory-гипотез).
 - Не менялись: `GateM1`, `PolicyCertificate`, `RunValidation`, `ArchiveRunCli`,
   `ReplayRunner`, `pom.xml`, live-адаптеры, основные спеки `openspec/specs/`.

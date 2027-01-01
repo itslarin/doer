@@ -28,7 +28,7 @@ import javax.sql.DataSource
  *
  * Журнал открытий append-only: методов изменения/удаления нет намеренно.
  * Количественных барьеров открытия нет (ADR-0026). Роли и журнал в ledger-события
- * не пишутся (ADR-0022, ADR-0023).
+ * не пишутся (ADR-0022, ADR-0026).
  */
 @Component
 class JdbcControlStore(dataSource: DataSource) : ControlStore {

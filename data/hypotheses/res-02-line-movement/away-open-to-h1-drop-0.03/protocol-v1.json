@@ -80,7 +80,7 @@
     ],
     "league": null,
     "extra": {
-      "archive_source": "Kaggle archangel0x01/football-odds-movements-2018-2026 v2 (ADR-0038/ADR-0039)",
+      "archive_source": "Kaggle archangel0x01/football-odds-movements-2018-2026 v2 (data/archive-movement)",
       "backfill": "true",
       "backfill_of": "RES-02",
       "historical_pre_registration_commit": "4fbe91d",

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "AccountStakingPolicyConfig (fraction policies)",
-  "description": "Пер-аккаунтная привязка StakingPolicy (REQ-STAKING-002/003/004, ADR-0027, ADR-0036, ADR-0037): flat-fraction, fixed-flat-fraction, lower-fixed-flat-fraction, upper-fixed-flat-fraction.",
+  "description": "Пер-аккаунтная привязка StakingPolicy (REQ-STAKING-002/003/004, ADR-0027): flat-fraction, fixed-flat-fraction, lower-fixed-flat-fraction, upper-fixed-flat-fraction.",
   "$defs": {
     "DecimalString": {
       "type": "string",

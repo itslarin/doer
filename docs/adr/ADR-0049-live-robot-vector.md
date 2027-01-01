@@ -3,7 +3,7 @@ id: ADR-0049
 status: accepted
 maturity: L1-outlined
 updated: 2027-01-01
-sources: [AGENTS, ADR-0010, ADR-0024, ADR-0048]
+sources: [AGENTS, ADR-0010, ADR-0024, ADR-0047]
 open_questions: [Q-0005, Q-0007, Q-0008, Q-0019, Q-0024, Q-0057, Q-0058, Q-0059]
 supersedes: []
 ---

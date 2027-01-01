@@ -1,6 +1,6 @@
 # Архив данных (football-data.co.uk)
 
-Полный архив для paper-прогонов `CAP-STRATEGY`/`CAP-VALIDATE` (`ADR-0032`).
+Полный архив для paper-прогонов `CAP-STRATEGY`/`CAP-VALIDATE` (`ADR-0030`).
 Ранее архив считался внешними данными; с сессии 41 он хранится в репозитории.
 
 ## Источник и состав
@@ -14,7 +14,7 @@
 - **Точность:** `sha256sums.txt` (sha256 каждого файла, порядок по пути).
 - **Pinnacle closing OU 2.5:** колонки `PC>2.5`/`PC<2.5` (заполнены в 25 689
   из 27 997 строк; 25/26 — 44,5%); маппятся `feed-csv-v2` в
-  `PINNACLE/OU_2_5/CLOSING` (`ADR-0046`, `REQ-FEED-012`); 3 `0/0` и 3 строки
+  `PINNACLE/OU_2_5/CLOSING` (`ADR-0021`, `REQ-FEED-012`); 3 `0/0` и 3 строки
   с overround <1 уходят в карантин.
 
 Сырьё считается неизменяемым (`NFR-01`): повторный прогон без сети использует эти
@@ -50,7 +50,7 @@ java "-Dloader.main=com.example.doer.validate.ArchiveRunCli" `
 
 `strategy-config.json` (`strategy-config-v1`) передаётся явно: стратегия
 выбирается по `descriptor.name` — `baseline-elo-form` (`Q-0043`, `ADR-0030`) или
-`totals-poisson-ou25` (`OU_2_5`, `Q-0048`, `ADR-0045`), без дефолтов в коде.
+`totals-poisson-ou25` (`OU_2_5`, `Q-0048`, `ADR-0030`), без дефолтов в коде.
 Один из прогонов сессии 40 (exploratory, не сертификат и не значения по
 умолчанию): `quote_bookmaker=MARKET_AVG`, `min_edge=0.05`, Elo 1500/K20/home60,
 форма 5/0.3, отдых 7/0.1, ничья 0.25. Пример totals-прогона сессии 60:
@@ -62,7 +62,7 @@ java "-Dloader.main=com.example.doer.validate.ArchiveRunCli" `
 но модель их проваливает (`CALIBRATION_FAILED`), `REFUSED`.
 
 Артефакты прогона (`--runs-dir data/runs` создаёт версию с датой и временем в
-имени; см. `data/runs/README.md`, `ADR-0033`): `replay-summary.json`,
+имени; см. `data/runs/README.md`, `ADR-0030`): `replay-summary.json`,
 `validation-report.json` (`validate-report-v1`), `coverage-report.json`
 (`coverage-report-v1`), `strategy-config.json`, `run-manifest.json`. Сырьё в
 версию не дублируется. Результаты прогона сессии 40 —

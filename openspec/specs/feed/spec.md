@@ -165,7 +165,7 @@
 отбрасываются; `FixtureId.value` — числовой `match_id` архива до маппинга
 `CAP-CATALOG`. `PricePort`/`HistoryPort`, CSV, `ArchiveRunCli`, `Market` и
 денежные capability не меняются.
-Источник: `ADR-0041`, `ADR-0038`, `ADR-0039`, `Q-0045`.
+Источник: `ADR-0041`, `Q-0045`.
 
 #### Scenario: Обе части архива
 - **WHEN** запрошена линия события из среза или из `rest/`
@@ -241,7 +241,7 @@ Read-only HTTP API над `MarketLinePort`: `GET /api/lines/latest` и
 `PINNACLE`/`OU_2_5`/`CLOSING` (`OVER`/`UNDER`, `asOf = kickoff`); полная пара
 помечает рынок `OU_2_5` как `clvEligible`, отсутствие пары пропускается,
 неполная или невалидная пара помещается в карантин; `parserVersion` —
-`feed-csv-v2`. Источник: `ADR-0046`, `Q-0049`, `RES-01`, `REQ-FEED-002`,
+`feed-csv-v2`. Источник: `ADR-0021`, `Q-0049`, `RES-01`, `REQ-FEED-002`,
 `REQ-FEED-006`, `REQ-FEED-007`.
 
 #### Scenario: Нормализация Pinnacle closing OU 2.5

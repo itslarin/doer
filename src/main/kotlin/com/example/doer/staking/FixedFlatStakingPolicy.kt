@@ -8,7 +8,7 @@ import java.math.RoundingMode
 /**
  * Fixed-flat сайзинг: фиксированная доля `fraction_of_available` от
  * **первоначального размера счёта** (`StakingContext.initialBankroll`), а не от
- * текущего `available` (`REQ-STAKING-003`, `ADR-0036`).
+ * текущего `available` (`REQ-STAKING-003`, `ADR-0027`).
  *
  * Размер не зависит от серии убытков/просадки; лимиты и достаточность
  * `available` по-прежнему проверяет единый risk-гейт. Доля — явный параметр

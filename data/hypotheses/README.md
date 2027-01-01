@@ -27,7 +27,7 @@ data/hypotheses/
   `RES-02` (сессия 55, `Q-0047` закрыт): протокол `protocol-v1.json`
   (пре-регистрация `4fbe91d`, восстановлена из
   `docs/research/line-movement-oos.md`) и отчёт
-  `eval-20261226T145814Z-13f2d2cf1725.json` (`REJECT_CANDIDATE`,
+  `eval-20261226T145814Z-544a589d1006.json` (`REJECT_CANDIDATE`,
   `gate_m1_evidence=false`). Явно помечен как **исторический перенос, не
   машинный пересчёт**: `dataset.extra.backfill=true`, `backfill_of=RES-02`,
   `historical_*_commit`; `roi_bootstrap` — исходный cluster-robust 95% CI,

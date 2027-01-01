@@ -10,7 +10,7 @@ import java.time.Instant
 @JvmInline value class UserId(val value: String)
 /** Автор рекомендаций (Source); сущность и данные появятся с CAP-INTAKE (ADR-0028). */
 @JvmInline value class SourceId(val value: String)
-/** Запись append-only журнала открытий счёта (ADR-0023). */
+/** Запись append-only журнала открытий счёта (ADR-0026). */
 @JvmInline value class OpeningId(val value: String)
 @JvmInline value class VenueId(val value: String)
 /** Источник котировки (букмекер, биржа или агрегат архива), не площадка исполнения (ADR-0021). */

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Archive run manifest v2",
-  "description": "Манифест версии архивного прогона (ADR-0035): staking_policy{name,version,params} вместо staking_fraction; ADR-0034 системное время.",
+  "description": "Манифест версии архивного прогона (ADR-0030, REQ-STRATEGY-010): staking_policy{name,version,params} вместо staking_fraction; системное время.",
   "$defs": {
     "DecimalString": {
       "type": "string",

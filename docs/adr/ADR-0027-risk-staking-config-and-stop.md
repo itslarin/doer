@@ -2,8 +2,8 @@
 id: ADR-0027
 status: accepted
 maturity: L3-implementable
-updated: 2026-12-25
-sources: [Q-0014, Q-0041, Q-0007, Q-0015, Q-0019, Q-0004, ADR-0001, ADR-0004, ADR-0007, ADR-0017, ADR-0020, ADR-0025, REQ-RISK-001..003, REQ-STAKING-001..002, REQ-CONTROL-001..002]
+updated: 2027-01-01
+sources: [Q-0014, Q-0041, Q-0007, Q-0015, Q-0019, Q-0004, ADR-0001, ADR-0004, ADR-0007, ADR-0017, ADR-0020, ADR-0025, REQ-RISK-001..003, REQ-STAKING-001..004, REQ-CONTROL-001..002, REQ-STRATEGY-010]
 open_questions: [Q-0014, Q-0041]
 ---
 # ADR-0027: Контракты CAP-RISK/CAP-STAKING, версии конфигурации и стоп/старт счёта
@@ -56,11 +56,41 @@ open_questions: [Q-0014, Q-0041]
 4. **`StakingPolicy` — per-account плагин (`openspec/schemas/staking-policy-config.schema.json`).**
    Активная привязка счёта: дескриптор `(name, version)` + параметры политики;
    версия дескриптора входит в тройку сертификата. `StakingPolicyRegistry` разрешает
-   политику по `accountId`; `StakingContext` — только `available`, `losingStreak`,
-   `drawdown` своего счёта. Нет активной политики — размер не предлагается
-   (`POLICY_NOT_CONFIGURED`), тихого значения по умолчанию нет. `FlatStakingPolicy` —
-   плагин с явным параметром `fraction_of_available` без дефолта в коде; смена
-   параметра/версии — новая версия политики счёта.
+   политику по `accountId`; `StakingContext` — только проекции своего счёта:
+   `available`, `losingStreak`, `drawdown`, `initialBankroll` (первоначальный
+   размер счёта / genesis, положительный; `ReplayRunner` передаёт `openingBankroll`,
+   `SizingStress` — стартовый `bankroll` симуляции; чужие счета и общий банкролл не
+   видны). Нет активной политики — размер не предлагается
+   (`POLICY_NOT_CONFIGURED`), тихого значения по умолчанию нет.
+   `DefaultStakingPolicyFactory` создаёт политику по имени; `AccountStakingPolicyConfig`
+   валидирует обязательный параметр `fraction_of_available` ∈ (0,1] без дефолта для
+   всех fraction-политик; JSON-структура `staking-policy-config` не меняется
+   (params — decimal-строки). Реализованные политики:
+   - `flat-fraction` (`FlatStakingPolicy`) — доля текущего `available`;
+   - `fixed-flat-fraction` (`FixedFlatStakingPolicy`) —
+     `stake = floor_2(fraction_of_available × initialBankroll)`; не зависит от
+     текущего `available`, серии убытков и просадки; при неположительном
+     `initialBankroll` — `Money.ZERO`;
+   - `lower-fixed-flat-fraction` (`LowerFixedFlatStakingPolicy`) —
+     `stake = floor_2(fraction × min(available, initialBankroll))`: при росте банка
+     фиксирована от старта, при падении пропорциональна `available`, при
+     неположительном `available` — `Money.ZERO`;
+   - `upper-fixed-flat-fraction` (`UpperFixedFlatStakingPolicy`) —
+     `stake = floor_2(fraction × max(available, initialBankroll))`: при росте
+     пропорциональна `available`, при падении фиксирована от старта;
+     при `available = 0` всё ещё предлагает ставку от `initialBankroll`
+     (risk-гейт её отклонит по недостатку `available`).
+   Округление вниз до 2 знаков; политики только предлагают размер, потолок и
+   достаточность `available` проверяет единый risk-гейт. Смена параметра/версии —
+   новая версия политики счёта. Архивный прогон выбирает политику по имени и
+   параметрам (`--staking-policy`, `--staking-version` по умолчанию `archive`,
+   `--staking-param key=value`; `--staking-fraction` удалён и отклоняется с
+   подсказкой), строит её до загрузки архива (fail fast) и фиксирует
+   `staking_policy{name,version,params}` в манифесте `archive-run-manifest-v2`
+   (`REQ-STRATEGY-010`); исторические v1-манифесты не переписываются. Новые
+   политики (например, мартингейл-семейство) не вводятся — архитектурная
+   возможность уже есть через фабрику и порт; числовые значения явные, без дефолтов
+   в коде (дефолт `archive` — только версия дескриптора).
 5. **Версии конфигурации счёта.** Append-only история по `(account_id, kind)` для
    `STRATEGY`, `STAKING_POLICY`, `RISK_CONSTITUTION`, `DETECTOR`; версия уникальна в
    пределах `(account_id, kind)`, активная версия на момент `at` — последняя
@@ -114,8 +144,9 @@ open_questions: [Q-0014, Q-0041]
 
 ## Где реализовано/обеспечено
 - Требования: `openspec/specs/risk/spec.md` (`REQ-RISK-001…003`),
-  `openspec/specs/staking/spec.md` (`REQ-STAKING-001…002`),
-  `openspec/specs/control/spec.md` (`REQ-CONTROL-001…002`).
+  `openspec/specs/staking/spec.md` (`REQ-STAKING-001…004`),
+  `openspec/specs/control/spec.md` (`REQ-CONTROL-001…002`),
+  `openspec/specs/strategy/spec.md` (`REQ-STRATEGY-010`).
 - Контракты:
   `openspec/schemas/risk-constitution.schema.json`, `openspec/schemas/staking-policy-config.schema.json`;
   существующие точки — `src/main/kotlin/com/example/doer/risk/RiskPort.kt`,
@@ -136,7 +167,12 @@ open_questions: [Q-0014, Q-0041]
   (`AccountStakingPolicyConfig`, `StakingPolicyRegistry`/`Factory`, `StoreBackedStakingPolicyRegistry`),
   `staking/StakingPolicyConfigJson.kt`, `StakingPolicyConfigStore`/`JdbcStakingPolicyConfigStore`,
   миграция `db/changelog/staking/2026-12-26-staking-policy.sql`,
-  `FlatStakingPolicy` с обязательным `fractionOfAvailable`; `ReplayRunner`/`RunValidation`/
+  `FlatStakingPolicy` с обязательным `fractionOfAvailable`,
+  `staking/FixedFlatStakingPolicy.kt`, `LowerFixedFlatStakingPolicy.kt`,
+  `UpperFixedFlatStakingPolicy.kt` (дескрипторы `fixed-flat-fraction`,
+  `lower-fixed-flat-fraction`, `upper-fixed-flat-fraction`), `StakingPort.kt`
+  (`initialBankroll`); тесты `FixedFlatStakingPolicyTest`,
+  `LowerUpperFixedFlatStakingPolicyTest`; `ReplayRunner`/`RunValidation`/
   `SizingStress` разрешают политику по `accountId`; `control/AccountConfigModels.kt`
   (`ConfigKind`, `AccountConfigVersion`, `AccountConfigStore`), `JdbcAccountConfigStore`,
   `ConfigChangeClassifier`, `ControlService.configureAccount` (`control_change_delay`

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "CAP-STRATEGY totals Poisson config",
-  "description": "Машиночитаемая конфигурация стратегии totals-poisson-ou25 (REQ-STRATEGY-012, ADR-0045). Все параметры обязательны и явны; числовых дефолтов нет (Q-0048). Признак доказательности задаётся реализацией стратегии (REQ-STRATEGY-005), не конфигурацией.",
+  "description": "Машиночитаемая конфигурация стратегии totals-poisson-ou25 (REQ-STRATEGY-012, ADR-0030). Все параметры обязательны и явны; числовых дефолтов нет (Q-0048). Признак доказательности задаётся реализацией стратегии (REQ-STRATEGY-005), не конфигурацией.",
   "$defs": {
     "DecimalString": {
       "type": "string",

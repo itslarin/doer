@@ -3,7 +3,7 @@ id: RES-LEDGER
 status: reviewed
 maturity: L2-specified
 updated: 2027-01-01
-sources: [RES-01, ADR-0040, ADR-0041, ADR-0042, ADR-0043, ADR-0044, ADR-0045, ADR-0046, ADR-0047, ADR-0048, ADR-0049]
+sources: [RES-01, ADR-0021, ADR-0030, ADR-0040, ADR-0041, ADR-0042, ADR-0044, ADR-0047, ADR-0049]
 open_questions: []
 ---
 
@@ -39,7 +39,7 @@ open_questions: []
   `CAP-VALIDATE` (`ADR-0040`, `ADR-0042`, `ADR-0044`); решения
   `CONTINUE_RESEARCH`/`REJECT_CANDIDATE`/`INSUFFICIENT_DATA`. Для
   exploratory-гипотез разрешено повторное использование
-  `data/archive-movement/` при обязательной пре-регистрации (`ADR-0043`);
+  `data/archive-movement/` при обязательной пре-регистрации (`ADR-0040`);
   `RES-02` перенесён в реестр как исторический backfill (`Q-0047`).
 - **Границы.** Результаты не меняют `ADR-0010`/`ADR-0024`, не выдают
   `PolicyCertificate` и не блокируют live-контур (`ADR-0049`).

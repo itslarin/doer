@@ -4,7 +4,7 @@ import java.math.BigDecimal
 
 /**
  * Детерминированная сериализация отчёта покрытия архива в контракт
- * `coverage-report-v1` (`ADR-0031`, `REQ-STRATEGY-008`).
+ * `coverage-report-v1` (`ADR-0030`, `REQ-STRATEGY-008`).
  * Доли — decimal-строки; массивы сортируются канонически.
  */
 object CoverageReportJson {

@@ -21,8 +21,7 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
 /**
- * Тонкий CLI архивного paper-прогона (`ADR-0030`, `ADR-0031`, `ADR-0033`,
- * `ADR-0045`): читает CSV-файлы архива, `strategy-config-v1` JSON
+ * Тонкий CLI архивного paper-прогона (`ADR-0030`): читает CSV-файлы архива, `strategy-config-v1` JSON
  * (`baseline-elo-form` или `totals-poisson-ou25`), явные параметры
  * `StakingPolicy` и прогона, пишет `replay-summary.json`,
  * `validation-report.json` и `coverage-report.json`.

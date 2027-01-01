@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Archive run manifest v1",
-  "description": "Манифест версии архивного прогона (ADR-0033, REQ-STRATEGY-009). Детерминированный JSON; sha256 входов сверяются с data/archive/sha256sums.txt.",
+  "description": "Манифест версии архивного прогона (ADR-0030, REQ-STRATEGY-009). Детерминированный JSON; sha256 входов сверяются с data/archive/sha256sums.txt.",
   "$defs": {
     "DecimalString": {
       "type": "string",

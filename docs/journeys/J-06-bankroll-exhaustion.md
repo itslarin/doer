@@ -3,7 +3,7 @@ id: J-06
 status: draft
 maturity: L1-outlined
 updated: 2026-12-25
-sources: [ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, ADR-0026]
+sources: [ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0026]
 open_questions: []
 ---
 # J-06 Исчерпание банкролла

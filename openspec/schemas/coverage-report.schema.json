@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "CAP-FEED coverage report v1",
-  "description": "Детерминированный отчёт покрытия архивного прогона (ADR-0031, REQ-STRATEGY-008). Доли — decimal-строки; массивы отсортированы канонически.",
+  "description": "Детерминированный отчёт покрытия архивного прогона (ADR-0030, REQ-STRATEGY-008). Доли — decimal-строки; массивы отсортированы канонически.",
   "$defs": {
     "DecimalString": {
       "type": "string",

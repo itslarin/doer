@@ -1,9 +1,9 @@
 # Результаты архивных прогонов
 
-Версионируемые результаты paper-прогонов `ArchiveRunCli` (`ADR-0033`,
+Версионируемые результаты paper-прогонов `ArchiveRunCli` (`ADR-0030`,
 `REQ-STRATEGY-009`). Каждая версия — отдельный каталог
 `data/runs/<UTC timestamp>/`; имя содержит системные дату и время запуска в
-формате `uuuu-MM-dd'T'HH-mm-ss'Z'` (`ADR-0034`; ручной `--generated-at` удалён).
+формате `uuuu-MM-dd'T'HH-mm-ss'Z'` (`ADR-0030`; ручной `--generated-at` удалён).
 При совпадении секунды добавляется суффикс `-2`, `-3`, …; прошлые версии не
 перезаписываются.
 
@@ -43,7 +43,7 @@ Raw-сырьё в версию не копируется: архив и его s
   подключён Pinnacle closing `OU_2_5`, `Q-0049`; `ROI_BELOW_THRESHOLD`;
   калибровка недоступна; `prob_ruin=1.0`, CVaR ≈ −1.0) — сессия 60, не Gate M1.
 - `2026-12-27T00-06-49Z/` — перепрогон totals после маппинга `PC>2.5`/`PC<2.5`
-  в Pinnacle closing (`feed-csv-v2`, `ADR-0046`, `Q-0049` closed), тот же
+  в Pinnacle closing (`feed-csv-v2`, `ADR-0021`, `Q-0049` closed), тот же
   конфиг/версия стратегии: 27 966 загружено, 31 в карантине (добавлены 3 `0/0`
   и 3 overround<1), 17 532 ставки, turnover 23 046 670.90, P&L −1 771 795.1095
   (ROI −7.69%), `REFUSED` (`CALIBRATION_FAILED` по всем 10 лигам: log-loss
@@ -74,14 +74,14 @@ java "-Dloader.main=com.example.doer.validate.ArchiveRunCli" `
 
 `strategy-config.json` передаётся явно (`Q-0043`/`Q-0048`, без дефолтов в коде);
 его копия сохраняется в версии. Стратегия выбирается по `descriptor.name`:
-`baseline-elo-form` (1X2) или `totals-poisson-ou25` (`OU_2_5`, `ADR-0045`).
+`baseline-elo-form` (1X2) или `totals-poisson-ou25` (`OU_2_5`, `ADR-0030`).
 CSV-адаптер с `feed-csv-v2` маппит `PC>2.5`/`PC<2.5` в Pinnacle closing
-`OU_2_5` (`ADR-0046`, `REQ-FEED-012`).
+`OU_2_5` (`ADR-0021`, `REQ-FEED-012`).
 `StakingPolicy` задаётся по имени:
 `--staking-policy <name>` (`flat-fraction` — доля текущего `available`;
-`fixed-flat-fraction` — доля первоначального размера счёта `X`, `ADR-0036`;
+`fixed-flat-fraction` — доля первоначального размера счёта `X`, `ADR-0027`;
 `lower-fixed-flat-fraction`/`upper-fixed-flat-fraction` — min/max текущего
-`available` и стартового размера, `ADR-0037`), `--staking-version <ver>` (по
-умолчанию `archive`) и повторяемыми `--staking-param key=value` (`ADR-0035`);
+`available` и стартового размера, `ADR-0027`), `--staking-version <ver>` (по
+умолчанию `archive`) и повторяемыми `--staking-param key=value` (`ADR-0030`, `ADR-0027`);
 `--staking-fraction` удалён. Политика хранения/очистки старых версий пока не
 ограничена (`Q-0044`, deferred): все версии сохраняются.

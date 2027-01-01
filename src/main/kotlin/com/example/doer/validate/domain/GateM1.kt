@@ -10,7 +10,7 @@ import kotlin.math.abs
 import kotlin.math.exp
 
 /**
- * Gate M1 и `PolicyCertificate` счёта (REQ-VALIDATE-003, ADR-0010, ADR-0015, ADR-0020,
+ * Gate M1 и `PolicyCertificate` счёта (REQ-VALIDATE-003, ADR-0010, ADR-0020,
  * ADR-0024). Чистая функция содержимого отчёта (без его `decision`), тройки счёта и
  * порогов конституции.
  *

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "BasketballTotalsStrategyConfig",
-  "description": "Явная конфигурация basketball-totals-pace-ou (basketball-totals-strategy-config-v1, ADR-0048, Q-0056): без дефолтов и без produces_evidence.",
+  "description": "Явная конфигурация basketball-totals-pace-ou (basketball-totals-strategy-config-v1, ADR-0047, Q-0056): без дефолтов и без produces_evidence.",
   "type": "object",
   "additionalProperties": false,
   "required": [

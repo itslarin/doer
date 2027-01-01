@@ -15,7 +15,7 @@ import java.time.Duration
 import java.time.Instant
 
 /**
- * PIT-фичи голов архива для totals-стратегии (`REQ-STRATEGY-011`, `ADR-0045`).
+ * PIT-фичи голов архива для totals-стратегии (`REQ-STRATEGY-011`, `ADR-0030`).
  *
  * Учитываются только завершённые матчи с непустыми голами, известные к `asOf`
  * (`availableAt = kickoff + settlementOffsetHours`) и начавшиеся раньше
@@ -24,7 +24,7 @@ import java.time.Instant
  * `leagueCode`. Нет матчей лиги или средний тотал ≤ 0 — `null` (fail closed).
  *
  * Для больших архивов строится хронологический индекс и скользящее состояние
- * по горизонту `asOf − kickoff(current)` (`ADR-0031`); математика и PIT-граница
+ * по горизонту `asOf − kickoff(current)` (`ADR-0030`); математика и PIT-граница
  * совпадают с полным пересчётом.
  */
 class ArchiveTotalsFeatureSource(

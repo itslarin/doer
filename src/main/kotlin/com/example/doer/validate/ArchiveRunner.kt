@@ -80,7 +80,7 @@ data class ArchiveRunResult(
 
 /**
  * Воспроизводимый paper-прогон архива (`REQ-STRATEGY-006`, `ADR-0030`,
- * `ADR-0045`): CSV → `ArchiveFeedSession` (каталог/карантин/PIT-store/coverage)
+ * `ADR-0030`): CSV → `ArchiveFeedSession` (каталог/карантин/PIT-store/coverage)
  * → стратегия и PIT-источник фич по конфигурации (`baseline-elo-form` или
  * `totals-poisson-ou25`) → `ReplayRunner`/`RunValidation` →
  * `ReplayReport`/`ValidationReport`. Живёт в root-пакете `validate`, потому что

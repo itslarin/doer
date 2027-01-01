@@ -3,7 +3,7 @@ id: VIS
 status: draft
 maturity: L1-outlined
 updated: 2027-01-01
-sources: [S0, ADR-0017, ADR-0018, ADR-0022, ADR-0023, ADR-0026, ADR-0049]
+sources: [S0, ADR-0017, ADR-0018, ADR-0022, ADR-0026, ADR-0049]
 open_questions: [Q-0001, Q-0004, Q-0005]
 ---
 

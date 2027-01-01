@@ -29,4 +29,4 @@
 Только NBA, только полное время (FT): moneyline 2-way, point spread/handicap,
 total; главные линии целые/`.5`. Без Pinnacle: CLV только исследовательский
 консенсус ≥3 букмекеров на одной линии (`Q-0052`), не Gate M1; баскетбольный
-`PolicyCertificate` не выдаётся, live отсутствует (`ADR-0013`).
+`PolicyCertificate` не выдаётся, live-адаптеров в сборке пока нет (`ADR-0049`).

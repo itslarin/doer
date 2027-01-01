@@ -67,7 +67,7 @@ data class TotalsPoissonStrategyParams(
 }
 
 /**
- * Конфигурация версии totals-стратегии (`strategy-config-v1`, `ADR-0045`).
+ * Конфигурация версии totals-стратегии (`strategy-config-v1`, `ADR-0030`).
  * `producesEvidence` — свойство реализации (`true`), не настройка конфигурации.
  */
 data class TotalsPoissonStrategyConfig(

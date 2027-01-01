@@ -6,7 +6,7 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 
 /**
- * Upper-fixed-flat сайзинг (`REQ-STAKING-004`, `ADR-0037`):
+ * Upper-fixed-flat сайзинг (`REQ-STAKING-004`, `ADR-0027`):
  * ставка — `fraction_of_available` от **большего** из текущего `available` и
  * первоначального размера счёта (`initialBankroll`).
  *

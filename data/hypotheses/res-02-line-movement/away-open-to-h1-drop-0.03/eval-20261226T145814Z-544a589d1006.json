@@ -2,7 +2,7 @@
   "schema_version": "hypothesis-evaluation-v1",
   "protocol_id": "away-open-to-h1-drop-0.03",
   "protocol_version": 1,
-  "protocol_hash": "13f2d2cf1725b93a63886512ddaae34247a7b9543acfee19dfe48f527859a576",
+  "protocol_hash": "544a589d10063b0465b528130421ba406f8db3541cbdee7f9b0556695c9f71c4",
   "family_id": "res-02-line-movement",
   "family_size": 1,
   "generated_at": "2026-12-26T14:58:14Z",
@@ -63,7 +63,7 @@
       ],
       "league": null,
       "extra": {
-        "archive_source": "Kaggle archangel0x01/football-odds-movements-2018-2026 v2 (ADR-0038/ADR-0039)",
+        "archive_source": "Kaggle archangel0x01/football-odds-movements-2018-2026 v2 (data/archive-movement)",
         "backfill": "true",
         "backfill_of": "RES-02",
         "historical_pre_registration_commit": "4fbe91d",

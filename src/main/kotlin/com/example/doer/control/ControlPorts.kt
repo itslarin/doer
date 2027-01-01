@@ -20,7 +20,7 @@ interface TransactionRunner {
 /**
  * Хранилище CAP-CONTROL: пользователи, членство/роли, append-only журнал открытий
  * и факты остановов для ссылки в журнале. Количественных барьеров открытия нет
- * (ADR-0026). В ledger-события роли и журнал не записываются (ADR-0022, ADR-0023).
+ * (ADR-0026). В ledger-события роли и журнал не записываются (ADR-0022, ADR-0026).
  */
 interface ControlStore : AccountStatusReader {
     fun createUser(userId: UserId): User

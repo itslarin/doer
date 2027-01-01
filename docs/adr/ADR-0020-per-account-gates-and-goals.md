@@ -2,8 +2,8 @@
 id: ADR-0020
 status: accepted
 maturity: L2-specified
-updated: 2026-12-25
-sources: [Q-0033, ADR-0017, ADR-0010, ADR-0007, ADR-0018, ADR-0023, ADR-0026]
+updated: 2027-01-01
+sources: [Q-0033, ADR-0017, ADR-0010, ADR-0007, ADR-0018, ADR-0026]
 open_questions: []
 ---
 # ADR-0020: gate M1, PolicyCertificate и цель M4 — на счёт

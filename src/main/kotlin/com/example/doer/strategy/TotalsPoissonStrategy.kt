@@ -11,7 +11,7 @@ import java.math.RoundingMode
 import java.time.Instant
 
 /**
- * Totals-стратегия `totals-poisson-ou25` (`REQ-STRATEGY-011`, `ADR-0045`):
+ * Totals-стратегия `totals-poisson-ou25` (`REQ-STRATEGY-011`, `ADR-0030`):
  * оценивает только одиночную ставку `OU_2_5` по PIT-фичам голов и
  * независимому Poisson. Числовые параметры берутся из явной
  * [TotalsPoissonStrategyConfig] (без дефолтов, `Q-0048`), `producesEvidence` —

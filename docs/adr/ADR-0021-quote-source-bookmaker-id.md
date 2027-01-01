@@ -2,8 +2,8 @@
 id: ADR-0021
 status: accepted
 maturity: L2-specified
-updated: 2026-12-25
-sources: [Q-0037, REQ-FEED-003, ADR-0010, ADR-0012, ADR-0014, feed-records.schema.json]
+updated: 2027-01-01
+sources: [Q-0037, Q-0049, REQ-FEED-003, REQ-FEED-012, ADR-0010, ADR-0012, ADR-0014, RES-01, feed-records.schema.json]
 supersedes: []
 ---
 # ADR-0021: источник котировки — `BookmakerId`, а не `VenueId`
@@ -46,6 +46,32 @@ supersedes: []
    остаются только источниками котировок.
 7. **CLV и эталон:** выборка Pinnacle closing по `ADR-0010`/`ADR-0012` читает
    котировку по `BookmakerId`; `clvEligible` остаётся производным признаком снимка.
+8. **Pinnacle closing OU 2.5 из CSV-архива (`Q-0049` закрыт).** В схеме
+   `AVG_2019_PLUS` добавляется опциональная группа
+   `PINNACLE / Market.OU_2_5 / Snapshot.CLOSING`: `Selection.OVER → PC>2.5`,
+   `Selection.UNDER → PC<2.5`, `required = false`. `CsvFeedAdapter` назначает
+   `asOf = kickoff`, `asOfKnown = true`, `lookbackHoursApplied = null`;
+   `clvEligibleMarkets` помечает `OU_2_5` как `clvEligible` только при принятом
+   полном наборе Pinnacle closing (обе стороны). Существующие `MARKET_AVG`
+   OU-котировки остаются доступны для стратегии/ROI; `State`/`Market`/`Selection`
+   не меняются. Обе ячейки `PC` пусты — группа пропускается, строка остаётся
+   принятой; одна ячейка пуста — `MISSING_SELECTION`; коэффициент ≤ 1 —
+   `ODDS_OUT_OF_RANGE`; overround вне 1.0–1.25 — `OVERROUND_IMPLAUSIBLE`
+   (карантин `REQ-FEED-006`, без тихого исправления). `SchemaVariants.detect`
+   отклоняет частичный набор `PC>2.5`/`PC<2.5` (только одна колонка) как
+   неполный Pinnacle closing OU 2.5. `FeedProperties.parserVersion` повышен
+   `feed-csv-v1` → `feed-csv-v2`: производные записи изменились, идемпотентность
+   по `(file_id, parser_version)` не смешивает старые и новые (`REQ-FEED-001`);
+   сырьё и sha256 не меняются. Покрытие: 25 689 из 27 997 строк (91,8%) с обеими
+   непустыми колонками; 25 683 пригодны после фильтра `0/0` (3 строки) и
+   overround < 1 (3 строки); сезон 25/26 — 1 789 из 4 020 (44,5%). В полном
+   архиве это переводит 6 строк в карантин (было 25, стало 31; загружено
+   27 966). Ограничение покрытия 25/26 сохраняется (`REQ-FEED-007`,
+   `REQ-VALIDATE-006`, `Q-0025`); Gate M1 не ослабляется. Перепрогон totals
+   `data/runs/2026-12-27T00-06-49Z/` с тем же явным конфигом получил доступные
+   CLV/калибровку, но модель их провалила (`CALIBRATION_FAILED`, CLV
+   отрицательный, ROI −7.69%) — `REFUSED`; внешние платные источники и маппинг
+   `data/archive-movement/match_closing.parquet` в `Q-0049` не нужны.
 
 ## Компромиссы
 - Больше типов и правок контрактов (`Model.kt`, `PricePort`, тесты, глоссарий,
@@ -69,5 +95,11 @@ supersedes: []
   `CsvFeedAdapter.kt` (`MARKET_AVG`, `PINNACLE`), `LoadArchive.kt`; сырьё и provenance —
   `feed/domain/SourceFile.kt` + `SourceFileStore.kt`; тесты
   `CsvFeedAdapterTest`, `PointInTimeTest`, `ConservativeAsOfTest`.
+- Pinnacle closing OU 2.5 (`Q-0049` закрыт): `feed/adapter/outbound/csv/ColumnMapping.kt`
+  (группа `PINNACLE/OU_2_5/CLOSING`), `SchemaVariants.kt` (частичные
+  `PC`-колонки), `feed/FeedProperties.kt` (`feed-csv-v2`); тесты
+  `CsvFeedAdapterTest`, `SchemaUnknownTest`, `CoverageReportTest`,
+  `FeedModuleTest`, `archive/ArchiveRunnerTest`; требование `REQ-FEED-012`;
+  прогон `data/runs/2026-12-27T00-06-49Z/`.
 - Осталось вне среза: подключение живых адаптеров площадок (разрешены
   `ADR-0049`); отчёт покрытия — `BuildCoverageReport`.

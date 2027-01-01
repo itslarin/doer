@@ -3,15 +3,14 @@
 ## Purpose
 Собственный контракт баскетбольной стратегии `MVP-0b`: версионируемая оценка
 одиночной ставки по явной конфигурации без дефолтов, честный `producesEvidence` и
-заглушка для сквозного paper-прогона; содержательная модель и фичи отложены в
-`Q-0056`.
+заглушка и содержательная стратегия тотала `basketball-totals-pace-ou` (`Q-0056` закрыт).
 
 ## Requirements
 
 ### Requirement: REQ-BASKETBALL-STRATEGY-001 Контракт баскетбольной стратегии и producesEvidence
 Нормативность: MUST.
 Есть `BasketballStrategyPort` с `descriptor`, `priceSource`, `assess` и `entryPrice`. `BasketballAssessment` содержит `BasketballMarketKey`, допустимый `Selection`, `fairProb` в `(0,1)`, `edge = fairProb × odds − 1`; ставок/лимитов/ордеров нет. `producesEvidence` — свойство реализации. Реализации: `stub-basketball-home-ml` (`false`) и `basketball-totals-pace-ou` (`true`).
-Источник: `ADR-0047`, `ADR-0048`, `Q-0056`, `REQ-STRATEGY-001/005`.
+Источник: `ADR-0047`, `Q-0056`, `REQ-STRATEGY-001/005`.
 
 #### Scenario: Заглушка возвращает оценку HOME на ML
 - **WHEN** на `asOf` есть полная котировка `ML` у `quote_bookmaker`
@@ -57,7 +56,7 @@
 раскрытым к `asOf` с offset. `μ = ((avgForHome+avgAgainstAway)/2 +
 (avgForAway+avgAgainstHome)/2) × home_factor`; `P(OVER)=1−Φ((line−μ)/sigma)`,
 `P(UNDER)=1−P(OVER)`; без истории/линии — `null`.
-Источник: `ADR-0048`, `Q-0056`, `ADR-0047`, `REQ-BASKETBALL-FEED-002`.
+Источник: `ADR-0047`, `Q-0056`, `REQ-BASKETBALL-FEED-002`.
 
 #### Scenario: PIT-граница фич
 - **WHEN** фичи запрошены на `asOf` раньше раскрытия результата предыдущего матча
@@ -77,7 +76,7 @@
 стороны — равновесное среднее сырых decimal-кэфов на линии (scale 6 HALF_UP),
 источник `MARKET_AVG`. Нет подходящей линии — ставка пропускается, ранний
 прематч не синтезируется.
-Источник: `ADR-0048`, `Q-0056`, `Q-0052`, `REQ-BASKETBALL-STRATEGY-001`.
+Источник: `ADR-0047`, `Q-0056`, `Q-0052`, `REQ-BASKETBALL-STRATEGY-001`.
 
 #### Scenario: Линия с максимальным покрытием
 - **WHEN** на событии есть полуцелые линии с разным числом книг
@@ -102,7 +101,7 @@
 Невалидная конфигурация отклоняется до загрузки архива/создания вывода;
 раннер/CLI выбирают стратегию по `descriptor.name` и цену у стратегии; в
 отчёте `quote_bookmaker=MARKET_AVG`.
-Источник: `ADR-0048`, `Q-0056`.
+Источник: `ADR-0047`, `Q-0056`.
 
 #### Scenario: Явные параметры и отказ от дефолтов
 - **WHEN** декодируется валидная конфигурация тотала

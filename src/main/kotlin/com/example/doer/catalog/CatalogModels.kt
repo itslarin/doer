@@ -1,11 +1,11 @@
 package com.example.doer.catalog
 
 import com.example.doer.shared.FixtureId
-import com.example.doer.shared.football.Market
+import com.example.doer.shared.soccer.Market
 import com.example.doer.shared.Selection
 import com.example.doer.shared.TeamId
 import com.example.doer.shared.VenueId
-import com.example.doer.shared.football.selections
+import com.example.doer.shared.soccer.selections
 import java.math.BigDecimal
 import java.time.LocalDate
 

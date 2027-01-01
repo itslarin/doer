@@ -15,7 +15,7 @@ open_questions: [Q-0042]
 уже не подставляет собственное сопоставление (`REQ-FEED-006`): `LoadArchive`
 вызывает каталог и помещает неразрешённую строку в карантин. `shared/Model.kt`
 содержит `FixtureId`, `Selection`; футбольные `Market` (`X1X2`, `OU_2_5`) и
-`Market.selections` — в `shared/football/FootballModels.kt` (`ADR-0051`). `Q-0003` закрыт (цепочка разрешения: адаптер → fuzzy →
+`Market.selections` — в `shared/soccer/SoccerModels.kt` (`ADR-0051`). `Q-0003` закрыт (цепочка разрешения: адаптер → fuzzy →
 вероятностно → оператор; TTL — `CAP-INTAKE`); `Q-0042` (пороги fuzzy/probabilistic)
 — deferred-параметр. Нужен контракт, который не выдумывает числа/модель
 сопоставления и fail closed при неоднозначности (`R-08`).
@@ -140,7 +140,7 @@ open_questions: [Q-0042]
     `CatalogNormalizer.kt`, `CatalogRegistry.kt`, `CatalogSnapshot.kt`,
     `CatalogApi.kt` (`CatalogApi`), `CatalogService.kt` (`CatalogService`),
     `adapter/outbound/json/CatalogSnapshotJson.kt`;
-  - `src/main/kotlin/com/example/doer/feed/football/LoadArchive.kt` —
+  - `src/main/kotlin/com/example/doer/feed/soccer/LoadArchive.kt` —
     `resolveEvent` → `Resolved`/`Ambiguous`/`NotFound`, карантин
     `IDENTITY_UNRESOLVED` без собственного резолва FEED;
   - `ExactMatchCatalog` удалён; `CatalogApiTest`, `FeedTestSupport`,
@@ -148,4 +148,4 @@ open_questions: [Q-0042]
 - Тесты: `catalog/CatalogModelsTest.kt`, `catalog/CatalogRegistryTest.kt`,
   `catalog/CatalogServiceTest.kt`, `catalog/CatalogApiTest.kt`,
   `catalog/adapter/outbound/json/CatalogSnapshotJsonTest.kt`,
-  `feed/football/CatalogBoundaryTest.kt`; `mvn verify` — 242 unit + 15 IT, 0 failures/errors.
+  `feed/soccer/CatalogBoundaryTest.kt`; `mvn verify` — 242 unit + 15 IT, 0 failures/errors.

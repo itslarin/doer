@@ -1,9 +1,9 @@
 package com.example.doer.validate.application
 
-import com.example.doer.feed.football.BetOutcome
-import com.example.doer.feed.football.ClvSkeleton
-import com.example.doer.feed.football.CoverageReport
-import com.example.doer.feed.football.ReplayReport
+import com.example.doer.feed.soccer.BetOutcome
+import com.example.doer.feed.soccer.ClvSkeleton
+import com.example.doer.feed.soccer.CoverageReport
+import com.example.doer.feed.soccer.ReplayReport
 import com.example.doer.risk.RiskPort
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.FixtureId

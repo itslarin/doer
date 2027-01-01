@@ -5,8 +5,8 @@ import com.example.doer.risk.RiskConstitution
 import com.example.doer.risk.RiskConstitutionStore
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.Ids
-import com.example.doer.shared.football.Market
-import com.example.doer.shared.football.toMarketKey
+import com.example.doer.shared.soccer.Market
+import com.example.doer.shared.soccer.toMarketKey
 import com.example.doer.shared.VenueId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull

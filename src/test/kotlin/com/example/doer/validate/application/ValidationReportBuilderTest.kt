@@ -1,24 +1,24 @@
 package com.example.doer.validate.application
 
 import com.example.doer.exec.adapter.outbound.paper.PaperVenueAdapter
-import com.example.doer.feed.football.CoverageReport
-import com.example.doer.feed.football.FeedTestSupport
-import com.example.doer.feed.football.SeasonMarketClvCoverage
-import com.example.doer.feed.football.ReplayRunner
-import com.example.doer.feed.football.BuildCoverageReport
+import com.example.doer.feed.soccer.CoverageReport
+import com.example.doer.feed.soccer.FeedTestSupport
+import com.example.doer.feed.soccer.SeasonMarketClvCoverage
+import com.example.doer.feed.soccer.ReplayRunner
+import com.example.doer.feed.soccer.BuildCoverageReport
 import com.example.doer.ledger.InMemoryLedgerPort
 import com.example.doer.risk.MinimalRiskGate
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.BookmakerId
 import com.example.doer.shared.LedgerEvent
-import com.example.doer.shared.football.Market
-import com.example.doer.shared.football.toMarketKey
+import com.example.doer.shared.soccer.Market
+import com.example.doer.shared.soccer.toMarketKey
 import com.example.doer.shared.Money
 import com.example.doer.shared.ReplayClock
 import com.example.doer.shared.VenueId
 import com.example.doer.staking.FlatStakingPolicy
 import com.example.doer.staking.fixedStakingRegistry
-import com.example.doer.strategy.football.StubStrategy
+import com.example.doer.strategy.soccer.StubStrategy
 import com.example.doer.validate.ValidateFixtures
 import com.example.doer.validate.ValidateFixtures.bet
 import com.example.doer.validate.ValidateFixtures.report
@@ -52,7 +52,7 @@ class ValidationReportBuilderTest {
 
     private val account = AccountId("0190f5e0-0000-7000-8000-000000000001")
 
-    private fun replayFixture(): Pair<FeedTestSupport.Env, com.example.doer.feed.football.ReplayReport> {
+    private fun replayFixture(): Pair<FeedTestSupport.Env, com.example.doer.feed.soccer.ReplayReport> {
         val env = FeedTestSupport.env(tempDir)
         FeedTestSupport.registerAvgSample(env.registry)
         env.loader.load(

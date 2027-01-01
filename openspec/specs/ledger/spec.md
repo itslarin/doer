@@ -150,7 +150,7 @@ Append в ledger счёта сериализуется локом его стр�
 `REQ-LEDGER-007`.
 
 #### Scenario: Round-trip ключей футбола и баскетбола
-- **WHEN** `OrderPlaced` с `leg.market` `football:1x2:ft` или `basketball:totals:ft:220.5` сериализуется в строку ledger и декодируется
+- **WHEN** `OrderPlaced` с `leg.market` `soccer:1x2:ft` или `basketball:totals:ft:220.5` сериализуется в строку ledger и декодируется
 - **THEN** payload содержит каноническую строку ключа в `leg.market`
 - **AND** декодированное событие совпадает с исходным
 

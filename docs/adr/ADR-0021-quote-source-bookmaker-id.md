@@ -83,7 +83,7 @@ supersedes: []
 
 ## Где реализовано/обеспечено
 - Словарь: `src/main/kotlin/com/example/doer/shared/Model.kt` (`BookmakerId`),
-  `src/main/kotlin/com/example/doer/shared/football/FootballModels.kt`
+  `src/main/kotlin/com/example/doer/shared/soccer/SoccerModels.kt`
   (`Quote.bookmakerId`; `Quote` не содержит `VenueId`).
 - Порт: `src/main/kotlin/com/example/doer/feed/PricePort.kt`
   (`latest(bookmakerId: BookmakerId, ...)`).
@@ -92,13 +92,13 @@ supersedes: []
 - Документы: `docs/02-glossary.md` (`Bookmaker`, коллизия `Venue` ≠ `Bookmaker`),
   `docs/adr/ADR-0014-multi-venue-seams.md` (уточнение), `docs/questions.md`
   (`Q-0037` closed).
-- Канонизация `bookmaker` → `BookmakerId`: `feed/football/ColumnMapping.kt`,
+- Канонизация `bookmaker` → `BookmakerId`: `feed/soccer/ColumnMapping.kt`,
   `CsvFeedAdapter.kt` (`MARKET_AVG`, `PINNACLE`), `LoadArchive.kt`; сырьё и provenance —
-  `feed/football/SourceFile.kt` + `SourceFileStore.kt`; тесты
+  `feed/soccer/SourceFile.kt` + `SourceFileStore.kt`; тесты
   `CsvFeedAdapterTest`, `PointInTimeTest`, `ConservativeAsOfTest`.
-- Pinnacle closing OU 2.5 (`Q-0049` закрыт): `feed/football/ColumnMapping.kt`
+- Pinnacle closing OU 2.5 (`Q-0049` закрыт): `feed/soccer/ColumnMapping.kt`
   (группа `PINNACLE/OU_2_5/CLOSING`), `SchemaVariants.kt` (частичные
-  `PC`-колонки), `feed/football/FeedProperties.kt` (`feed-csv-v2`); тесты
+  `PC`-колонки), `feed/soccer/FeedProperties.kt` (`feed-csv-v2`); тесты
   `CsvFeedAdapterTest`, `SchemaUnknownTest`, `CoverageReportTest`,
   `FeedModuleTest`, `archive/ArchiveRunnerTest`; требование `REQ-FEED-012`;
   прогон `data/runs/2026-12-27T00-06-49Z/`.

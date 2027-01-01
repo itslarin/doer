@@ -41,7 +41,7 @@ class BasketballDomainTest {
         assertThrows(IllegalArgumentException::class.java) { BasketballMarketKey(BasketballMarketType.SPREAD, Period.FT, null) }
         assertThrows(IllegalArgumentException::class.java) { BasketballMarketKey(BasketballMarketType.TOTALS, Period.FT, BigDecimal("220.25")) }
         assertThrows(IllegalArgumentException::class.java) { BasketballMarketKey.fromMarketKey(MarketKey("basketball:spread:ft:220.25")) }
-        assertThrows(IllegalArgumentException::class.java) { BasketballMarketKey.fromMarketKey(MarketKey("football:1x2:ft")) }
+        assertThrows(IllegalArgumentException::class.java) { BasketballMarketKey.fromMarketKey(MarketKey("soccer:1x2:ft")) }
         val ml = BasketballMarketKey(BasketballMarketType.ML)
         assertTrue(ml.allows(Selection.HOME))
         assertTrue(!ml.allows(Selection.DRAW))

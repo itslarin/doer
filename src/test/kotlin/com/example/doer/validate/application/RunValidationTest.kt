@@ -1,21 +1,21 @@
 package com.example.doer.validate.application
 
 import com.example.doer.exec.adapter.outbound.paper.PaperVenueAdapter
-import com.example.doer.feed.football.FeedTestSupport
-import com.example.doer.feed.football.ReplayRunner
-import com.example.doer.feed.football.BuildCoverageReport
+import com.example.doer.feed.soccer.FeedTestSupport
+import com.example.doer.feed.soccer.ReplayRunner
+import com.example.doer.feed.soccer.BuildCoverageReport
 import com.example.doer.ledger.InMemoryLedgerPort
 import com.example.doer.risk.MinimalRiskGate
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.BookmakerId
 import com.example.doer.shared.LedgerEvent
-import com.example.doer.shared.football.Market
+import com.example.doer.shared.soccer.Market
 import com.example.doer.shared.Money
 import com.example.doer.shared.ReplayClock
 import com.example.doer.shared.VenueId
 import com.example.doer.staking.FlatStakingPolicy
 import com.example.doer.staking.fixedStakingRegistry
-import com.example.doer.strategy.football.StubStrategy
+import com.example.doer.strategy.soccer.StubStrategy
 import com.example.doer.validate.ValidateFixtures
 import com.example.doer.validate.ValidateFixtures.bet
 import com.example.doer.validate.ValidateFixtures.report
@@ -139,7 +139,7 @@ class RunValidationTest {
                 bet(
                     fixtureId = "f-${request.season}",
                     season = request.season,
-                    outcome = com.example.doer.feed.football.BetOutcome.LOST,
+                    outcome = com.example.doer.feed.soccer.BetOutcome.LOST,
                     profit = "-100.00",
                 ),
             )

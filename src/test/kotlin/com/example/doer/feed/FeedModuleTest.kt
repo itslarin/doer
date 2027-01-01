@@ -1,8 +1,8 @@
 package com.example.doer.feed
 
-import com.example.doer.feed.football.FeedProperties
+import com.example.doer.feed.soccer.FeedProperties
 
-import com.example.doer.feed.football.ParquetMarketLineAdapter
+import com.example.doer.feed.soccer.ParquetMarketLineAdapter
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue

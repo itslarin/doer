@@ -88,9 +88,9 @@
 `REQ-RISK-003`.
 
 #### Scenario: Футбольная конституция и ключ ноги
-- **WHEN** конституция содержит `allowed_markets` `["football:1x2:ft", "football:ou:ft:2.5"]`
-- **THEN** гейт допускает `LegIntent.market` `football:1x2:ft` и `football:ou:ft:2.5`
-- **AND** отклоняет `football:ou:ft:3.5` с кодом `MARKET_NOT_ALLOWED`
+- **WHEN** конституция содержит `allowed_markets` `["soccer:1x2:ft", "soccer:ou:ft:2.5"]`
+- **THEN** гейт допускает `LegIntent.market` `soccer:1x2:ft` и `soccer:ou:ft:2.5`
+- **AND** отклоняет `soccer:ou:ft:3.5` с кодом `MARKET_NOT_ALLOWED`
 
 #### Scenario: Wildcard линии для баскетбольного рынка
 - **WHEN** конституция счёта содержит `allowed_markets` `["basketball:ml:ft", "basketball:spread:ft:*"]`

@@ -300,35 +300,35 @@ open_questions: [Q-0043, Q-0044, Q-0048]
   `openspec/schemas/run-manifest-v2.schema.json`,
   `openspec/schemas/totals-poisson-config.schema.json`.
 - Реализация:
-  - `src/main/kotlin/com/example/doer/strategy/football/StrategyModels.kt`
+  - `src/main/kotlin/com/example/doer/strategy/soccer/StrategyModels.kt`
     (`TeamFeatures`, `FixtureFeatures`, `FeatureSource`, `StrategyConfig`,
     `BaselineStrategyParams`, `BaselineStrategyConfig`),
     `BaselineStrategy.kt`, `StrategyJson.kt`, `BaselineStrategyConfigJson.kt`,
     `StrategyConfigJson.kt`; totals: `TotalsStrategyModels.kt`,
     `TotalsPoissonStrategy.kt`, `TotalsPoissonStrategyConfigJson.kt`;
-  - `src/main/kotlin/com/example/doer/feed/football/ArchiveFeatureSource.kt`
+  - `src/main/kotlin/com/example/doer/feed/soccer/ArchiveFeatureSource.kt`
     (PIT-фичи), `ArchiveTotalsFeatureSource.kt` (PIT-фичи голов),
     `CoverageReportJson.kt`, `ArchiveCatalogSeeder.kt` (`ArchiveCsvFile`,
     `CatalogSeedResult`, `ArchiveCatalogSeeder`), `ArchiveFeedSession.kt`
     (загрузка/карантин/coverage/replay-фабрика в root-API `feed`);
-  - `src/main/kotlin/com/example/doer/validate/football/ArchiveRunner.kt`
+  - `src/main/kotlin/com/example/doer/validate/soccer/ArchiveRunner.kt`
     (`ArchiveRunRequest`, `ArchiveRunResult`, `ArchiveRunner`),
     `ArchiveRunCli.kt`; `src/main/kotlin/com/example/doer/exec/PaperVenues.kt`;
     `src/main/kotlin/com/example/doer/ledger/InMemoryLedger.kt`;
     `pom.xml` — явный `mainClass=DoerApplicationKt`;
-  - существующие `strategy/StrategyPort.kt`, `strategy/football/StubStrategy.kt`,
-    `feed/football/HistoryPort.kt`, `feed/football/ReplayRunner.kt`,
+  - существующие `strategy/StrategyPort.kt`, `strategy/soccer/StubStrategy.kt`,
+    `feed/soccer/HistoryPort.kt`, `feed/soccer/ReplayRunner.kt`,
     `validate/application/RunValidation.kt` используются без изменения поведения.
 - Данные и прогоны: `data/archive/` (`README.md`, `sha256sums.txt`),
   `data/runs/README.md`.
-- Тесты: `strategy/football/StrategyModelsTest.kt`,
-  `strategy/football/BaselineStrategyConfigJsonTest.kt`,
-  `strategy/football/BaselineStrategyTest.kt`,
-  `strategy/football/BaselineStrategyIntegrationTest.kt`,
-  `strategy/football/TotalsPoissonStrategyTest.kt`,
-  `strategy/football/TotalsStrategyModelsTest.kt`,
-  `strategy/football/TotalsPoissonStrategyConfigJsonTest.kt`,
-  `feed/football/ArchiveFeatureSourceTest.kt`, `feed/football/ArchiveTotalsFeatureSourceTest.kt`,
-  `feed/football/CoverageReportJsonTest.kt`,
+- Тесты: `strategy/soccer/StrategyModelsTest.kt`,
+  `strategy/soccer/BaselineStrategyConfigJsonTest.kt`,
+  `strategy/soccer/BaselineStrategyTest.kt`,
+  `strategy/soccer/BaselineStrategyIntegrationTest.kt`,
+  `strategy/soccer/TotalsPoissonStrategyTest.kt`,
+  `strategy/soccer/TotalsStrategyModelsTest.kt`,
+  `strategy/soccer/TotalsPoissonStrategyConfigJsonTest.kt`,
+  `feed/soccer/ArchiveFeatureSourceTest.kt`, `feed/soccer/ArchiveTotalsFeatureSourceTest.kt`,
+  `feed/soccer/CoverageReportJsonTest.kt`,
   `archive/ArchiveCatalogSeederTest.kt`, `archive/ArchiveRunnerTest.kt`,
   `archive/ArchiveRunCliTest.kt`.

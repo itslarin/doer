@@ -1,7 +1,7 @@
 package com.example.doer.shared
 
-import com.example.doer.shared.football.Market
-import com.example.doer.shared.football.toMarketKey
+import com.example.doer.shared.soccer.Market
+import com.example.doer.shared.soccer.toMarketKey
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -12,16 +12,16 @@ import org.junit.jupiter.api.Test
 class MarketKeyTest {
     @Test
     fun `канонические ключи и wildcard допустимы, конкретный ключ без wildcard`() {
-        assertEquals(MarketKey("football:1x2:ft"), Market.X1X2.toMarketKey())
-        assertEquals(MarketKey("football:ou:ft:2.5"), Market.OU_2_5.toMarketKey())
+        assertEquals(MarketKey("soccer:1x2:ft"), Market.X1X2.toMarketKey())
+        assertEquals(MarketKey("soccer:ou:ft:2.5"), Market.OU_2_5.toMarketKey())
         assertEquals("basketball:spread:ft:-3.5", MarketKey("basketball:spread:ft:-3.5").value)
         val allowed = MarketKey("basketball:spread:ft:*")
         assertTrue(allowed.isWildcard)
         assertThrows(IllegalArgumentException::class.java) { MarketKey.concrete(allowed.value) }
         assertThrows(IllegalArgumentException::class.java) { MarketKey("X1X2") }
-        assertThrows(IllegalArgumentException::class.java) { MarketKey("football::ft") }
-        assertThrows(IllegalArgumentException::class.java) { MarketKey("football:1x2:FT") }
-        assertThrows(IllegalArgumentException::class.java) { MarketKey("football:1x2:ft:*") .let { MarketKey.concrete(it.value) } }
+        assertThrows(IllegalArgumentException::class.java) { MarketKey("soccer::ft") }
+        assertThrows(IllegalArgumentException::class.java) { MarketKey("soccer:1x2:FT") }
+        assertThrows(IllegalArgumentException::class.java) { MarketKey("soccer:1x2:ft:*") .let { MarketKey.concrete(it.value) } }
     }
 
     @Test
@@ -31,7 +31,7 @@ class MarketKeyTest {
         assertTrue(leg.matchesAllowed(MarketKey("basketball:spread:ft:*")))
         assertFalse(leg.matchesAllowed(MarketKey("basketball:spread:ft:-2.5")))
         assertFalse(leg.matchesAllowed(MarketKey("basketball:totals:ft:*")))
-        assertFalse(leg.matchesAllowed(MarketKey("football:spread:ft:*")))
+        assertFalse(leg.matchesAllowed(MarketKey("soccer:spread:ft:*")))
         assertTrue(MarketKey("basketball:ml:ft").matchesAllowed(MarketKey("basketball:ml:ft")))
         assertFalse(MarketKey("basketball:ml:ft").matchesAllowed(MarketKey("basketball:ml:ft:1")))
         assertThrows(IllegalArgumentException::class.java) {

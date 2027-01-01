@@ -133,10 +133,10 @@ timestamped-тики 1X2, азиатского гандикапа и тотал�
 
 ## Где реализовано/обеспечено
 - Порт и модель: `src/main/kotlin/com/example/doer/feed/MarketLinePort.kt`.
-- Исторический адаптер: `src/main/kotlin/com/example/doer/feed/football/ParquetMarketLineAdapter.kt`;
+- Исторический адаптер: `src/main/kotlin/com/example/doer/feed/soccer/ParquetMarketLineAdapter.kt`;
   зависимость `org.duckdb:duckdb_jdbc` в `pom.xml`.
 - Тесты: `src/test/kotlin/com/example/doer/feed/MarketLinePortTest.kt`,
-  `src/test/kotlin/com/example/doer/feed/football/ParquetMarketLineAdapterTest.kt`.
+  `src/test/kotlin/com/example/doer/feed/soccer/ParquetMarketLineAdapterTest.kt`.
 - Спека: `openspec/specs/feed/spec.md` (`REQ-FEED-008`, `REQ-FEED-009`).
 - Архив: `data/archive-movement/` (`README.md`, `provenance.json`,
   `sha256sums.txt`, `build_slice.py`, `rest/`), проверка целостности

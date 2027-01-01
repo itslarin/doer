@@ -216,7 +216,7 @@ class ControlServiceIT {
                 com.example.doer.shared.LegIntent(
                     venueId = com.example.doer.shared.VenueId("PAPER"),
                     fixtureId = com.example.doer.shared.FixtureId("f-1"),
-                    market = com.example.doer.shared.MarketKey("football:1x2:ft"),
+                    market = com.example.doer.shared.MarketKey("soccer:1x2:ft"),
                     selection = com.example.doer.shared.Selection.HOME,
                     stake = Money.of("100"),
                     minOdds = BigDecimal("2.0"),
@@ -246,7 +246,7 @@ class ControlServiceIT {
                     com.example.doer.shared.LegIntent(
                         venueId = com.example.doer.shared.VenueId("PAPER"),
                         fixtureId = com.example.doer.shared.FixtureId("f-2"),
-                        market = com.example.doer.shared.MarketKey("football:1x2:ft"),
+                        market = com.example.doer.shared.MarketKey("soccer:1x2:ft"),
                         selection = com.example.doer.shared.Selection.HOME,
                         stake = Money.of("10"),
                         minOdds = BigDecimal("2.0"),

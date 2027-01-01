@@ -2,9 +2,9 @@ package com.example.doer.risk
 
 import com.jayway.jsonpath.JsonPath
 import com.example.doer.shared.AccountId
-import com.example.doer.shared.football.Market
+import com.example.doer.shared.soccer.Market
 import com.example.doer.shared.MarketKey
-import com.example.doer.shared.football.toMarketKey
+import com.example.doer.shared.soccer.toMarketKey
 import com.example.doer.shared.VenueId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -73,7 +73,7 @@ class RiskConstitutionContractTest {
             RiskConstitutionJson.decode(base.replace("\"PAPER\"", "\"PAPER\",\"PAPER\""))
         }
         assertThrows(IllegalArgumentException::class.java) {
-            RiskConstitutionJson.decode(base.replace("football:ou:ft:2.5", "football:ou:ft:UNKNOWN"))
+            RiskConstitutionJson.decode(base.replace("soccer:ou:ft:2.5", "soccer:ou:ft:UNKNOWN"))
         }
         assertThrows(IllegalArgumentException::class.java) {
             RiskConstitutionJson.decode(base.replace("\"0.05\"", "0.05"))
@@ -95,10 +95,10 @@ class RiskConstitutionContractTest {
         assertTrue(encoded.contains("basketball:spread:ft:*"))
         assertEquals(wildcard.allowedMarkets, RiskConstitutionJson.decode(encoded).allowedMarkets)
         assertThrows(IllegalArgumentException::class.java) {
-            RiskConstitutionJson.decode(RiskConstitutionJson.encode(valid()).replace("football:1x2:ft", "X1X2"))
+            RiskConstitutionJson.decode(RiskConstitutionJson.encode(valid()).replace("soccer:1x2:ft", "X1X2"))
         }
         assertThrows(IllegalArgumentException::class.java) {
-            RiskConstitutionJson.decode(RiskConstitutionJson.encode(valid()).replace("football:1x2:ft", "football:1x2"))
+            RiskConstitutionJson.decode(RiskConstitutionJson.encode(valid()).replace("soccer:1x2:ft", "soccer:1x2"))
         }
     }
 
@@ -112,7 +112,7 @@ class RiskConstitutionContractTest {
             JsonPath.read(schema, "$.properties.limits.properties.allowed_markets.items['\$ref']"),
         )
         val pattern = JsonPath.read<String>(schema, "$['\$defs'].AllowedMarketKey.pattern")
-        assertTrue(Pattern.matches(pattern, "football:1x2:ft"))
+        assertTrue(Pattern.matches(pattern, "soccer:1x2:ft"))
         assertTrue(Pattern.matches(pattern, "basketball:spread:ft:*"))
         assertTrue(Pattern.matches(pattern, "basketball:totals:ft:220.5"))
         assertTrue(!Pattern.matches(pattern, "X1X2"))

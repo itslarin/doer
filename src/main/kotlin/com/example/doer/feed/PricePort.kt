@@ -2,9 +2,9 @@
 package com.example.doer.feed
 
 import com.example.doer.shared.BookmakerId
-import com.example.doer.shared.football.Market
+import com.example.doer.shared.soccer.Market
 import com.example.doer.shared.FixtureId
-import com.example.doer.shared.football.Quote
+import com.example.doer.shared.soccer.Quote
 import java.time.Duration
 import java.time.Instant
 

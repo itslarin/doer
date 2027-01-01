@@ -33,7 +33,7 @@ class LedgerEventCodecTest {
 
     @Test
     fun `round-trip MarketKey футбола и баскетбола в payload`() {
-        listOf(MarketKey("football:1x2:ft"), MarketKey("basketball:totals:ft:220.5")).forEach { key ->
+        listOf(MarketKey("soccer:1x2:ft"), MarketKey("basketball:totals:ft:220.5")).forEach { key ->
             val row = LedgerEventCodec.encode(event(key))
             assertTrue(row.payload.contains("\"market\":\"${key.value}\""))
             val decoded = LedgerEventCodec.decode(

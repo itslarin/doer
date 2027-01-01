@@ -1,8 +1,8 @@
 package com.example.doer.validate
 
 import com.example.doer.shared.AccountId
-import com.example.doer.shared.football.Market
-import com.example.doer.shared.football.toMarketKey
+import com.example.doer.shared.soccer.Market
+import com.example.doer.shared.soccer.toMarketKey
 import com.example.doer.validate.domain.CalibrationEntry
 import com.example.doer.validate.domain.ClvEntry
 import com.example.doer.validate.domain.CoverageEntry

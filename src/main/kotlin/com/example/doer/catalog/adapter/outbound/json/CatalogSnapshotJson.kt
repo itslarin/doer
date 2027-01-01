@@ -7,7 +7,7 @@ import com.example.doer.catalog.CatalogSnapshot
 import com.example.doer.catalog.Team
 import com.example.doer.catalog.VenueMarketMapping
 import com.example.doer.shared.FixtureId
-import com.example.doer.shared.football.Market
+import com.example.doer.shared.soccer.Market
 import com.example.doer.shared.Selection
 import com.example.doer.shared.TeamId
 import com.example.doer.shared.VenueId

@@ -3,7 +3,7 @@ package com.example.doer.validate.domain
 import com.example.doer.risk.MinimalRiskGate
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.FixtureId
-import com.example.doer.shared.football.Market
+import com.example.doer.shared.soccer.Market
 import com.example.doer.shared.Selection
 import com.example.doer.staking.FlatStakingPolicy
 import com.example.doer.staking.fixedStakingRegistry

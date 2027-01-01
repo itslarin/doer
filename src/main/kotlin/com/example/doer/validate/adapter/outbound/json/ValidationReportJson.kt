@@ -3,7 +3,7 @@ package com.example.doer.validate.adapter.outbound.json
 import com.example.doer.risk.PolicyCertificate
 import com.example.doer.risk.Stratum
 import com.example.doer.shared.AccountId
-import com.example.doer.shared.football.Market
+import com.example.doer.shared.soccer.Market
 import com.example.doer.shared.MarketKey
 import com.example.doer.validate.domain.CalibrationEntry
 import com.example.doer.validate.domain.ClvEntry

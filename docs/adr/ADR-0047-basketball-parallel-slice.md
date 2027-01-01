@@ -19,7 +19,7 @@ open_questions: [Q-0054, Q-0055]
 MVP-0 ограничен футболом: `04-capability-map.md` — «Футбол. Только одиночные
 ставки. Рынки 1X2 и тотал 2.5»; `REQ-CATALOG-003` фиксирует канонические рынки
 MVP-0 `1X2`/`OU_2_5`; `REQ-STRATEGY-007` ограничивает baseline 1X2; `MatchResult`
-и `Market` (ныне `shared/football/FootballModels.kt`, `ADR-0051`) футбольные.
+и `Market` (ныне `shared/soccer/SoccerModels.kt`, `ADR-0051`) футбольные.
 
 Предложено добавить баскетбол в рамках MVP-0 со срезом рынков: moneyline,
 asian handicap и total на полное время, первую половину и четверти. В баскетболе

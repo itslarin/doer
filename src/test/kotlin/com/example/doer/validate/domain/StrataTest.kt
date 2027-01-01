@@ -1,8 +1,8 @@
 package com.example.doer.validate.domain
 
 import com.example.doer.risk.Stratum
-import com.example.doer.shared.football.Market
-import com.example.doer.shared.football.toMarketKey
+import com.example.doer.shared.soccer.Market
+import com.example.doer.shared.soccer.toMarketKey
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows

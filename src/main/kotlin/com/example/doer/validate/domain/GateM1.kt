@@ -3,7 +3,7 @@ package com.example.doer.validate.domain
 import com.example.doer.risk.PolicyCertificate
 import com.example.doer.risk.Stratum
 import com.example.doer.shared.MarketKey
-import com.example.doer.shared.football.toMarketKey
+import com.example.doer.shared.soccer.toMarketKey
 import java.math.BigDecimal
 import java.math.RoundingMode
 import kotlin.math.abs

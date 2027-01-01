@@ -118,7 +118,7 @@ open_questions: [Q-0015]
   `src/main/kotlin/com/example/doer/exec/application/OrderReservationService.kt`
   (check-and-reserve), `src/main/kotlin/com/example/doer/shared/Model.kt`
   (`OrderRequest.orderId`), `src/main/kotlin/com/example/doer/exec/adapter/outbound/paper/PaperVenueAdapter.kt`
-  (использует переданный `orderId`), `src/main/kotlin/com/example/doer/feed/football/ReplayRunner.kt`
+  (использует переданный `orderId`), `src/main/kotlin/com/example/doer/feed/soccer/ReplayRunner.kt`
   (replay идёт через тот же `OrderReservationService`).
 - Тесты: `src/test/kotlin/com/example/doer/exec/application/OrderReservationServiceTest.kt`,
   `src/test/kotlin/com/example/doer/exec/application/OrderReservationServiceIT.kt`

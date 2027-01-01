@@ -23,7 +23,7 @@ class BasketballArchiveLoaderTest {
     fun `NBA фильтруется, котировки нормализуются в CLOSING с asOf=kickoff`() {
         val events = BasketballTestData.eventsCsv(
             BasketballTestData.event(eventId = "1001"),
-            BasketballTestData.event(eventId = "2002", sport = "Football", league = "England Premier League", leagueSlug = "england-premier-league"),
+            BasketballTestData.event(eventId = "2002", sport = "Soccer", league = "England Premier League", leagueSlug = "england-premier-league"),
         )
         val odds = BasketballTestData.oddsCsv(
             BasketballTestData.odds(eventId = "1001", bookmaker = "Bet365"),

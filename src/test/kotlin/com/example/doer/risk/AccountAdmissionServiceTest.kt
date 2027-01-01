@@ -3,8 +3,8 @@ package com.example.doer.risk
 import com.example.doer.ledger.InMemoryLedgerPort
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.LedgerEvent
-import com.example.doer.shared.football.Market
-import com.example.doer.shared.football.toMarketKey
+import com.example.doer.shared.soccer.Market
+import com.example.doer.shared.soccer.toMarketKey
 import com.example.doer.shared.Money
 import com.example.doer.shared.ReplayClock
 import com.example.doer.shared.VenueId

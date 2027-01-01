@@ -59,7 +59,7 @@ J-07 → VALIDATE · J-08 → REPORT.
   `staking` → `risk` (единый `AccountRiskGate`) → `exec` (paper) → `ledger` →
   `report`/`control`. `MarketKey` — общий спортивно-нейтральный ключ в
   денежно-рисковом контуре (`ADR-0047`). Спортивные слои кода — подпакеты
-  `*.football` и `*.basketball` внутри capability-модулей, общие механизмы —
+  `*.soccer` и `*.basketball` внутри capability-модулей, общие механизмы —
   в корне модулей (`ADR-0050`, `ADR-0051`).
 - **Валидация (`CAP-VALIDATE`):** replay-бэктест, CLV (Shin основной +
   proportional контроль; `ADR-0012`), gate M1 как исследовательская метрика

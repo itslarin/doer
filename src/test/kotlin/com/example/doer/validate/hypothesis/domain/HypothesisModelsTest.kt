@@ -1,6 +1,6 @@
 package com.example.doer.validate.hypothesis.domain
 
-import com.example.doer.shared.football.Market
+import com.example.doer.shared.soccer.Market
 import com.example.doer.shared.Selection
 import com.example.doer.validate.hypothesis.HypothesisTestSupport
 import org.junit.jupiter.api.Assertions.assertEquals

@@ -15,8 +15,8 @@ import com.example.doer.shared.AccountStatus
 import com.example.doer.shared.BundleId
 import com.example.doer.shared.FixtureId
 import com.example.doer.shared.LegIntent
-import com.example.doer.shared.football.Market
-import com.example.doer.shared.football.toMarketKey
+import com.example.doer.shared.soccer.Market
+import com.example.doer.shared.soccer.toMarketKey
 import com.example.doer.shared.Money
 import com.example.doer.shared.OrderId
 import com.example.doer.shared.ReplayClock

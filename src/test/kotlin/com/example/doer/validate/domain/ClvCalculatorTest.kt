@@ -1,7 +1,7 @@
 package com.example.doer.validate.domain
 
 import com.example.doer.shared.FixtureId
-import com.example.doer.shared.football.Market
+import com.example.doer.shared.soccer.Market
 import com.example.doer.shared.Selection
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse

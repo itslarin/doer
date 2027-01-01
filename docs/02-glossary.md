@@ -68,8 +68,8 @@ open_questions: [Q-0004, Q-0011, Q-0019, Q-0042, Q-0043]
 | `PriceQuote` | Снимок коэффициента: заявленная / наблюдаемая / исполненная; несёт источник `BookmakerId` |
 | `MarketLine` | Снимок рыночной линии одного букмекера (`LineMarket`: `X1X2`/`AH`/`OU`): полный набор исходов, линия `AH`/`OU`, время исполнения `at` и источник `BookmakerId`; отдаётся портом `MarketLinePort` (`latest`/`history`), `asOf` — время исполнимой линии, без `observedAt` (`ADR-0041`) |
 | `Result` | Исход события. Резолвится и для событий, на которые не ставили |
-| `Sport` (вид спорта) | Измерение системы, не модуль. Пакеты верхнего уровня — capability-модули; спортивный слой живёт подпакетом `<sport>` внутри нужного модуля (`catalog.basketball`, `feed.basketball`, `strategy.basketball`, `validate.basketball`; `feed.football`, `strategy.football`, `validate.football`), а чистые спортивные типы и правила — в `shared.<sport>` (`shared.basketball`, `shared.football`). Общий `MarketKey` — seam; новый вид спорта не создаёт capability-модуль и не меняет денежный контур (`ADR-0050`, `ADR-0051`) |
-| `MarketKey` | Спортивно-нейтральный ключ рынка общего денежно-рискового контура (`LegIntent`, `RiskConstitution`, `PolicyContract`/`Stratum`/`PolicyCertificate`, Ledger, страты валидации): каноническая строка `<sport>:<family>:<period>[:<params>]` (например, `football:1x2:ft`, `basketball:spread:ft:-3.5`). Внутреннюю грамматику и допустимые значения определяет спортивный слой вида спорта; общий контур ключ не интерпретирует. `allowed_markets` конституции перечисляет семейство/период с конкретной линией или wildcard `*` по линии (`basketball:spread:ft:*`); `*` в ключе ноги запрещён (`ADR-0047`, `ADR-0050`) |
+| `Sport` (вид спорта) | Измерение системы, не модуль. Пакеты верхнего уровня — capability-модули; спортивный слой живёт подпакетом `<sport>` внутри нужного модуля (`catalog.basketball`, `feed.basketball`, `strategy.basketball`, `validate.basketball`; `feed.soccer`, `strategy.soccer`, `validate.soccer`), а чистые спортивные типы и правила — в `shared.<sport>` (`shared.basketball`, `shared.soccer`). Общий `MarketKey` — seam; новый вид спорта не создаёт capability-модуль и не меняет денежный контур (`ADR-0050`, `ADR-0051`) |
+| `MarketKey` | Спортивно-нейтральный ключ рынка общего денежно-рискового контура (`LegIntent`, `RiskConstitution`, `PolicyContract`/`Stratum`/`PolicyCertificate`, Ledger, страты валидации): каноническая строка `<sport>:<family>:<period>[:<params>]` (например, `soccer:1x2:ft`, `basketball:spread:ft:-3.5`). Внутреннюю грамматику и допустимые значения определяет спортивный слой вида спорта; общий контур ключ не интерпретирует. `allowed_markets` конституции перечисляет семейство/период с конкретной линией или wildcard `*` по линии (`basketball:spread:ft:*`); `*` в ключе ноги запрещён (`ADR-0047`, `ADR-0050`) |
 | `BasketballMarketKey` | Спортивный ключ рынка баскетбольного слоя `MVP-0b`: тип рынка (`ML`/`Spread`/`Totals`), период (в первом срезе только `FT`) и линия; маппится в общий `MarketKey` на границе (`ADR-0047`, `ADR-0050`) |
 | `BasketballResult` | Исход баскетбольного события: финальный счёт включая OT и флаг OT; счёт по периодам — в отложенном расширении (`Q-0055`, `ADR-0047`, `ADR-0050`) |
 | `PUSH` | Исход баскетбольной ставки на целой линии `Spread`/`Totals`, когда счёт с учётом линии/линии тотала точно равен линии: ставка возвращается (`PositionSettled(payout=stake, profit=0)`), в баскетбольном домене/отчётах — отдельный исход `PUSH`, не `VOID` (`ADR-0047`) |
@@ -110,11 +110,11 @@ open_questions: [Q-0004, Q-0011, Q-0019, Q-0042, Q-0043]
 атрибуции наполняет будущий `CAP-INTAKE`/стратегия. Каталог: `TeamId` в
 `shared/Model.kt`, `CatalogRegistry`/`CatalogService`/`CatalogSnapshotJson` в
 `catalog` (`ADR-0029`); `ExactMatchCatalog` заменён ими. Футбольные типы
-(`Market`, `Quote`, `MatchResult`, `toMarketKey`) — `shared/football/FootballModels.kt`;
+(`Market`, `Quote`, `MatchResult`, `toMarketKey`) — `shared/soccer/SoccerModels.kt`;
 баскетбольные — `shared/basketball/`. Стратегия: `strategy` (`StrategyPort`,
-`StrategyDescriptor`, `StrategyJson`) и `strategy/football`
+`StrategyDescriptor`, `StrategyJson`) и `strategy/soccer`
 (`FeatureSource`/`FixtureFeatures`/`BaselineStrategy`/`BaselineStrategyConfigJson`,
 `TotalsFeatureSource`/`TotalsFeatures`/`TotalsPoissonStrategy`/
 `TotalsPoissonStrategyConfigJson`/`StrategyConfigJson`),
-PIT-фичи `feed/football/ArchiveFeatureSource` (`ADR-0030`) и
-`feed/football/ArchiveTotalsFeatureSource` (`ADR-0030`).
+PIT-фичи `feed/soccer/ArchiveFeatureSource` (`ADR-0030`) и
+`feed/soccer/ArchiveTotalsFeatureSource` (`ADR-0030`).

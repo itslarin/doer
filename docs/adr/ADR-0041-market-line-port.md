@@ -94,10 +94,10 @@ open_questions: [Q-0046]
 
 ## Где реализовано/обеспечено
 - Порт и модель: `src/main/kotlin/com/example/doer/feed/MarketLinePort.kt`.
-- Исторический адаптер: `src/main/kotlin/com/example/doer/feed/adapter/out/parquet/ParquetMarketLineAdapter.kt`;
+- Исторический адаптер: `src/main/kotlin/com/example/doer/feed/adapter/outbound/parquet/ParquetMarketLineAdapter.kt`;
   зависимость `org.duckdb:duckdb_jdbc` в `pom.xml`.
 - Тесты: `src/test/kotlin/com/example/doer/feed/MarketLinePortTest.kt`,
-  `src/test/kotlin/com/example/doer/feed/adapter/out/parquet/ParquetMarketLineAdapterTest.kt`.
+  `src/test/kotlin/com/example/doer/feed/adapter/outbound/parquet/ParquetMarketLineAdapterTest.kt`.
 - Спека/дельта: `openspec/specs/feed/spec.md` (`REQ-FEED-008`, `REQ-FEED-009`)
   и архивный change `openspec/changes/archive/2026-12-26-add-market-line-port/`.
 - Документы: `docs/STATE.md`, `docs/04-capability-map.md`, `docs/02-glossary.md`,

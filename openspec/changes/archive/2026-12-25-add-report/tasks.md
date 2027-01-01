@@ -24,7 +24,7 @@
 
 ## 3. Track record Source/Strategy
 - [x] 3.1 `TrackRecordStore` (append-only, выборка по `accountId` и `[from, to)`),
-  in-memory реализация для тестов, `report/adapter/out/jdbc/JdbcTrackRecordStore.kt`,
+  in-memory реализация для тестов, `report/adapter/outbound/jdbc/JdbcTrackRecordStore.kt`,
   миграция `src/main/resources/db/changelog/report/2026-12-26-track-record.sql`
   (`track_record_entry`, FK на `account`, CHECK исходов/решений, индекс с ведущим
   `account_id`), подключение в `db.changelog-master.yaml`; тест
@@ -58,7 +58,7 @@
   `null`, не `0`)
 
 ## 5. JSON-контракт и wiring
-- [x] 5.1 `report/adapter/out/json/AccountReportJson.kt`: `encode`/`decode` отчёта и
+- [x] 5.1 `report/adapter/outbound/json/AccountReportJson.kt`: `encode`/`decode` отчёта и
   сводки, канонический порядок массивов, `BigDecimal`-строки, `null` явный;
   `AccountReportJsonTest` — детерминизм и round-trip обоих контрактов, сверка ключей
   с `design/account-report.schema.json` и `design/account-report-summary.schema.json`

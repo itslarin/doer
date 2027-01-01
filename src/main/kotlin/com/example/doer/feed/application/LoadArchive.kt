@@ -9,10 +9,10 @@ import com.example.doer.feed.QuarantineReason
 import com.example.doer.feed.QuarantineSink
 import com.example.doer.feed.ResolvedFixture
 import com.example.doer.feed.SaveStatus
-import com.example.doer.feed.adapter.out.csv.CsvFeedAdapter
-import com.example.doer.feed.adapter.out.csv.RowOutcome
-import com.example.doer.feed.adapter.out.csv.SourceFileStore
-import com.example.doer.feed.adapter.out.csv.UnknownSchemaException
+import com.example.doer.feed.adapter.outbound.csv.CsvFeedAdapter
+import com.example.doer.feed.adapter.outbound.csv.RowOutcome
+import com.example.doer.feed.adapter.outbound.csv.SourceFileStore
+import com.example.doer.feed.adapter.outbound.csv.UnknownSchemaException
 import com.example.doer.feed.domain.SchemaVariant
 import com.example.doer.feed.domain.SourceFile
 import com.example.doer.shared.FixtureId

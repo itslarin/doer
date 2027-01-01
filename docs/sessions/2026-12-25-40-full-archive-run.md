@@ -39,7 +39,7 @@ PIT-семантики) и выполнить его на полном архи�
   - `feed/ArchiveFeatureSource.kt` — хронологический индекс завершённых матчей
     и скользящее состояние Elo/формы/отдыха по горизонту `asOf` со сбросом при
     обратном ходе; семантика PIT сохранена.
-  - `feed/adapter/out/csv/InMemoryFeedStore.kt` — кэш активного набора и индексы
+  - `feed/adapter/outbound/csv/InMemoryFeedStore.kt` — кэш активного набора и индексы
     по `FixtureId`/сезону (инвалидация при `save`).
   - `catalog/CatalogRegistry.kt` (`findEvent`) + `CatalogService.kt` — точный
     поиск события по ключу вместо полного списка на каждую строку.

@@ -19,7 +19,7 @@
 
 ## Decisions
 1. **HTTP-контракт.** `GET /api/lines/latest` и `/history` в
-   `feed/adapter/in/web/MarketLineController`. Все параметры строковые с ручным
+   `feed/adapter/inbound/web/MarketLineController`. Все параметры строковые с ручным
    парсингом, чтобы ошибки были единым JSON `{"error": ...}`; `market` —
    `X1X2|AH|OU`; время — `Instant`; `maxAge` — `Duration`; `line`/`odds` —
    decimal-строки. Ответ `{"lines": [...]}`; пустой список — 200.

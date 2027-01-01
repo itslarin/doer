@@ -84,7 +84,7 @@ amended-by: ADR-0026
 > `REQ-CONTROL-006` (журнал открытий), `REQ-REPORT-004` (отчёт).
 - Журнал открытий: `src/main/kotlin/com/example/doer/control/ControlModels.kt`
   (`AccountOpening`), `src/main/kotlin/com/example/doer/control/application/ControlService.kt`
-  (`openAccount`), `src/main/kotlin/com/example/doer/control/adapter/out/jdbc/JdbcControlStore.kt`,
+  (`openAccount`), `src/main/kotlin/com/example/doer/control/adapter/outbound/jdbc/JdbcControlStore.kt`,
   схема `src/main/resources/db/changelog/control/2026-12-25-control.sql`
   (`account_opening`), отчёт `src/main/kotlin/com/example/doer/report/AccountReport.kt`
   и `BuildAccountReport.kt` (строка открытия отдельно от касаний `NFR-05`/M2).

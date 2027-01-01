@@ -25,7 +25,7 @@ sources: [STATE, add-validate, REQ-VALIDATE-001, REQ-VALIDATE-006, ADR-0024, ADR
   Инварианты: непустые обязательные поля, `schema_version=validate-report-v1`,
   `input.timezone=Europe/London`, согласованность решения (`GRANTED` ↔ сертификат без
   причин отказа, `REFUSED` ↔ причины без сертификата), границы вероятностей и долей.
-- **JSON-адаптер (`validate/adapter/out/json/ValidationReportJson.kt`, задача 1.2).**
+- **JSON-адаптер (`validate/adapter/outbound/json/ValidationReportJson.kt`, задача 1.2).**
   Детерминированная сериализация в `validate-report.schema.json`: строки `BigDecimal`
   в plain-нотации, канонический порядок массивов (страта/метод/сезон/параметр/сценарий),
   `note` необязательного поля не пишется как `null`, обратный `decode` для round-trip.

@@ -187,8 +187,8 @@ paper-единицах. Требуется машиночитаемый конт
     `report/AutoResolutionSource.kt`;
   - `report/domain/AccountMetricsCalculator.kt`, `TrackRecordAggregator.kt`,
     `M1Criteria.kt`; `report/application/BuildAccountReport.kt`,
-    `BuildAccountReportSummary.kt`; `report/adapter/out/json/AccountReportJson.kt`;
-  - `report/adapter/out/jdbc/JdbcTrackRecordStore.kt`, `report/ReportConfiguration.kt`;
+    `BuildAccountReportSummary.kt`; `report/adapter/outbound/json/AccountReportJson.kt`;
+  - `report/adapter/outbound/jdbc/JdbcTrackRecordStore.kt`, `report/ReportConfiguration.kt`;
   - публичный доступ к проекциям Ledger — `src/main/kotlin/com/example/doer/ledger/LedgerProjections.kt`
     (делегирует `LedgerFold`, чтобы `report` не зависел от внутренних типов `ledger`);
   - миграция `src/main/resources/db/changelog/report/2026-12-26-track-record.sql`
@@ -196,7 +196,7 @@ paper-единицах. Требуется машиночитаемый конт
 - Тесты: `report/ReportModelsTest.kt`, `report/domain/AccountMetricsCalculatorTest.kt`,
   `report/domain/TrackRecordAggregatorTest.kt`, `report/BuildAccountReportTest.kt`,
   `report/BuildAccountReportSummaryTest.kt`, `report/AccountReportJsonTest.kt`,
-  `report/adapter/out/jdbc/TrackRecordStoreIT.kt`, `report/ReportModuleTest.kt`,
+  `report/adapter/outbound/jdbc/TrackRecordStoreIT.kt`, `report/ReportModuleTest.kt`,
   `report/AccountReportTest.kt`, обновлён `control/ControlServiceIT.kt`.
 - Change `add-report` архивирован (`2026-12-25-add-report`, 13/13 задач).
 - Сессии: `docs/sessions/2026-12-25-29-add-report.md`,

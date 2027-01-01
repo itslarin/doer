@@ -6,8 +6,8 @@ import com.example.doer.catalog.CatalogRegistry
 import com.example.doer.catalog.CatalogResult
 import com.example.doer.catalog.CatalogSnapshot
 import com.example.doer.catalog.Team
-import com.example.doer.feed.adapter.out.csv.CsvFeedAdapter
-import com.example.doer.feed.adapter.out.csv.RowOutcome
+import com.example.doer.feed.adapter.outbound.csv.CsvFeedAdapter
+import com.example.doer.feed.adapter.outbound.csv.RowOutcome
 import com.example.doer.feed.domain.SourceFile
 import com.example.doer.shared.FixtureId
 import com.example.doer.shared.TeamId

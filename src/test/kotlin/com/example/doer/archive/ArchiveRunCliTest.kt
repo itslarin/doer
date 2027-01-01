@@ -2,7 +2,7 @@ package com.example.doer.archive
 
 import com.example.doer.feed.FeedTestSupport
 import com.example.doer.validate.ArchiveRunCli
-import com.example.doer.validate.adapter.out.json.ValidationReportJson
+import com.example.doer.validate.adapter.outbound.json.ValidationReportJson
 import com.jayway.jsonpath.JsonPath
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse

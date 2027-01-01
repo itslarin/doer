@@ -6,10 +6,10 @@ import com.example.doer.catalog.CatalogRegistry
 import com.example.doer.catalog.CatalogResult
 import com.example.doer.catalog.CatalogService
 import com.example.doer.catalog.Team
-import com.example.doer.feed.adapter.out.csv.CsvFeedAdapter
-import com.example.doer.feed.adapter.out.csv.InMemoryFeedStore
-import com.example.doer.feed.adapter.out.csv.InMemoryQuarantineSink
-import com.example.doer.feed.adapter.out.csv.SourceFileStore
+import com.example.doer.feed.adapter.outbound.csv.CsvFeedAdapter
+import com.example.doer.feed.adapter.outbound.csv.InMemoryFeedStore
+import com.example.doer.feed.adapter.outbound.csv.InMemoryQuarantineSink
+import com.example.doer.feed.adapter.outbound.csv.SourceFileStore
 import com.example.doer.feed.application.LoadArchive
 import com.example.doer.feed.domain.SchemaVariant
 import com.example.doer.feed.domain.SourceFile

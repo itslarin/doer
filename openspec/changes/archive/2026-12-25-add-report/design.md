@@ -228,7 +228,7 @@ interface TrackRecordStore {
 ```
 `records` фильтрует по `accountId` и `[from, to)` (по `recordedAt`), сортирует по
 `recordedAt, recordId`; методов update/delete нет. In-memory реализация — в тестах;
-JDBC-адаптер `report/adapter/out/jdbc/JdbcTrackRecordStore.kt` поверх таблицы
+JDBC-адаптер `report/adapter/outbound/jdbc/JdbcTrackRecordStore.kt` поверх таблицы
 `track_record_entry` (миграция `src/main/resources/db/changelog/report/2026-12-26-track-record.sql`,
 подключается в `db.changelog-master.yaml`):
 ```sql
@@ -285,7 +285,7 @@ data class AccountReportsSummary(
 
 ### 5. JSON-контракт
 
-`report/adapter/out/json/AccountReportJson.kt`:
+`report/adapter/outbound/json/AccountReportJson.kt`:
 - `encode(report): String`, `decode(json): AccountReport`,
   `encodeSummary(summary): String`, `decodeSummary(json): AccountReportsSummary`;
 - `design/account-report.schema.json` (контракт `account-report-v1`) и

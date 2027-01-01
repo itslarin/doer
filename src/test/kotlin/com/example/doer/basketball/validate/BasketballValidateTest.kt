@@ -14,7 +14,7 @@ import com.example.doer.basketball.strategy.BasketballStrategyConfig
 import com.example.doer.basketball.strategy.BasketballStrategyConfigJson
 import com.example.doer.basketball.strategy.BasketballStrategyDescriptor
 import com.example.doer.basketball.strategy.StubBasketballStrategy
-import com.example.doer.exec.adapter.out.paper.PaperVenueAdapter
+import com.example.doer.exec.adapter.outbound.paper.PaperVenueAdapter
 import com.example.doer.ledger.InMemoryLedger
 import com.example.doer.risk.AccountRiskGate
 import com.example.doer.risk.RiskConstitution

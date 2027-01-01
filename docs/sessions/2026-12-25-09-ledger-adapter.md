@@ -3,12 +3,12 @@
 **Решили:** реализован `ledger`-адаптер поверх записанной схемы; тонкий скелет
 продвинут до проверяемого ledger-среза.
 
-- `ledger/adapter/out/jdbc/JdbcLedgerAdapter.kt`: `LedgerPort` поверх `ledger_event`.
+- `ledger/adapter/outbound/jdbc/JdbcLedgerAdapter.kt`: `LedgerPort` поверх `ledger_event`.
   `append` — в транзакции под `SELECT … FROM ledger_envelope_anchor WHERE account_id = ?
   FOR UPDATE` (лок свой у каждого счёта, общего лока между счетами нет); непровижиненный
   счёт отклоняется. `events(accountId)` читает поток по `commit_seq`; проекции не
   денормализуются — сворачиваются из событий (`NFR-03`).
-- `ledger/adapter/out/jdbc/LedgerEventCodec.kt`: маппинг всех типов `LedgerEvent` в
+- `ledger/adapter/outbound/jdbc/LedgerEventCodec.kt`: маппинг всех типов `LedgerEvent` в
   колонки + JSONB payload и обратно (BigDecimal — строкой, без потери точности).
 - `ledger/domain/LedgerFold.kt`: чистая свёртка банкролла/резерва/available/экспозиции/
   портфеля в разрезе `accountId`. Семантика тонкого скелета: genesis → bankroll;

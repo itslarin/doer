@@ -65,7 +65,7 @@ supersedes: []
 - Документы: `docs/02-glossary.md` (`Bookmaker`, коллизия `Venue` ≠ `Bookmaker`),
   `docs/adr/ADR-0014-multi-venue-seams.md` (уточнение), `docs/questions.md`
   (`Q-0037` closed).
-- Канонизация `bookmaker` → `BookmakerId`: `feed/adapter/out/csv/ColumnMapping.kt`,
+- Канонизация `bookmaker` → `BookmakerId`: `feed/adapter/outbound/csv/ColumnMapping.kt`,
   `CsvFeedAdapter.kt` (`MARKET_AVG`, `PINNACLE`), `LoadArchive.kt`; сырьё и provenance —
   `feed/domain/SourceFile.kt` + `SourceFileStore.kt`; тесты
   `CsvFeedAdapterTest`, `PointInTimeTest`, `ConservativeAsOfTest`.

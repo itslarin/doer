@@ -182,7 +182,7 @@ open_questions: [Q-0043]
     `src/main/kotlin/com/example/doer/ledger/InMemoryLedger.kt`;
     `pom.xml` — явный `mainClass=DoerApplicationKt`;
   - существующие `strategy/StrategyPort.kt`, `strategy/StubStrategy.kt`,
-    `feed/HistoryPort.kt`, `feed/adapter/in/replay/ReplayRunner.kt`,
+    `feed/HistoryPort.kt`, `feed/adapter/inbound/replay/ReplayRunner.kt`,
     `validate/application/RunValidation.kt` используются без изменения поведения.
 - Тесты: `strategy/StrategyModelsTest.kt`,
   `strategy/BaselineStrategyConfigJsonTest.kt`,

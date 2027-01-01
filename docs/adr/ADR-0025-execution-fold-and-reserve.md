@@ -113,12 +113,12 @@ open_questions: [Q-0015]
   тесты `src/test/kotlin/com/example/doer/ledger/domain/LedgerFoldTest.kt`.
 - Транзакционная граница: `src/main/kotlin/com/example/doer/ledger/LedgerPort.kt`
   (`inAccountTransaction`, `LedgerTransaction`),
-  `src/main/kotlin/com/example/doer/ledger/adapter/out/jdbc/JdbcLedgerAdapter.kt`
+  `src/main/kotlin/com/example/doer/ledger/adapter/outbound/jdbc/JdbcLedgerAdapter.kt`
   (лок якоря счёта, свёртка и append в одной транзакции),
   `src/main/kotlin/com/example/doer/exec/application/OrderReservationService.kt`
   (check-and-reserve), `src/main/kotlin/com/example/doer/shared/Model.kt`
-  (`OrderRequest.orderId`), `src/main/kotlin/com/example/doer/exec/adapter/out/paper/PaperVenueAdapter.kt`
-  (использует переданный `orderId`), `src/main/kotlin/com/example/doer/feed/adapter/in/replay/ReplayRunner.kt`
+  (`OrderRequest.orderId`), `src/main/kotlin/com/example/doer/exec/adapter/outbound/paper/PaperVenueAdapter.kt`
+  (использует переданный `orderId`), `src/main/kotlin/com/example/doer/feed/adapter/inbound/replay/ReplayRunner.kt`
   (replay идёт через тот же `OrderReservationService`).
 - Тесты: `src/test/kotlin/com/example/doer/exec/application/OrderReservationServiceTest.kt`,
   `src/test/kotlin/com/example/doer/exec/application/OrderReservationServiceIT.kt`

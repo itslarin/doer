@@ -24,7 +24,7 @@ sources: [STATE, add-feed, REQ-FEED-007, ADR-0013, ADR-0014, ADR-0015, Q-0026, Q
   closing исключается из CLV, но остаётся в покрытии (пригоден для ROI). Матчи без
   сезона попадают в строку с пустым `season` — сигнал о неполных метаданных, а не
   выдуманный сезон. В `FeedStore` добавлен `activeFixtures()`.
-- **Бумажная площадка (`exec/adapter/out/paper/PaperVenueAdapter.kt`):** единственная
+- **Бумажная площадка (`exec/adapter/outbound/paper/PaperVenueAdapter.kt`):** единственная
   реализация `VenuePort` в сборке (`ADR-0013`). Заявка исполняется целиком и сразу по
   лимитной `minOdds` в момент `ClockPort.now()` (полный fill); шов асинхронности сохранён
   (`place → view → cancel`), отмена на терминальное состояние — no-op. `fees` —
@@ -39,7 +39,7 @@ sources: [STATE, add-feed, REQ-FEED-007, ADR-0013, ADR-0014, ADR-0015, Q-0026, Q
   (единый гейт: положительность ставки, площадка в `available`, `minOdds > 1.0`,
   достаточность `available`, потолок 5% от `available`; версия `minimal-v1`).
   Числа — параметры скелета, не конституция счёта (`Q-0014`).
-- **Replay (`feed/adapter/in/replay/ReplayRunner.kt`, `ReplayReport.kt`):** прогон
+- **Replay (`feed/adapter/inbound/replay/ReplayRunner.kt`, `ReplayReport.kt`):** прогон
   сезона тем же кодом решений, что и будущий live: feed PIT → strategy → staking →
   risk-гейт → paper venue → ledger. Момент решения — `kickoff − prematchLookbackHours`
   (PREMATCH-снимок, CLOSING ещё не виден по `REQ-FEED-005`), момент расчёта —

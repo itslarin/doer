@@ -84,7 +84,7 @@ open_questions: [Q-0043]
 - Реализация: `src/main/kotlin/com/example/doer/validate/ArchiveRunCli.kt`,
   `ArchiveRunner.kt`, `src/main/kotlin/com/example/doer/feed/CoverageReportJson.kt`,
   `feed/ArchiveFeatureSource.kt`, `feed/ArchiveFeedSession.kt`,
-  `feed/adapter/out/csv/InMemoryFeedStore.kt`, `catalog/CatalogRegistry.kt`,
+  `feed/adapter/outbound/csv/InMemoryFeedStore.kt`, `catalog/CatalogRegistry.kt`,
   `catalog/CatalogService.kt`, `ledger/InMemoryLedger.kt`.
 - Тесты: `src/test/kotlin/com/example/doer/archive/ArchiveRunCliTest.kt`,
   `archive/ArchiveRunnerTest.kt`, `feed/ArchiveFeatureSourceTest.kt`,

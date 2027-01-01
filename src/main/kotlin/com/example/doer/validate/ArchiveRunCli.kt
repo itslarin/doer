@@ -10,7 +10,7 @@ import com.example.doer.staking.DefaultStakingPolicyFactory
 import com.example.doer.staking.StakingDescriptor
 import com.example.doer.strategy.StrategyConfig
 import com.example.doer.strategy.StrategyConfigJson
-import com.example.doer.validate.adapter.out.json.ValidationReportJson
+import com.example.doer.validate.adapter.outbound.json.ValidationReportJson
 import java.math.BigDecimal
 import java.nio.file.Files
 import java.nio.file.Path

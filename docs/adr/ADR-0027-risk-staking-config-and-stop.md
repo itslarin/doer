@@ -128,8 +128,8 @@ open_questions: [Q-0014, Q-0041]
   `PolicyCertificate`, `Stratum`, `CertificateAdmission`),
   `risk/RiskModels.kt` (`RiskConstitution`, `RiskContext`),
   `risk/RiskConstitutionStore.kt`, `risk/AccountRiskGate.kt`,
-  `risk/adapter/out/json/RiskConstitutionJson.kt`,
-  `risk/adapter/out/jdbc/JdbcRiskConstitutionStore.kt`,
+  `risk/adapter/outbound/json/RiskConstitutionJson.kt`,
+  `risk/adapter/outbound/jdbc/JdbcRiskConstitutionStore.kt`,
   `src/main/resources/db/changelog/risk/2026-12-26-risk-constitution.sql`,
   `ledger/LedgerPort.kt` (`OpenOrder`, `openOrders`), `LedgerFold`; тесты
   `AccountRiskGateTest`, `RiskConstitutionContractTest`, `RiskConstitutionStoreIT`,

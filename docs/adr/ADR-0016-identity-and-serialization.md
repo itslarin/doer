@@ -77,8 +77,8 @@ SERIALIZABLE, гэпы допустимы) остаётся в силе.
 уникальность genesis по `account_id`, индексы с ведущим `account_id`) и
 `src/main/kotlin/com/example/doer/shared/Model.kt` (`accountId` у всех событий);
 путь append под `FOR UPDATE` якоря счёта и чтение по `commit_seq` реализованы в
-`src/main/kotlin/com/example/doer/ledger/adapter/out/jdbc/JdbcLedgerAdapter.kt`;
-проверено `src/test/kotlin/com/example/doer/ledger/adapter/out/jdbc/JdbcLedgerAdapterTest.kt`
+`src/main/kotlin/com/example/doer/ledger/adapter/outbound/jdbc/JdbcLedgerAdapter.kt`;
+проверено `src/test/kotlin/com/example/doer/ledger/adapter/outbound/jdbc/JdbcLedgerAdapterTest.kt`
 (Testcontainers Postgres: уникальность genesis, сериализация на якоре, отсутствие
 общего лока между счетами); закрыты Q-0022 (`ADR-0025`: `LedgerPort.inAccountTransaction`,
 `OrderReservationService.checkAndReserve`), Q-0030.

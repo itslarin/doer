@@ -38,7 +38,7 @@
   сессия 57.
 - Код: `validate/hypothesis/application/LineObservationRule.kt`,
   `LineDropObservationRule.kt`,
-  `validate/hypothesis/adapter/in/parquet/LineObservationSource.kt`,
+  `validate/hypothesis/adapter/inbound/parquet/LineObservationSource.kt`,
   `ParquetLineMatchSource.kt`; тесты трёх классов. Новых зависимостей и
   изменений `pom.xml` нет.
 - Не затрагиваются: `data/archive-movement/`, `data/hypotheses/`,

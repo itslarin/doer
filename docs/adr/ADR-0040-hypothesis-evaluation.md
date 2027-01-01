@@ -28,8 +28,8 @@ Python-скрипты (`spikes/line_movement_oos.py`, `RES-02`, сессия 51)
    `validate/domain` и `validate/application`: домен
    (`validate/hypothesis/domain`), приложение
    (`validate/hypothesis/application`), JSON-адаптер
-   (`validate/hypothesis/adapter/out/json`), первый адаптер источника
-   (`validate/hypothesis/adapter/in/replay`) и `HypothesisCli`. Домен без Spring
+   (`validate/hypothesis/adapter/outbound/json`), первый адаптер источника
+   (`validate/hypothesis/adapter/inbound/replay`) и `HypothesisCli`. Домен без Spring
    и БД; новых внешних зависимостей нет.
 2. **Протокол `hypothesis-protocol-v1`** (`hypothesis-protocol.schema.json`,
    draft 2020-12, `additionalProperties: false`): `id`, `version`, `family_id`,
@@ -156,9 +156,9 @@ Python-скрипты (`spikes/line_movement_oos.py`, `RES-02`, сессия 51)
   `FamilyCorrection.kt`, `HypothesisDecision.kt`.
 - Приложение и порты: `src/main/kotlin/com/example/doer/validate/hypothesis/application/HypothesisRegistry.kt`,
   `ObservationSource.kt`, `EvaluateHypothesisUseCase.kt`.
-- Адаптеры и CLI: `src/main/kotlin/com/example/doer/validate/hypothesis/adapter/out/json/HypothesisJson.kt`,
+- Адаптеры и CLI: `src/main/kotlin/com/example/doer/validate/hypothesis/adapter/outbound/json/HypothesisJson.kt`,
   `FileHypothesisRegistry.kt`,
-  `src/main/kotlin/com/example/doer/validate/hypothesis/adapter/in/replay/ReplayObservationSource.kt`,
+  `src/main/kotlin/com/example/doer/validate/hypothesis/adapter/inbound/replay/ReplayObservationSource.kt`,
   `src/main/kotlin/com/example/doer/validate/hypothesis/HypothesisCli.kt`.
 - Тесты: `src/test/kotlin/com/example/doer/validate/hypothesis/` (11 классов, 71
   тест: модели, валидатор реестра, JSON round-trip/детерминизм/схемы,

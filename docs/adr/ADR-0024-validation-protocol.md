@@ -133,7 +133,7 @@ open_questions: [Q-0014, Q-0024]
     `src/main/kotlin/com/example/doer/validate/domain/ValidationModels.kt`
     (`ValidationReportDraft`, `PolicyTriple`, `ConstitutionThresholds`,
     `ValidationSample`, `isValidFor`),
-    `src/main/kotlin/com/example/doer/validate/adapter/out/json/ValidationReportJson.kt`;
+    `src/main/kotlin/com/example/doer/validate/adapter/outbound/json/ValidationReportJson.kt`;
   - CLV и статистика —
     `src/main/kotlin/com/example/doer/validate/domain/MarginRemoval.kt`,
     `ClvCalculator.kt`, `ClusterBootstrap.kt`, `Strata.kt`, `Calibration.kt` (в том же
@@ -154,7 +154,7 @@ open_questions: [Q-0014, Q-0024]
     стратегии/исход рынка), `CoverageReport.kt` (`seasonMarketClv`),
     `src/main/kotlin/com/example/doer/feed/application/BuildCoverageReport.kt`,
     `src/main/kotlin/com/example/doer/feed/HistoryPort.kt` (`leagueCode`),
-    `src/main/kotlin/com/example/doer/feed/adapter/in/replay/ReplayRunner.kt`;
+    `src/main/kotlin/com/example/doer/feed/adapter/inbound/replay/ReplayRunner.kt`;
     `CsvFeedAdapter.kt` уже трактует время архива как `Europe/London`, пустое `Time` —
     23:59.
   - Тесты (каталог `src/test/kotlin/com/example/doer/`): `validate/domain/GateM1Test.kt`,
@@ -162,10 +162,10 @@ open_questions: [Q-0014, Q-0024]
     `validate/application/ValidationReportBuilderTest.kt`,
     `validate/application/RunValidationTest.kt`, `validate/ValidateModuleTest.kt`,
     `validate/application/RunSensitivityTest.kt`,
-    `validate/adapter/out/json/ValidationReportJsonTest.kt`,
+    `validate/adapter/outbound/json/ValidationReportJsonTest.kt`,
     `validate/domain/CalibrationTest.kt`, `ClusterBootstrapTest.kt`, `StrataTest.kt`,
     `ClvCalculatorTest.kt`, `MarginRemovalTest.kt`, `feed/CoverageReportTest.kt`,
-    `feed/adapter/in/replay/ReplayRunnerTest.kt`, `ReplaySmokeIT.kt`.
+    `feed/adapter/inbound/replay/ReplayRunnerTest.kt`, `ReplaySmokeIT.kt`.
   - Закрытие среза: задачи 7.1–7.2, 8.1–8.2 выполнены (21/21). Пороги `Q-0014` —
     параметр `ConstitutionThresholds`, не константа кода.
 - Документы: `docs/questions.md` (`Q-0025`, `Q-0028`, `Q-0029`, `Q-0040` закрыты),

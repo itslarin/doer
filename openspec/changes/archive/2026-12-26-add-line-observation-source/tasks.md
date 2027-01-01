@@ -7,10 +7,10 @@
 - [x] 1.2 `validate/hypothesis/application/LineDropObservationRule.kt`: правило
   `line-drop` по параметрам `RES-02`, валидность котировок, `open`/`h1`/`close`,
   кандидат/компаратор, явные отказы без обязательных параметров.
-- [x] 1.3 `validate/hypothesis/adapter/in/parquet/ParquetLineMatchSource.kt`:
+- [x] 1.3 `validate/hypothesis/adapter/inbound/parquet/ParquetLineMatchSource.kt`:
   чтение `matches.parquet` (срез + `rest/`) через DuckDB JDBC, фильтр по
   `dataset` протокола, сортировка.
-- [x] 1.4 `validate/hypothesis/adapter/in/parquet/LineObservationSource.kt`:
+- [x] 1.4 `validate/hypothesis/adapter/inbound/parquet/LineObservationSource.kt`:
   `MarketLinePort.history` до `kickoff`, группировка по букмекеру, правило,
   `ObservationBatch`, PnL/`marketOutcome`/`closingOdds`, отказ для `AH`/иных OU.
 
@@ -31,7 +31,7 @@
   `openspec/specs/validate/spec.md`; change архивировать.
 
 ## 4. Проверки
-- [x] 4.1 `mvn -q test -Dtest="com.example.doer.validate.hypothesis.application.LineDropObservationRuleTest,com.example.doer.validate.hypothesis.adapter.in.parquet.LineObservationSourceTest,com.example.doer.validate.hypothesis.adapter.in.parquet.ParquetLineMatchSourceTest"` — зелёный.
+- [x] 4.1 `mvn -q test -Dtest="com.example.doer.validate.hypothesis.application.LineDropObservationRuleTest,com.example.doer.validate.hypothesis.adapter.inbound.parquet.LineObservationSourceTest,com.example.doer.validate.hypothesis.adapter.inbound.parquet.ParquetLineMatchSourceTest"` — зелёный.
 - [x] 4.2 `mvn verify` — зелёный (unit + IT).
 - [x] 4.3 `openspec validate --specs --strict`; сверка «документ ↔ репозиторий»;
   коммит сессии 57.

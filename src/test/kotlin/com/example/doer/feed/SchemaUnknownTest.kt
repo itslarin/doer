@@ -1,7 +1,7 @@
 package com.example.doer.feed
 
-import com.example.doer.feed.adapter.out.csv.SchemaVariants
-import com.example.doer.feed.adapter.out.csv.UnknownSchemaException
+import com.example.doer.feed.adapter.outbound.csv.SchemaVariants
+import com.example.doer.feed.adapter.outbound.csv.UnknownSchemaException
 import com.example.doer.feed.application.LoadStatus
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows

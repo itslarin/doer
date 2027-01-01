@@ -3,7 +3,7 @@ package com.example.doer.feed
 import com.example.doer.catalog.CatalogService
 import com.example.doer.catalog.EventSimilarityScorer
 import com.example.doer.catalog.MatchingConfig
-import com.example.doer.feed.adapter.out.csv.SourceFileStore
+import com.example.doer.feed.adapter.outbound.csv.SourceFileStore
 import com.example.doer.feed.application.LoadArchive
 import com.example.doer.feed.application.LoadResult
 import com.example.doer.feed.application.LoadStatus

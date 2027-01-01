@@ -11,7 +11,7 @@
   `SensitivityReport`, `SizingMetrics`, `StressEntry`, `RefusalReason`,
   `PolicyCertificate`, `ValidationDecision` (immutable, без Spring). Проверка:
   компиляция + unit-тест инвариантов (непустые обязательные поля, `BigDecimal`-строки).
-- [x] 1.2 `validate/adapter/out/json/ValidationReportJson.kt`: детерминированная
+- [x] 1.2 `validate/adapter/outbound/json/ValidationReportJson.kt`: детерминированная
   сериализация в контракт `design/validate-report.schema.json` (порядок строк,
   `schema_version=validate-report-v1`, `seed`, `Europe/London`). Проверка: тест
   round-trip и сверка обязательных полей JSON со схемой; `openspec validate` не требуется.

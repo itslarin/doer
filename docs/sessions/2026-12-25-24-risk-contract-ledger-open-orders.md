@@ -35,7 +35,7 @@ ledger-проекции (`OpenOrder`/`openOrders`), затем `RiskConstitution
   для экспозиции/просадки, `≥1` для числа ордеров, непустые площадки/рынки) и
   `RiskContext(accountId, available, portfolio, exposureByFixture, openOrders)`;
   `risk/RiskConstitutionStore.kt` (append-only: `append`, `activeAt(accountId, at)`,
-  `history`); JSON-кодек `risk/adapter/out/json/RiskConstitutionJson.kt` по
+  `history`); JSON-кодек `risk/adapter/outbound/json/RiskConstitutionJson.kt` по
   `design/risk-constitution.schema.json` (snake_case, decimal-строки, строгий набор
   полей, дубликаты/лишние поля/неверные типы отклоняются); JDBC-адаптер
   `JdbcRiskConstitutionStore`; миграция

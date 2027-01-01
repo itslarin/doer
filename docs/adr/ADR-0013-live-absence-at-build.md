@@ -33,5 +33,5 @@ Live-реализация VenuePort существует только как о�
 - `pom.xml`: профиль `live` закомментирован, артефакт `doer-venue-live` не существует —
   проверка «live невозможен» = его отсутствие в `mvn dependency:tree`;
 - `exec/VenuePort.kt` — интерфейс с асинхронной семантикой; единственная реализация —
-  `exec/adapter/out/paper/PaperVenueAdapter.kt` (paper, полный fill по `minOdds`,
+  `exec/adapter/outbound/paper/PaperVenueAdapter.kt` (paper, полный fill по `minOdds`,
   нулевые комиссии); структура запрета от неё не зависит: живого кода нет на classpath.

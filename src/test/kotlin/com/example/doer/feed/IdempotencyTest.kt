@@ -1,6 +1,6 @@
 package com.example.doer.feed
 
-import com.example.doer.feed.adapter.out.csv.CsvFeedAdapter
+import com.example.doer.feed.adapter.outbound.csv.CsvFeedAdapter
 import com.example.doer.feed.application.LoadArchive
 import com.example.doer.feed.application.LoadStatus
 import com.example.doer.feed.domain.SchemaVariant

@@ -1,6 +1,6 @@
 package com.example.doer.validate.hypothesis.application
 
-import com.example.doer.validate.hypothesis.adapter.out.json.HypothesisJson
+import com.example.doer.validate.hypothesis.adapter.outbound.json.HypothesisJson
 import com.example.doer.validate.hypothesis.domain.EvaluateHypothesis
 import com.example.doer.validate.hypothesis.domain.EvaluationSource
 import com.example.doer.validate.hypothesis.domain.FamilyCorrectionCalculator

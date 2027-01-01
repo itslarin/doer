@@ -41,7 +41,7 @@
    `<= asOf` (по `(at, seq)`), `history` — замкнутый `[from, to]` в порядке
    `(at, seq, bookmaker)`. `maxAge` фильтрует устаревание в `latest`; `history`
    его не применяет.
-3. **Исторический адаптер.** `feed/adapter/out/parquet/ParquetMarketLineAdapter`
+3. **Исторический адаптер.** `feed/adapter/outbound/parquet/ParquetMarketLineAdapter`
    читает `odds_1x2.parquet`, `odds_ah.parquet`, `odds_ou.parquet` из корня
    `data/archive-movement/` и `rest/` (если файл есть). Parquet читается через
    DuckDB JDBC (`org.duckdb:duckdb_jdbc`), без копирования/индексации данных.

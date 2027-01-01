@@ -52,7 +52,7 @@ open_questions: [Q-0046]
 
 ## Проверки
 
-- `mvn -q test -Dtest="com.example.doer.feed.MarketLinePortTest,com.example.doer.feed.adapter.out.parquet.ParquetMarketLineAdapterTest"`
+- `mvn -q test -Dtest="com.example.doer.feed.MarketLinePortTest,com.example.doer.feed.adapter.outbound.parquet.ParquetMarketLineAdapterTest"`
   — зелёный: инварианты модели/запросов, `latest`/`history` на срезе и
   `rest/`, `X1X2`/`AH`/`OU`, `maxAge`, фильтры, отсутствие будущих тиков.
 - `mvn verify` — **352 unit + 15 IT, 0 failures/errors** (включая

@@ -1,9 +1,9 @@
 # Tasks
 
 ## 1. Маппинг CSV
-- [x] 1.1 `feed/adapter/out/csv/ColumnMapping.kt`: опциональная группа
+- [x] 1.1 `feed/adapter/outbound/csv/ColumnMapping.kt`: опциональная группа
   `PINNACLE / OU_2_5 / CLOSING` из `PC>2.5`/`PC<2.5`.
-- [x] 1.2 `feed/adapter/out/csv/SchemaVariants.kt`: отказ при частичном наборе
+- [x] 1.2 `feed/adapter/outbound/csv/SchemaVariants.kt`: отказ при частичном наборе
   `PC`-колонок; `feed/FeedProperties.kt`: `parserVersion = feed-csv-v2`.
 
 ## 2. Тесты

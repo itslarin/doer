@@ -41,6 +41,6 @@ Point-in-time семантика данных (REQ-FEED-005, as_of), append-only
 `catalog/CatalogApi.kt` (`ExactMatchCatalog`); `feed/` (CSV-адаптер, PIT-`InMemoryFeedStore`,
 `BuildCoverageReport`, `ReplayRunner`); `strategy/StubStrategy.kt`
 (`producesEvidence=false`); `staking/FlatStakingPolicy.kt`; `risk/MinimalRiskGate.kt`;
-`exec/adapter/out/paper/PaperVenueAdapter.kt`; `ledger/adapter/out/jdbc/JdbcLedgerAdapter.kt`;
+`exec/adapter/outbound/paper/PaperVenueAdapter.kt`; `ledger/adapter/outbound/jdbc/JdbcLedgerAdapter.kt`;
 `shared/ReplayClock.kt`. Полноценные модули `report` и `control` — следующие срезы
 (Gate 1).

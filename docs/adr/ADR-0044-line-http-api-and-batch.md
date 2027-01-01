@@ -16,7 +16,7 @@ open_questions: [Q-0046]
 live-адаптера и без нового хранилища.
 
 ## Решение
-1. **Read-only HTTP API.** В `feed/adapter/in/web` добавлен
+1. **Read-only HTTP API.** В `feed/adapter/inbound/web` добавлен
    `MarketLineController`:
    - `GET /api/lines/latest?fixtureId=&market=&asOf=[&bookmakerId=&line=&maxAge=]`
    - `GET /api/lines/history?fixtureId=&market=&from=&to=[&bookmakerId=&line=]`
@@ -69,14 +69,14 @@ live-адаптера и без нового хранилища.
   но клиенту нужно парсить decimal.
 
 ## Где реализовано/обеспечено
-- API: `src/main/kotlin/com/example/doer/feed/adapter/in/web/MarketLineController.kt`.
+- API: `src/main/kotlin/com/example/doer/feed/adapter/inbound/web/MarketLineController.kt`.
 - Spring: `src/main/kotlin/com/example/doer/feed/MarketLineConfiguration.kt`,
-  `src/main/kotlin/com/example/doer/validate/hypothesis/adapter/in/parquet/LineObservationConfiguration.kt`;
+  `src/main/kotlin/com/example/doer/validate/hypothesis/adapter/inbound/parquet/LineObservationConfiguration.kt`;
   `FeedProperties.archiveMovementRoot`.
 - Батч: `src/main/kotlin/com/example/doer/feed/MarketLinePort.kt`
   (`MarketLineBatchSource`),
-  `src/main/kotlin/com/example/doer/feed/adapter/out/parquet/ParquetMarketLineAdapter.kt`,
-  `src/main/kotlin/com/example/doer/validate/hypothesis/adapter/in/parquet/LineObservationSource.kt`.
+  `src/main/kotlin/com/example/doer/feed/adapter/outbound/parquet/ParquetMarketLineAdapter.kt`,
+  `src/main/kotlin/com/example/doer/validate/hypothesis/adapter/inbound/parquet/LineObservationSource.kt`.
 - Тесты: `MarketLineControllerTest`, `ParquetMarketLineAdapterTest`
   (`historyBatch`), `LineObservationSourceTest` (batch/fallback), `FeedModuleTest`
   (Spring wiring).

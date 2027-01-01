@@ -5,7 +5,7 @@
   `MarketLine`, `LineQuery`, `LineHistoryQuery`, `MarketLinePort` (`latest` и
   `history`), валидация исходов/линии/диапазона/`maxAge`, PIT-контракт
   `at` — время исполнения, без `observedAt`.
-- [x] 1.2 `src/main/kotlin/com/example/doer/feed/adapter/out/parquet/ParquetMarketLineAdapter.kt`:
+- [x] 1.2 `src/main/kotlin/com/example/doer/feed/adapter/outbound/parquet/ParquetMarketLineAdapter.kt`:
   чтение `data/archive-movement/` (корень + `rest/`) для `X1X2`/`AH`/`OU` через
   DuckDB JDBC, нормализация `BookmakerId`, фильтр `suspended`/невалидных строк,
   сортировка/выбор latest без будущих тиков.
@@ -28,7 +28,7 @@
   `openspec/specs/feed/spec.md`; `openspec validate --specs --strict` зелёный.
 
 ## 4. Проверки
-- [x] 4.1 `mvn -q test -Dtest="com.example.doer.feed.MarketLinePortTest,com.example.doer.feed.adapter.out.parquet.ParquetMarketLineAdapterTest"` — зелёный.
+- [x] 4.1 `mvn -q test -Dtest="com.example.doer.feed.MarketLinePortTest,com.example.doer.feed.adapter.outbound.parquet.ParquetMarketLineAdapterTest"` — зелёный.
 - [x] 4.2 `mvn verify` — зелёный (unit + IT, Docker Testcontainers).
 - [x] 4.3 Сверка «документ ↔ репозиторий»; `git status`/`git diff` без лишних
   файлов; коммит сессии 56.

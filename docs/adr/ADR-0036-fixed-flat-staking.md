@@ -62,7 +62,7 @@ open_questions: [Q-0043, Q-0044]
   `design/staking-policy-config.schema.json`.
 - Код: `src/main/kotlin/com/example/doer/staking/FixedFlatStakingPolicy.kt`,
   `staking/StakingModels.kt` (`fixed-flat-fraction`, фабрика, валидация),
-  `staking/StakingPort.kt` (`initialBankroll`), `feed/adapter/in/replay/ReplayRunner.kt`,
+  `staking/StakingPort.kt` (`initialBankroll`), `feed/adapter/inbound/replay/ReplayRunner.kt`,
   `validate/domain/SizingStress.kt`.
 - Тесты: `staking/FixedFlatStakingPolicyTest.kt`,
   `staking/StakingPolicyConfigTest.kt`, `feed/.../ReplayRunnerTest.kt`,

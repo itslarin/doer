@@ -141,7 +141,7 @@ open_questions: [Q-0042]
     `MatchingConfig`, `EventSimilarityScorer`, `CatalogReject`/`CatalogResult`),
     `CatalogNormalizer.kt`, `CatalogRegistry.kt`, `CatalogSnapshot.kt`,
     `CatalogApi.kt` (`CatalogApi`), `CatalogService.kt` (`CatalogService`),
-    `adapter/out/json/CatalogSnapshotJson.kt`;
+    `adapter/outbound/json/CatalogSnapshotJson.kt`;
   - `src/main/kotlin/com/example/doer/feed/application/LoadArchive.kt` —
     `resolveEvent` → `Resolved`/`Ambiguous`/`NotFound`, карантин
     `IDENTITY_UNRESOLVED` без собственного резолва FEED;
@@ -149,7 +149,7 @@ open_questions: [Q-0042]
     `ReplaySmokeIT` и тесты feed переведены на `CatalogRegistry` + `CatalogService`.
 - Тесты: `catalog/CatalogModelsTest.kt`, `catalog/CatalogRegistryTest.kt`,
   `catalog/CatalogServiceTest.kt`, `catalog/CatalogApiTest.kt`,
-  `catalog/adapter/out/json/CatalogSnapshotJsonTest.kt`,
+  `catalog/adapter/outbound/json/CatalogSnapshotJsonTest.kt`,
   `feed/CatalogBoundaryTest.kt`; `mvn verify` — 242 unit + 15 IT, 0 failures/errors.
 - Change `add-catalog` архивирован (`2026-12-25-add-catalog`, 11/11 задач).
 - Сессии: `docs/sessions/2026-12-25-33-add-catalog.md`,

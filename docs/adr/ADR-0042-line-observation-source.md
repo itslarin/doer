@@ -18,7 +18,7 @@ open_questions: [Q-0046]
 изменения Gate M1 и `EvaluateHypothesis`.
 
 ## Решение
-1. **`LineObservationSource` (`validate/hypothesis/adapter/in/parquet`).**
+1. **`LineObservationSource` (`validate/hypothesis/adapter/inbound/parquet`).**
    Реализует `ObservationSource`: для каждого события из `LineMatchSource`
    запрашивает `MarketLinePort.history(market, from=EPOCH, to=kickoff)`,
    группирует тики по букмекеру, передаёт правило `LineObservationRule` и
@@ -79,7 +79,7 @@ open_questions: [Q-0046]
   `ROI_NET`.
 
 ## Где реализовано/обеспечено
-- Источник: `src/main/kotlin/com/example/doer/validate/hypothesis/adapter/in/parquet/LineObservationSource.kt`,
+- Источник: `src/main/kotlin/com/example/doer/validate/hypothesis/adapter/inbound/parquet/LineObservationSource.kt`,
   `ParquetLineMatchSource.kt`.
 - Контракт правила/события: `src/main/kotlin/com/example/doer/validate/hypothesis/application/LineObservationRule.kt`;
   правило: `LineDropObservationRule.kt`.

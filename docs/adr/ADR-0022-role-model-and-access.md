@@ -94,7 +94,7 @@ open_questions: []
     (`control_user`, `account_membership`, частичный уникальный индекс
     `ux_account_membership_owner` — ровно один `OWNER` на счёт), подключена в
     `db/changelog/db.changelog-master.yaml`;
-  - адаптер — `src/main/kotlin/com/example/doer/control/adapter/out/jdbc/JdbcControlStore.kt`;
+  - адаптер — `src/main/kotlin/com/example/doer/control/adapter/outbound/jdbc/JdbcControlStore.kt`;
   - тесты — `src/test/kotlin/com/example/doer/control/ControlServiceTest.kt`,
     `ControlServiceIT.kt` (Postgres, Testcontainers), `shared/AccountModelTest.kt`.
   - В ledger-события роли не записываются; порты `LedgerPort`/`RiskPort`/`StakingPort`/

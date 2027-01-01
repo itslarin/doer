@@ -35,7 +35,7 @@
   `docs/questions.md` (`Q-0049`), `docs/research/venue-economics.md`,
   `docs/04-capability-map.md`, `data/archive/README.md`,
   `data/runs/README.md`, сессия 61.
-- Код: `feed/adapter/out/csv/ColumnMapping.kt`, `SchemaVariants.kt`,
+- Код: `feed/adapter/outbound/csv/ColumnMapping.kt`, `SchemaVariants.kt`,
   `feed/FeedProperties.kt`; тесты `CsvFeedAdapterTest`, `SchemaUnknownTest`,
   `CoverageReportTest`, `FeedModuleTest`, `ArchiveRunnerTest`.
 - `ReplayRunner`/`RunValidation`/`GateM1`/`PolicyCertificate`/`pom.xml`/

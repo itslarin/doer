@@ -39,10 +39,10 @@
   параллельный append сериализуется на якоре счёта, разные счета не делят лок)
 
 ## Ledger-адаптер тонкого скелета (`CAP-LEDGER`, Gate 0)
-- [x] `ledger/adapter/out/jdbc/JdbcLedgerAdapter.kt` — `LedgerPort` поверх `ledger_event`:
+- [x] `ledger/adapter/outbound/jdbc/JdbcLedgerAdapter.kt` — `LedgerPort` поверх `ledger_event`:
   append под `FOR UPDATE` якоря счёта, чтение `events(accountId)` по `commit_seq`,
   проекции свёрткой без денормализации
-- [x] `ledger/adapter/out/jdbc/LedgerEventCodec.kt` — маппинг всех типов `LedgerEvent`
+- [x] `ledger/adapter/outbound/jdbc/LedgerEventCodec.kt` — маппинг всех типов `LedgerEvent`
   в колонки + JSONB payload и обратно
 - [x] `ledger/domain/LedgerFold.kt` — fold банкролла/резерва/available/экспозиции/портфеля
   в разрезе `accountId` (семантика свёртки тонкого скелета — `Q-0039`)

@@ -29,7 +29,7 @@
 Вводится отдельный модуль/пакет `validate` (`com.example.doer.validate`) с чистым
 доменом и приложением; он читает `PricePort`/`HistoryPort`/`FeedStore` и результаты
 replay, но не принимает торговых решений и не пишет в ledger. Альтернативы: держать
-всё в `feed.adapter.in.replay` (смешивает владение FEED и VALIDATE), вынести в
+всё в `feed.adapter.inbound.replay` (смешивает владение FEED и VALIDATE), вынести в
 Python-скрипт (ломает единый `mvn test` и воспроизводимость). Выбран Kotlin-модуль
 в существующей сборке.
 

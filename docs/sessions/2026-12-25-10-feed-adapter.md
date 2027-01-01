@@ -18,7 +18,7 @@ sources: [STATE, add-feed, Q-0040]
 - **`catalog/CatalogApi.kt`:** порт `resolve(leagueCode, date, home, away) -> FixtureId?`
   и минимальная реализация `ExactMatchCatalog` (точное совпадение по явно
   зарегистрированным событиям; алиасы/fuzzy — позже в `CAP-CATALOG`).
-- **Сырьё (`feed/domain/SourceFile.kt`, `feed/adapter/out/csv/SourceFileStore.kt`):**
+- **Сырьё (`feed/domain/SourceFile.kt`, `feed/adapter/outbound/csv/SourceFileStore.kt`):**
   байты хранятся по sha256 (`raw/<sha>.csv`), метаданные — `meta/<fileId>.properties`
   (`retrieved_at`, `schema_variant`, `parser_version`, лига/сезон). Один URL может иметь
   несколько версий с разными sha256 — обе сохраняются, прежняя не перезаписывается;

@@ -1,12 +1,12 @@
 # Tasks
 
 ## 1. API и Spring wiring
-- [x] 1.1 `feed/adapter/in/web/MarketLineController.kt`:
+- [x] 1.1 `feed/adapter/inbound/web/MarketLineController.kt`:
   `GET /api/lines/latest` и `/history`, JSON `{"lines":[...]}` / `{"error":...}`,
   парсинг `market`/`asOf`/`from`/`to`/`maxAge`/`line`/`bookmakerId`.
 - [x] 1.2 `feed/MarketLineConfiguration.kt`: bean `MarketLinePort` из
   `FeedProperties.archiveMovementRoot`;
-  `validate/hypothesis/adapter/in/parquet/LineObservationConfiguration.kt`:
+  `validate/hypothesis/adapter/inbound/parquet/LineObservationConfiguration.kt`:
   beans `LineMatchSource`/`ObservationSource`.
 
 ## 2. Батч-история

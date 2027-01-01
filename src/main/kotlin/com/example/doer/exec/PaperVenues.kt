@@ -1,6 +1,6 @@
 package com.example.doer.exec
 
-import com.example.doer.exec.adapter.out.paper.PaperVenueAdapter
+import com.example.doer.exec.adapter.outbound.paper.PaperVenueAdapter
 import com.example.doer.shared.ClockPort
 import com.example.doer.shared.VenueId
 

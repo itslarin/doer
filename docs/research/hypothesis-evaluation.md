@@ -94,7 +94,7 @@ val code = cli.execute(
 
 ## Источник наблюдений из линий (`ADR-0042`)
 
-`LineObservationSource` (`validate/hypothesis/adapter/in/parquet`) реализует
+`LineObservationSource` (`validate/hypothesis/adapter/inbound/parquet`) реализует
 `ObservationSource` поверх `MarketLinePort` (`ADR-0041`) и
 `ParquetLineMatchSource` (`data/archive-movement/matches.parquet`, срез +
 `rest/`): на событие запрашивается `history` до `kickoff`, группируется по

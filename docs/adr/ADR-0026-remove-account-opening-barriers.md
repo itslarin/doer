@@ -71,7 +71,7 @@ open_questions: []
   `OpeningBarrierParams`/`BarrierConfig` и кодов отказов барьеров),
   `src/main/kotlin/com/example/doer/control/ControlPorts.kt` (без конфигурации
   барьеров и `lockUser`), `src/main/kotlin/com/example/doer/control/application/ControlService.kt`
-  (`openAccount` без проверки барьеров), `src/main/kotlin/com/example/doer/control/adapter/out/jdbc/JdbcControlStore.kt`,
+  (`openAccount` без проверки барьеров), `src/main/kotlin/com/example/doer/control/adapter/outbound/jdbc/JdbcControlStore.kt`,
   `src/main/kotlin/com/example/doer/report/AccountReport.kt`,
   `src/main/kotlin/com/example/doer/report/application/BuildAccountReport.kt`.
 - Схема: `src/main/resources/db/changelog/control/2026-12-25-control.sql` — нет

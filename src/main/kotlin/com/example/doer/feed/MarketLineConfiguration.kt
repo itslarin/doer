@@ -1,6 +1,6 @@
 package com.example.doer.feed
 
-import com.example.doer.feed.adapter.out.parquet.ParquetMarketLineAdapter
+import com.example.doer.feed.adapter.outbound.parquet.ParquetMarketLineAdapter
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import java.nio.file.Path

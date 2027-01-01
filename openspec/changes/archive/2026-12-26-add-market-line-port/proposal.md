@@ -38,7 +38,7 @@ PIT-доступа (`Q-0045`). Будущему live-API-адаптеру так
 - Документы: `docs/adr/ADR-0041-market-line-port.md`, `docs/STATE.md`,
   `docs/04-capability-map.md`, `docs/02-glossary.md`, `docs/questions.md`,
   сессия 56.
-- Код: `feed/MarketLinePort.kt`, `feed/adapter/out/parquet/ParquetMarketLineAdapter.kt`,
+- Код: `feed/MarketLinePort.kt`, `feed/adapter/outbound/parquet/ParquetMarketLineAdapter.kt`,
   тесты `MarketLinePortTest`, `ParquetMarketLineAdapterTest`; `pom.xml` —
   зависимость `duckdb_jdbc`.
 - Данные: `data/archive-movement/` без изменений. Gate M1, `PolicyCertificate`,

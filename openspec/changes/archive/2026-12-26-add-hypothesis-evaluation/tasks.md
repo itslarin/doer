@@ -25,7 +25,7 @@
   неизменяемость — новая версия после результата даёт новое семейство, результат
   ссылается на существующий протокол). Проверка: unit-тесты на валидный реестр и
   каждое нарушение.
-- [x] 1.4 `validate/hypothesis/adapter/out/json/HypothesisJson.kt` и
+- [x] 1.4 `validate/hypothesis/adapter/outbound/json/HypothesisJson.kt` и
   `FileHypothesisRegistry.kt`: детерминированная сериализация/десериализация,
   чтение/запись
   `data/hypotheses/<family-id>/<hypothesis-id>/protocol-v<N>.json` и
@@ -69,7 +69,7 @@
 ## 3. Источник наблюдений, CLI и документация использования
 
 - [x] 3.1 `validate/hypothesis/application/ObservationSource.kt` +
-  `validate/hypothesis/adapter/in/replay/ReplayObservationSource.kt`: порт и
+  `validate/hypothesis/adapter/inbound/replay/ReplayObservationSource.kt`: порт и
   первый адаптер из существующего `ReplayRunSource`/`ReplayReport` по
   `dataset`/`split` протокола; ставки → `Observation` (`event_id` = fixture,
   `accepted` по исходу, odds/pnl/won, CLV при наличии эталона Pinnacle).

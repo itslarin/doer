@@ -1,8 +1,8 @@
 package com.example.doer.strategy
 
-import com.example.doer.exec.adapter.out.paper.PaperVenueAdapter
+import com.example.doer.exec.adapter.outbound.paper.PaperVenueAdapter
 import com.example.doer.feed.FeedTestSupport
-import com.example.doer.feed.adapter.`in`.replay.ReplayRunner
+import com.example.doer.feed.adapter.inbound.replay.ReplayRunner
 import com.example.doer.feed.application.BuildCoverageReport
 import com.example.doer.ledger.InMemoryLedgerPort
 import com.example.doer.risk.MinimalRiskGate

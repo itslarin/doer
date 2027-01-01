@@ -59,7 +59,7 @@ change `add-line-observation-source` архивирован; `mvn verify` и
 
 ## Проверки
 
-- `mvn -q test -Dtest="com.example.doer.validate.hypothesis.application.LineDropObservationRuleTest,com.example.doer.validate.hypothesis.adapter.in.parquet.LineObservationSourceTest,com.example.doer.validate.hypothesis.adapter.in.parquet.ParquetLineMatchSourceTest"`
+- `mvn -q test -Dtest="com.example.doer.validate.hypothesis.application.LineDropObservationRuleTest,com.example.doer.validate.hypothesis.adapter.inbound.parquet.LineObservationSourceTest,com.example.doer.validate.hypothesis.adapter.inbound.parquet.ParquetLineMatchSourceTest"`
   — зелёный (7 новых тестов: правило, отображение/PnL/OOS/unsettled,
   чтение 63 597 матчей и фильтр протокола).
 - `mvn verify` — **359 unit + 15 IT, 0 failures/errors** (Docker Testcontainers).

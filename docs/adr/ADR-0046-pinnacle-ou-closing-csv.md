@@ -106,10 +106,10 @@ closing-колонки с суффиксом `C`). `ColumnMapping` их не м�
 ## Где реализовано/обеспечено
 - Требование: `openspec/specs/feed/spec.md` (`REQ-FEED-012`, синхронизировано
   с change `openspec/changes/archive/2026-12-27-add-pinnacle-ou-closing/`).
-- Код: `src/main/kotlin/com/example/doer/feed/adapter/out/csv/ColumnMapping.kt`
+- Код: `src/main/kotlin/com/example/doer/feed/adapter/outbound/csv/ColumnMapping.kt`
   (группа `PINNACLE/OU_2_5/CLOSING`), `SchemaVariants.kt` (частичные
   `PC`-колонки), `feed/FeedProperties.kt` (`feed-csv-v2`).
-- Тесты: `src/test/kotlin/com/example/doer/feed/adapter/out/csv/CsvFeedAdapterTest.kt`
+- Тесты: `src/test/kotlin/com/example/doer/feed/adapter/outbound/csv/CsvFeedAdapterTest.kt`
   (+2), `feed/SchemaUnknownTest.kt` (+1), `feed/CoverageReportTest.kt` (+1),
   `feed/FeedModuleTest.kt` (`feed-csv-v2`), `archive/ArchiveRunnerTest.kt`
   (`closingMarketOdds`/CLV/калибровка totals); `mvn clean verify` — 388 unit +

@@ -4,7 +4,7 @@ import com.example.doer.shared.Market
 import com.example.doer.shared.Selection
 import com.example.doer.validate.domain.CalibrationEntry
 import com.example.doer.validate.domain.MetricSummary
-import com.example.doer.validate.hypothesis.adapter.out.json.HypothesisJson
+import com.example.doer.validate.hypothesis.adapter.outbound.json.HypothesisJson
 import com.example.doer.validate.hypothesis.domain.ComparatorEvaluation
 import com.example.doer.validate.hypothesis.domain.ComparatorSpec
 import com.example.doer.validate.hypothesis.domain.DatasetSelector

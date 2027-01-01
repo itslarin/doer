@@ -31,7 +31,7 @@
 - Спека: `openspec/specs/feed/spec.md` (после синхронизации/архивации change).
 - Документы: `docs/adr/ADR-0044-line-http-api-and-batch.md`, `docs/STATE.md`,
   `docs/04-capability-map.md`, сессия 59.
-- Код: `feed/adapter/in/web/MarketLineController.kt`,
+- Код: `feed/adapter/inbound/web/MarketLineController.kt`,
   `feed/MarketLineConfiguration.kt`, `MarketLineBatchSource`/Parquet/LineObservationSource;
   тесты контроллера, батча и Spring wiring.
 - `pom.xml`, `data/archive-movement/`, `data/hypotheses/`, Gate M1,

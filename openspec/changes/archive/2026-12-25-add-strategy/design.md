@@ -6,7 +6,7 @@
 `specs/strategy/spec.md`. Сейчас `strategy/StrategyPort.kt` определяет
 `StrategyDescriptor(name, version, producesEvidence)` и
 `StrategyPort.assess(fixtureId, quotes, asOf): Assessment?`; `StubStrategy` всегда
-возвращает HOME с `producesEvidence=false`. `ReplayRunner` (в `feed.adapter.in.replay`)
+возвращает HOME с `producesEvidence=false`. `ReplayRunner` (в `feed.adapter.inbound.replay`)
 вызывает стратегию на PIT-котировках (`HistoryPort.quotes(..., asOf)`), затем
 `StakingPolicy` → `RiskPort.decide` → paper venue → ledger; `RunValidation` использует
 `ReplayRunSource` поверх `ReplayRunner` и пишет `ValidationReport.input.strategyVersion`

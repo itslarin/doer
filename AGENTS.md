@@ -8,7 +8,7 @@
 1. `docs/STATE.md` — где мы, что дальше
 2. `docs/00-vision.md`, `docs/01-scope.md`
 3. `docs/questions.md`
-4. `docs/02-glossary.md`, `03-domain-model.md`, `04-capability-map.md`, `05-nfr.md` — по мере появления
+4. `docs/02-glossary.md` (общая часть и оглавление), `docs/glossary/*.md` (термины по модулям), `03-domain-model.md`, `04-capability-map.md`, `05-nfr.md` — по мере появления
 5. `docs/architecture.md` — пакеты/модули кода, их назначение и соответствие capability
 6. `openspec/project.md` (либо `openspec/config.yaml` — что существует в репо)
 

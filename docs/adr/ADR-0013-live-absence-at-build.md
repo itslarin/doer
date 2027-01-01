@@ -1,12 +1,17 @@
 ---
 id: ADR-0013
-status: accepted
+status: superseded
 maturity: L2-specified
-updated: 2026-12-25
+updated: 2027-01-01
 sources: [AGENTS, ADR-0004, sessions/2026-12-15-04-skeleton-infra]
 supersedes: []
+superseded-by: ADR-0049
 ---
 # ADR-0013: отсутствие live-адаптеров на уровне сборки
+
+> **Заменён `ADR-0049` (2027-01-01).** Новый вектор — live-робот; live-адаптеры
+> разрешены, запрет live на уровне сборки снят. Ниже — исходное решение,
+> оставлено для истории.
 
 ## Контекст
 Переключатель paper/live — самый опасный в системе: по ADR-0004 ослабление защит

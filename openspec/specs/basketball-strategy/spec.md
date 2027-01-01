@@ -30,7 +30,7 @@
 
 ### Requirement: REQ-BASKETBALL-STRATEGY-002 Явная конфигурация и выбор стратегии в прогоне
 Нормативность: MUST.
-Параметры задаются явно в `basketball-strategy-config-v1` (design/basketball-strategy-config.schema.json): `descriptor{name, version}`, `quote_bookmaker`, `params`; без дефолтов и `produces_evidence`. Невалидная конфигурация отклоняется до загрузки архива и создания каталога вывода; раннер выбирает стратегию по `descriptor.name`, дескриптор и `quote_bookmaker` попадают в отчёт.
+Параметры задаются явно в `basketball-strategy-config-v1` (openspec/schemas/basketball-strategy-config.schema.json): `descriptor{name, version}`, `quote_bookmaker`, `params`; без дефолтов и `produces_evidence`. Невалидная конфигурация отклоняется до загрузки архива и создания каталога вывода; раннер выбирает стратегию по `descriptor.name`, дескриптор и `quote_bookmaker` попадают в отчёт.
 Источник: `ADR-0047` (п. 1, 6), `Q-0056`, `REQ-STRATEGY-004`,
 `REQ-STRATEGY-012`.
 
@@ -97,7 +97,7 @@
 ### Requirement: REQ-BASKETBALL-STRATEGY-005 Явная конфигурация и интеграция стратегии тотала
 Нормативность: MUST.
 Параметры задаются явно в `basketball-totals-strategy-config-v1` по схеме
-`design/basketball-totals-strategy-config.schema.json`: `descriptor{name,version}` и
+`openspec/schemas/basketball-totals-strategy-config.schema.json`: `descriptor{name,version}` и
 шесть параметров модели/консенсуса; без дефолтов и `produces_evidence`.
 Невалидная конфигурация отклоняется до загрузки архива/создания вывода;
 раннер/CLI выбирают стратегию по `descriptor.name` и цену у стратегии; в

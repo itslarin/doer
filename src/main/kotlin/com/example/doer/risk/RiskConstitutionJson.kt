@@ -7,7 +7,7 @@ import tools.jackson.databind.json.JsonMapper
 import java.math.BigDecimal
 
 /**
- * JSON-кодек контракта `RiskConstitution` (design/risk-constitution.schema.json,
+ * JSON-кодек контракта `RiskConstitution` (openspec/schemas/risk-constitution.schema.json,
  * ADR-0027). Дробные значения — строки BigDecimal; все поля обязательны,
  * лишние поля отклоняются.
  */

@@ -3,7 +3,7 @@ id: ADR-0022
 status: accepted
 maturity: L3-implementable
 updated: 2026-12-25
-sources: [Q-0036, ADR-0019, ADR-0018, ADR-0002, sessions/2026-12-25-19-control-roles-barriers-journal]
+sources: [Q-0036, ADR-0019, ADR-0018, ADR-0002]
 open_questions: []
 ---
 # ADR-0022: Ролевая модель и доступ — User, Role, AccountMembership
@@ -79,7 +79,7 @@ open_questions: []
 - Документы: `docs/02-glossary.md` (`User`, `AccountMembership`, `OWNER`, `WORK`,
   `VIEW`, `Роль открытия счёта`), `docs/03-domain-model.md`,
   `docs/04-capability-map.md`, `docs/journeys/J-06-bankroll-exhaustion.md`.
-- Код и схема (реализованы задачи 26–27, 31 `add-accounts`, срез `CAP-CONTROL`):
+- Код и схема (срез `CAP-CONTROL`):
   - словарь и порты — `src/main/kotlin/com/example/doer/shared/Model.kt` (`UserId`),
     `src/main/kotlin/com/example/doer/control/ControlModels.kt` (`Role`, `User`,
     `AccountMembership`, `AccountOperation`, `ControlReject`),
@@ -102,4 +102,3 @@ open_questions: []
   - Bootstrap начального владельца/стартового счёта (п. 5) в срезе задаётся вызовом
     `openAccount` с явным `ownerId`; автоматического provisioning из конфигурации
     развёртывания ещё нет.
-- Сессия: `docs/sessions/2026-12-25-19-control-roles-barriers-journal.md`.

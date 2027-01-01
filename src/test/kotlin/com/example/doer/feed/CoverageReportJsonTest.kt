@@ -12,11 +12,8 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 class CoverageReportJsonTest {
-    private val schemaText =
-        listOf(
-            Path.of("openspec/changes/refine-archive-run/design/coverage-report.schema.json"),
-            Path.of("openspec/changes/archive/2026-12-25-refine-archive-run/design/coverage-report.schema.json"),
-        ).first { Files.exists(it) }.let { Files.readString(it) }
+    private val schemaText: String =
+        Files.readString(Path.of("openspec/schemas/coverage-report.schema.json"))
 
     private fun report(): CoverageReport = CoverageReport(
         rows = listOf(

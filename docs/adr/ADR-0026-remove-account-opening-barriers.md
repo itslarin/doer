@@ -3,7 +3,7 @@ id: ADR-0026
 status: accepted
 maturity: L3-implementable
 updated: 2026-12-25
-sources: [Q-0038, Q-0035, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, R-12, sessions/2026-12-25-21-q0038-no-opening-barriers]
+sources: [Q-0038, Q-0035, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0023, R-12]
 open_questions: []
 ---
 # ADR-0026: Отмена количественных барьеров открытия счёта
@@ -63,8 +63,7 @@ open_questions: []
 
 ## Где реализовано/обеспечено
 - Требования: `openspec/specs/control/spec.md` (`REQ-CONTROL-005`, `REQ-CONTROL-006`),
-  `openspec/specs/report/spec.md` (`REQ-REPORT-004`); change
-  `openspec/changes/archive/2026-12-25-remove-account-opening-barriers/`.
+  `openspec/specs/report/spec.md` (`REQ-REPORT-004`).
 - Код: `src/main/kotlin/com/example/doer/control/domain/AccountOpeningRules.kt`
   (проверка только права `ACCOUNT_OPEN`, ссылка на последний остановленный счёт),
   `src/main/kotlin/com/example/doer/control/ControlModels.kt` (без `BarrierProfile`/
@@ -88,4 +87,3 @@ open_questions: []
   `docs/02-glossary.md`, `docs/03-domain-model.md`, `docs/04-capability-map.md`,
   `docs/05-nfr.md`, `docs/journeys/J-06-bankroll-exhaustion.md`, `docs/STATE.md`;
   `ADR-0023`, `ADR-0018` помечены как частично заменённые/изменённые.
-  Сессия: `docs/sessions/2026-12-25-21-q0038-no-opening-barriers.md`.

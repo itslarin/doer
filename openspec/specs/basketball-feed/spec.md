@@ -62,7 +62,7 @@ Odds-API.io 2025-26 с provenance и атрибуцией CC BY 4.0, point-in-ti
 
 ### Requirement: REQ-BASKETBALL-FEED-003 Покрытие и пригодность к консенсусному CLV
 Нормативность: MUST.
-Отчёт `basketball-coverage-report-v1` (design/basketball-coverage-report.schema.json) содержит provenance/атрибуцию, `rows` сезон×рынок×букмекер, `consensus` и `exclusions`. Группа — событие + `BasketballMarketKey` (та же линия) с полной 2-way котировкой ≥3 букмекеров. Покрытие считается из принятых строк, не из `coverage.csv`; Pinnacle не требуется.
+Отчёт `basketball-coverage-report-v1` (openspec/schemas/basketball-coverage-report.schema.json) содержит provenance/атрибуцию, `rows` сезон×рынок×букмекер, `consensus` и `exclusions`. Группа — событие + `BasketballMarketKey` (та же линия) с полной 2-way котировкой ≥3 букмекеров. Покрытие считается из принятых строк, не из `coverage.csv`; Pinnacle не требуется.
 Источник: `ADR-0047` (п. 9), `Q-0052`, `REQ-FEED-007`, `REQ-VALIDATE-006`.
 
 #### Scenario: Группа ≥3 букмекеров на одной линии

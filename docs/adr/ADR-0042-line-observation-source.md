@@ -3,7 +3,7 @@ id: ADR-0042
 status: accepted
 maturity: L3-implementable
 updated: 2026-12-26
-sources: [ADR-0040, ADR-0041, ADR-0013, ADR-0038, ADR-0039, sessions/2026-12-26-56-market-line-port, sessions/2026-12-26-57-line-observation-source]
+sources: [ADR-0040, ADR-0041, ADR-0038, ADR-0039]
 open_questions: [Q-0046]
 ---
 # ADR-0042: Источник наблюдений из рыночных линий для исследовательских гипотез
@@ -85,10 +85,8 @@ open_questions: [Q-0046]
   правило: `LineDropObservationRule.kt`.
 - Тесты: `LineDropObservationRuleTest.kt`, `LineObservationSourceTest.kt`,
   `ParquetLineMatchSourceTest.kt`.
-- Спека/дельта: `openspec/specs/validate/spec.md` (`REQ-VALIDATE-012…013`) и
-  change `openspec/changes/archive/2026-12-26-add-line-observation-source/`.
+- Спека: `openspec/specs/validate/spec.md` (`REQ-VALIDATE-012…013`).
 - Документы: `docs/STATE.md`, `docs/04-capability-map.md`,
-  `docs/research/hypothesis-evaluation.md`,
-  `docs/sessions/2026-12-26-57-line-observation-source.md`.
+  `docs/research/results-ledger.md`.
 - Не менялись: `GateM1`, `PolicyCertificate`, `RunValidation`,
   `ArchiveRunCli`, `ReplayRunner`, `Market`, денежные capability, live-адаптеры.

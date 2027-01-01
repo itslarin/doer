@@ -2,15 +2,15 @@
 id: RES-01
 status: accepted
 maturity: L2-specified
-updated: 2026-12-27
-sources: [spike-venue-economics, ADR-0046]
+updated: 2027-01-01
+sources: [ADR-0010, ADR-0011, ADR-0046]
 open_questions: [Q-0005, Q-0024]
 ---
 
 # Spike: экономика и покрытие данных
 
 **Источник:** football-data.co.uk, бесплатные CSV. 10 лиг × 7 сезонов (2019/20–2025/26), 70 файлов, все получены.
-**Воспроизводимость:** `spikes/coverage_probe.py`.
+**Воспроизводимость:** архив `data/archive/` и отчёты покрытия `CAP-FEED`.
 
 ## Факты
 
@@ -27,7 +27,7 @@ open_questions: [Q-0005, Q-0024]
 | Матчей с движением > 5% | 40.5% |
 | Наивная ставка «всегда на хозяев», ROI по средней цене | −6.40% |
 
-**Уточнение 2026-12-27 (`ADR-0046`):** в тех же CSV есть `PC>2.5`/`PC<2.5` —
+**Pinnacle closing `OU_2_5` (`ADR-0046`):** в тех же CSV есть `PC>2.5`/`PC<2.5` —
 Pinnacle closing over/under 2.5. Покрытие: 25 689 из 27 997 (91,8%); 25 683
 пригодны после фильтра `0/0` (3 строки) и overround <1 (3 строки); в сезоне
 25/26 — 1 789 из 4 020 (44,5%). Это сопоставимо с Pinnacle closing 1X2

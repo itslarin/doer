@@ -5,7 +5,7 @@
 --  * PK — uuidv7, генерируется приложением (ADR-0016).
 --  * Версия уникальна в пределах счёта; история версий не переписывается
 --    (методов update/delete нет намеренно).
---  * payload — JSON по design/risk-constitution.schema.json (значения — параметры
+--  * payload — JSON по openspec/schemas/risk-constitution.schema.json (значения — параметры
 --    cold-конфигурации, Q-0014; в коде не зашиваются).
 --  * Активная версия на момент at — последняя с effective_at <= at.
 

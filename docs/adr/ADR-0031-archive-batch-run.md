@@ -3,7 +3,7 @@ id: ADR-0031
 status: accepted
 maturity: L3-implementable
 updated: 2026-12-25
-sources: [ADR-0030, ADR-0024, REQ-STRATEGY-006, REQ-STRATEGY-008, REQ-VALIDATE-001, J-07, sessions/2026-12-25-40-full-archive-run]
+sources: [ADR-0030, ADR-0024, REQ-STRATEGY-006, REQ-STRATEGY-008, REQ-VALIDATE-001, J-07]
 open_questions: [Q-0043]
 ---
 # ADR-0031: Пакетный архивный прогон и артефакты полного прогона
@@ -39,7 +39,7 @@ open_questions: [Q-0043]
      `validate-report-v1` (при `runValidation=true`, в CLI всегда);
    - `coverage-report.json` — `coverage-report-v1` (`rows`, `season_clv`,
      `season_market_clv`; доли — decimal-строки, порядок канонический,
-     `design/coverage-report.schema.json`);
+     `openspec/schemas/coverage-report.schema.json`);
    - `source/` — `SourceFileStore` (сырьё sha256 + provenance).
    `ArchiveRunResult.replay` агрегирует базовые replay-прогоны всех запрошенных
    сезонов тем же объединением, что `RunValidation` (turnover/P&L/ROI/CLV
@@ -62,9 +62,9 @@ open_questions: [Q-0043]
    Все оптимизации — внутренние; контракты и результаты прежние.
 
 5. **Границы.** Всё остаётся in-memory paper-прогоном: БД не требуется, live
-   адаптеров нет (`ADR-0013`), Gate M1 и пороги не меняются. Полные CSV на
-   момент сессии 40 были внешними; с сессии 41 `ADR-0032` переносит их в
-   репозиторий (`data/archive/`).
+   адаптеров в сборке пока нет (разрешены `ADR-0049`), Gate M1 и пороги не меняются.
+   Полные CSV ранее были внешними; `ADR-0032` переносит их в репозиторий
+   (`data/archive/`).
 
 ## Компромиссы
 - Пакетный режим требует раскладки файлов по подкаталогам сезонов; зато нет
@@ -76,11 +76,9 @@ open_questions: [Q-0043]
   достаточно, персистентный JDBC-путь не подменяется.
 
 ## Где реализовано/обеспечено
-- Требование: `openspec/specs/strategy/spec.md` (`REQ-STRATEGY-008`, синхронизировано
-  из change `refine-archive-run`, архивирован `2026-12-25-refine-archive-run`).
-- Контракты: `openspec/changes/archive/2026-12-25-refine-archive-run/design.md`,
-  `design/coverage-report.schema.json`, `validate-report.schema.json` (архив
-  `add-validate`), `strategy-config.schema.json` (архив `add-strategy`).
+- Требование: `openspec/specs/strategy/spec.md` (`REQ-STRATEGY-008`).
+- Контракты:
+  `openspec/schemas/coverage-report.schema.json`, `openspec/schemas/validate-report.schema.json`, `openspec/schemas/strategy-config.schema.json`.
 - Реализация: `src/main/kotlin/com/example/doer/validate/ArchiveRunCli.kt`,
   `ArchiveRunner.kt`, `src/main/kotlin/com/example/doer/feed/CoverageReportJson.kt`,
   `feed/ArchiveFeatureSource.kt`, `feed/ArchiveFeedSession.kt`,
@@ -89,4 +87,3 @@ open_questions: [Q-0043]
 - Тесты: `src/test/kotlin/com/example/doer/archive/ArchiveRunCliTest.kt`,
   `archive/ArchiveRunnerTest.kt`, `feed/ArchiveFeatureSourceTest.kt`,
   `feed/CoverageReportJsonTest.kt`, существующие тесты store/catalog/ledger.
-- Сессия: `docs/sessions/2026-12-25-40-full-archive-run.md`.

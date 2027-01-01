@@ -15,7 +15,7 @@ import java.time.LocalDate
 
 /**
  * Детерминированный JSON-кодек снимка справочника `catalog-v1` по контракту
- * `design/catalog.schema.json` (`ADR-0029`): массивы отсортированы канонически
+ * `openspec/schemas/catalog.schema.json` (`ADR-0029`): массивы отсортированы канонически
  * (teams по teamId, events по fixtureId, aliases по kind/rawLabel/targetId,
  * venueMarketMappings по venueId/venueMarketType), ключи `selection_map`
  * отсортированы. `decode` — обратное преобразование для round-trip.

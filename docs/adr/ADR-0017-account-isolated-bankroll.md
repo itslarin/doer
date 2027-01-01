@@ -3,8 +3,8 @@ id: ADR-0017
 status: accepted
 maturity: L2-specified
 updated: 2026-12-25
-sources: [Q-0031, ADR-0006, ADR-0007, ADR-0016, ADR-0018, ADR-0020]
-supersedes: [ADR-0006]
+sources: [Q-0031, ADR-0007, ADR-0016, ADR-0018, ADR-0020]
+supersedes: []
 ---
 # ADR-0017: счёт — изолированный закрытый банкролл
 
@@ -14,7 +14,7 @@ supersedes: [ADR-0006]
 изолированный банкролл**, у каждого счёта собственный genesis и стартовый капитал,
 правила и отчётность полностью изолированы.
 
-Это меняет `ADR-0006` (конверт был единственным и глобальным) и уточняет `ADR-0016`
+Это меняет ранее принятый единственный глобальный конверт (история — в git) и уточняет `ADR-0016`
 (единый якорь и глобальный порядок коммитов). Противоречие с инвариантом 6 и non-goal
 «пополнение банкролла» зафиксировано `Q-0031`. Не решаются этим ADR:
 `Q-0032` (новый счёт после исчерпания), `Q-0033` (область M1/`PolicyCertificate`/M4),
@@ -79,8 +79,7 @@ supersedes: [ADR-0006]
   `ledger/adapter/outbound/jdbc/JdbcLedgerAdapterTest.kt` (миграции на чистом Postgres через
   Testcontainers, изоляция событий/проекций, уникальность genesis по счёту, порядок и
   сериализация на якоре); `mvn test` зелёный.
-- Требования: `openspec/specs/ledger|risk|staking|exec|control|report/spec.md`
-  (change `add-accounts` архивирован в `openspec/changes/archive/2026-12-25-add-accounts/`).
+- Требования: `openspec/specs/ledger|risk|staking|exec|control|report/spec.md`.
 - Закрыто `ADR-0018`/`ADR-0020`/`ADR-0025`: `Q-0032`, `Q-0033`; сервисная транзакция
   check-and-reserve (`Q-0022`) — `LedgerPort.inAccountTransaction` и
   `exec/OrderReservationService.kt`, семантика свёртки исполнения (`Q-0039`) —

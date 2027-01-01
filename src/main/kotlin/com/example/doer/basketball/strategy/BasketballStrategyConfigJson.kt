@@ -5,7 +5,7 @@ import tools.jackson.databind.json.JsonMapper
 
 /**
  * JSON-кодек `basketball-strategy-config-v1` (`REQ-BASKETBALL-STRATEGY-002`,
- * `design/basketball-strategy-config.schema.json`): только явные поля, без
+ * `openspec/schemas/basketball-strategy-config.schema.json`): только явные поля, без
  * дефолтов и без `produces_evidence`.
  */
 object BasketballStrategyConfigJson {

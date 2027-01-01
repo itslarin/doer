@@ -3,7 +3,7 @@ id: ADR-0045
 status: accepted
 maturity: L3-implementable
 updated: 2026-12-27
-sources: [ADR-0030, ADR-0031, ADR-0043, ADR-0046, Q-0048, Q-0049, REQ-STRATEGY-011, REQ-STRATEGY-012, sessions/2026-12-26-60-add-totals-poisson-strategy, sessions/2026-12-27-61-pinnacle-ou-closing]
+sources: [ADR-0030, ADR-0031, ADR-0043, ADR-0046, Q-0048, Q-0049, REQ-STRATEGY-011, REQ-STRATEGY-012]
 open_questions: [Q-0048]
 ---
 # ADR-0045: Totals-стратегия totals-poisson-ou25 на PIT-фичах голов
@@ -59,8 +59,7 @@ totals-стратегии и выбора стратегии по конфигу
 
 3. **Явная конфигурация `strategy-config-v1`.** `TotalsPoissonStrategyConfig`
    использует общий конверт `strategy-config-v1` и схему
-   `design/totals-poisson-config.schema.json` (`design` change
-   `add-totals-poisson-strategy`): `descriptor.name` const
+   `openspec/schemas/totals-poisson-config.schema.json`: `descriptor.name` const
    `totals-poisson-ou25`, параметры `window_matches`, `smoothing_matches`,
    `home_factor`, `min_edge`, `quote_bookmaker`, `additionalProperties: false`,
    без `produces_evidence`. Введён `sealed interface StrategyConfig` (его
@@ -79,7 +78,8 @@ totals-стратегии и выбора стратегии по конфигу
    PIT-котировки и рассчитывают `OU_2_5`.
 
 5. **Границы и Gate M1.** Gate M1, `PolicyCertificate`, `Market`/`Selection`,
-   `pom.xml`, денежные capability и live-границы (`ADR-0013`) не меняются.
+   `pom.xml`, денежные capability и live-границы не меняются (позднее live-адаптеры
+  разрешены `ADR-0049`).
    `producesEvidence=true` — свойство реализации, не сертификат. На момент
    решения Pinnacle closing `OU_2_5` не был подключён (`Q-0049`); после
    `ADR-0046` CLV/калибровка тоталов считаются, но модель их проваливает
@@ -132,13 +132,12 @@ totals-стратегии и выбора стратегии по конфигу
 (`PC>2.5`/`PC<2.5`) и подключён маппингом `REQ-FEED-012`; перепрогон
 `data/runs/2026-12-27T00-06-49Z/` получил доступные CLV/калибровку, но модель
 их провалила (`CALIBRATION_FAILED`, CLV отрицательный), `REFUSED`. Формулировка
-в п. 5 про отсутствие Pinnacle closing OU 2.5 относилась к состоянию до этой
-сессии и заменена `ADR-0046`.
+в п. 5 про отсутствие Pinnacle closing OU 2.5 относилась к предыдущему
+состоянию и заменена `ADR-0046`.
 
 ## Где реализовано/обеспечено
-- Требования: `openspec/specs/strategy/spec.md` (`REQ-STRATEGY-011…012`,
-  синхронизированы с change `openspec/changes/archive/2026-12-26-add-totals-poisson-strategy/`);
-  схема `design/totals-poisson-config.schema.json` в архиве change.
+- Требования: `openspec/specs/strategy/spec.md` (`REQ-STRATEGY-011…012`);
+  схема `openspec/schemas/totals-poisson-config.schema.json`.
 - Код:
   - `src/main/kotlin/com/example/doer/strategy/TotalsStrategyModels.kt`;
   - `src/main/kotlin/com/example/doer/strategy/TotalsPoissonStrategy.kt`;
@@ -164,4 +163,4 @@ totals-стратегии и выбора стратегии по конфигу
 - Документы: `docs/STATE.md`, `docs/04-capability-map.md`,
   `docs/02-glossary.md`, `docs/03-domain-model.md`, `docs/05-nfr.md`,
   `docs/questions.md` (`Q-0048`, `Q-0049`), `data/runs/README.md`,
-  `data/archive/README.md`, `docs/sessions/2026-12-26-60-add-totals-poisson-strategy.md`.
+  `data/archive/README.md`.

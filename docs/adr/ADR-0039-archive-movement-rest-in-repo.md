@@ -3,14 +3,14 @@ id: ADR-0039
 status: accepted
 maturity: L2-specified
 updated: 2026-12-26
-sources: [ADR-0038, NFR-01, RES-01, sessions/2026-12-26-49-archive-movement-in-repo, sessions/2026-12-26-50-archive-movement-rest-in-repo]
+sources: [ADR-0038, NFR-01, RES-01]
 open_questions: [Q-0046]
 ---
 # ADR-0039: Полный архив движения линий в репозитории — срез + `rest/`
 
 ## Контекст
 `ADR-0038` сохранил в `data/archive-movement/` только срез 8 европейских лиг
-(23 596 матчей, 89 739 307 Б). Пользователь в сессии 50 попросил сохранить в
+(23 596 матчей, 89 739 307 Б). Пользователь попросил сохранить в
 репозитории остальные данные Kaggle-набора
 `archangel0x01/football-odds-movements-2018-2026` v2 и спросил, не превышают ли
 файлы лимит GitHub 100 MiB. Проверка исходных полных Parquet-файлов:
@@ -89,9 +89,9 @@ Parquet даёт 5 файлов 0,76 / 3,59 / 42,19 / 38,43 / 25,06 MiB (ито�
   `validation.rest`, `validation.union_with_slice`),
   `data/archive-movement/README.md` (раздел «Полный набор: `rest/`»).
 - Документы: `docs/adr/ADR-0038-archive-movement-in-repo.md` (ссылка на
-  настоящее дополнение), `docs/sessions/2026-12-26-50-archive-movement-rest-in-repo.md`,
+  настоящее дополнение),
   `docs/STATE.md`, `docs/04-capability-map.md`, `docs/questions.md`.
-- `Q-0045` закрыт `ADR-0041` (сессия 56): `MarketLinePort` и
+- `Q-0045` закрыт `ADR-0041`: `MarketLinePort` и
   `ParquetMarketLineAdapter` читают обе части архива (`data/archive-movement/` +
   `rest/`) без изменения файлов и без нового хранилища.
 - Код приложения, `pom.xml`, `openspec/`, `data/archive/`, `data/runs/` не

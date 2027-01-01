@@ -40,5 +40,4 @@ if __name__ == "__main__":
                      "matches": len(d),
                      **{k: coverage(d, v) for k, v in GROUPS.items()}})
     out = pd.DataFrame(rows)
-    out.to_csv("docs/research/coverage-matrix.csv", index=False)
     print(out.groupby("season").mean(numeric_only=True).round(3).to_string())

@@ -211,10 +211,9 @@ class BasketballValidateTest {
         assertEquals(false, JsonPath.read(json, "$.gate_m1_evidence"))
         assertNull(JsonPath.read(json, "$.certificate"))
         assertEquals(1, (JsonPath.read<Any>(json, "$.replay.push") as Number).toInt())
-        val schemaText = listOf(
-            Path.of("openspec/changes/add-mvp0b-basketball/design/basketball-validation-report.schema.json"),
-            Path.of("openspec/changes/archive/2026-12-27-add-mvp0b-basketball/design/basketball-validation-report.schema.json"),
-        ).first { Files.exists(it) }.let(Files::readString)
+        val schemaText = Files.readString(
+            Path.of("openspec/schemas/basketball-validation-report.schema.json"),
+        )
         @Suppress("UNCHECKED_CAST")
         val schemaKeys = (JsonPath.read<Any>(schemaText, "$.properties") as Map<String, Any?>).keys
         @Suppress("UNCHECKED_CAST")

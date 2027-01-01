@@ -1,6 +1,6 @@
 """OOS-проверка кандидата движения линии (RES-02).
 
-Протокол зафиксирован до прогона: docs/research/line-movement-oos.md
+Протокол и результаты сведены: docs/research/results-ledger.md
 Запуск: python spikes/line_movement_oos.py
 Вход: только data/archive-movement/rest/ (28 турниров вне среза 8 лиг).
 """

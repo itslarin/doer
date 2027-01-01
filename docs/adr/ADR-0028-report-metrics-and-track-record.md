@@ -3,13 +3,13 @@ id: ADR-0028
 status: accepted
 maturity: L3-implementable
 updated: 2026-12-25
-sources: [REQ-REPORT-001..004, ADR-0005, ADR-0010, ADR-0017, ADR-0020, ADR-0024, ADR-0027, Q-0007, Q-0008, Q-0033, sessions/2026-12-25-28-choose-report-slice, sessions/2026-12-25-29-add-report]
+sources: [REQ-REPORT-001..004, ADR-0005, ADR-0010, ADR-0017, ADR-0020, ADR-0024, ADR-0027, Q-0007, Q-0008, Q-0033]
 open_questions: [Q-0007, Q-0008]
 ---
 # ADR-0028: Контракт отчёта счёта, track record Source/Strategy и целей M4/M1
 
 ## Контекст
-Срез `CAP-REPORT` (выбран в сессии 28) должен перевести `REQ-REPORT-001…003` из
+Срез `CAP-REPORT` должен перевести `REQ-REPORT-001…003` из
 `L2` в `L3-implementable`: зафиксировать состав и границы метрик счёта, формат
 track record `Source`/`Strategy` и правила целей M4/M1 на счёт. `REQ-REPORT-004`
 уже реализован (`AccountReport`, строка открытия отдельно от касаний). Открытые
@@ -131,8 +131,8 @@ paper-единицах. Требуется машиночитаемый конт
    Сборка сводки не читает ledger/config других счетов и не меняет отчёты счетов.
 
 7. **Машиночитаемый контракт и детерминизм.**
-   `design/account-report.schema.json` (`account-report-v1`) и
-   `design/account-report-summary.schema.json` (`account-report-summary-v1`).
+   `openspec/schemas/account-report.schema.json` (`account-report-v1`) и
+   `openspec/schemas/account-report-summary.schema.json` (`account-report-summary-v1`).
    Kotlin-типы — в `report`, JSON-кодек `AccountReportJson` (encode/decode,
    round-trip): дроби и деньги — plain-строки `BigDecimal`, `null` явные, массивы
    упорядочены канонически (`sources` по `source_id`, `strategies` по
@@ -157,9 +157,8 @@ paper-единицах. Требуется машиночитаемый конт
 - Миграция `report/2026-12-26-track-record.sql` аддитивна (только новая таблица
   `track_record_entry` с FK на `account`); существующие таблицы не меняются.
 - `AccountReport` расширяется полями метрик/track record/M4/M1; существующий
-  `AccountOpeningReportRow` и `humanTouchesInWorkCycle` сохраняются. Изменение
-  типа — в рамках change `add-report`, существующие тесты `AccountReportTest`
-  адаптируются.
+  `AccountOpeningReportRow` и `humanTouchesInWorkCycle` сохраняются. Существующие
+  тесты `AccountReportTest` адаптированы.
 - Откат: удаление новой таблицы/полей отчёта и изменение сборки; ledger, risk,
   control, validate и миграции других модулей не затрагиваются.
 
@@ -171,14 +170,11 @@ paper-единицах. Требуется машиночитаемый конт
   `00-vision.md`.
 
 ## Где реализовано/обеспечено
-- Требования: основная спека `openspec/specs/report/spec.md` (`REQ-REPORT-001…004`,
-  синхронизирована с дельтой); дельта
-  `openspec/changes/archive/2026-12-25-add-report/specs/report/spec.md`
-  (`REQ-REPORT-001…003`, `REQ-REPORT-004` сохраняется).
-- Контракты: `openspec/changes/archive/2026-12-25-add-report/design.md`,
-  `openspec/changes/archive/2026-12-25-add-report/design/account-report.schema.json`,
-  `openspec/changes/archive/2026-12-25-add-report/design/account-report-summary.schema.json`.
-- Реализация (сессия 30, `add-report/tasks.md` 13/13):
+- Требования: `openspec/specs/report/spec.md` (`REQ-REPORT-001…004`).
+- Контракты:
+  `openspec/schemas/account-report.schema.json`,
+  `openspec/schemas/account-report-summary.schema.json`.
+- Реализация:
   - `src/main/kotlin/com/example/doer/shared/Model.kt` (`SourceId`);
   - `report/AccountReport.kt` (`ReportPeriod`, `AccountMetrics`, `M4GoalProgress`,
     `AccountM1Evidence`, `M1CriteriaView`, `AccountReport`),
@@ -198,7 +194,3 @@ paper-единицах. Требуется машиночитаемый конт
   `report/BuildAccountReportSummaryTest.kt`, `report/AccountReportJsonTest.kt`,
   `report/adapter/outbound/jdbc/TrackRecordStoreIT.kt`, `report/ReportModuleTest.kt`,
   `report/AccountReportTest.kt`, обновлён `control/ControlServiceIT.kt`.
-- Change `add-report` архивирован (`2026-12-25-add-report`, 13/13 задач).
-- Сессии: `docs/sessions/2026-12-25-29-add-report.md`,
-  `docs/sessions/2026-12-25-30-implement-add-report.md`,
-  `docs/sessions/2026-12-25-31-archive-add-report.md`.

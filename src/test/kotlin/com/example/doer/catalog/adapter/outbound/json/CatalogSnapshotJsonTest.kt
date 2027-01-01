@@ -21,15 +21,8 @@ import java.time.LocalDate
 import java.util.stream.Collectors
 
 class CatalogSnapshotJsonTest {
-    private fun schema(): String {
-        val active = Path.of("openspec/changes/add-catalog/design/catalog.schema.json")
-        if (Files.exists(active)) return Files.readString(active)
-        val archive = Path.of("openspec/changes/archive")
-        val dirs = Files.list(archive).use { it.collect(Collectors.toList()) }
-        val archived = dirs.firstOrNull { it.fileName.toString().endsWith("-add-catalog") }
-            ?: error("архив change add-catalog не найден")
-        return Files.readString(archived.resolve("design/catalog.schema.json"))
-    }
+    private fun schema(): String =
+        Files.readString(Path.of("openspec/schemas/catalog.schema.json"))
 
     @Suppress("UNCHECKED_CAST")
     private fun readObject(json: String, path: String): Map<String, Any?> =

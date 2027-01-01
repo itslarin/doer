@@ -3,7 +3,7 @@ id: ADR-0023
 status: accepted
 maturity: L3-implementable
 updated: 2026-12-25
-sources: [Q-0035, ADR-0018, ADR-0019, ADR-0004, ADR-0002, R-12, sessions/2026-12-25-19-control-roles-barriers-journal]
+sources: [Q-0035, ADR-0018, ADR-0019, ADR-0004, ADR-0002, R-12]
 open_questions: []
 amended-by: ADR-0026
 ---
@@ -92,5 +92,3 @@ amended-by: ADR-0026
   `ACCOUNT_OPEN`), `ControlPorts.kt` (`AccountOpenAuthority`), `ControlService.kt`.
 - Детектор холодного состояния ждёт `Q-0011`; отложенное ослабление параметров
   (`ADR-0004`) остаётся в `REQ-CONTROL-001`/`REQ-CONTROL-002`.
-- Сессии: `docs/sessions/2026-12-25-19-control-roles-barriers-journal.md`,
-  `docs/sessions/2026-12-25-21-q0038-no-opening-barriers.md`.

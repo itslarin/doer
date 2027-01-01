@@ -3,14 +3,14 @@ id: ADR-0048
 status: accepted
 maturity: L2-specified
 updated: 2026-12-27
-sources: [ADR-0047, Q-0056, Q-0052, Q-0051, ADR-0040, sessions/2026-12-27-65-apply-mvp0b, sessions/2026-12-27-66-basketball-totals-strategy]
+sources: [ADR-0047, Q-0056, Q-0052, Q-0051, ADR-0040]
 open_questions: [Q-0054, Q-0055]
 ---
 # ADR-0048: Баскетбольная стратегия тотала — PIT-темп и консенсусная входная цена
 
 ## Контекст
 `Q-0056` оставлял содержательную баскетбольную стратегию `MVP-0b` открытой:
-change `add-mvp0b-basketball` реализовал только контракт, явный конфиг и
+предыдущий срез `MVP-0b` реализовал только контракт, явный конфиг и
 заглушку `stub-basketball-home-ml`. В архиве Odds-API.io 2025-26 есть только
 `closing_odds.csv` (последняя прематч-цена, `asOf=kickoff`), без opening/
 истории движения; `Totals` — 7 298 строк на 963 события, 6 450 строк на
@@ -66,14 +66,13 @@ change `add-mvp0b-basketball` реализовал только контракт
   закрытия; отчёт `MVP-0b` уже это фиксирует.
 
 ## Где реализовано/обеспечено
-- Change `add-basketball-totals-strategy` (сессия 66): `basketball/strategy`
+- Реализация: `basketball/strategy`
   (`BasketballTotalsPaceConfig`, `BasketballTotalsPaceStrategy`,
   `BasketballConsensusTotalsSelector`, `BasketballFeedFeatureSource`),
   `BasketballStrategyPort.priceSource/entryPrice`, поддержка в
   `BasketballReplayRunner`/`BasketballArchiveRunner`/`BasketballArchiveRunCli`,
-  схема `design/basketball-totals-strategy-config.schema.json`.
-- Change архивирован: `openspec/changes/archive/2026-12-27-add-basketball-totals-strategy/`;
-  спека `basketball-strategy` синхронизирована (`REQ-BASKETBALL-STRATEGY-001`
+  схема `openspec/schemas/basketball-totals-strategy-config.schema.json`.
+- Спека `basketball-strategy` синхронизирована (`REQ-BASKETBALL-STRATEGY-001`
   MODIFIED, `003…005` ADDED).
 - Paper-прогон на `data/basketball/odds-api-io-2025-26/`:
   `data/basketball/runs/2026-12-27T04-09-27Z/` — 626 ставок, ROI −9.23%,

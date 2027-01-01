@@ -3,24 +3,24 @@ id: ADR-0040
 status: accepted
 maturity: L3-implementable
 updated: 2026-12-26
-sources: [ADR-0010, ADR-0012, ADR-0015, ADR-0024, RES-02, sessions/2026-12-26-52-hypothesis-evaluation-change, sessions/2026-12-26-53-hypothesis-evaluation-apply, sessions/2026-12-26-54-archive-hypothesis-evaluation, sessions/2026-12-26-55-backfill-res02]
+sources: [ADR-0010, ADR-0012, ADR-0015, ADR-0024, RES-02]
 open_questions: []
 ---
 # ADR-0040: Исследовательский слой проверки гипотез в `CAP-VALIDATE`
 
 ## Контекст
 Проверка исследовательских гипотез до сих пор жила вне системы: ad-hoc
-Python-скрипты (`spikes/line_movement_oos.py`, `RES-02`, сессия 51) не фиксируют
+Python-скрипты (`spikes/line_movement_oos.py`, `RES-02`) не фиксируют
 протокол до прогона, не проверяют OOS-разбиение машинно, не корректируют
 значимость на число проверенных гипотез и не сохраняют отрицательные результаты
 в репозитории. В `CAP-VALIDATE` есть `ClvCalculator`, `Strata` (Holm по стратам
 рынок × лига), `ClusterBootstrap`, `Calibration` и `GateM1`, но
 `ValidationSample` — ручной флаг запроса, а реестра гипотез и семейной поправки
-нет (`REQ-VALIDATE-008…011`, `openspec/changes/archive/2026-12-26-add-hypothesis-evaluation/`).
+нет (`REQ-VALIDATE-008…011`).
 
 Границы: денежные capability, `GateM1`, `PolicyCertificate`, `RunValidation`,
-`ArchiveRunCli`, `ReplayRunner` и `pom.xml` не меняются; live-адаптеров нет
-(`ADR-0013`); режим AL-1 paper. Этот слой — исследовательский: его результат не
+`ArchiveRunCli`, `ReplayRunner` и `pom.xml` не меняются; live-адаптеров на момент решения нет
+(позднее разрешены `ADR-0049`); режим AL-1 paper. Этот слой — исследовательский: его результат не
 является доказательством Gate M1 и не выдаёт `PolicyCertificate`.
 
 ## Решение
@@ -60,7 +60,7 @@ Python-скрипты (`spikes/line_movement_oos.py`, `RES-02`, сессия 51)
    существующего `ReplayRunSource`/`ReplayReport` по сезонам протокола, ставки →
    `Observation` (`event_id = fixtureId`, фильтр лиги/турниров, CLV при наличии
    закрывающего рынка Pinnacle). Компаратор этим адаптером не строится;
-   тиковый адаптер из `data/archive-movement/` — отдельный change по `Q-0045`,
+   тиковый адаптер из `data/archive-movement/` — отдельный ADR по `Q-0045`,
    без изменения домена оценки.
 5. **OOS-разбиение и метрики.** `EvaluateHypothesis.partition` раскладывает
    наблюдения по `season` или `tournament`; пересечение события между
@@ -131,12 +131,12 @@ Python-скрипты (`spikes/line_movement_oos.py`, `RES-02`, сессия 51)
   в новом семействе.
 - Неполное семейство занижает поправку → отсутствующие гипотезы считаются
   `p = 1`; знаменатель берётся из протокола (`family_size`), а не из числа
-  найденных результатов. `Q-0047` закрыт историческим backfill-ом `RES-02`
-  (сессия 55): запись явно помечена как перенос, не машинный пересчёт; схема
+  найденных результатов. `Q-0047` закрыт историческим backfill-ом `RES-02`:
+  запись явно помечена как перенос, не машинный пересчёт; схема
   и подход не менялись.
 - Первый адаптер ограничен replay-отчётом и не строит компаратор → решение без
   компаратора `INSUFFICIENT_DATA`, явно и консервативно; тиковый источник —
-  отдельный change (`Q-0045`).
+  отдельный ADR (`Q-0045`).
 - Дублирование логики метрик с `CAP-VALIDATE` → используются те же
   `ClvCalculator`/`ClusterBootstrap`/`Calibration`/Holm-формула; `RunValidation`
   не переписывается.
@@ -145,11 +145,10 @@ Python-скрипты (`spikes/line_movement_oos.py`, `RES-02`, сессия 51)
   выбора остаётся за исследователем.
 
 ## Где реализовано/обеспечено
-- Каноническая спека-дельта: `openspec/changes/archive/2026-12-26-add-hypothesis-evaluation/specs/validate/spec.md`
-  (`REQ-VALIDATE-008…011`, у каждого требования сценарии и источник),
-  `openspec/changes/archive/2026-12-26-add-hypothesis-evaluation/design.md`, схема
-  `openspec/changes/archive/2026-12-26-add-hypothesis-evaluation/design/hypothesis-protocol.schema.json`,
-  схема `openspec/changes/archive/2026-12-26-add-hypothesis-evaluation/design/hypothesis-evaluation.schema.json`.
+- Требования: `openspec/specs/validate/spec.md`
+  (`REQ-VALIDATE-008…011`, у каждого требования сценарии и источник).
+- Контракты: `openspec/schemas/hypothesis-protocol.schema.json`,
+  `openspec/schemas/hypothesis-evaluation.schema.json`.
 - Домен и контракт: `src/main/kotlin/com/example/doer/validate/hypothesis/domain/HypothesisModels.kt`
   (протокол, отчёт, наблюдения, инварианты, `gateM1Evidence = false`),
   `HypothesisRegistryValidator.kt`, `EvaluateHypothesis.kt`,
@@ -168,18 +167,14 @@ Python-скрипты (`spikes/line_movement_oos.py`, `RES-02`, сессия 51)
   `mvn verify` — 345 unit + 15 IT, 0 failures/errors; точечно:
   `mvn -q test -Dtest="com.example.doer.validate.hypothesis.**"`.
 - Реестр и usage: `data/hypotheses/README.md` (append-only, без сырых данных),
-  `docs/research/hypothesis-evaluation.md` (формат, команды CLI, границы).
-- Backfill `RES-02` (`Q-0047` закрыт сессией 55):
+  `docs/research/results-ledger.md` (формат, команды CLI, границы).
+- Backfill `RES-02` (`Q-0047` закрыт):
   `data/hypotheses/res-02-line-movement/away-open-to-h1-drop-0.03/protocol-v1.json`
   (пре-регистрация `4fbe91d`), `eval-20261226T145814Z-13f2d2cf1725.json`
   (`REJECT_CANDIDATE`, `gate_m1_evidence=false`); provenance — `dataset.extra`
   (`backfill=true`, `backfill_of=RES-02`), `notice`/`reasons`; это исторический
   перенос, не машинный пересчёт, схема и Gate M1 не менялись.
 - Документы: `docs/STATE.md`, `docs/04-capability-map.md`, `docs/questions.md`
-  (`Q-0047` closed), `docs/05-nfr.md` (пометка исследовательского слоя),
-  `docs/sessions/2026-12-26-52-hypothesis-evaluation-change.md`,
-  `docs/sessions/2026-12-26-53-hypothesis-evaluation-apply.md`,
-  `docs/sessions/2026-12-26-54-archive-hypothesis-evaluation.md`,
-  `docs/sessions/2026-12-26-55-backfill-res02.md`.
+  (`Q-0047` closed), `docs/05-nfr.md` (пометка исследовательского слоя).
 - Не менялись: `GateM1`, `PolicyCertificate`, `RunValidation`, `ArchiveRunCli`,
   `ReplayRunner`, `pom.xml`, live-адаптеры, основные спеки `openspec/specs/`.

@@ -10,7 +10,7 @@ import com.example.doer.shared.VenueId
 import java.math.BigDecimal
 
 /**
- * Контракт `RiskConstitution` (REQ-RISK-001, ADR-0027, design/risk-constitution.schema.json).
+ * Контракт `RiskConstitution` (REQ-RISK-001, ADR-0027, openspec/schemas/risk-constitution.schema.json).
  * Только количественные потолки и множества допустимых площадок/рынков; значения —
  * параметры cold-конфигурации (`Q-0014`), в коде не зашиваются.
  */

@@ -3,7 +3,7 @@ id: ADR-0044
 status: accepted
 maturity: L3-implementable
 updated: 2026-12-26
-sources: [ADR-0041, ADR-0042, ADR-0013, sessions/2026-12-26-56-market-line-port, sessions/2026-12-26-57-line-observation-source, sessions/2026-12-26-59-line-http-api]
+sources: [ADR-0041, ADR-0042]
 open_questions: [Q-0046]
 ---
 # ADR-0044: Read-only HTTP API линий, Spring wiring и батч-история
@@ -41,8 +41,8 @@ live-адаптера и без нового хранилища.
    обрабатывает матчи чанками по 500: использует `historyBatch`, если порт его
    реализует, иначе откатывается на `history` по одному событию. Результаты
    наблюдений эквивалентны; `EvaluateHypothesis` не меняется.
-4. **Границы.** Live-адаптер остаётся отсутствующим (`ADR-0013`), Gate M1 и
-   `PolicyCertificate` не меняются, `pom.xml` не меняется. Маппинг архивного
+4. **Границы.** Live-адаптер на момент решения отсутствует (позднее разрешён
+   `ADR-0049`), Gate M1 и `PolicyCertificate` не меняются, `pom.xml` не меняется. Маппинг архивного
    `match_id` в канонический `FixtureId` `CAP-CATALOG` в этот срез **не входит**:
    нужен отдельный выбор канонической идентичности/алиасов архива; сейчас
    `FixtureId=match_id` сохраняется как архивная идентичность.
@@ -80,7 +80,5 @@ live-адаптера и без нового хранилища.
 - Тесты: `MarketLineControllerTest`, `ParquetMarketLineAdapterTest`
   (`historyBatch`), `LineObservationSourceTest` (batch/fallback), `FeedModuleTest`
   (Spring wiring).
-- Спека/дельта: `openspec/specs/feed/spec.md` (`REQ-FEED-010…011`) и change
-  `openspec/changes/archive/2026-12-26-add-line-http-api/`.
-- Документы: `docs/STATE.md`, `docs/04-capability-map.md`,
-  `docs/sessions/2026-12-26-59-line-http-api.md`.
+- Спека: `openspec/specs/feed/spec.md` (`REQ-FEED-010…011`).
+- Документы: `docs/STATE.md`, `docs/04-capability-map.md`.

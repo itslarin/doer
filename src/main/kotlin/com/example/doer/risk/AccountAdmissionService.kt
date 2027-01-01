@@ -12,7 +12,7 @@ import com.example.doer.staking.StakingPolicyConfigStore
  *
  * В AL-1 paper допуск не требуется (`ADR-0007`): сервис не блокирует ставку при
  * отсутствии сертификата, но чужой/устаревший сертификат не даёт `Admitted`; live
- * (вне сборки, `ADR-0013`) обязан требовать `Admitted`.
+ * (`ADR-0049`) обязан требовать `Admitted`.
  */
 class AccountAdmissionService(
     private val constitutions: RiskConstitutionStore,

@@ -16,7 +16,7 @@ import javax.sql.DataSource
 /**
  * JDBC-адаптер append-only хранилища `risk_constitution` (REQ-RISK-001, ADR-0027).
  * Операций изменения/удаления версий нет намеренно; payload хранится по
- * `design/risk-constitution.schema.json` (RiskConstitutionJson).
+ * `openspec/schemas/risk-constitution.schema.json` (RiskConstitutionJson).
  */
 @Component
 class JdbcRiskConstitutionStore(dataSource: DataSource) : RiskConstitutionStore {

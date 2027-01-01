@@ -3,13 +3,13 @@ id: ADR-0030
 status: accepted
 maturity: L3-implementable
 updated: 2026-12-25
-sources: [Q-0043, Q-0021, R-08, REQ-FEED-005, J-01, J-07, ADR-0007, ADR-0010, ADR-0015, ADR-0020, ADR-0024, ADR-0027, sessions/2026-12-25-36-choose-strategy-slice, sessions/2026-12-25-37-add-strategy]
+sources: [Q-0043, Q-0021, R-08, REQ-FEED-005, J-01, J-07, ADR-0007, ADR-0010, ADR-0015, ADR-0020, ADR-0024, ADR-0027]
 open_questions: [Q-0043]
 ---
 # ADR-0030: Baseline-стратегия, PIT-фичи архива и границы CAP-STRATEGY
 
 ## Контекст
-`CAP-STRATEGY` выбран срезом сессии 36 как следующий MVP-0 слой для осмысленного
+`CAP-STRATEGY` выбран как следующий MVP-0 слой для осмысленного
 архивного/paper-прогона. В коде есть `StrategyPort`/`StrategyDescriptor`/
 `StubStrategy` (`producesEvidence=false`, всегда HOME), `ReplayRunner` и
 `RunValidation` уже вызывают `StrategyPort` на PIT-котировках и несут версию
@@ -72,7 +72,7 @@ open_questions: [Q-0043]
 
 4. **Конфигурация `strategy-config-v1`.** `BaselineStrategyConfig(schemaVersion,
    accountId, descriptor{name,version}, params)`; JSON-схема
-   `design/strategy-config.schema.json` (`additionalProperties: false`, все поля
+   `openspec/schemas/strategy-config.schema.json` (`additionalProperties: false`, все поля
    обязательны, decimal-строки/целые); `BaselineStrategyConfigJson`
    (root-пакет `strategy`) — детерминированный `encode`/`decode` с проверкой
    диапазонов. Имя baseline — `baseline-elo-form`; поля признака
@@ -116,7 +116,7 @@ open_questions: [Q-0043]
      карантина/покрытия; CLI пишет `replay-summary.json`.
    Полные 70 архивных CSV (27 997 матчей) в репозиторий не входят — тест
    использует sample/синтетические фикстуры, реальный прогон требует внешнего
-   пути (изменено `ADR-0032`: с сессии 41 полные CSV хранятся в репозитории
+   пути (изменено `ADR-0032`: полные CSV хранятся в репозитории
    `data/archive/`); 25/26 не может быть единственным основанием допуска (ограниченное
    покрытие Pinnacle). `spring-boot-maven-plugin` явно фиксирует `DoerApplicationKt`
    как mainClass, чтобы CLI архивного прогона не конфликтовал при repackage.
@@ -161,13 +161,11 @@ open_questions: [Q-0043]
   `Q-0041`/`Q-0024`/`Q-0005`/`Q-0008` — вне среза/параметры.
 
 ## Где реализовано/обеспечено
-- Требования: основная спека `openspec/specs/strategy/spec.md`
-  (`REQ-STRATEGY-001…007`, синхронизирована с дельтой); дельта
-  `openspec/changes/archive/2026-12-25-add-strategy/specs/strategy/spec.md`.
-- Контракты: `openspec/changes/archive/2026-12-25-add-strategy/design.md`,
-  `openspec/changes/archive/2026-12-25-add-strategy/design/strategy-config.schema.json`
+- Требования: `openspec/specs/strategy/spec.md` (`REQ-STRATEGY-001…007`).
+- Контракты:
+  `openspec/schemas/strategy-config.schema.json`
   (`strategy-config-v1`).
-- Реализация (сессия 38, `tasks.md` 11/11):
+- Реализация:
   - `src/main/kotlin/com/example/doer/strategy/StrategyModels.kt`
     (`TeamFeatures`, `FixtureFeatures`, `FeatureSource`,
     `BaselineStrategyParams`, `BaselineStrategyConfig`),
@@ -191,7 +189,3 @@ open_questions: [Q-0043]
   `feed/ArchiveFeatureSourceTest.kt`,
   `archive/ArchiveCatalogSeederTest.kt`, `archive/ArchiveRunnerTest.kt`;
   `mvn verify` — 262 unit + 15 IT, 0 failures/errors.
-- Change `add-strategy` архивирован (`2026-12-25-add-strategy`, 11/11 задач).
-- Сессии: `docs/sessions/2026-12-25-37-add-strategy.md`,
-  `docs/sessions/2026-12-25-38-implement-add-strategy.md`,
-  `docs/sessions/2026-12-25-39-archive-add-strategy.md`.

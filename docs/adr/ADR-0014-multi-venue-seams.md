@@ -3,7 +3,7 @@ id: ADR-0014
 status: accepted
 maturity: L1-outlined
 updated: 2026-12-25
-sources: [sessions/2026-12-15-04-skeleton-infra, RES-01, ADR-0021, ADR-0025]
+sources: [RES-01, ADR-0021, ADR-0025]
 supersedes: []
 ---
 # ADR-0014: мультиплощадочные швы без реализации

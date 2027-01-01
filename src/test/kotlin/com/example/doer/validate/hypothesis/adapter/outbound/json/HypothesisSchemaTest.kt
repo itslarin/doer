@@ -22,21 +22,8 @@ import java.nio.file.Path
  */
 class HypothesisSchemaTest {
 
-    private fun schema(name: String): String {
-        val active = Path.of("openspec/changes/add-hypothesis-evaluation/design/$name")
-        if (Files.isRegularFile(active)) return Files.readString(active)
-        val archiveRoot = Path.of("openspec/changes/archive")
-        require(Files.isDirectory(archiveRoot)) { "схема $name не найдена ни в активном change, ни в архиве" }
-        val archived = Files.list(archiveRoot).use { stream ->
-            stream
-                .filter { Files.isDirectory(it) && it.fileName.toString().endsWith("-add-hypothesis-evaluation") }
-                .map { it.resolve("design/$name") }
-                .filter { Files.isRegularFile(it) }
-                .findFirst()
-                .orElseThrow { IllegalStateException("схема $name не найдена в архиве") }
-        }
-        return Files.readString(archived)
-    }
+    private fun schema(name: String): String =
+        Files.readString(Path.of("openspec/schemas/$name"))
 
     private val protocolSchema by lazy { schema("hypothesis-protocol.schema.json") }
     private val evaluationSchema by lazy { schema("hypothesis-evaluation.schema.json") }

@@ -11,10 +11,9 @@ import java.nio.file.Path
 
 class ValidationReportJsonTest {
 
-    private val schemaText: String = listOf(
-        Path.of("openspec/changes/add-mvp0b-basketball/design/validate-report.schema.json"),
-        Path.of("openspec/changes/archive/2026-12-27-add-mvp0b-basketball/design/validate-report.schema.json"),
-    ).first { Files.exists(it) }.let(Files::readString)
+    private val schemaText: String = Files.readString(
+        Path.of("openspec/schemas/validate-report.schema.json"),
+    )
 
     @Suppress("UNCHECKED_CAST")
     private fun readObject(json: String, path: String): Map<String, Any?> =

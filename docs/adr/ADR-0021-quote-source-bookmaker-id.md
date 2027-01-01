@@ -69,5 +69,5 @@ supersedes: []
   `CsvFeedAdapter.kt` (`MARKET_AVG`, `PINNACLE`), `LoadArchive.kt`; сырьё и provenance —
   `feed/domain/SourceFile.kt` + `SourceFileStore.kt`; тесты
   `CsvFeedAdapterTest`, `PointInTimeTest`, `ConservativeAsOfTest`.
-- Осталось вне среза: подключение живых адаптеров площадок (отдельный артефакт,
-  `ADR-0013`); отчёт покрытия — `BuildCoverageReport`.
+- Осталось вне среза: подключение живых адаптеров площадок (разрешены
+  `ADR-0049`); отчёт покрытия — `BuildCoverageReport`.

@@ -150,10 +150,9 @@ class BasketballArchiveLoaderTest {
         assertEquals(DatasetProvenance.ODDS_API_IO_ATTRIBUTION, JsonPath.read(json, "$.dataset.attribution"))
         assertEquals("NBA", JsonPath.read(json, "$.league"))
         assertFalse(json.contains("Pinnacle"))
-        val schemaText = listOf(
-            Path.of("openspec/changes/add-mvp0b-basketball/design/basketball-coverage-report.schema.json"),
-            Path.of("openspec/changes/archive/2026-12-27-add-mvp0b-basketball/design/basketball-coverage-report.schema.json"),
-        ).first { Files.exists(it) }.let(Files::readString)
+        val schemaText = Files.readString(
+            Path.of("openspec/schemas/basketball-coverage-report.schema.json"),
+        )
         @Suppress("UNCHECKED_CAST")
         val schemaKeys = (JsonPath.read<Any>(schemaText, "$.properties") as Map<String, Any?>).keys
         @Suppress("UNCHECKED_CAST")

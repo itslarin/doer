@@ -3,7 +3,7 @@ id: ADR-0025
 status: accepted
 maturity: L3-implementable
 updated: 2026-12-25
-sources: [Q-0022, Q-0039, Q-0015, ADR-0008, ADR-0014, ADR-0016, ADR-0017, sessions/2026-12-25-20-execution-fold-reserve]
+sources: [Q-0022, Q-0039, Q-0015, ADR-0008, ADR-0014, ADR-0016, ADR-0017]
 open_questions: [Q-0015]
 ---
 # ADR-0025: семантика свёртки исполнения и атомарность check-and-reserve
@@ -126,4 +126,4 @@ open_questions: [Q-0015]
   событий), `JdbcLedgerAdapterTest.kt`, `ReplayRunnerTest.kt`, `ReplaySmokeIT.kt`.
 - Документы: `docs/02-glossary.md`, `docs/03-domain-model.md`,
   `docs/04-capability-map.md`, `docs/questions.md` (`Q-0022`, `Q-0039` закрыты),
-  `docs/STATE.md`; сессия `docs/sessions/2026-12-25-20-execution-fold-reserve.md`.
+  `docs/STATE.md`.

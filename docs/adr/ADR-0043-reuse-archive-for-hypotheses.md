@@ -3,18 +3,18 @@ id: ADR-0043
 status: accepted
 maturity: L2-specified
 updated: 2026-12-26
-sources: [ADR-0010, ADR-0040, ADR-0041, ADR-0042, RES-02, sessions/2026-12-26-51-line-movement-oos, sessions/2026-12-26-58-reuse-archive-hypotheses]
+sources: [ADR-0010, ADR-0040, ADR-0041, ADR-0042, RES-02]
 open_questions: [Q-0046]
 ---
 # ADR-0043: Повторное использование `data/archive-movement/` для исследовательских гипотез
 
 ## Контекст
-Протокол `RES-02` (`docs/research/line-movement-oos.md`) требовал: после
+Протокол `RES-02` (`docs/research/results-ledger.md`) требовал: после
 просмотра результата на `rest/` любая новая гипотеза движения линии должна
 проверяться **на новых данных**. При этом весь архив `data/archive-movement/`
-(36 турниров, 63 597 матчей) уже задействован: срез 8 лиг — exploratory-проверка
-сессии 50, `rest/` 28 турниров — OOS-проверка `RES-02` (сессия 51), backfill
-сессии 55 — тот же результат. Пользователь решил отменить правило «новая
+(36 турниров, 63 597 матчей) уже задействован: срез 8 лиг — exploratory-проверка,
+`rest/` 28 турниров — OOS-проверка `RES-02`, backfill — тот же результат.
+Пользователь решил отменить правило «новая
 гипотеза — только на новых данных» для исследовательского слоя: архив большой,
 его можно использовать повторно.
 
@@ -43,7 +43,7 @@ open_questions: [Q-0046]
    указывается в описании/`dataset.extra` и учитывается при интерпретации.
 5. **История `RES-02` сохраняется.** Вердикт `RES-02` (`REJECT_CANDIDATE`),
    его протокол и `eval-*.json` не меняются; в
-   `docs/research/line-movement-oos.md` добавляется поправка со ссылкой на
+   `docs/research/results-ledger.md` добавляется поправка со ссылкой на
    настоящий ADR, действующая только для будущих гипотез.
 6. **Границы.** Схема `hypothesis-protocol-v1`/`hypothesis-evaluation-v1`,
    `EvaluateHypothesis`, `LineObservationSource`, Gate M1, `PolicyCertificate`,
@@ -71,9 +71,7 @@ open_questions: [Q-0046]
 
 ## Где реализовано/обеспечено
 - Правило: `docs/adr/ADR-0043-reuse-archive-for-hypotheses.md`;
-  поправка в `docs/research/line-movement-oos.md`,
-  `docs/research/hypothesis-evaluation.md`.
-- Документы: `docs/STATE.md`, `docs/04-capability-map.md`,
-  `docs/sessions/2026-12-26-58-reuse-archive-hypotheses.md`.
+  поправка в `docs/research/results-ledger.md`.
+- Документы: `docs/STATE.md`, `docs/04-capability-map.md`.
 - Не менялись: код, `data/hypotheses/`, `data/archive-movement/`,
   `openspec/specs/`, Gate M1, `PolicyCertificate`, live.

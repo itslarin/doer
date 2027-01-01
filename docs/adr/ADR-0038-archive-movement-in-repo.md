@@ -3,7 +3,7 @@ id: ADR-0038
 status: accepted
 maturity: L2-specified
 updated: 2026-12-26
-sources: [ADR-0032, NFR-01, RES-01, sessions/2026-12-26-49-archive-movement-in-repo]
+sources: [ADR-0032, NFR-01, RES-01]
 open_questions: [Q-0046]
 ---
 # ADR-0038: Архив движения линий (Kaggle) — срез 8 лиг в репозитории
@@ -18,7 +18,7 @@ open_questions: [Q-0046]
 SBOBET, Bet365), 3 рынка (1X2, азиатский гандикап, тотал), ~37 млн обновлений с
 UTC-временем. Полный набор в репозиторий не помещается по практическим
 ограничениям (ZIP ~542 МБ, распакованно ~2,98 ГБ, `odds_ah.parquet` 112 МБ при
-жёстком лимите GitHub 100 МБ на файл). Пользователь в сессии 49 выбрал вариант
+жёстком лимите GitHub 100 МБ на файл). Пользователь выбрал вариант
 хранения среза 8 лиг (2018–2026) в репозитории.
 
 ## Решение
@@ -43,7 +43,7 @@ UTC-временем. Полный набор в репозиторий не п�
    изменение `CAP-FEED`/`CAP-STRATEGY`/`CAP-VALIDATE`: `ArchiveRunCli`, CSV-адаптер,
    PIT-семантика, `data/archive/`, прогоны в `data/runs/`, Gate M1 и live-границы
    не меняются. Адаптация формата (Parquet, `ts_utc`/`seq`/`phase`, три рынка) к
-   PIT-контракту — отдельный change/ADR (`Q-0045`).
+   PIT-контракту — отдельный ADR (`Q-0045`).
 5. **Изменения прежних решений.** `ADR-0032` остаётся в силе для
    football-data.co.uk; новый архив — отдельный каталог и отдельный снимок,
    существующие файлы `data/archive/` не затрагиваются.
@@ -59,7 +59,7 @@ UTC-временем. Полный набор в репозиторий не п�
   нет офлайн-воспроизводимости и зависимости от доступности Kaggle.
 
 ## Где реализовано/обеспечено
-- **Дополнено `ADR-0039` (сессия 50):** полный набор хранится в репозитории как
+- **Дополнено `ADR-0039`:** полный набор хранится в репозитории как
   срез + `data/archive-movement/rest/` (28 остальных турниров, 40 001 матч,
   115 372 192 Б, 5 zstd-Parquet < 50 MiB); пункт 2 в части «полный набор не
   хранится» и ограничение «только 8 из 36 турниров» сняты. Остальные положения
@@ -70,9 +70,9 @@ UTC-временем. Полный набор в репозиторий не п�
   `data/archive-movement/sha256sums.txt`, `data/archive-movement/README.md`.
 - Пересборка: `data/archive-movement/build_slice.py` (требует `pyarrow`;
   проверено совпадением sha256 всех 5 файлов).
-- Документы: `docs/sessions/2026-12-26-49-archive-movement-in-repo.md`,
+- Документы:
   `docs/STATE.md`, `docs/04-capability-map.md`, `docs/questions.md`
   (`Q-0046`; `Q-0045` закрыт `ADR-0041` — порт `MarketLinePort` и
   `ParquetMarketLineAdapter`); `docs/adr/ADR-0038-archive-movement-in-repo.md`.
 - Код приложения, `pom.xml`, `openspec/`, `data/archive/`, `data/runs/` — не
-  менялись; `mvn verify`/`openspec validate` переиспользуются из сессии 48.
+  менялись; `mvn verify`/`openspec validate` остаются применимыми.

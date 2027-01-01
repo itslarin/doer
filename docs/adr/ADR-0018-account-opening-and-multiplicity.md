@@ -3,7 +3,7 @@ id: ADR-0018
 status: accepted
 maturity: L2-specified
 updated: 2026-12-24
-sources: [Q-0032, Q-0031, ADR-0017, ADR-0006, ADR-0004, R-12, ADR-0022, ADR-0023]
+sources: [Q-0032, Q-0031, ADR-0017, ADR-0004, R-12, ADR-0022, ADR-0023]
 open_questions: []
 amended-by: ADR-0026
 ---

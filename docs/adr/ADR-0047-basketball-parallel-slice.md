@@ -3,7 +3,7 @@ id: ADR-0047
 status: accepted
 maturity: L2-specified
 updated: 2026-12-27
-sources: [ADR-0010, ADR-0012, ADR-0013, ADR-0015, ADR-0024, ADR-0030, ADR-0041, ADR-0045, ADR-0048, REQ-STRATEGY-007, REQ-CATALOG-003, REQ-VALIDATE-001, REQ-VALIDATE-006, Q-0050, Q-0051, Q-0052, Q-0053, Q-0054, Q-0055, Q-0056, sessions/2026-12-27-64-open-gate1-mvp0b, sessions/2026-12-27-66-basketball-totals-strategy]
+sources: [ADR-0010, ADR-0012, ADR-0015, ADR-0024, ADR-0030, ADR-0041, ADR-0045, ADR-0048, REQ-STRATEGY-007, REQ-CATALOG-003, REQ-VALIDATE-001, REQ-VALIDATE-006, Q-0050, Q-0051, Q-0052, Q-0053, Q-0054, Q-0055, Q-0056]
 open_questions: [Q-0054, Q-0055]
 ---
 # ADR-0047: Баскетбол — параллельный срез MVP-0b с тонким денежным seam
@@ -20,7 +20,7 @@ moneyline — 2-way (без ничьей); линии AH/тоталов пере
 четвертные линии с `PUSH`/`HALF_WIN`/`HALF_LOSS`; нужен счёт по периодам и
 овертайму. Архивного источника в репозитории нет — требуется поиск в интернете
 (`Q-0050`). Числовые и расчётные правила периодов, линий и CLV не были
-зафиксированы (`Q-0051`, `Q-0052`); в сессии 63 они закрыты: FT-расчёт и push
+зафиксированы (`Q-0051`, `Q-0052`); они закрыты: FT-расчёт и push
 (п. 8), исследовательский консенсусный CLV (п. 9), форма seam `MarketKey`
 (п. 10). Поиск 2026-12-27 под ограничениями «только NBA + free/open» не нашёл
 архива на все периоды; пользователь сузил первый срез до FT и выбрал
@@ -58,8 +58,9 @@ seam**: домен/фиды/стратегии/валидация баскетб
    `RiskConstitution.allowedMarkets`, `PolicyContract`/`Stratum`/`PolicyCertificate`,
    `LedgerEventCodec` и стратах валидации (п. 10, `Q-0053` закрыт 2026-12-27).
 
-4. **Инварианты и gates.** Единый risk-гейт, закрытый банкролл, запрет live без
-   Gate M1 и `PolicyCertificate`, AL-1 paper и `ADR-0013` не меняются. Gate M1
+4. **Инварианты и gates.** Единый risk-гейт, закрытый банкролл и AL-1 paper не
+   меняются; баскетбольный срез остаётся исследовательским и не выдаёт
+   `PolicyCertificate`; live-адаптеры в нём не появляются (`ADR-0049`). Gate M1
    не ослабляется: его CLV по-прежнему требует Pinnacle closing (`ADR-0010`,
    `ADR-0012`, `REQ-VALIDATE-001`/`006`); баскетбольный консенсусный CLV —
    только исследовательский (п. 9) и не является основанием для Gate M1 или
@@ -130,7 +131,7 @@ seam**: домен/фиды/стратегии/валидация баскетб
    - ставка без полной группы эталона (меньше 3 букмекеров на той же линии /
      неполная котировка) исключается только из CLV и остаётся в ROI; покрытие и
      исключения отчитываются по рынкам и сезонам;
-   - по строковому покрытию архива (сессия 63): доля строк с группой ≥3
+   - по строковому покрытию архива: доля строк с группой ≥3
      букмекеров на той же линии — `ML` 99.9%, `Spread` 80.3% (с учётом
      расхождения линий между букмекерами), `Totals` 72.2%;
    - метрика явно помечается как исследовательская (не `Gate M1`); на этом
@@ -159,7 +160,7 @@ seam**: домен/фиды/стратегии/валидация баскетб
       Ledger нет): legacy/dual-format не делаем, существующие тесты и фикстуры
       обновляются под новый контракт;
     - точная каноническая грамматика ключа и то, что перечисляет конституция
-      (семейство рынка vs конкретная линия), фиксируются в change/design;
+      (семейство рынка vs конкретная линия), фиксируются в `openspec/schemas/market-key.schema.json` и спеке;
     - `PolicyContract`/`Stratum`/`PolicyCertificate` получают `MarketKey`
       структурно, но баскетбольный сертификат не выдаётся (п. 4, 9).
 
@@ -191,16 +192,15 @@ seam**: домен/фиды/стратегии/валидация баскетб
   (deferred; `MarketKey` в денежно-рисковом контуре уже обобщён по `Q-0053`).
 - `Q-0055` — расширение на H1/Q1–Q4 и четвертные линии/`HALF_WIN`/`HALF_LOSS`
   после появления подходящего free/open архива (deferred).
-- `Q-0056` — закрыт 2026-12-27 (сессия 66, `ADR-0048`): выбрана PIT-модель
+- `Q-0056` — закрыт 2026-12-27 (`ADR-0048`): выбрана PIT-модель
   средних очков + нормальное распределение тотала и консенсусная входная цена
-  `MARKET_AVG`; change `add-basketball-totals-strategy` архивирован.
+  `MARKET_AVG`.
 - `Q-0050` (источник/сужение до FT), `Q-0051` (расчёт FT/push), `Q-0052`
   (исследовательский CLV без Pinnacle), `Q-0053` (`MarketKey`/граница
   обобщения) закрыты 2026-12-27.
 
 ## Где реализовано/обеспечено
-- Change `add-mvp0b-basketball` реализован и архивирован
-  (`openspec/changes/archive/2026-12-27-add-mvp0b-basketball/`, 30/30 задач):
+- Реализация MVP-0b:
   общий `MarketKey` (`src/main/kotlin/com/example/doer/shared/MarketKey.kt`) в
   `LegIntent`, `RiskConstitution`, `AccountRiskGate`, `Stratum`/
   `PolicyCertificate`, `Strata`/`GateM1`, `LedgerEventCodec` и валидационных
@@ -229,9 +229,7 @@ seam**: домен/фиды/стратегии/валидация баскетб
   `openspec validate --specs --strict` (14 passed) зелёные.
 - Инварианты сохранены: единый risk-гейт/Ledger/`StakingPolicy`, Gate M1 и
   Pinnacle-эталон не ослаблены, баскетбольный `PolicyCertificate` не выдаётся,
-  live-адаптеров нет (`ADR-0013`). `Q-0056` (содержательная стратегия)
-  остаётся deferred.
-- Discovery-слой: `docs/questions.md` (`Q-0056` deferred; итоги сессии 65),
-  `docs/01-scope.md`, `docs/02-glossary.md`, `docs/04-capability-map.md`,
-  `docs/STATE.md`, `docs/sessions/2026-12-27-64-open-gate1-mvp0b.md`,
-  `docs/sessions/2026-12-27-65-apply-mvp0b.md`.
+  live-адаптеров в сборке пока нет; их добавление — отдельное изменение
+  (`ADR-0049`). `Q-0056` (содержательная стратегия) остаётся deferred.
+- Discovery-слой: `docs/questions.md`, `docs/01-scope.md`,
+  `docs/02-glossary.md`, `docs/04-capability-map.md`, `docs/STATE.md`.

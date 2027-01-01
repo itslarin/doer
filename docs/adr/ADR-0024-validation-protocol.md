@@ -75,7 +75,7 @@ open_questions: [Q-0014, Q-0024]
      подтверждающая метрика на полной выборке; (C) выбрано исключение только из CLV с
      обязательным покрытием и запретом единственного неполного сезона.
    - Следствие для реализации: признак `clvEligible` должен быть пригодностью по
-     `(fixture, market)`, а не по матчу целиком (задача `tasks.md` 1.4).
+     `(fixture, market)`, а не по матчу целиком.
 
 5. **Временная база архива — `Q-0040`. `Europe/London`, пустое `Time` = 23:59 с
    признаком и чувствительностью.**
@@ -104,7 +104,7 @@ open_questions: [Q-0014, Q-0024]
      ROI = −2%) используют пороги из конституции счёта, а не из спеки (`Q-0014`).
      Прогон с `producesEvidence=false` помечается «не доказательство» и сертификата не
      даёт.
-   - Контракт отчёта — `openspec/changes/archive/2026-12-25-add-validate/design/validate-report.schema.json`
+   - Контракт отчёта — `openspec/schemas/validate-report.schema.json`
      (`schema_version = validate-report-v1`, JSON Schema 2020-12), детерминированный
      порядок и `seed` в отчёте.
 
@@ -123,11 +123,8 @@ open_questions: [Q-0014, Q-0024]
 
 ## Где реализовано/обеспечено
 - Требования: `openspec/specs/validate/spec.md`
-  (`REQ-VALIDATE-001`…`REQ-VALIDATE-007`, у каждого сценарии и источник; change
-  архивирован в `openspec/changes/archive/2026-12-25-add-validate/`).
-- Контракт: `openspec/changes/archive/2026-12-25-add-validate/design/validate-report.schema.json`,
-  `openspec/changes/archive/2026-12-25-add-validate/design.md`.
-- Задачи: `openspec/changes/archive/2026-12-25-add-validate/tasks.md` (разделы 1–8).
+  (`REQ-VALIDATE-001`…`REQ-VALIDATE-007`, у каждого сценарии и источник).
+- Контракт: `openspec/schemas/validate-report.schema.json`.
 - Код (реализованы все 21 задачи, срезы 1–4):
   - контракт и модели —
     `src/main/kotlin/com/example/doer/validate/domain/ValidationModels.kt`
@@ -166,11 +163,7 @@ open_questions: [Q-0014, Q-0024]
     `validate/domain/CalibrationTest.kt`, `ClusterBootstrapTest.kt`, `StrataTest.kt`,
     `ClvCalculatorTest.kt`, `MarginRemovalTest.kt`, `feed/CoverageReportTest.kt`,
     `feed/adapter/inbound/replay/ReplayRunnerTest.kt`, `ReplaySmokeIT.kt`.
-  - Закрытие среза: задачи 7.1–7.2, 8.1–8.2 выполнены (21/21). Пороги `Q-0014` —
+  - Срез закрыт (21/21). Пороги `Q-0014` —
     параметр `ConstitutionThresholds`, не константа кода.
 - Документы: `docs/questions.md` (`Q-0025`, `Q-0028`, `Q-0029`, `Q-0040` закрыты),
-  `docs/STATE.md`, `docs/04-capability-map.md`, `docs/05-nfr.md`,
-  `docs/sessions/2026-12-25-13-add-validate.md`,
-  `docs/sessions/2026-12-25-16-validate-report-gate.md`,
-  `docs/sessions/2026-12-25-17-validate-sizing-stress.md`,
-  `docs/sessions/2026-12-25-18-archive-add-validate.md`.
+  `docs/STATE.md`, `docs/04-capability-map.md`, `docs/05-nfr.md`.

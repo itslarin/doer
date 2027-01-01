@@ -5,7 +5,7 @@
 --  * PK — uuidv7, генерируется приложением (ADR-0016).
 --  * Версия политики уникальна в пределах (account_id, name, version); история
 --    не переписывается (update/delete нет намеренно).
---  * payload — JSON по design/staking-policy-config.schema.json (дескриптор и явные
+--  * payload — JSON по openspec/schemas/staking-policy-config.schema.json (дескриптор и явные
 --    параметры; fraction_of_available без дефолта в коде).
 --  * Активная версия на момент at — последняя с effective_at <= at.
 

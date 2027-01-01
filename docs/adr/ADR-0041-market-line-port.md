@@ -3,7 +3,7 @@ id: ADR-0041
 status: accepted
 maturity: L3-implementable
 updated: 2026-12-26
-sources: [ADR-0013, ADR-0021, ADR-0024, ADR-0038, ADR-0039, ADR-0040, sessions/2026-12-26-56-market-line-port]
+sources: [ ADR-0021, ADR-0024, ADR-0038, ADR-0039, ADR-0040]
 open_questions: [Q-0046]
 ---
 # ADR-0041: Порт рыночных линий и исторический Parquet-адаптер
@@ -22,8 +22,8 @@ open_questions: [Q-0046]
 - `asOf` для архива — всегда время, на которое линия была исполнима; архиву
   верим как источнику исполнимой линии в указанный момент;
 - отдельный `observedAt`/`availableAt` не вводится;
-- будущий live-API-адаптер будет реализовывать тот же порт; сейчас live-адаптер
-  в сборке отсутствует (`ADR-0013`).
+- будущий live-API-адаптер будет реализовывать тот же порт; live-адаптера
+  в сборке пока нет; его добавление разрешено `ADR-0049`.
 
 ## Решение
 1. **Порт `MarketLinePort` в `CAP-FEED`.** Два запроса: `latest(LineQuery)` —
@@ -55,8 +55,8 @@ open_questions: [Q-0046]
    MVP-словарь `Market` и существующие `PricePort`/`HistoryPort`/CSV-адаптер/
    `ArchiveRunCli` не трогаются. `Q-0045` в части контракта и исторического
    адаптера закрыт; `Q-0046` (права первоисточника) остаётся deferred.
-6. **Будущий live-адаптер.** Реализует тот же `MarketLinePort`; в сборке его нет
-   до прохождения Gate M1 (`ADR-0013`). Он будет запрашивать `latest` с `asOf`
+6. **Будущий live-адаптер.** Реализует тот же `MarketLinePort`; его добавление
+   разрешено `ADR-0049` (Gate M1 — исследовательская метрика, не блокер). Он будет запрашивать `latest` с `asOf`
    текущего времени и `maxAge`, а внешние ID события резолвить через
    `CAP-CATALOG`. Условия будущего API-провайдера — отдельный вопрос, не
    покрываемый `Q-0046` автоматически.
@@ -85,7 +85,7 @@ open_questions: [Q-0046]
   в Parquet-адаптере и не протекает в домен.
 - Временная архивная идентичность `FixtureId = match_id` не является канонической
   идентичностью каталога; при подключении `archive-movement` в `CAP-CATALOG`
-  потребуется маппинг (отдельный change).
+  потребуется маппинг (отдельное изменение).
 - `at` доверяет `ts_utc` архива без независимого `observedAt` — это осознанное
   решение пользователя; качество временных меток источника фиксируется
   провенансом `data/archive-movement/`.
@@ -98,10 +98,8 @@ open_questions: [Q-0046]
   зависимость `org.duckdb:duckdb_jdbc` в `pom.xml`.
 - Тесты: `src/test/kotlin/com/example/doer/feed/MarketLinePortTest.kt`,
   `src/test/kotlin/com/example/doer/feed/adapter/outbound/parquet/ParquetMarketLineAdapterTest.kt`.
-- Спека/дельта: `openspec/specs/feed/spec.md` (`REQ-FEED-008`, `REQ-FEED-009`)
-  и архивный change `openspec/changes/archive/2026-12-26-add-market-line-port/`.
+- Спека: `openspec/specs/feed/spec.md` (`REQ-FEED-008`, `REQ-FEED-009`).
 - Документы: `docs/STATE.md`, `docs/04-capability-map.md`, `docs/02-glossary.md`,
-  `docs/questions.md` (`Q-0045` closed, `Q-0046` deferred),
-  `docs/sessions/2026-12-26-56-market-line-port.md`.
+  `docs/questions.md` (`Q-0045` closed, `Q-0046` deferred).
 - Не менялись: `GateM1`, `PolicyCertificate`, `RunValidation`, `ArchiveRunCli`,
   `ReplayRunner`, денежные capability, live-адаптеры, `data/archive-movement/`.

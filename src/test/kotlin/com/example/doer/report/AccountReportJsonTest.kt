@@ -23,15 +23,8 @@ class AccountReportJsonTest {
         Instant.parse("2027-01-01T00:00:00Z"),
     )
 
-    private fun schema(name: String): String {
-        val active = Path.of("openspec/changes/add-report/design/$name")
-        if (Files.exists(active)) return Files.readString(active)
-        val archive = Path.of("openspec/changes/archive")
-        val dirs = Files.list(archive).use { it.collect(Collectors.toList()) }
-        val archived = dirs.firstOrNull { it.fileName.toString().endsWith("-add-report") }
-            ?: error("архив change add-report не найден")
-        return Files.readString(archived.resolve("design/$name"))
-    }
+    private fun schema(name: String): String =
+        Files.readString(Path.of("openspec/schemas/$name"))
 
     @Suppress("UNCHECKED_CAST")
     private fun readObject(json: String, path: String): Map<String, Any?> =

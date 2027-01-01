@@ -5,7 +5,7 @@ import com.example.doer.shared.BookmakerId
 
 /**
  * Детерминированный JSON-кодек конфигурации baseline-стратегии
- * `strategy-config-v1` по контракту `design/strategy-config.schema.json`
+ * `strategy-config-v1` по контракту `openspec/schemas/strategy-config.schema.json`
  * (`REQ-STRATEGY-004`, `ADR-0030`).
  *
  * Схема не содержит `produces_evidence`: при декодировании флаг всегда берётся

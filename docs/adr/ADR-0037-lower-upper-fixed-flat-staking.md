@@ -3,7 +3,7 @@ id: ADR-0037
 status: accepted
 maturity: L3-implementable
 updated: 2026-12-25
-sources: [ADR-0036, ADR-0035, ADR-0027, ADR-0017, REQ-STAKING-001, REQ-STAKING-002, REQ-STAKING-003, REQ-STAKING-004, sessions/2026-12-25-45-fixed-flat-staking, sessions/2026-12-25-46-fixed-flat-1pct-run, sessions/2026-12-25-47-lower-upper-fixed-flat]
+sources: [ADR-0036, ADR-0035, ADR-0027, ADR-0017, REQ-STAKING-001, REQ-STAKING-002, REQ-STAKING-003, REQ-STAKING-004]
 open_questions: [Q-0043, Q-0044]
 ---
 # ADR-0037: LowerFixedFlatStakingPolicy и UpperFixedFlatStakingPolicy
@@ -40,8 +40,8 @@ open_questions: [Q-0043, Q-0044]
 4. **Risk-гейт и границы.** Политики только предлагают размер; потолок и
    достаточность `available` проверяет `MinimalRiskGate`. `initialBankroll` —
    проекция своего счёта (`ADR-0036`); чужие счета не видны. Gate M1, AL-1
-   paper, `ADR-0013`, существующие политики не меняются; новые политики не
-   запускают live.
+   paper, существующие политики не меняются; новые политики не
+   запускают live сами по себе (live-допуск — `ADR-0049`).
 
 ## Компромиссы
 - Семантика «банк» в политике — это `StakingContext.available` (свободные
@@ -54,10 +54,9 @@ open_questions: [Q-0043, Q-0044]
 
 ## Где реализовано/обеспечено
 - Требование: `openspec/specs/staking/spec.md` (`REQ-STAKING-004`).
-- Контракт: `openspec/changes/archive/2026-12-25-add-lower-upper-fixed-flat-staking/design.md`,
-  `design/staking-policy-config.schema.json`.
+- Контракт:
+  `openspec/schemas/staking-policy-config.schema.json`.
 - Код: `src/main/kotlin/com/example/doer/staking/LowerFixedFlatStakingPolicy.kt`,
   `UpperFixedFlatStakingPolicy.kt`, `StakingModels.kt`.
 - Тесты: `src/test/kotlin/com/example/doer/staking/LowerUpperFixedFlatStakingPolicyTest.kt`,
   `StakingPolicyConfigTest.kt`.
-- Сессия: `docs/sessions/2026-12-25-47-lower-upper-fixed-flat.md`.

@@ -5,7 +5,7 @@ import tools.jackson.databind.json.JsonMapper
 
 /**
  * JSON-кодек контракта `AccountStakingPolicyConfig`
- * (`design/staking-policy-config.schema.json`, ADR-0027). Строгий набор полей,
+ * (`openspec/schemas/staking-policy-config.schema.json`, ADR-0027). Строгий набор полей,
  * decimal-строки, дубликаты/лишние поля отклоняются.
  */
 object StakingPolicyConfigJson {

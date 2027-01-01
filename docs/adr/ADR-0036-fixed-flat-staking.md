@@ -3,7 +3,7 @@ id: ADR-0036
 status: accepted
 maturity: L3-implementable
 updated: 2026-12-25
-sources: [ADR-0007, ADR-0017, ADR-0027, ADR-0035, REQ-STAKING-001, REQ-STAKING-002, REQ-STAKING-003, sessions/2026-12-25-25-staking-policy-config-versions, sessions/2026-12-25-44-staking-policy-cli, sessions/2026-12-25-45-fixed-flat-staking]
+sources: [ADR-0007, ADR-0017, ADR-0027, ADR-0035, REQ-STAKING-001, REQ-STAKING-002, REQ-STAKING-003]
 open_questions: [Q-0043, Q-0044]
 ---
 # ADR-0036: FixedFlatStakingPolicy — фиксированная доля первоначального размера счёта
@@ -40,8 +40,8 @@ open_questions: [Q-0043, Q-0044]
    fraction_of_available=<доля>` работает без изменений CLI-кода (`ADR-0035`),
    манифест v2 фиксирует `staking_policy{name,version,params}`.
 4. **Границы.** `flat-fraction` сохраняется без изменений; новые политики
-   (мартингейл и т.п.) не вводятся. Gate M1, AL-1 paper, `ADR-0013`,
-   контракты отчётов не меняются. `initialBankroll` — не лимит и не размер
+   (мартингейл и т.п.) не вводятся. Gate M1, AL-1 paper,
+   контракты отчётов не меняются; live-адаптеры на тот момент отсутствуют (позднее разрешены `ADR-0049`). `initialBankroll` — не лимит и не размер
    ставки; размер остаётся за политикой, лимиты — за risk-гейтом.
 
 ## Компромиссы
@@ -58,8 +58,8 @@ open_questions: [Q-0043, Q-0044]
 ## Где реализовано/обеспечено
 - Требования: `openspec/specs/staking/spec.md` (`REQ-STAKING-001` — контекст с
   `initialBankroll`, `REQ-STAKING-003` — `FixedFlatStakingPolicy`).
-- Контракт: `openspec/changes/archive/2026-12-25-add-fixed-flat-staking/design.md`,
-  `design/staking-policy-config.schema.json`.
+- Контракт:
+  `openspec/schemas/staking-policy-config.schema.json`.
 - Код: `src/main/kotlin/com/example/doer/staking/FixedFlatStakingPolicy.kt`,
   `staking/StakingModels.kt` (`fixed-flat-fraction`, фабрика, валидация),
   `staking/StakingPort.kt` (`initialBankroll`), `feed/adapter/inbound/replay/ReplayRunner.kt`,
@@ -67,4 +67,3 @@ open_questions: [Q-0043, Q-0044]
 - Тесты: `staking/FixedFlatStakingPolicyTest.kt`,
   `staking/StakingPolicyConfigTest.kt`, `feed/.../ReplayRunnerTest.kt`,
   `archive/ArchiveRunCliTest.kt`, `staking/StakingPolicyRegistryTest.kt`.
-- Сессия: `docs/sessions/2026-12-25-45-fixed-flat-staking.md`.

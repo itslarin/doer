@@ -4,7 +4,7 @@ import java.math.BigDecimal
 
 /**
  * Спортивно-нейтральный канонический ключ рынка общего денежно-рискового контура
- * (`ADR-0047`, `Q-0053`, `design/market-key.schema.json`).
+ * (`ADR-0047`, `Q-0053`, `openspec/schemas/market-key.schema.json`).
  *
  * Формат: `<sport>:<family>:<period>[:<params>]`. Синтаксис (нижний регистр,
  * сегменты через двоеточие, необязательный params без двоеточия) проверяется здесь;

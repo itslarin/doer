@@ -3,13 +3,13 @@ id: ADR-0029
 status: accepted
 maturity: L3-implementable
 updated: 2026-12-25
-sources: [Q-0003, Q-0042, R-08, REQ-FEED-006, J-01, J-02, J-03, J-07, ADR-0017, ADR-0021, ADR-0024, sessions/2026-12-25-32-choose-catalog-slice, sessions/2026-12-25-33-add-catalog]
+sources: [Q-0003, Q-0042, R-08, REQ-FEED-006, J-01, J-02, J-03, J-07, ADR-0017, ADR-0021, ADR-0024]
 open_questions: [Q-0042]
 ---
 # ADR-0029: Идентичность, алиасы и сопоставление CAP-CATALOG
 
 ## Контекст
-`CAP-CATALOG` выбран срезом сессии 32 (MVP-0): он владеет идентичностью
+`CAP-CATALOG` выбран срезом MVP-0: он владеет идентичностью
 `Event`/`Market`/`Selection`, алиасами и venue-specific типами рынков, но в коде
 есть только `ExactMatchCatalog` тонкого скелета (`catalog/CatalogApi.kt`). `CAP-FEED`
 уже не подставляет собственное сопоставление (`REQ-FEED-006`): `LoadArchive`
@@ -57,7 +57,7 @@ open_questions: [Q-0042]
    `EVENT_CONFLICT`, `ALIAS_CONFLICT`, `MARKET_TYPE_CONFLICT`,
    `INVALID_MARKET_MAPPING`, `UNKNOWN_TEAM`). Повтор идентичных данных
    идемпотентен, конфликт отклоняется без перезаписи. Машиночитаемый снимок
-   `CatalogSnapshot` (`catalog-v1`, `design/catalog.schema.json`) и
+   `CatalogSnapshot` (`catalog-v1`, `openspec/schemas/catalog.schema.json`) и
    детерминированный `CatalogSnapshotJson` (`encode`/`decode`, канонический
    порядок массивов, `additionalProperties: false`). Персистентная БД-таблица в
    срезе не вводится: справочник холодный, не денежный, объём MVP-0 задаётся
@@ -115,8 +115,8 @@ open_questions: [Q-0042]
 ## Миграция и откат
 - Изменения затрагивают `shared` (`TeamId`), `catalog`, `feed/LoadArchive` и их
   тесты; ledger/risk/staking/control/report/validate не меняются, миграций БД нет.
-- `ExactMatchCatalog`/его `register` заменяются; `CatalogApiTest`,
-  `FeedTestSupport`, `ReplaySmokeIT` обновляются в change `add-catalog`.
+- `ExactMatchCatalog`/его `register` заменены; `CatalogApiTest`,
+  `FeedTestSupport`, `ReplaySmokeIT` обновлены.
 - Откат: вернуть прежний `CatalogApi`/`ExactMatchCatalog` и вызовы `LoadArchive`;
   данные других модулей не затрагиваются.
 
@@ -127,13 +127,11 @@ open_questions: [Q-0042]
   каталог возвращает `Ambiguous`/`NotFound` как вход карантина.
 
 ## Где реализовано/обеспечено
-- Требования: основная спека `openspec/specs/catalog/spec.md`
-  (`REQ-CATALOG-001…007`, синхронизирована с дельтой); дельта
-  `openspec/changes/archive/2026-12-25-add-catalog/specs/catalog/spec.md`.
-- Контракты: `openspec/changes/archive/2026-12-25-add-catalog/design.md`,
-  `openspec/changes/archive/2026-12-25-add-catalog/design/catalog.schema.json`
+- Требования: `openspec/specs/catalog/spec.md` (`REQ-CATALOG-001…007`).
+- Контракты:
+  `openspec/schemas/catalog.schema.json`
   (`catalog-v1`).
-- Реализация (сессия 34, `tasks.md` 11/11):
+- Реализация:
   - `src/main/kotlin/com/example/doer/shared/Model.kt` (`TeamId`);
   - `src/main/kotlin/com/example/doer/catalog/CatalogModels.kt` (`Team`,
     `CatalogEvent`, `CatalogAlias`, `VenueMarketMapping`, `EventQuery`,
@@ -151,7 +149,3 @@ open_questions: [Q-0042]
   `catalog/CatalogServiceTest.kt`, `catalog/CatalogApiTest.kt`,
   `catalog/adapter/outbound/json/CatalogSnapshotJsonTest.kt`,
   `feed/CatalogBoundaryTest.kt`; `mvn verify` — 242 unit + 15 IT, 0 failures/errors.
-- Change `add-catalog` архивирован (`2026-12-25-add-catalog`, 11/11 задач).
-- Сессии: `docs/sessions/2026-12-25-33-add-catalog.md`,
-  `docs/sessions/2026-12-25-34-implement-add-catalog.md`,
-  `docs/sessions/2026-12-25-35-archive-add-catalog.md`.

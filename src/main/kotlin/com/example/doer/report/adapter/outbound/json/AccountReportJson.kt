@@ -24,8 +24,8 @@ import java.time.Instant
 /**
  * Детерминированная сериализация отчёта счёта (`account-report-v1`) и
  * справочной сводки (`account-report-summary-v1`) в JSON по контрактам
- * `design/account-report.schema.json` и
- * `design/account-report-summary.schema.json` (`ADR-0028`).
+ * `openspec/schemas/account-report.schema.json` и
+ * `openspec/schemas/account-report-summary.schema.json` (`ADR-0028`).
  *
  * Деньги и доли — plain-строки `BigDecimal`, `null` явный, массивы упорядочены
  * канонически (sources по sourceId, strategies по strategyVersion, accounts по

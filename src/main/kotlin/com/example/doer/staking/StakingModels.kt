@@ -6,7 +6,7 @@ import java.math.BigDecimal
 
 /**
  * Контракт `AccountStakingPolicyConfig` (REQ-STAKING-002, ADR-0027,
- * `design/staking-policy-config.schema.json`): дескриптор политики и её явные
+ * `openspec/schemas/staking-policy-config.schema.json`): дескриптор политики и её явные
  * параметры. Значения параметров — decimal-строки; для fraction-политик
  * (`flat-fraction`, `fixed-flat-fraction`, `lower-fixed-flat-fraction`,
  * `upper-fixed-flat-fraction`) обязателен ровно один параметр

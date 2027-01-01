@@ -1,4 +1,4 @@
--- CAP-LEDGER: закрытый конверт (ADR-0006) и append-only журнал денег.
+-- CAP-LEDGER: закрытый конверт (ADR-0017) и append-only журнал денег.
 --
 -- Конверт ЕДИНСТВЕННЫЙ и глобальный (инвариант 6): 300k — это конверт системы,
 -- не площадки. Балансы площадок — проекции/субсчета; перетоки средств между
@@ -24,7 +24,7 @@
 -- Якорь сериализации, не носитель данных: ни суммы, ни даты — деньги только в
 -- ledger_event (NFR-03: проекция = свёртка событий, replay самодостаточен).
 -- initial_amount/opened_at отсюда удалены сознательно: их единственный дом —
--- событие EnvelopeOpened (ADR-0006, ADR-0016).
+-- событие EnvelopeOpened (ADR-0017, ADR-0016).
 CREATE TABLE ledger_envelope_anchor (
     id INT NOT NULL,
     CONSTRAINT pk_ledger_envelope_anchor PRIMARY KEY (id),

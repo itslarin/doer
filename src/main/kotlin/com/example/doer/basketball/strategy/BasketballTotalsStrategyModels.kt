@@ -6,7 +6,7 @@ import java.math.BigDecimal
 /**
  * Явная конфигурация `basketball-totals-pace-ou`
  * (`basketball-totals-strategy-config-v1`, `REQ-BASKETBALL-STRATEGY-005`,
- * `design/basketball-totals-strategy-config.schema.json`): без дефолтов и
+ * `openspec/schemas/basketball-totals-strategy-config.schema.json`): без дефолтов и
  * `produces_evidence`.
  */
 data class BasketballTotalsPaceConfig(

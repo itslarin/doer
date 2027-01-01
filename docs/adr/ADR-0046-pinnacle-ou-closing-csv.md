@@ -3,13 +3,13 @@ id: ADR-0046
 status: accepted
 maturity: L3-implementable
 updated: 2026-12-27
-sources: [ADR-0045, ADR-0030, Q-0049, RES-01, REQ-FEED-001, REQ-FEED-002, REQ-FEED-006, REQ-FEED-007, REQ-FEED-012, sessions/2026-12-27-61-pinnacle-ou-closing]
+sources: [ADR-0045, ADR-0030, Q-0049, RES-01, REQ-FEED-001, REQ-FEED-002, REQ-FEED-006, REQ-FEED-007, REQ-FEED-012]
 open_questions: [Q-0046]
 ---
 # ADR-0046: Pinnacle closing OU 2.5 из CSV-архива
 
 ## Контекст
-После totals-прогона сессии 60 `Q-0049` фиксировал отсутствие эталона Pinnacle
+После totals-прогона `Q-0049` фиксировал отсутствие эталона Pinnacle
 closing для `OU_2_5`: прогон `data/runs/2026-12-26T17-55-45Z/` получил
 `CLV_NOT_SIGNIFICANT`/`COVERAGE_INSUFFICIENT`, калибровка была недоступна.
 Проверка сырья `data/archive/` показала, что во всех 70 CSV уже есть колонки
@@ -104,8 +104,7 @@ closing-колонки с суффиксом `C`). `ColumnMapping` их не м�
   `Q-0005`/`Q-0008`/`Q-0024`/`Q-0025` — live/экономика/покрытие.
 
 ## Где реализовано/обеспечено
-- Требование: `openspec/specs/feed/spec.md` (`REQ-FEED-012`, синхронизировано
-  с change `openspec/changes/archive/2026-12-27-add-pinnacle-ou-closing/`).
+- Требование: `openspec/specs/feed/spec.md` (`REQ-FEED-012`).
 - Код: `src/main/kotlin/com/example/doer/feed/adapter/outbound/csv/ColumnMapping.kt`
   (группа `PINNACLE/OU_2_5/CLOSING`), `SchemaVariants.kt` (частичные
   `PC`-колонки), `feed/FeedProperties.kt` (`feed-csv-v2`).
@@ -119,4 +118,4 @@ closing-колонки с суффиксом `C`). `ColumnMapping` их не м�
 - Документы: `docs/STATE.md`, `docs/questions.md` (`Q-0049` closed),
   `docs/research/venue-economics.md`, `docs/04-capability-map.md`,
   `docs/03-domain-model.md`, `docs/05-nfr.md`, `data/archive/README.md`,
-  `data/runs/README.md`, `docs/sessions/2026-12-27-61-pinnacle-ou-closing.md`.
+  `data/runs/README.md`, .

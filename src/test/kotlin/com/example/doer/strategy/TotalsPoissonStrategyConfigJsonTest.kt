@@ -14,15 +14,8 @@ import java.nio.file.Path
 import java.util.stream.Collectors
 
 class TotalsPoissonStrategyConfigJsonTest {
-    private fun schema(): String {
-        val active = Path.of("openspec/changes/add-totals-poisson-strategy/design/totals-poisson-config.schema.json")
-        if (Files.exists(active)) return Files.readString(active)
-        val archive = Path.of("openspec/changes/archive")
-        val dirs = Files.list(archive).use { it.collect(Collectors.toList()) }
-        val archived = dirs.firstOrNull { it.fileName.toString().endsWith("-add-totals-poisson-strategy") }
-            ?: error("архив change add-totals-poisson-strategy не найден")
-        return Files.readString(archived.resolve("design/totals-poisson-config.schema.json"))
-    }
+    private fun schema(): String =
+        Files.readString(Path.of("openspec/schemas/totals-poisson-config.schema.json"))
 
     @Suppress("UNCHECKED_CAST")
     private fun readObject(json: String, path: String): Map<String, Any?> =

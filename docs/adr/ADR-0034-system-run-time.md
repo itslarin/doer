@@ -3,7 +3,7 @@ id: ADR-0034
 status: accepted
 maturity: L3-implementable
 updated: 2026-12-25
-sources: [ADR-0033, ADR-0031, REQ-STRATEGY-008, REQ-STRATEGY-009, sessions/2026-12-25-42-run-results-in-repo, sessions/2026-12-25-43-system-run-time]
+sources: [ADR-0033, ADR-0031, REQ-STRATEGY-008, REQ-STRATEGY-009]
 open_questions: [Q-0043, Q-0044]
 ---
 # ADR-0034: Системное время прогона вместо параметра `--generated-at`
@@ -33,7 +33,7 @@ open_questions: [Q-0043, Q-0044]
    уточняются: имя версии и `generated_at` — системные. Уже сохранённые версии
    `data/runs/2026-12-25T20-00-00Z` и `...21-00-00Z` остаются как есть
    (созданы до изменения); новые версии получают системное время. Gate M1,
-   AL-1 paper, `ADR-0013` и контракты отчётов не меняются.
+   AL-1 paper и контракты отчётов не меняются; live-адаптеры на тот момент отсутствуют (позднее разрешены `ADR-0049`).
 
 ## Компромиссы
 - `generated_at` больше нельзя задать вручную для воспроизведения «даты
@@ -45,10 +45,9 @@ open_questions: [Q-0043, Q-0044]
 
 ## Где реализовано/обеспечено
 - Требования: `openspec/specs/strategy/spec.md` (`REQ-STRATEGY-008`,
-  `REQ-STRATEGY-009`; синхронизировано из change `use-system-run-time`).
+  `REQ-STRATEGY-009`).
 - Код: `src/main/kotlin/com/example/doer/validate/ArchiveRunCli.kt`
   (`Instant.now().truncatedTo(ChronoUnit.SECONDS)`, отказ `--generated-at`).
 - Тесты: `src/test/kotlin/com/example/doer/archive/ArchiveRunCliTest.kt`
   (системное время в отчётах/манифесте, уникальные версии, отказ старого флага).
-- Документы: `data/runs/README.md`, `data/archive/README.md`, `docs/STATE.md`,
-  сессия `docs/sessions/2026-12-25-43-system-run-time.md`.
+- Документы: `data/runs/README.md`, `data/archive/README.md`, `docs/STATE.md`.

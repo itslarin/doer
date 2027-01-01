@@ -3,7 +3,7 @@ id: ADR-0035
 status: accepted
 maturity: L3-implementable
 updated: 2026-12-25
-sources: [ADR-0027, ADR-0030, ADR-0031, ADR-0033, REQ-STAKING-001, REQ-STAKING-002, REQ-STRATEGY-008, REQ-STRATEGY-009, sessions/2026-12-25-25-staking-policy-config-versions, sessions/2026-12-25-44-staking-policy-cli]
+sources: [ADR-0027, ADR-0030, ADR-0031, ADR-0033, REQ-STAKING-001, REQ-STAKING-002, REQ-STRATEGY-008, REQ-STRATEGY-009]
 open_questions: [Q-0043, Q-0044]
 ---
 # ADR-0035: StakingPolicy по имени и параметрам в архивном прогоне
@@ -42,11 +42,11 @@ open_questions: [Q-0043, Q-0044]
    `staking_fraction`. В `replay-summary.json` добавлены `staking_policy` и
    `staking_policy_version`. Исторические версии `data/runs/...` с v1 не
    переписываются; их `staking_fraction` остаётся в старых манифестах.
-   Схема — `openspec/changes/archive/2026-12-25-add-staking-policy-cli/design/run-manifest-v2.schema.json`.
+   Схема — `openspec/schemas/run-manifest-v2.schema.json`.
 4. **Границы.** Новые политики (например, мартингейл-семейство) не вводятся —
    архитектурная возможность уже есть через фабрику и порт; Gate M1, AL-1 paper,
-   `ADR-0013`, `strategy-config-v1`/`validate-report-v1`/`coverage-report-v1` не
-   меняются. Числовые значения политик по-прежнему явные, без дефолтов в коде
+   `strategy-config-v1`/`validate-report-v1`/`coverage-report-v1` не
+   меняются; live-адаптеры на тот момент отсутствуют (позднее разрешены `ADR-0049`). Числовые значения политик по-прежнему явные, без дефолтов в коде
    (дефолт `archive` — только версия дескриптора).
 
 ## Компромиссы
@@ -59,12 +59,11 @@ open_questions: [Q-0043, Q-0044]
 
 ## Где реализовано/обеспечено
 - Требование: `openspec/specs/strategy/spec.md` (`REQ-STRATEGY-010`).
-- Контракт: `openspec/changes/archive/2026-12-25-add-staking-policy-cli/design.md`,
-  `design/run-manifest-v2.schema.json`.
+- Контракт:
+  `openspec/schemas/run-manifest-v2.schema.json`.
 - Код: `src/main/kotlin/com/example/doer/validate/ArchiveRunCli.kt`
   (`--staking-policy`, `--staking-version`, `--staking-param`, манифест v2),
   `src/main/kotlin/com/example/doer/validate/ArchiveRunner.kt` (registry через
   `DefaultStakingPolicyFactory`).
 - Тесты: `src/test/kotlin/com/example/doer/archive/ArchiveRunCliTest.kt`,
   `archive/ArchiveRunnerTest.kt`.
-- Сессия: `docs/sessions/2026-12-25-44-staking-policy-cli.md`.

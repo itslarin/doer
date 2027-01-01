@@ -104,10 +104,9 @@ class RiskConstitutionContractTest {
 
     @Test
     fun `JSON-схема конституции фиксирует MarketKey и wildcard allowed_markets`() {
-        val schema = listOf(
-            Path.of("openspec/changes/add-mvp0b-basketball/design/risk-constitution.schema.json"),
-            Path.of("openspec/changes/archive/2026-12-27-add-mvp0b-basketball/design/risk-constitution.schema.json"),
-        ).first { Files.exists(it) }.let(Files::readString)
+        val schema = Files.readString(
+            Path.of("openspec/schemas/risk-constitution.schema.json"),
+        )
         assertEquals(
             "#/\$defs/AllowedMarketKey",
             JsonPath.read(schema, "$.properties.limits.properties.allowed_markets.items['\$ref']"),

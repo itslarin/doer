@@ -64,7 +64,7 @@ class LowerUpperFixedFlatStakingPolicyTest {
         assertAmount("5000.00", stake(policy, available = "500000")) // банк выше initial -> доля текущего
         assertAmount("3000.00", stake(policy, available = "300000")) // равенство
         assertAmount("3000.00", stake(policy, available = "100000")) // банк ниже initial -> доля initial
-        assertAmount("3000.00", stake(policy, available = "0")) // гейт отклонит недостаток available
+        assertAmount("3000.00", stake(policy, available = "0")) // risk-контроль отклонит недостаток available
         assertAmount(
             "10.00",
             stake(

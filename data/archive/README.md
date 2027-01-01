@@ -56,7 +56,7 @@ java "-Dloader.main=com.example.doer.validate.ArchiveRunCli" `
 форма 5/0.3, отдых 7/0.1, ничья 0.25. Пример totals-прогона сессии 60:
 `window_matches=10`, `smoothing_matches=5`, `home_factor=1.10`,
 `min_edge=0.05`, `quote_bookmaker=MARKET_AVG` (тоже exploratory, не значения по
-умолчанию, не Gate M1; результат — `data/runs/2026-12-26T17-55-45Z/`).
+умолчанию; результат — `data/runs/2026-12-26T17-55-45Z/`).
 Перепрогон сессии 61 после подключения `PC>2.5`/`PC<2.5` (Pinnacle closing OU,
 `feed-csv-v2`) — `data/runs/2026-12-27T00-06-49Z/`: калибровка/CLV считаются,
 но модель их проваливает (`CALIBRATION_FAILED`), `REFUSED`.

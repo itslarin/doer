@@ -15,9 +15,7 @@ import com.example.doer.validate.internal.domain.ClusteredObservation
 import com.example.doer.validate.internal.domain.ClvBet
 import com.example.doer.validate.internal.domain.ClvCalculator
 import com.example.doer.validate.internal.domain.ClvEntry
-import com.example.doer.validate.internal.domain.ConstitutionThresholds
 import com.example.doer.validate.internal.domain.CoverageEntry
-import com.example.doer.validate.internal.domain.GateM1
 import com.example.doer.validate.internal.domain.MarginMethod
 import com.example.doer.validate.internal.domain.MetricSummary
 import com.example.doer.validate.internal.domain.RoiEntry
@@ -28,8 +26,6 @@ import com.example.doer.validate.internal.domain.StressEntry
 import com.example.doer.validate.internal.domain.ValidationConfiguration
 import com.example.doer.validate.internal.domain.ValidationInput
 import com.example.doer.validate.internal.domain.ValidationReport
-import com.example.doer.validate.internal.domain.ValidationReportDraft
-import com.example.doer.validate.internal.domain.ValidationSample
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.Instant
@@ -45,8 +41,6 @@ data class ValidationReportBuildInput(
     val sensitivity: SensitivityOutcome,
     val sizing: SizingMetrics,
     val stress: List<StressEntry>,
-    val sample: ValidationSample = ValidationSample.OUT_OF_SAMPLE,
-    val thresholds: ConstitutionThresholds? = null,
     val calibrationMethod: MarginMethod = MarginMethod.SHIN,
 )
 
@@ -54,11 +48,10 @@ data class ValidationReportBuildInput(
  * Сборка контрактного отчёта валидации (REQ-VALIDATE-001..007, задачи 5.1):
  * калибровка → CLV (Shin и proportional) → ROI (полная выборка и CLV-покрытая,
  * пул только справочный) → покрытие по сезону×рынку → чувствительность →
- * сайзинг/стресс → решение gate M1.
+ * сайзинг/стресс.
  *
  * Ставки без полного эталона Pinnacle исключаются только из CLV и остаются в ROI
- * полной выборки; сезон с неполным покрытием помечается `limited_coverage` и не
- * может быть единственным основанием допуска (проверка в [GateM1]).
+ * полной выборки; сезон с неполным покрытием помечается `limited_coverage`.
  */
 class ValidationReportBuilder(
     private val clvCalculator: ClvCalculator = ClvCalculator(),
@@ -81,7 +74,7 @@ class ValidationReportBuilder(
             "не доказательство: strategy producesEvidence=false"
         }
 
-        val draft = ValidationReportDraft(
+        return ValidationReport(
             reportId = input.reportId,
             generatedAt = input.generatedAt,
             configuration = input.configuration,
@@ -96,8 +89,6 @@ class ValidationReportBuilder(
             sizing = input.sizing,
             stress = input.stress,
         )
-        val decision = GateM1.decide(draft, thresholds = input.thresholds, sample = input.sample)
-        return draft.withDecision(decision)
     }
 
     private data class SeasonBet(

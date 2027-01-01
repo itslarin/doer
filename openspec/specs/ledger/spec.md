@@ -166,7 +166,7 @@ Append в ledger счёта сериализуется локом его стр�
 
 ### Requirement: REQ-LEDGER-009 Расчёт баскетбольных FT-рынков и PUSH
 Нормативность: MUST.
-Вид спорта: `basketball` (`MVP-0b`, `ADR-0050`). Все FT-рынки считаются по
+Вид спорта: `basketball` (`ADR-0050`). Все FT-рынки считаются по
 финальному счёту включая OT; regulation-счёт не используется. `ML` — 2-way
 победитель; `SPREAD` — `homeScore + line − awayScore`; `TOTALS` — сумма против
 линии. Равенство на целой линии — `PUSH` (не `VOID`/убыток); в Ledger —

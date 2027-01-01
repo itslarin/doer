@@ -16,7 +16,7 @@ import java.math.RoundingMode
  *
  * Если банк вырос выше стартового — ставка фиксирована на доле стартового
  * размера; если банк упал ниже стартового — ставка пропорциональна текущему
- * банку. Лимиты и достаточность `available` по-прежнему проверяет risk-гейт.
+ * банку. Лимиты и достаточность `available` по-прежнему проверяет risk-контроль.
  */
 class LowerFixedFlatStakingPolicy(
     private val fractionOfAvailable: BigDecimal,

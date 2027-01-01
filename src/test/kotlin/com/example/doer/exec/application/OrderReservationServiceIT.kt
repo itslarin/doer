@@ -4,7 +4,7 @@ import com.example.doer.DoerApplication
 import com.example.doer.exec.OrderReservationService
 import com.example.doer.exec.ReservationDecision
 import com.example.doer.ledger.LedgerPort
-import com.example.doer.risk.internal.application.MinimalRiskGate
+import com.example.doer.risk.internal.application.MinimalRiskControl
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.BundleId
 import com.example.doer.shared.BundleIntent
@@ -44,7 +44,7 @@ import javax.sql.DataSource
 /**
  * ADR-0025 / REQ-EXEC-003 на чистом Postgres (Testcontainers): check-and-reserve
  * выполняется под локом якоря счёта одной транзакцией; параллельные заявки на всё
- * Available сериализуются, проходит одна; отказ гейта не пишет событий.
+ * Available сериализуются, проходит одна; отказ risk-контроля не пишет событий.
  */
 @SpringBootTest(classes = [DoerApplication::class])
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
@@ -113,7 +113,7 @@ class OrderReservationServiceIT {
         val account = openAccount("1000")
         val service = OrderReservationService(
             ledger,
-            MinimalRiskGate(maxStakeFractionOfAvailable = BigDecimal.ONE),
+            MinimalRiskControl(maxStakeFractionOfAvailable = BigDecimal.ONE),
             clock,
         )
         val start = CountDownLatch(1)
@@ -143,9 +143,9 @@ class OrderReservationServiceIT {
     }
 
     @Test
-    fun `отказ risk-гейта не пишет событий в ledger`() {
+    fun `отказ risk-контроля не пишет событий в ledger`() {
         val account = openAccount("1000")
-        val strict = MinimalRiskGate(maxStakeFractionOfAvailable = BigDecimal("0.01"))
+        val strict = MinimalRiskControl(maxStakeFractionOfAvailable = BigDecimal("0.01"))
         val service = OrderReservationService(ledger, strict, clock)
         val before = ledger.events(account).toList()
 

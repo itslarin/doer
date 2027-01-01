@@ -11,7 +11,7 @@
 
 | Файл | Что это |
 |---|---|
-| `replay-summary.json` | сводка прогона (`seasons`, fixtures, strategy, bets, turnover, P&L, validation_status) |
+| `replay-summary.json` | сводка прогона (`seasons`, fixtures, strategy, bets, turnover, P&L) |
 | `validation-report.json` | полный отчёт `validate-report-v1` (`ValidationReportJson`) |
 | `coverage-report.json` | отчёт покрытия `coverage-report-v1` (`CoverageReportJson`) |
 | `strategy-config.json` | точная входная конфигурация `strategy-config-v1` (без BOM) |
@@ -29,27 +29,27 @@ Raw-сырьё в версию не копируется: архив и его s
   (`--runs-dir data/runs`); метрики совпадают с версией `20-00-00Z`.
 - `2026-12-25T19-29-53Z/` — полный прогон `fixed-flat-fraction` 1% от
   первоначального банкролла 300 000 (ставка 3 000): 5 741 ставка, turnover
-  17 223 000, P&L −1 633 650, `REFUSED` (`CALIBRATION_FAILED`), `prob_ruin=0`,
+  17 223 000, P&L −1 633 650, калибровка не пройдена, `prob_ruin=0`,
   CVaR ≈ −0.81 (сессия 46).
 - `2026-12-25T22-54-35Z/` — полный прогон `lower-fixed-flat-fraction` 1%:
-  21 876 ставок, turnover 16 909 984.64, P&L −1 865 788.37, `REFUSED`
-  (`CALIBRATION_FAILED`), `prob_ruin=1.0`, CVaR ≈ −1.0 (сессия 48).
+  21 876 ставок, turnover 16 909 984.64, P&L −1 865 788.37, калибровка не
+  пройдена, `prob_ruin=1.0`, CVaR ≈ −1.0 (сессия 48).
 - `2026-12-26T17-55-45Z/` — первый exploratory-прогон totals-стратегии
   `totals-poisson-ou25` версии `v-archive-2026-12-26-totals`
   (`window_matches=10`, `smoothing_matches=5`, `home_factor=1.10`,
   `min_edge=0.05`, `quote_bookmaker=MARKET_AVG`) с `flat-fraction 1.5%`:
   17 528 ставок, turnover 22 979 376.33, P&L −1 773 481.4776 (ROI −7.72%),
-  `REFUSED` (`CLV_NOT_SIGNIFICANT`/`COVERAGE_INSUFFICIENT`: на тот момент не был
-  подключён Pinnacle closing `OU_2_5`, `Q-0049`; `ROI_BELOW_THRESHOLD`;
-  калибровка недоступна; `prob_ruin=1.0`, CVaR ≈ −1.0) — сессия 60, не Gate M1.
+  CLV незначим (на тот момент не был подключён Pinnacle closing `OU_2_5`,
+  `Q-0049`), калибровка недоступна, `prob_ruin=1.0`, CVaR ≈ −1.0 — сессия 60,
+  не доказательство.
 - `2026-12-27T00-06-49Z/` — перепрогон totals после маппинга `PC>2.5`/`PC<2.5`
   в Pinnacle closing (`feed-csv-v2`, `ADR-0021`, `Q-0049` closed), тот же
   конфиг/версия стратегии: 27 966 загружено, 31 в карантине (добавлены 3 `0/0`
   и 3 overround<1), 17 532 ставки, turnover 23 046 670.90, P&L −1 771 795.1095
-  (ROI −7.69%), `REFUSED` (`CALIBRATION_FAILED` по всем 10 лигам: log-loss
-  стратегии 0.704…0.740 против рынка 0.646…0.687; CLV теперь считается — 20
-  записей отрицательные; `LEAK_SUSPECTED` по lookback; `prob_ruin=1.0`,
-  CVaR ≈ −1.0) — сессия 61, exploratory, не Gate M1.
+  (ROI −7.69%), провал калибровки по всем 10 лигам (log-loss стратегии
+  0.704…0.740 против рынка 0.646…0.687), CLV отрицательный по 20 записям,
+  `LEAK_SUSPECTED` по lookback, `prob_ruin=1.0`, CVaR ≈ −1.0 — сессия 61,
+  exploratory, не доказательство.
 
 ## Запуск с сохранением версии в репо
 

@@ -2,7 +2,6 @@ package com.example.doer.report.internal.domain
 
 import com.example.doer.ledger.LedgerProjections
 import com.example.doer.report.AccountMetrics
-import com.example.doer.report.M4GoalProgress
 import com.example.doer.report.ReportPeriod
 import com.example.doer.shared.LedgerEvent
 import com.example.doer.shared.Money
@@ -11,7 +10,6 @@ import com.example.doer.shared.VenueLedgerEvent
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.Instant
-import java.time.ZoneOffset
 
 /**
  * Чистый расчёт метрик счёта за окно `[from, to)` из событий его Ledger
@@ -21,13 +19,6 @@ import java.time.ZoneOffset
 object AccountMetricsCalculator {
     private const val SCALE = 6
     private val ZERO = BigDecimal.ZERO
-
-    /** Цель M4 из `00-vision.md`; paper-единицы до Q-0008. */
-    val M4_TARGET_MONTHLY_AVERAGE: Money = Money.of("50000")
-    const val M4_HORIZON_MONTHS: Int = 12
-    const val M4_NOTE: String =
-        "Цель M4 — наблюдение на горизонте 12+ полных UTC-месяцев, не квота; " +
-            "денежные значения в paper-единицах до Q-0008 (ADR-0005, ADR-0028)."
 
     fun calculate(
         events: List<LedgerEvent>,
@@ -77,50 +68,6 @@ object AccountMetricsCalculator {
             filledVolume = Money(filledVolume),
             ordersPlaced = placed.size,
             autoResolutionShare = autoResolutionShare,
-        )
-    }
-
-    /**
-     * Цель M4 на счёт: полные UTC-календарные месяцы, целиком лежащие в
-     * `[genesisAt, period.to)`; неполный первый месяц не входит (`ADR-0028`).
-     */
-    fun m4(events: List<LedgerEvent>, period: ReportPeriod): M4GoalProgress {
-        val genesisAt = events.filterIsInstance<LedgerEvent.EnvelopeOpened>().firstOrNull()?.occurredAt
-            ?: return M4GoalProgress(
-                targetMonthlyAverage = M4_TARGET_MONTHLY_AVERAGE,
-                horizonMonths = M4_HORIZON_MONTHS,
-                observedMonths = 0,
-                averageMonthlyPnl = null,
-                horizonReached = false,
-                note = M4_NOTE,
-            )
-        var monthStart = monthStartOf(genesisAt)
-        if (monthStart.isBefore(genesisAt)) {
-            monthStart = plusMonth(monthStart)
-        }
-        val monthlyPnls = mutableListOf<BigDecimal>()
-        while (true) {
-            val monthEnd = plusMonth(monthStart)
-            if (monthEnd.isAfter(period.to)) break
-            monthlyPnls += realizedPnlBetween(events, monthStart, monthEnd)
-            monthStart = monthEnd
-        }
-        val observed = monthlyPnls.size
-        val average = if (observed == 0) {
-            null
-        } else {
-            Money(
-                monthlyPnls.fold(ZERO, BigDecimal::add)
-                    .divide(BigDecimal.valueOf(observed.toLong()), SCALE, RoundingMode.HALF_UP),
-            )
-        }
-        return M4GoalProgress(
-            targetMonthlyAverage = M4_TARGET_MONTHLY_AVERAGE,
-            horizonMonths = M4_HORIZON_MONTHS,
-            observedMonths = observed,
-            averageMonthlyPnl = average,
-            horizonReached = observed >= M4_HORIZON_MONTHS,
-            note = M4_NOTE,
         )
     }
 
@@ -189,11 +136,4 @@ object AccountMetricsCalculator {
         }
         return max
     }
-
-    private fun monthStartOf(instant: Instant): Instant =
-        instant.atZone(ZoneOffset.UTC).toLocalDate().withDayOfMonth(1)
-            .atStartOfDay(ZoneOffset.UTC).toInstant()
-
-    private fun plusMonth(instant: Instant): Instant =
-        instant.atZone(ZoneOffset.UTC).plusMonths(1).toInstant()
 }

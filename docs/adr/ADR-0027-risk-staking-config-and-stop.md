@@ -10,10 +10,10 @@ open_questions: [Q-0014, Q-0041]
 
 ## Контекст
 Срез `CAP-RISK`/`CAP-STAKING` + `CAP-CONTROL` должен заменить
-заглушки `MinimalRiskGate`/`FlatStakingPolicy` на per-account конституцию и политику,
-сделать `PolicyCertificate` активным ограничением, ввести независимые версии
-конфигурации счёта и стоп/старт с асимметрией `ADR-0004`. Спеки `risk`, `staking`,
-`control` были L2: требования есть, но контракты (поля конституции, вход гейта,
+заглушки `MinimalRiskControl`/`FlatStakingPolicy` на per-account конституцию и политику,
+ввести независимые версии конфигурации счёта и стоп/старт с асимметрией `ADR-0004`.
+Спеки `risk`, `staking`,
+`control` были L2: требования есть, но контракты (поля конституции, вход risk-контроля,
 хранение версий, поведение без значений, семантика стопа/старта) не зафиксированы
 машиночитаемо. Открытые `Q-0015` (`Exposure.net = gross` до решения), `Q-0014`
 (числовые пороги), `Q-0011` (определение холодного состояния) не блокируют срез:
@@ -22,11 +22,8 @@ open_questions: [Q-0014, Q-0041]
 
 ## Решение
 
-1. **Канонические типы сертификата.** `PolicyTriple` и `PolicyCertificate` переносятся
-   в модуль `risk` (из `validate.domain`); `validate` импортирует их из `risk`, обратной
-   зависимости нет. `PolicyCertificate.isValidFor(triple)` сохраняет семантику
-   `ADR-0020`; смена любого элемента тройки или банкролла делает сертификат
-   недействительным. Персистентность сертификата вне среза (paper).
+1. **Канонический `Stratum`.** `Stratum` перенесён в модуль `risk` (из `validate.domain`);
+   `validate` импортирует его из `risk`, обратной зависимости нет.
 2. **`RiskConstitution` — типизированный контракт (`openspec/schemas/risk-constitution.schema.json`).**
    Неизменяемое значение на счёт: `account_id`, `version`, `limits`:
    - `max_stake_fraction_of_available` ∈ (0,1] — потолок суммы ставок bundle от
@@ -43,19 +40,19 @@ open_questions: [Q-0014, Q-0041]
    конфигурации (`Q-0014`), в коде/спеке не зашиваются. Нет активной/валидной
    конституции — отказ `CONSTITUTION_INCOMPLETE` (fail closed, без значений по
    умолчанию). Семантических запретов нет (`ADR-0009`).
-3. **Контракт risk-гейта.** `RiskPort.decide(intent: BundleIntent, context: RiskContext)`,
+3. **Контракт risk-контроля.** `RiskPort.decide(intent: BundleIntent, context: RiskContext)`,
    где `RiskContext` строится только из проекций счёта в той же транзакции под локом
    якоря: `available: Money` (единый пул, `ADR-0025`), `portfolio: PortfolioSnapshot`,
    `exposureByFixture: Map<FixtureId, Exposure>`, `openOrders: Int`. Структурные
    проверки всегда: ненулевая положительная ставка, `minOdds > 1.0`, известная
    площадка из `available`, достаточность `available` (`INSUFFICIENT_AVAILABLE`).
    Лимиты конституции — поверх них; отказ не пишет событий и не меняет проекции;
-   единый гейт для автономного и ручного режима (`ADR-0001`). `LedgerTransaction`
+   единый risk-контроль для автономного и ручного режима (`ADR-0001`). `LedgerTransaction`
    получает `openOrders(): List<OpenOrder>` (orderId, venueId, remainingReserved,
    matched) — это же используется стопом счёта.
 4. **`StakingPolicy` — per-account плагин (`openspec/schemas/staking-policy-config.schema.json`).**
    Активная привязка счёта: дескриптор `(name, version)` + параметры политики;
-   версия дескриптора входит в тройку сертификата. `StakingPolicyRegistry` разрешает
+   версия дескриптора — часть версии политики счёта. `StakingPolicyRegistry` разрешает
    политику по `accountId`; `StakingContext` — только проекции своего счёта:
    `available`, `losingStreak`, `drawdown`, `initialBankroll` (первоначальный
    размер счёта / genesis, положительный; `ReplayRunner` передаёт `openingBankroll`,
@@ -79,9 +76,9 @@ open_questions: [Q-0014, Q-0041]
      `stake = floor_2(fraction × max(available, initialBankroll))`: при росте
      пропорциональна `available`, при падении фиксирована от старта;
      при `available = 0` всё ещё предлагает ставку от `initialBankroll`
-     (risk-гейт её отклонит по недостатку `available`).
+     (risk-контроль её отклонит по недостатку `available`).
    Округление вниз до 2 знаков; политики только предлагают размер, потолок и
-   достаточность `available` проверяет единый risk-гейт. Смена параметра/версии —
+   достаточность `available` проверяет единый risk-контроль. Смена параметра/версии —
    новая версия политики счёта. Архивный прогон выбирает политику по имени и
    параметрам (`--staking-policy`, `--staking-version` по умолчанию `archive`,
    `--staking-param key=value`; `--staking-fraction` удалён и отклоняется с
@@ -117,17 +114,8 @@ open_questions: [Q-0014, Q-0041]
    операция с задержкой `control_change_delay` (ожидающий старт; `effective_at`),
    другие счета не затрагиваются. Факт останова пишется в `account_stop` как и раньше
    (ссылка в журнале открытий).
-7. **Активное ограничение `PolicyCertificate`.** `CertificateAdmission` — чистая
-   проверка `(certificate, current: PolicyTriple) -> Admitted | CERTIFICATE_MISSING |
-   CERTIFICATE_STALE`; сертификат чужого счёта/прежней тройки не допускается.
-   В AL-1 paper допуск не требуется (`ADR-0007`): отсутствие сертификата не блокирует,
-   но предъявленный недействительный сертификат не принимается как основание допуска.
-   Live-путь (в сборке пока отсутствует; разрешён `ADR-0049`) обязан требовать
-   `Admitted` по текущей тройке; контракт проверяется доменными тестами. Любое
-   изменение конфигурации или банкролла аннулирует сертификат.
-
 ## Компромиссы
-- Канонические типы сертификата переезжают в `risk`, `validate` начинает зависеть от
+- Канонический `Stratum` переезжает в `risk`, `validate` начинает зависеть от
   `risk` (уже зависит через `RiskPort`); зато нет цикла `risk → validate`.
 - Конституция обязательна целиком: бумажный счёт без cold-конституции не ставит
   (отказ `CONSTITUTION_INCOMPLETE`), зато fail closed и никаких чисел-констант в коде;
@@ -140,10 +128,10 @@ open_questions: [Q-0014, Q-0041]
   ledger уже консервативно освободил резерв (позиции не тронуты), расхождение
   сверяется отдельно; live-адаптеров в сборке пока нет (разрешены `ADR-0049`).
 - `Q-0014` (пороги) и `Q-0041` (длительность задержки) остаются deferred-параметрами;
-  Gate 1 они не блокируют, live без значений fail-closed.
+  допуск к коду capability они не блокируют, live без значений fail-closed.
 
 ## Где реализовано/обеспечено
-- Требования: `openspec/specs/risk/spec.md` (`REQ-RISK-001…003`),
+- Требования: `openspec/specs/risk/spec.md` (`REQ-RISK-001…002`),
   `openspec/specs/staking/spec.md` (`REQ-STAKING-001…004`),
   `openspec/specs/control/spec.md` (`REQ-CONTROL-001…002`),
   `openspec/specs/strategy/spec.md` (`REQ-STRATEGY-010`).
@@ -154,15 +142,14 @@ open_questions: [Q-0014, Q-0041]
   `src/main/kotlin/com/example/doer/ledger/LedgerPort.kt`,
   `src/main/kotlin/com/example/doer/control/ControlModels.kt`.
 - Реализация кода/схемы (история — в git):
-  `risk/PolicyContract.kt` (`PolicyTriple`,
-  `PolicyCertificate`, `Stratum`, `CertificateAdmission`),
+  `risk/PolicyContract.kt` (`Stratum`),
   `risk/RiskModels.kt` (`RiskConstitution`, `RiskContext`),
-  `risk/RiskConstitutionStore.kt`, `risk/internal/application/AccountRiskGate.kt`,
+  `risk/RiskConstitutionStore.kt`, `risk/internal/application/AccountRiskControl.kt`,
   `risk/internal/adapter/outbound/json/RiskConstitutionJsonCodec.kt`,
   `risk/internal/adapter/outbound/jdbc/JdbcRiskConstitutionStore.kt`,
   `src/main/resources/db/changelog/risk/2026-12-26-risk-constitution.sql`,
   `ledger/LedgerPort.kt` (`OpenOrder`, `openOrders`), `LedgerFold`; тесты
-  `AccountRiskGateTest`, `RiskConstitutionContractTest`, `RiskConstitutionStoreIT`,
+  `AccountRiskControlTest`, `RiskConstitutionContractTest`, `RiskConstitutionStoreIT`,
   `LedgerFoldTest`. `staking/StakingModels.kt`
   (`AccountStakingPolicyConfig`, `StakingPolicyRegistry`/`Factory`, `StoreBackedStakingPolicyRegistry`),
   `staking/internal/adapter/outbound/json/StakingPolicyConfigJsonCodec.kt`, `StakingPolicyConfigStore`/`JdbcStakingPolicyConfigStore`,
@@ -184,10 +171,9 @@ open_questions: [Q-0014, Q-0041]
   `control/2026-12-26-config-stop.sql`), `ControlService.stopAccount`/`startAccount`
   (стоп под локом якоря: `OrderCancelled` по `OpenOrder` + `account_stop` +
   отмена ожидающих версий; `VenuePort.cancel` после коммита; старт отложен),
-  `OrderReservationService` (`ACCOUNT_STOPPED`), `risk/AccountAdmissionService`
-  (текущая тройка из активных версий и ledger, `CertificateAdmission`),
+  `OrderReservationService` (`ACCOUNT_STOPPED`),
   синхронизация `configureAccount` с `RiskConstitutionStore`/`StakingPolicyConfigStore`
-  (и `cancelPending` в них); тесты `ControlStopStartTest`, `AccountAdmissionServiceTest`,
+  (и `cancelPending` в них); тесты `ControlStopStartTest`,
   `ControlConfigServiceTest`, `ControlServiceIT`, `OrderReservationServiceTest`.
-  Остаётся: заглушка `MinimalRiskGate` ещё в коде (удаление/перевод production-путей —
+  Остаётся: заглушка `MinimalRiskControl` ещё в коде (удаление/перевод production-путей —
   при закрытии среза/следующем срезе).

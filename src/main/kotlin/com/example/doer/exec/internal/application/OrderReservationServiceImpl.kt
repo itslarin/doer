@@ -25,7 +25,7 @@ class OrderReservationServiceImpl(
 ) {
     fun checkAndReserve(bundle: BundleIntent, orderId: OrderId): ReservationDecision {
         require(bundle.legs.size == 1) {
-            "MVP-0: check-and-reserve поддерживает только ставку с одним исходом (одна нога)"
+            "check-and-reserve поддерживает только ставку с одним исходом (одна нога)"
         }
         val leg = bundle.legs.single()
         return ledger.inAccountTransaction(bundle.accountId) { transaction ->

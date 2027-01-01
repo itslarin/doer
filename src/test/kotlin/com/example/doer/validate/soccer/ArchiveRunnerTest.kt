@@ -18,7 +18,6 @@ import com.example.doer.strategy.soccer.StrategyConfig
 import com.example.doer.strategy.StrategyDescriptor
 import com.example.doer.strategy.soccer.TotalsPoissonStrategyConfig
 import com.example.doer.strategy.soccer.TotalsPoissonStrategyParams
-import com.example.doer.validate.internal.domain.RefusalCode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
@@ -148,14 +147,13 @@ class ArchiveRunnerTest {
         validation!!
         assertEquals("v-archive", validation.input.strategyVersion)
         assertTrue(validation.producesEvidence)
-        assertFalse(validation.decision.reasons.any { it.code == RefusalCode.NOT_EVIDENCE })
         assertEquals("2425", validation.input.seasons.single())
 
         val second = ArchiveRunner().run(request(listOf(file), tempDir.resolve("source-2")))
         assertEquals(first.replay.betsPlaced, second.replay.betsPlaced)
         assertEquals(first.replay.betsSettled, second.replay.betsSettled)
         assertEquals(0, first.replay.pnl.units.compareTo(second.replay.pnl.units))
-        assertEquals(first.validation?.decision?.status, second.validation?.decision?.status)
+        assertEquals(first.validation?.reportId, second.validation?.reportId)
     }
 
     @Test
@@ -192,7 +190,6 @@ class ArchiveRunnerTest {
         validation!!
         assertEquals("v-totals-archive", validation.input.strategyVersion)
         assertTrue(validation.producesEvidence)
-        assertFalse(validation.decision.reasons.any { it.code == RefusalCode.NOT_EVIDENCE })
         assertTrue(validation.clv.any { it.market == Market.OU_2_5 && it.league == "E0" })
         val calibration = validation.calibration.single { it.market == Market.OU_2_5 && it.league == "E0" }
         assertEquals(1, calibration.nBets)

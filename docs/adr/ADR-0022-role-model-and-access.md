@@ -2,7 +2,7 @@
 id: ADR-0022
 status: accepted
 maturity: L3-implementable
-updated: 2026-12-25
+updated: 2027-01-01
 sources: [Q-0036, ADR-0019, ADR-0018, ADR-0002]
 open_questions: []
 ---
@@ -57,7 +57,7 @@ open_questions: []
    право открытия не даёт чтения существующих счетов. Изоляция проекций по
    `accountId` (`ADR-0017`) сохраняется: роли не создают кросс-счётных проекций.
 7. **Хранение.** `User`, `AccountMembership` и назначения ролей — данные
-   `CAP-CONTROL` (схема БД появится с `CAP-CONTROL`, `MVP-1`); в ledger-события
+   `CAP-CONTROL` (схема БД появится с `CAP-CONTROL`); в ledger-события
    роли не записываются.
 
 ## Компромиссы

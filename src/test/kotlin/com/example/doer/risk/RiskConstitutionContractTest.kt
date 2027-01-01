@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Test
 import java.math.BigDecimal
 import java.nio.file.Files
 import java.nio.file.Path
-import java.time.Instant
 import java.util.regex.Pattern
 
 class RiskConstitutionContractTest {
@@ -119,35 +118,4 @@ class RiskConstitutionContractTest {
         assertTrue(!Pattern.matches(pattern, "basketball:spread"))
     }
 
-    @Test
-    fun `CertificateAdmission различает допуск, отсутствие и устаревший сертификат`() {
-        val triple = PolicyTriple(account, "p-v1", "c-v1", BigDecimal("300000"))
-        val certificate = PolicyCertificate(
-            accountId = account,
-            policyVersion = "p-v1",
-            constitutionVersion = "c-v1",
-            bankroll = BigDecimal("300000"),
-            issuedAt = Instant.parse("2026-12-25T10:00:00Z"),
-            reportId = "r-1",
-            admittedStrata = listOf(Stratum(Market.X1X2.toMarketKey(), "E0")),
-        )
-        assertEquals(CertificateAdmission.Admitted, CertificateAdmission.check(certificate, triple))
-        assertEquals(CertificateAdmission.CertificateMissing, CertificateAdmission.check(null, triple))
-        assertEquals(
-            CertificateAdmission.CertificateStale,
-            CertificateAdmission.check(certificate, triple.copy(constitutionVersion = "c-v2")),
-        )
-        assertEquals(
-            CertificateAdmission.CertificateStale,
-            CertificateAdmission.check(certificate, triple.copy(policyVersion = "p-v2")),
-        )
-        assertEquals(
-            CertificateAdmission.CertificateStale,
-            CertificateAdmission.check(certificate, triple.copy(bankroll = BigDecimal("299999"))),
-        )
-        assertEquals(
-            CertificateAdmission.CertificateStale,
-            CertificateAdmission.check(certificate, triple.copy(accountId = AccountId("acc-2"))),
-        )
-    }
 }

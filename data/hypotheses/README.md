@@ -27,8 +27,8 @@ data/hypotheses/
   `RES-02` (сессия 55, `Q-0047` закрыт): протокол `protocol-v1.json`
   (пре-регистрация `4fbe91d`, восстановлена из
   `docs/research/line-movement-oos.md`) и отчёт
-  `eval-20261226T145814Z-544a589d1006.json` (`REJECT_CANDIDATE`,
-  `gate_m1_evidence=false`). Явно помечен как **исторический перенос, не
+  `eval-20261226T145814Z-544a589d1006.json` (`REJECT_CANDIDATE`).
+  Явно помечен как **исторический перенос, не
   машинный пересчёт**: `dataset.extra.backfill=true`, `backfill_of=RES-02`,
   `historical_*_commit`; `roi_bootstrap` — исходный cluster-robust 95% CI,
   `raw_p` реконструировано из сохранённых чисел, CLV Shin/proportional = `null`,
@@ -48,11 +48,10 @@ data/hypotheses/
   ссылка отчёта на существующий протокол и совпадение `protocol_hash`.
 - `family_size` из протокола — знаменатель семейной поправки Holm; ещё не
   оценённые гипотезы учитываются как `p = 1`.
-- Отчёт помечен `gate_m1_evidence = false` и не является доказательством Gate M1;
-  `PolicyCertificate` не выдаётся.
+- Отчёт исследовательский и не является доказательством.
 - Backfill исторической проверки — только отдельная data-задача с явной
   provenance-пометкой; он не заменяет пре-регистрацию новых гипотез и не
-  создаёт доказательства Gate M1.
+  создаёт доказательств.
 
 ## Границы
 

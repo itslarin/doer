@@ -235,7 +235,7 @@ class ControlServiceIT {
         assertNotNull(store.statusRecord(account))
         val rejected = com.example.doer.exec.OrderReservationService(
             ledger,
-            com.example.doer.risk.internal.application.MinimalRiskGate(maxStakeFractionOfAvailable = BigDecimal.ONE),
+            com.example.doer.risk.internal.application.MinimalRiskControl(maxStakeFractionOfAvailable = BigDecimal.ONE),
             clock,
             store,
         ).checkAndReserve(

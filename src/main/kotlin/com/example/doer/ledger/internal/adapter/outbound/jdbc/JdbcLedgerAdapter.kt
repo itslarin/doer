@@ -33,7 +33,7 @@ import javax.sql.DataSource
  * `commit_seq` (NFR-03, REQ-LEDGER-003).
  *
  * [inAccountTransaction] расширяет тот же путь до транзакции check-and-reserve
- * (ADR-0025, Q-0022): лок якоря → свёртка → блок приложения (решение гейта) →
+ * (ADR-0025, Q-0022): лок якоря → свёртка → блок приложения (решение risk-контроля) →
  * append резерва в той же транзакции.
  */
 @Component

@@ -240,8 +240,6 @@ class BasketballTotalsStrategyTest {
         assertTrue(result.replay.bets.any { it.bookmakerId.value == "MARKET_AVG" })
         assertEquals("MARKET_AVG", result.report.input.quoteBookmaker.value)
         assertTrue(result.report.input.strategy.producesEvidence)
-        assertFalse(result.report.gateM1Evidence)
-        assertNull(result.report.certificate)
         assertTrue(result.report.researchOnly)
         assertTrue(result.report.notice.contains("не доказательство"))
     }

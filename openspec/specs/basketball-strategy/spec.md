@@ -5,7 +5,7 @@
 > для истории ID.
 
 ## Purpose
-Собственный контракт баскетбольной стратегии `MVP-0b`: версионируемая оценка
+Собственный контракт баскетбольной стратегии: версионируемая оценка
 одиночной ставки по явной конфигурации без дефолтов, честный `producesEvidence` и
 заглушка и содержательная стратегия тотала `basketball-totals-pace-ou` (`Q-0056` закрыт).
 
@@ -120,4 +120,4 @@
 #### Scenario: Цена входа у стратегии
 - **WHEN** paper-прогон выполнен с конфигурацией `basketball-totals-pace-ou`
 - **THEN** ставка использует `entryPrice` консенсуса `MARKET_AVG`, `LegIntent.market` — `basketball:totals:ft:<line>`
-- **AND** отчёт содержит `quote_bookmaker=MARKET_AVG`, остаётся `research_only=true`, `gate_m1_evidence=false`, `certificate=null`
+- **AND** отчёт содержит `quote_bookmaker=MARKET_AVG` и остаётся `research_only=true`

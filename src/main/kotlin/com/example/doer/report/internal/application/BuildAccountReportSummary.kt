@@ -9,7 +9,7 @@ import java.time.Instant
 /**
  * Справочная сводка по счетам из уже собранных отчётов за одно окно
  * (`REQ-REPORT-003`, `ADR-0020`, `ADR-0028`). Не читает Ledger/конфигурацию
- * счетов, не меняет отчёты; `referenceOnly=true`, `admissionBasis=false`.
+ * счетов, не меняет отчёты; `referenceOnly=true`.
  */
 class BuildAccountReportSummary {
     fun build(reports: List<AccountReport>, generatedAt: Instant): AccountReportsSummary {
@@ -24,9 +24,6 @@ class BuildAccountReportSummary {
                 accountId = report.accountId,
                 realizedPnl = report.metrics.realizedPnl,
                 closingBankroll = report.metrics.closingBankroll,
-                m4AverageMonthlyPnl = report.m4.averageMonthlyPnl,
-                m4HorizonReached = report.m4.horizonReached,
-                m1Status = report.m1.status,
             )
         }
         val total = ordered.fold(Money.ZERO) { acc, report -> acc + report.metrics.realizedPnl }
@@ -36,7 +33,6 @@ class BuildAccountReportSummary {
             accounts = rows,
             totalRealizedPnl = total,
             referenceOnly = true,
-            admissionBasis = false,
             notice = AccountReportsSummary.NOTICE,
         )
     }

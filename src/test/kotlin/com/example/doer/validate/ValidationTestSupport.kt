@@ -2,19 +2,13 @@ package com.example.doer.validate
 
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.soccer.Market
-import com.example.doer.shared.soccer.toMarketKey
 import com.example.doer.validate.internal.domain.CalibrationEntry
 import com.example.doer.validate.internal.domain.ClvEntry
 import com.example.doer.validate.internal.domain.CoverageEntry
-import com.example.doer.validate.internal.domain.DecisionStatus
 import com.example.doer.validate.internal.domain.LookbackSensitivityEntry
 import com.example.doer.validate.internal.domain.MarginMethod
 import com.example.doer.validate.internal.domain.MetricSummary
 import com.example.doer.validate.internal.domain.OffsetSensitivityEntry
-import com.example.doer.risk.PolicyCertificate
-import com.example.doer.risk.Stratum
-import com.example.doer.validate.internal.domain.RefusalCode
-import com.example.doer.validate.internal.domain.RefusalReason
 import com.example.doer.validate.internal.domain.RoiEntry
 import com.example.doer.validate.internal.domain.RoiScope
 import com.example.doer.validate.internal.domain.SensitivityReport
@@ -22,7 +16,6 @@ import com.example.doer.validate.internal.domain.SizingMetrics
 import com.example.doer.validate.internal.domain.StressEntry
 import com.example.doer.validate.internal.domain.StressScenario
 import com.example.doer.validate.internal.domain.ValidationConfiguration
-import com.example.doer.validate.internal.domain.ValidationDecision
 import com.example.doer.validate.internal.domain.ValidationInput
 import com.example.doer.validate.internal.domain.ValidationReport
 import java.math.BigDecimal
@@ -31,7 +24,6 @@ import java.time.Instant
 object ValidationTestSupport {
 
     val generatedAt: Instant = Instant.parse("2026-12-25T12:00:00Z")
-    val issuedAt: Instant = Instant.parse("2026-12-25T12:00:01Z")
 
     private fun summary(mean: String = "0.0123456789"): MetricSummary = MetricSummary(
         mean = BigDecimal(mean),
@@ -181,33 +173,10 @@ object ValidationTestSupport {
             StressEntry(StressScenario.ROI_0, sizing()),
             StressEntry(StressScenario.ROI_MINUS_2, sizing()),
         ),
-        decision = ValidationDecision(
-            status = DecisionStatus.GRANTED,
-            reasons = emptyList(),
-            certificate = PolicyCertificate(
-                accountId = AccountId("acc-1"),
-                policyVersion = "policy-v1",
-                constitutionVersion = "constitution-v1",
-                bankroll = BigDecimal("300000.00"),
-                issuedAt = issuedAt,
-                reportId = "report-1",
-                admittedStrata = listOf(Stratum(Market.X1X2.toMarketKey(), "E0")),
-            ),
-        ),
     )
 
     fun refusedNotEvidenceReport(): ValidationReport = grantedReport().copy(
         producesEvidence = false,
         notice = "стратегия-заглушка, не доказательство (producesEvidence=false)",
-        decision = ValidationDecision(
-            status = DecisionStatus.REFUSED,
-            reasons = listOf(
-                RefusalReason(
-                    RefusalCode.NOT_EVIDENCE,
-                    "producesEvidence=false: прогон помечен «не доказательство»",
-                ),
-            ),
-            certificate = null,
-        ),
     )
 }

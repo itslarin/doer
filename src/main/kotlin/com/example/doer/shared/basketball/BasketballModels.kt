@@ -8,12 +8,12 @@ import com.example.doer.shared.Selection
 import java.math.BigDecimal
 import java.math.RoundingMode
 
-/** Период баскетбольного рынка; первый срез (`MVP-0b`) — только полное время (FT). */
+/** Период баскетбольного рынка; первый срез — только полное время (FT). */
 enum class Period {
     FT,
 }
 
-/** Типы рынков первого среза MVP-0b: moneyline, point spread/handicap, total. */
+/** Типы рынков первого баскетбольного среза: moneyline, point spread/handicap, total. */
 enum class BasketballMarketType(val code: String) {
     ML("ml"),
     SPREAD("spread"),
@@ -36,7 +36,7 @@ class BasketballMarketKey(
     }
 
     init {
-        require(period == Period.FT) { "в первом срезе MVP-0b допустим только период FT: $period" }
+        require(period == Period.FT) { "в баскетбольном срезе допустим только период FT: $period" }
         when (type) {
             BasketballMarketType.ML -> require(this.line == null) { "ML не имеет линии: ${this.line}" }
             BasketballMarketType.SPREAD, BasketballMarketType.TOTALS -> {

@@ -1,8 +1,6 @@
 package com.example.doer.report
 
 import com.example.doer.report.internal.adapter.outbound.json.AccountReportJson
-import com.example.doer.report.internal.domain.M1Criteria
-import com.example.doer.risk.CertificateAdmission
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.Money
 import com.example.doer.shared.SourceId
@@ -89,23 +87,6 @@ class AccountReportJsonTest {
                 ),
             ),
         ),
-        m4 = M4GoalProgress(
-            targetMonthlyAverage = Money.of("50000"),
-            horizonMonths = 12,
-            observedMonths = 2,
-            averageMonthlyPnl = Money.of("123.45"),
-            horizonReached = false,
-            note = "наблюдение",
-        ),
-        m1 = M1CriteriaView(
-            accountId = AccountId("acc-1"),
-            clvPrimary = M1Criteria.CLV_PRIMARY,
-            roiConfirming = M1Criteria.ROI_CONFIRMING,
-            roiNetThreshold = M1Criteria.ROI_NET_THRESHOLD,
-            status = M1Status.GRANTED,
-            refusalCodes = listOf("A_CODE", "B_CODE"),
-            certificateAdmission = CertificateAdmission.Admitted,
-        ),
         opening = AccountOpeningReportRow(
             accountId = AccountId("acc-1"),
             actorId = UserId("actor-1"),
@@ -137,23 +118,6 @@ class AccountReportJsonTest {
             autoResolutionShare = null,
         ),
         trackRecord = TrackRecordReport(emptyList(), emptyList()),
-        m4 = M4GoalProgress(
-            targetMonthlyAverage = Money.of("50000"),
-            horizonMonths = 12,
-            observedMonths = 0,
-            averageMonthlyPnl = null,
-            horizonReached = false,
-            note = "наблюдение",
-        ),
-        m1 = M1CriteriaView(
-            accountId = AccountId("acc-2"),
-            clvPrimary = M1Criteria.CLV_PRIMARY,
-            roiConfirming = M1Criteria.ROI_CONFIRMING,
-            roiNetThreshold = M1Criteria.ROI_NET_THRESHOLD,
-            status = M1Status.NOT_EVALUATED,
-            refusalCodes = emptyList(),
-            certificateAdmission = null,
-        ),
         opening = null,
         humanTouchesInWorkCycle = 0,
         notice = AccountReport.NOTICE,
@@ -167,17 +131,11 @@ class AccountReportJsonTest {
                 accountId = AccountId("acc-1"),
                 realizedPnl = Money.of("950"),
                 closingBankroll = Money.of("300950"),
-                m4AverageMonthlyPnl = Money.of("123.45"),
-                m4HorizonReached = false,
-                m1Status = M1Status.GRANTED,
             ),
             AccountSummaryRow(
                 accountId = AccountId("acc-2"),
                 realizedPnl = Money.of("-50"),
                 closingBankroll = Money.of("99950"),
-                m4AverageMonthlyPnl = null,
-                m4HorizonReached = false,
-                m1Status = M1Status.NOT_EVALUATED,
             ),
         ),
         totalRealizedPnl = Money.of("900"),
@@ -215,15 +173,12 @@ class AccountReportJsonTest {
         assertMatchesSchemaObject(schemaText, "TrackRecordCounts", "$.track_record.sources[0].counts", fullJson)
         assertMatchesSchemaObject(schemaText, "StrategyTrackRecordRow", "$.track_record.strategies[0]", fullJson)
         assertMatchesSchemaObject(schemaText, "TrackRecordCounts", "$.track_record.strategies[0].counts", fullJson)
-        assertMatchesSchemaObject(schemaText, "M4GoalProgress", "$.m4", fullJson)
-        assertMatchesSchemaObject(schemaText, "M1CriteriaView", "$.m1", fullJson)
         assertMatchesSchemaObject(schemaText, "OpeningReportRow", "$.opening", fullJson)
 
         val emptyJson = AccountReportJson.encode(emptyReport())
         assertMatchesSchemaObject(schemaText, null, "$", emptyJson)
         assertMatchesSchemaObject(schemaText, "AccountMetrics", "$.metrics", emptyJson)
         assertMatchesSchemaObject(schemaText, "TrackRecordReport", "$.track_record", emptyJson)
-        assertMatchesSchemaObject(schemaText, "M1CriteriaView", "$.m1", emptyJson)
     }
 
     @Test

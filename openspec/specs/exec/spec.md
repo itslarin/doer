@@ -44,7 +44,7 @@
 ### Requirement: REQ-EXEC-003 Атомарность check-and-reserve Available
 Нормативность: MUST.
 Проверка `RiskPort` и резервирование `Available` — одна транзакция БД под локом
-якоря счёта: свёртка событий по `commit_seq` → `available(venue)` → решение гейта →
+якоря счёта: свёртка событий по `commit_seq` → `available(venue)` → решение risk-контроля →
 при допуске `FUNDS_RESERVED`. При отказе события не пишутся. `OrderId` приложения
 связывает резерв с заявкой; внешний вызов площадки — после коммита резерва.
 Источник: `ADR-0025`, `ADR-0016`, `ADR-0017`, `REQ-LEDGER-004`, `REQ-RISK-002`, `Q-0022`.
@@ -55,7 +55,7 @@
 - **AND** успешна только одна: вторая отклоняется `INSUFFICIENT_AVAILABLE`, в ledger
   ровно одно `FUNDS_RESERVED`
 
-#### Scenario: Отказ гейта не оставляет резерва
+#### Scenario: Отказ risk-контроля не оставляет резерва
 - **WHEN** `RiskPort` отклоняет заявку счёта A
 - **THEN** `FUNDS_RESERVED` не пишется
 - **AND** `Bankroll`, `Reserved` и `Available` счёта A не меняются

@@ -5,7 +5,7 @@ import com.example.doer.risk.RiskConstitutionStore
 import com.example.doer.shared.AccountId
 import java.time.Instant
 
-/** Простая in-memory реализация `RiskConstitutionStore` для paper-прогона `MVP-0b`. */
+/** Простая in-memory реализация `RiskConstitutionStore` для paper-прогона баскетбольного среза. */
 class BasketballRiskConstitutionStore(
     private val constitution: RiskConstitution,
 ) : RiskConstitutionStore {

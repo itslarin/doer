@@ -20,7 +20,7 @@ open_questions: [Q-0007]
   `report/TrackRecordStore.kt`, `ADR-0028`).
 - Записи атрибуции наполняет будущий `CAP-INTAKE` и стратегия.
 - Отчёт счёта — `AccountReport`, `AccountMetricsCalculator`,
-  `AutoResolutionSource`, `M1Criteria` (`report`).
+  `AutoResolutionSource` (`report`).
 
 ## Открытые вопросы
 

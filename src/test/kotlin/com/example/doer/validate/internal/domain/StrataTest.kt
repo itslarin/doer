@@ -32,7 +32,7 @@ class StrataTest {
         assertEquals(listOf(2, 3), partition.strata.getValue(x1x2E0).map { it.id })
         assertEquals(4, partition.pool.observations.size)
         assertTrue(partition.pool.referenceOnly)
-        assertEquals(partition.strata, partition.admissionBasis)
+
         assertFalse(ouE0 == x1x2E0)
     }
 

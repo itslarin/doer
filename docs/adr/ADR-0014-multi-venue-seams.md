@@ -2,7 +2,7 @@
 id: ADR-0014
 status: accepted
 maturity: L1-outlined
-updated: 2026-12-25
+updated: 2027-01-01
 sources: [RES-01, ADR-0021, ADR-0025]
 supersedes: []
 ---
@@ -22,7 +22,7 @@ supersedes: []
 - `Exposure(net, gross)` — арбитраж хеджирован: net ≈ 0 при ненулевом риске ноги;
 - асинхронная семантика `VenuePort.place` (handle + cancel, не «исполнено»);
 - `ClockPort` — replay-часы vs wall-clock один интерфейс;
-- `FeeModel` портом (нулевая реализация в MVP) — арбитраж определяется комиссиями;
+- `FeeModel` портом (нулевая реализация в текущем контуре) — арбитраж определяется комиссиями;
 - `PricePort.latest` отдельно от `HistoryPort`.
 
 ## Принимаем
@@ -46,5 +46,5 @@ Line shopping (H3b) становится доступен раньше арби�
 (асинхронный seam `place → view → cancel`, paper), `exec/OrderReservationService.kt`
 (check-and-reserve под локом якоря счёта, `ADR-0025`). Уточнение `ADR-0025`
 (2026-12-25): до появления второй площадки `available(venue) = Bankroll − суммарный
-Reserved счёта` (единый пул, MVP-0); `reserved(venue)` и `VenueId` сохраняют шов,
+Reserved счёта` (единый пул); `reserved(venue)` и `VenueId` сохраняют шов,
 per-venue субсчета `allocated(venue) − reserved(venue)` — отдельное решение позже.

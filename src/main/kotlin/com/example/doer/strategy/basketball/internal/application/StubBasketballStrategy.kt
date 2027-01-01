@@ -17,7 +17,7 @@ import java.math.RoundingMode
 import java.time.Instant
 
 /**
- * Заглушка `MVP-0b` (`REQ-STRATEGY-013`): HOME на `ML` выбранного
+ * Заглушка баскетбольного среза (`REQ-STRATEGY-013`): HOME на `ML` выбранного
  * `quote_bookmaker` при полной 2-way котировке. `producesEvidence = false` —
  * не доказательство и не модель.
  */

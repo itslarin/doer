@@ -87,13 +87,11 @@ class HypothesisJsonTest {
         assertEquals("hypothesis-evaluation-v1", JsonPath.read<Any>(json, "$.schema_version"))
         assertEquals(HypothesisJson.protocolHash(protocol), JsonPath.read<Any>(json, "$.protocol_hash"))
         assertEquals("CONTINUE_RESEARCH", JsonPath.read<Any>(json, "$.decision"))
-        assertEquals(false, JsonPath.read<Any>(json, "$.gate_m1_evidence"))
-        assertTrue(JsonPath.read<String>(json, "$.notice").contains("не доказательство Gate M1"))
+        assertTrue(JsonPath.read<String>(json, "$.notice").contains("не является доказательством"))
         assertEquals(10, (JsonPath.read<Any>(json, "$.splits.out_of_sample.metrics.n_bets") as Number).toInt())
         assertTrue(JsonPath.read<Any>(json, "$.family.raw_p") is String)
         assertTrue(JsonPath.read<Any>(json, "$.family.adjusted_p") is String)
         assertTrue(Regex("^-?[0-9]+(\\.[0-9]+)?$").matches(JsonPath.read<String>(json, "$.family.alpha")))
-        assertTrue(JsonPath.read<String>(json, "$.notice").contains("PolicyCertificate не выдаётся"))
         assertTrue(evaluation.calibration != null)
         assertEquals("X1X2", JsonPath.read<Any>(json, "$.calibration[0].market"))
     }
@@ -114,16 +112,6 @@ class HypothesisJsonTest {
         assertEquals(null, JsonPath.read<Any>(json, "$.calibration"))
         assertEquals(null, JsonPath.read<Any>(json, "$.splits.out_of_sample.metrics.clv_shin"))
         assertEquals(evaluation, HypothesisJson.decodeEvaluation(json))
-    }
-
-    @Test
-    fun `отчёт с gate_m1_evidence=true отвергается контрактом`() {
-        val json = HypothesisJson.encodeEvaluation(HypothesisTestSupport.evaluation())
-        val forged = json.replace("\"gate_m1_evidence\": false", "\"gate_m1_evidence\": true")
-        assertTrue(forged != json)
-        assertThrows(IllegalArgumentException::class.java) {
-            HypothesisJson.decodeEvaluation(forged)
-        }
     }
 
     @Test

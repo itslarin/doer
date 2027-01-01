@@ -5,13 +5,13 @@ import com.example.doer.shared.MarketKey
 import java.math.BigDecimal
 import java.util.TreeMap
 
-/** Пул наблюдений: только справочный, никогда не основание допуска (REQ-VALIDATE-002). */
+/** Пул наблюдений: только справочный (REQ-VALIDATE-002). */
 data class Pooled<T>(
     val observations: List<T>,
     val referenceOnly: Boolean = true,
 )
 
-/** Разбиение по стратам рынок × лига; пул отделён от страт допуска. */
+/** Разбиение по стратам рынок × лига; пул отделён от страт. */
 data class StrataPartition<T>(
     val strata: Map<Stratum, List<T>>,
     val pool: Pooled<T>,
@@ -19,9 +19,6 @@ data class StrataPartition<T>(
     init {
         require(pool.referenceOnly) { "пул может быть только reference_only" }
     }
-
-    /** Основание допуска — только страты; пул сюда не входит. */
-    val admissionBasis: Map<Stratum, List<T>> get() = strata
 }
 
 data class HolmEntry(
@@ -44,7 +41,7 @@ data class HolmResult(
 
 /**
  * Стратификация рынок × лига и поправка Holm-Bonferroni на число страт (FWER).
- * Пул никогда не является основанием допуска; пул не участвует в Holm.
+ * Пул справочный и не участвует в Holm.
  */
 object Strata {
     private val STRATUM_ORDER: Comparator<Stratum> =

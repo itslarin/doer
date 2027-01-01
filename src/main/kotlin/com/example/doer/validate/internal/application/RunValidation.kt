@@ -10,14 +10,12 @@ import com.example.doer.shared.FixtureId
 import com.example.doer.shared.Money
 import com.example.doer.shared.VenueId
 import com.example.doer.staking.StakingPolicyRegistry
-import com.example.doer.validate.internal.domain.ConstitutionThresholds
 import com.example.doer.validate.internal.domain.MarginMethod
 import com.example.doer.validate.internal.domain.SizingStress
 import com.example.doer.validate.internal.domain.SizingStressBet
 import com.example.doer.validate.internal.domain.ValidationConfiguration
 import com.example.doer.validate.internal.domain.ValidationInput
 import com.example.doer.validate.internal.domain.ValidationReport
-import com.example.doer.validate.internal.domain.ValidationSample
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.Instant
@@ -37,8 +35,6 @@ data class ValidationRunRequest(
         bootstrapSeed = 0,
         bootstrapReplicates = 10_000,
     ),
-    val sample: ValidationSample = ValidationSample.OUT_OF_SAMPLE,
-    val thresholds: ConstitutionThresholds? = null,
     val missingTimeFixtures: Set<FixtureId> = emptySet(),
     val calibrationMethod: MarginMethod = MarginMethod.SHIN,
 ) {
@@ -55,10 +51,10 @@ data class ValidationRunRequest(
  * [source] — источник одиночного replay-прогона сезона из сохранённого сырья с
  * заданными PIT-параметрами; для чувствительности он вызывается на каждой точке сетки
  * lookback/offset (4+4 с общей базовой точкой). Для `producesEvidence=false` builder
- * ставит notice «не доказательство», а [GateM1] запрещает сертификат кодом `NOT_EVIDENCE`.
+ * ставит notice «не доказательство».
  * Сайзинг/стресс (задачи 7.1–7.2) считаются по ставкам базового replay тем же
- * `StakingPort`/`RiskPort`, что и прогон; порог просадки берётся из конституции счёта,
- * а в paper (`thresholds = null`) — отчётный [paperDrawdownThreshold], не лимит.
+ * `StakingPort`/`RiskPort`, что и прогон; используется отчётный [paperDrawdownThreshold],
+ * не лимит.
  */
 class RunValidation(
     source: ReplayRunSource,
@@ -100,7 +96,7 @@ class RunValidation(
             stakingPolicies = stakingPolicies,
             risk = risk,
             accountId = request.accountId,
-            drawdownThreshold = request.thresholds?.drawdownThreshold ?: paperDrawdownThreshold,
+            drawdownThreshold = paperDrawdownThreshold,
             simulations = sizingSimulations,
             seed = configuration.bootstrapSeed,
             venueId = sizingVenue,
@@ -126,8 +122,6 @@ class RunValidation(
                 sensitivity = sensitivity,
                 sizing = sizingResult.sizing,
                 stress = sizingResult.stress,
-                sample = request.sample,
-                thresholds = request.thresholds,
                 calibrationMethod = request.calibrationMethod,
             ),
         )

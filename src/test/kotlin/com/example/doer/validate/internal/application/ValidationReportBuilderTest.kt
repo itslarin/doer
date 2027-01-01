@@ -3,9 +3,7 @@ package com.example.doer.validate.internal.application
 import com.example.doer.feed.soccer.internal.application.BuildCoverageReport
 import com.example.doer.shared.soccer.Market
 import com.example.doer.shared.VenueId
-import com.example.doer.risk.internal.application.MinimalRiskGate
-import com.example.doer.validate.internal.domain.RefusalCode
-import com.example.doer.risk.Stratum
+import com.example.doer.risk.internal.application.MinimalRiskControl
 import com.example.doer.feed.soccer.CoverageReport
 import com.example.doer.staking.internal.domain.FlatStakingPolicy
 import com.example.doer.feed.soccer.internal.application.ReplayRunner
@@ -16,7 +14,6 @@ import com.example.doer.shared.ReplayClock
 import com.example.doer.exec.internal.adapter.outbound.paper.PaperVenueAdapter
 import com.example.doer.shared.LedgerEvent
 import com.example.doer.validate.internal.adapter.outbound.json.ValidationReportJson
-import com.example.doer.validate.internal.domain.DecisionStatus
 import com.example.doer.validate.internal.domain.RoiScope
 import com.example.doer.validate.internal.domain.ValidationConfiguration
 import com.example.doer.strategy.soccer.internal.application.StubStrategy
@@ -25,7 +22,6 @@ import com.example.doer.validate.internal.domain.ValidationInput
 import com.example.doer.feed.soccer.FeedTestSupport
 import com.example.doer.ledger.InMemoryLedgerPort
 import com.example.doer.shared.AccountId
-import com.example.doer.shared.soccer.toMarketKey
 import com.example.doer.staking.fixedStakingRegistry
 import com.example.doer.validate.ValidateFixtures
 import com.example.doer.validate.ValidateFixtures.bet
@@ -69,7 +65,7 @@ class ValidationReportBuilderTest {
             history = env.store,
             strategy = StubStrategy(),
             stakingPolicies = fixedStakingRegistry(account, FlatStakingPolicy(BigDecimal("0.015"))),
-            risk = MinimalRiskGate(),
+            risk = MinimalRiskControl(),
             venue = paper,
             ledger = ledger,
             clock = clock,
@@ -111,9 +107,6 @@ class ValidationReportBuilderTest {
 
         assertFalse(report.producesEvidence)
         assertTrue(report.notice.contains("не доказательство"))
-        assertEquals(DecisionStatus.REFUSED, report.decision.status)
-        assertTrue(report.decision.reasons.any { it.code == RefusalCode.NOT_EVIDENCE })
-        assertNull(report.decision.certificate)
 
         val x1x2 = report.coverage.single { it.season == "2425" && it.market == Market.X1X2 }
         assertEquals(3, x1x2.matchesTotal)
@@ -221,12 +214,6 @@ class ValidationReportBuilderTest {
         val clv = report.clv.filter { it.market == Market.X1X2 && it.league == "E0" }
         assertEquals(2, clv.size)
         assertTrue(clv.all { it.coverageLimited })
-
-        assertEquals(DecisionStatus.GRANTED, report.decision.status)
-        val certificate = report.decision.certificate
-        assertNotNull(certificate)
-        assertEquals(listOf(Stratum(Market.X1X2.toMarketKey(), "E0")), certificate!!.admittedStrata)
-        assertEquals("report-two-seasons", certificate.reportId)
         assertEquals(0, report.roi.first { it.market == null && it.scope == RoiScope.ALL_MATCHES }.roiNet.compareTo(BigDecimal("0.1")))
     }
 }

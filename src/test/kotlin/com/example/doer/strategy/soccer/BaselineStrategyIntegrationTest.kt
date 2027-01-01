@@ -2,7 +2,7 @@ package com.example.doer.strategy.soccer
 
 import com.example.doer.feed.soccer.internal.application.BuildCoverageReport
 import com.example.doer.shared.VenueId
-import com.example.doer.risk.internal.application.MinimalRiskGate
+import com.example.doer.risk.internal.application.MinimalRiskControl
 import com.example.doer.ledger.InMemoryLedgerPort
 import com.example.doer.staking.fixedStakingRegistry
 import com.example.doer.staking.internal.domain.FlatStakingPolicy
@@ -22,7 +22,6 @@ import com.example.doer.feed.soccer.FeedTestSupport
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.BookmakerId
 import com.example.doer.shared.TeamId
-import com.example.doer.validate.internal.domain.RefusalCode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -93,7 +92,7 @@ class BaselineStrategyIntegrationTest {
             history = env.store,
             strategy = strategy,
             stakingPolicies = fixedStakingRegistry(account, FlatStakingPolicy(BigDecimal("0.015"))),
-            risk = MinimalRiskGate(),
+            risk = MinimalRiskControl(),
             venue = paper,
             ledger = ledger,
             clock = clock,
@@ -117,7 +116,7 @@ class BaselineStrategyIntegrationTest {
                 history = env.store,
                 strategy = strategy,
                 stakingPolicies = fixedStakingRegistry(account, FlatStakingPolicy(BigDecimal("0.015"))),
-                risk = MinimalRiskGate(),
+                risk = MinimalRiskControl(),
                 venue = sourcePaper,
                 ledger = sourceLedger,
                 clock = sourceClock,
@@ -131,7 +130,7 @@ class BaselineStrategyIntegrationTest {
             source = source,
             coverage = { BuildCoverageReport(env.store).build() },
             stakingPolicies = fixedStakingRegistry(account, FlatStakingPolicy(BigDecimal("0.015"))),
-            risk = MinimalRiskGate(),
+            risk = MinimalRiskControl(),
         ).run(
             ValidationRunRequest(
                 reportId = "validation-1",
@@ -152,6 +151,5 @@ class BaselineStrategyIntegrationTest {
         assertTrue(validation.producesEvidence)
         assertEquals("v-int", validation.input.strategyVersion)
         assertFalse(validation.notice.contains("не доказательство"))
-        assertFalse(validation.decision.reasons.any { it.code == RefusalCode.NOT_EVIDENCE })
     }
 }

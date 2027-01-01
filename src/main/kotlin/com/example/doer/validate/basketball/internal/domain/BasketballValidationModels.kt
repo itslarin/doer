@@ -156,8 +156,6 @@ data class BasketballValidationReport(
 
     val clvBasis: String get() = CLV_BASIS
     val researchOnly: Boolean get() = true
-    val gateM1Evidence: Boolean get() = false
-    val certificate: String? get() = null
 
     companion object {
         const val SCHEMA_VERSION = "basketball-validation-report-v1"

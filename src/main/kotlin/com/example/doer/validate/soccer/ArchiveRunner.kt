@@ -4,7 +4,7 @@ import com.example.doer.feed.soccer.ArchiveCsvFile
 import com.example.doer.feed.soccer.ArchiveFeedSession
 import com.example.doer.feed.soccer.CoverageReport
 import com.example.doer.feed.soccer.ReplayReport
-import com.example.doer.risk.minimalRiskGate
+import com.example.doer.risk.minimalRiskControl
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.Money
 import com.example.doer.shared.VenueId
@@ -98,7 +98,7 @@ class ArchiveRunner {
             baselineFeatures = { params -> session.featureSource(params, request.settlementOffsetHours) },
             totalsFeatures = { params -> session.totalsFeatureSource(params, request.settlementOffsetHours) },
         )
-        val risk = minimalRiskGate()
+        val risk = minimalRiskControl()
         val quoteBookmaker = request.strategyConfig.quoteBookmaker
 
         fun replay(

@@ -61,7 +61,7 @@
 
 ### Requirement: REQ-FEED-004 Результаты и производные исходы
 Нормативность: MUST.
-Система сохраняет результат матча и выводит исходы рынков MVP для **всех** матчей,
+Система сохраняет результат матча и выводит исходы поддерживаемых рынков для **всех** матчей,
 включая те, на которые ставка не совершалась.
 Источник: `J-07`, `Q-0016`, `ADR-0010`.
 
@@ -90,7 +90,7 @@
 ### Requirement: REQ-FEED-006 Целостность загрузки
 Нормативность: MUST.
 Некорректные записи помещаются в карантин с причиной. Тихое исправление запрещено.
-Повторная загрузка того же сырья идемпотентна. Ревизии записей вне границ MVP:
+Повторная загрузка того же сырья идемпотентна. Ревизии записей вне границ среза:
 набор данных состоит из завершённых сезонов и статичен.
 Источник: `J-07`, `RES-01`, `Q-0027`.
 
@@ -185,8 +185,8 @@
 
 #### Scenario: Границы существующих контрактов
 - **WHEN** адаптер добавлен в сборку
-- **THEN** CSV-адаптер, `ArchiveRunCli`, `PricePort`/`HistoryPort`, `Market`,
-  Gate M1 и `PolicyCertificate` не меняются
+- **THEN** CSV-адаптер, `ArchiveRunCli`, `PricePort`/`HistoryPort`, `Market`
+  не меняются
 
 ### Requirement: REQ-FEED-010 Read-only HTTP API рыночных линий
 Нормативность: MUST.
@@ -265,7 +265,7 @@ Read-only HTTP API над `MarketLinePort`: `GET /api/lines/latest` и
 
 ### Requirement: REQ-FEED-013 Адаптер архива Odds-API.io (basketball), provenance и атрибуция
 Нормативность: MUST.
-Вид спорта: `basketball` (`MVP-0b`, `ADR-0050`). Адаптер читает неизменённые
+Вид спорта: `basketball` (`ADR-0050`). Адаптер читает неизменённые
 `events.csv`/`closing_odds.csv` Odds-API.io 2025-26 v1.1.0 только для NBA.
 Сырьё хранится с sha256, URL, версией, CC BY 4.0 и атрибуцией Odds-API.io в
 README/ATTRIBUTION и отчётах; `parserVersion=basketball-odds-api-v1`. Неизвестная
@@ -295,7 +295,7 @@ README/ATTRIBUTION и отчётах; `parserVersion=basketball-odds-api-v1`. Н
 
 ### Requirement: REQ-FEED-014 PIT закрытия, нормализация котировок и результатов (basketball)
 Нормативность: MUST.
-Вид спорта: `basketball` (`MVP-0b`, `ADR-0050`). `closing_odds` NBA
+Вид спорта: `basketball` (`ADR-0050`). `closing_odds` NBA
 нормализуется в `BasketballQuote` с `CLOSING`, `odds>1`, `asOf=kickoff_utc`,
 `asOfKnown=true`; `PREMATCH` не создаётся. `events.csv` даёт `BasketballResult`
 (финальный счёт с OT). PIT: котировка видна при `asOf <= T`; результат — не
@@ -325,7 +325,7 @@ README/ATTRIBUTION и отчётах; `parserVersion=basketball-odds-api-v1`. Н
 
 ### Requirement: REQ-FEED-015 Покрытие и пригодность к консенсусному CLV (basketball)
 Нормативность: MUST.
-Вид спорта: `basketball` (`MVP-0b`, `ADR-0050`). Отчёт
+Вид спорта: `basketball` (`ADR-0050`). Отчёт
 `basketball-coverage-report-v1` (openspec/schemas/basketball-coverage-report.schema.json)
 содержит provenance/атрибуцию, `rows` сезон×рынок×букмекер, `consensus` и
 `exclusions`. Группа — событие + `BasketballMarketKey` (та же линия) с полной

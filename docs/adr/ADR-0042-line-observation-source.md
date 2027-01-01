@@ -15,7 +15,7 @@ open_questions: [Q-0046]
 `ReplayObservationSource` (ставки `ReplayReport`); подключить линии к
 `EvaluateHypothesis` было нечем. Пользователь выбрал следующий шаг: связать
 `ParquetMarketLineAdapter` с `ObservationSource`/исследовательским слоем без
-изменения Gate M1 и `EvaluateHypothesis`.
+изменения `EvaluateHypothesis`.
 
 ## Решение
 1. **`LineObservationSource` (`validate/soccer`).**
@@ -47,7 +47,7 @@ open_questions: [Q-0046]
    отсутствие параметра — явный отказ. Правило не меняет схему протокола.
 4. **Границы.** `Observation`/`EvaluateHypothesis` поддерживают только
    `X1X2` и `OU_2_5` (`line=2.5`); `AH` и другие линии явно отвергаются.
-   `GateM1`, `PolicyCertificate`, `RunValidation`, `ReplayObservationSource`,
+   `RunValidation`, `ReplayObservationSource`,
    `Market`, `ArchiveRunCli`, `ReplayRunner` не меняются. Новые гипотезы
    проверяются на данных, не использованных для их выбора; сам адаптер
    доказательств не создаёт.
@@ -62,7 +62,7 @@ open_questions: [Q-0046]
   оценивает уже готовые наблюдения; правило выбора ставки — исследовательская
   политика, вынесенная в `LineObservationRule`.
 - **Поддержать `AH`/все тоталы в `Observation`.** Отклонено на этом срезе:
-  `Market` MVP-0 ограничен `X1X2`/`OU_2_5`, расширение меняет домен и
+  `Market` футбольного среза ограничен `X1X2`/`OU_2_5`, расширение меняет домен и
   валидацию; порт по-прежнему отдаёт сырые `AH`/`OU`.
 
 ## Риски и компромиссы
@@ -75,7 +75,7 @@ open_questions: [Q-0046]
 - `FixtureId = match_id` — временная архивная идентичность до маппинга
   `CAP-CATALOG`; `Q-0046` (права/условия источников) остаётся deferred.
 - `closingOdds` в наблюдении — последний валидный тик выбранного букмекера;
-  это не эталон Pinnacle для Gate M1/CLV; первичная метрика гипотезы может быть
+  это не эталон Pinnacle для CLV; первичная метрика гипотезы может быть
   `ROI_NET`.
 
 ## Где реализовано/обеспечено
@@ -88,5 +88,5 @@ open_questions: [Q-0046]
 - Спека: `openspec/specs/validate/spec.md` (`REQ-VALIDATE-012…013`).
 - Документы: `docs/STATE.md`, `docs/04-capability-map.md`,
   `docs/research/results-ledger.md`.
-- Не менялись: `GateM1`, `PolicyCertificate`, `RunValidation`,
+- Не менялись: `RunValidation`,
   `ArchiveRunCli`, `ReplayRunner`, `Market`, денежные capability, live-адаптеры.

@@ -90,7 +90,6 @@ class BasketballArchiveRunCliTest {
         val validationJson = Files.readString(outputDir.resolve("basketball-validation-report.json"))
         assertEquals("basketball-validation-report-v1", JsonPath.read(validationJson, "$.schema_version"))
         assertEquals("RESEARCH_CONSENSUS", JsonPath.read(validationJson, "$.clv_basis"))
-        assertEquals(false, JsonPath.read(validationJson, "$.gate_m1_evidence"))
         assertEquals("report-cli", JsonPath.read(validationJson, "$.report_id"))
         assertEquals(DatasetProvenance.ODDS_API_IO_ATTRIBUTION, JsonPath.read(validationJson, "$.dataset.attribution"))
         assertEquals(1, (JsonPath.read<Any>(validationJson, "$.replay.bets_placed") as Number).toInt())

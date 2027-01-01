@@ -7,7 +7,7 @@ import kotlin.math.abs
 import kotlin.math.sqrt
 
 /**
- * Двустороннее снятие маржи для баскетбольных рынков `MVP-0b`
+ * Двустороннее снятие маржи для баскетбольных рынков
  * (`REQ-VALIDATE-015`, `ADR-0012`): те же формулы Shin (основной)
  * и proportional (контроль), что и `validate.domain.MarginRemoval`, но для
  * полного 2-way набора исходов `BasketballMarketKey`. Неполный набор или

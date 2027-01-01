@@ -36,8 +36,7 @@ data class BasketballValidationBuildInput(
 /**
  * Сборка `basketball-validation-report-v1` (`REQ-VALIDATE-015/002`):
  * исследовательский консенсусный CLV (Shin + proportional), ROI с учётом `PUSH`,
- * покрытие и исключения по сезону×рынку; отчёт не является Gate M1 и не содержит
- * `PolicyCertificate`.
+ * покрытие и исключения по сезону×рынку; отчёт исследовательский.
  */
 class BasketballValidationReportBuilder(
     private val consensusClv: BasketballConsensusClv = BasketballConsensusClv(),
@@ -189,7 +188,7 @@ class BasketballValidationReportBuilder(
         )
 
         val notice = buildString {
-            append("исследовательский консенсусный CLV MVP-0b; не доказательство и не Gate M1; PolicyCertificate не выдаётся")
+            append("исследовательский консенсусный CLV баскетбольного среза; не доказательство")
             if (!signConsistent) {
                 append("; расхождение знака Shin/proportional: вывод о крае не формируется")
             }

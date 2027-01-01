@@ -342,7 +342,7 @@ enum class Decision { CONTINUE_RESEARCH, REJECT_CANDIDATE, INSUFFICIENT_DATA }
 
 /**
  * Отчёт оценки гипотезы `hypothesis-evaluation-v1` (REQ-VALIDATE-011).
- * Не является доказательством Gate M1; `PolicyCertificate` не выдаётся.
+ * Исследовательский слой: результат не является доказательством.
  */
 data class HypothesisEvaluation(
     val schemaVersion: String = SCHEMA_VERSION,
@@ -359,7 +359,6 @@ data class HypothesisEvaluation(
     val family: FamilyCorrection,
     val decision: Decision,
     val reasons: List<String>,
-    val gateM1Evidence: Boolean = false,
     val notice: String = NOTICE,
 ) {
     init {
@@ -370,7 +369,6 @@ data class HypothesisEvaluation(
         require(familySize >= 1) { "family_size должен быть ≥ 1" }
         require(family.familyId == familyId) { "семейная поправка относится к другому семейству" }
         require(family.familySize == familySize) { "family_size поправки не совпадает с отчётом" }
-        require(!gateM1Evidence) { "отчёт гипотезы не может быть доказательством Gate M1" }
         require(reasons.isNotEmpty()) { "решение должно содержать причины" }
         require(reasons.all { it.isNotBlank() }) { "причины не могут быть пустыми" }
         require(notice.isNotBlank()) { "notice не может быть пустым" }
@@ -381,7 +379,7 @@ data class HypothesisEvaluation(
 
     companion object {
         const val SCHEMA_VERSION = "hypothesis-evaluation-v1"
-        const val NOTICE = "не доказательство Gate M1: исследовательский слой; PolicyCertificate не выдаётся"
+        const val NOTICE = "исследовательский слой: результат не является доказательством"
         val SHA256_PATTERN: Regex = Regex("[0-9a-f]{64}")
     }
 }

@@ -83,9 +83,7 @@ class EvaluateHypothesisUseCaseTest {
         assertNotNull(evaluation.comparator)
         assertNotNull(evaluation.calibration)
         assertEquals(protocol.comparator.name, evaluation.comparator!!.name)
-        assertFalse(evaluation.gateM1Evidence)
-        assertTrue(evaluation.gateM1Evidence.not())
-        assertTrue(evaluation.notice.contains("не доказательство Gate M1"))
+        assertTrue(evaluation.notice.contains("не является доказательством"))
         assertTrue(evaluation.reasons.isNotEmpty())
         assertTrue(evaluation.family.entries.any { it.target && it.hypothesisId == protocol.id })
         assertEquals("0", evaluation.family.rawP.stripTrailingZeros().toPlainString())
@@ -153,7 +151,6 @@ class EvaluateHypothesisUseCaseTest {
             evaluation.reasons.any { it.contains("эффект основной метрики не положителен") },
             evaluation.reasons.toString(),
         )
-        assertFalse(evaluation.gateM1Evidence)
         assertTrue(Files.isRegularFile(registry.evaluationPath(evaluation)))
         assertEquals(listOf(evaluation), registry.listEvaluations())
     }
@@ -173,7 +170,6 @@ class EvaluateHypothesisUseCaseTest {
 
         assertEquals(Decision.INSUFFICIENT_DATA, evaluation.decision)
         assertTrue(evaluation.reasons.any { it.contains("OOS пуст") }, evaluation.reasons.toString())
-        assertFalse(evaluation.gateM1Evidence)
         assertTrue(Files.isRegularFile(registry.evaluationPath(evaluation)))
         assertEquals(listOf(evaluation), registry.listEvaluations())
     }

@@ -14,14 +14,13 @@ Python-скрипты (`spikes/line_movement_oos.py`, `RES-02`) не фикси�
 протокол до прогона, не проверяют OOS-разбиение машинно, не корректируют
 значимость на число проверенных гипотез и не сохраняют отрицательные результаты
 в репозитории. В `CAP-VALIDATE` есть `ClvCalculator`, `Strata` (Holm по стратам
-рынок × лига), `ClusterBootstrap`, `Calibration` и `GateM1`, но
-`ValidationSample` — ручной флаг запроса, а реестра гипотез и семейной поправки
-нет (`REQ-VALIDATE-008…011`).
+рынок × лига), `ClusterBootstrap` и `Calibration`, но реестра гипотез и семейной
+поправки нет (`REQ-VALIDATE-008…011`).
 
-Границы: денежные capability, `GateM1`, `PolicyCertificate`, `RunValidation`,
-`ArchiveRunCli`, `ReplayRunner` и `pom.xml` не меняются; live-адаптеров на момент решения нет
-(позднее разрешены `ADR-0049`); режим AL-1 paper. Этот слой — исследовательский: его результат не
-является доказательством Gate M1 и не выдаёт `PolicyCertificate`.
+Границы: денежные capability, `RunValidation`, `ArchiveRunCli`, `ReplayRunner` и
+`pom.xml` не меняются; live-адаптеров на момент решения нет
+(позднее разрешены `ADR-0049`); режим AL-1 paper. Этот слой — исследовательский: его
+результат не является доказательством.
 
 ## Решение
 1. **Пакет и границы.** Новый пакет `validate/hypothesis` рядом с
@@ -70,8 +69,7 @@ Python-скрипты (`spikes/line_movement_oos.py`, `RES-02`) не фикси�
    по `event_id` с `seed` протокола (`ClusterBootstrap`), калибровка по OOS при
    наличии `strategy_probability` (`Calibration`). Компаратор считается тем же
    расчётом на OOS; пустой OOS-компаратор считается отсутствующим. Сырое
-   одностороннее p-значение основной метрики — по bootstrap-интервалу той же
-   формулой, что в `GateM1`.
+   одностороннее p-значение основной метрики — по bootstrap-интервалу.
 6. **Семейная поправка.** `FamilyCorrectionCalculator` — Holm-Bonferroni по
    зарегистрированному `family_size`, а не по числу найденных результатов:
    гипотезы семейства без результата в реестре участвуют как `p = 1`; для
@@ -85,11 +83,10 @@ Python-скрипты (`spikes/line_movement_oos.py`, `RES-02`) не фикси�
    основной метрики или нет компаратора. Иначе `CONTINUE_RESEARCH` — если
    скорректированное p основной метрики `≤ alpha`, эффект положителен и знак
    CLV Shin/proportional не расходится (при доступных обоих); иначе
-   `REJECT_CANDIDATE`. Причины содержат числа; `gate_m1_evidence` всегда
-   `false`, `notice` содержит пометку «не доказательство Gate M1:
-   `PolicyCertificate` не выдаётся».
+   `REJECT_CANDIDATE`. Причины содержат числа; `notice` содержит пометку
+   «не доказательство».
 8. **Отчёт `hypothesis-evaluation-v1`** (`hypothesis-evaluation.schema.json`,
-   draft 2020-12, `gate_m1_evidence: const false`): протокол/хэш, семейство,
+   draft 2020-12): протокол/хэш, семейство,
    `generated_at`, `source` (`dataset`, `input_hash`, `source_version`), `splits`
    (`in_sample`/`out_of_sample`), компаратор, калибровка (nullable), семейная
    поправка с p-значениями и списком учтённых гипотез, решение, причины,
@@ -116,11 +113,10 @@ Python-скрипты (`spikes/line_movement_oos.py`, `RES-02`) не фикси�
       критерием решения фиксируется до прогона и не меняется после результата
       (`REQ-VALIDATE-008`). Перебор порогов/подгрупп после результата запрещён;
       новая гипотеза — отдельная запись/семейство, а не продолжение `RES-02`.
-    - Переиспользование — только exploratory: `gate_m1_evidence=false`,
-      `PolicyCertificate` не выдаётся; результат не является доказательством
-      Gate M1 и не ослабляет `ADR-0010`/`ADR-0024`. Для Gate M1 по-прежнему нужно
-      собственное out-of-sample доказательство края (CLV/ROI) и история счёта;
-      независимость данных для Gate M1 не отменяется.
+    - Переиспользование — только exploratory; результат не является
+      доказательством и не ослабляет `ADR-0010`/`ADR-0024`. Для доказательства
+      края по-прежнему нужно собственное out-of-sample подтверждение (CLV/ROI);
+      независимость данных не отменяется.
     - Провенанс переиспользования фиксируется в `dataset.extra` протокола
       (например `archive_reuse=true`, `prior_family=res-02-line-movement`,
       `prior_result=REJECT_CANDIDATE`); `sources` ссылается на `ADR-0040`,
@@ -130,29 +126,29 @@ Python-скрипты (`spikes/line_movement_oos.py`, `RES-02`) не фикси�
     - История `RES-02` (вердикт `REJECT_CANDIDATE`, протокол и `eval-*.json`) не
       меняется; поправка в `docs/research/results-ledger.md` действует только для
       будущих гипотез. Схемы `hypothesis-protocol-v1`/`hypothesis-evaluation-v1`,
-      `EvaluateHypothesis`, `LineObservationSource`, Gate M1, `PolicyCertificate`,
-      денежные capability и live-границы не меняются.
+      `EvaluateHypothesis`, `LineObservationSource`, денежные capability и
+      live-границы не меняются.
     - Альтернативы: оставить правило новых данных (отклонено — для текущего
       архива блокирует новые гипотезы при отсутствии новых источников); считать
-      переиспользование полноценным OOS/Gate M1 (отклонено — выборка уже
+      переиспользование полноценным OOS (отклонено — выборка уже
       просмотрена, независимость нарушена); разрешить без пре-регистрации
       (отклонено — p-hacking).
 
 ## Рассмотренные альтернативы
 - **Расширить `ValidationRunRequest` флагами `family_size`/OOS.** Отклонено:
-  смешивает допуск счёта (Gate M1) и исследование, ломает `validate-report-v1`
-  и инвариант «сертификат только по истории счёта».
+  смешивает исследовательский слой с `RunValidation` и ломает
+  `validate-report-v1`.
 - **Хранить протокол/отчёт в YAML или Markdown.** Отклонено: JSON уже
   используется для `validate-report-v1`/`strategy-config-v1`, схема
   проверяется тестом, машинная сверка воспроизводима.
 - **Таблица в Postgres.** Отклонено: реестр маленький, должен быть виден в
   diff/ревью без запуска приложения; БД усложняет воспроизводимость и бэкап.
-- **Переиспользовать `RunValidation` целиком.** Отклонено: он считает Gate M1,
-  сайзинг и стресс, привязан к счёту и не даёт OOS-разбиение по протоколу.
+- **Переиспользовать `RunValidation` целиком.** Отклонено: он считает сайзинг и
+  стресс, привязан к счёту и не даёт OOS-разбиение по протоколу.
 - **Поправка Bonferroni вместо Holm.** Отклонено: консервативнее без выигрыша
   в простоте; Holm уже реализован в `Strata` и переиспользуется по контракту.
-- **Решение `ACCEPT`.** Отклонено: допуск — только Gate M1 по счёту;
-  исследовательский слой может лишь продолжить или отклонить кандидата.
+- **Решение `ACCEPT`.** Отклонено: исследовательский слой может лишь продолжить
+  или отклонить кандидата.
 - **Только библиотека без CLI.** Отклонено: без CLI протокол и результат нельзя
   воспроизвести одной командой из репозитория.
 
@@ -181,7 +177,7 @@ Python-скрипты (`spikes/line_movement_oos.py`, `RES-02`) не фикси�
 - Контракты: `openspec/schemas/hypothesis-protocol.schema.json`,
   `openspec/schemas/hypothesis-evaluation.schema.json`.
 - Домен и контракт: `src/main/kotlin/com/example/doer/validate/internal/hypothesis/domain/HypothesisModels.kt`
-  (протокол, отчёт, наблюдения, инварианты, `gateM1Evidence = false`),
+  (протокол, отчёт, наблюдения, инварианты),
   `HypothesisRegistryValidator.kt`, `EvaluateHypothesis.kt`,
   `FamilyCorrection.kt`, `HypothesisDecision.kt`.
 - Приложение и порты: `src/main/kotlin/com/example/doer/validate/internal/hypothesis/application/HypothesisRegistry.kt`,
@@ -203,12 +199,12 @@ Python-скрипты (`spikes/line_movement_oos.py`, `RES-02`) не фикси�
 - Backfill `RES-02` (`Q-0047` закрыт):
   `data/hypotheses/res-02-line-movement/away-open-to-h1-drop-0.03/protocol-v1.json`
   (пре-регистрация `4fbe91d`), `eval-20261226T145814Z-544a589d1006.json`
-  (`REJECT_CANDIDATE`, `gate_m1_evidence=false`); provenance — `dataset.extra`
+  (`REJECT_CANDIDATE`); provenance — `dataset.extra`
   (`backfill=true`, `backfill_of=RES-02`), `notice`/`reasons`; это исторический
-  перенос, не машинный пересчёт, схема и Gate M1 не менялись.
+  перенос, не машинный пересчёт.
 - Документы: `docs/STATE.md`, `docs/04-capability-map.md`, `docs/questions.md`
   (`Q-0047` closed), `docs/05-nfr.md` (пометка исследовательского слоя),
   `docs/research/results-ledger.md` (правило повторного использования
   `data/archive-movement/` для exploratory-гипотез).
-- Не менялись: `GateM1`, `PolicyCertificate`, `RunValidation`, `ArchiveRunCli`,
-  `ReplayRunner`, `pom.xml`, live-адаптеры, основные спеки `openspec/specs/`.
+- Не менялись: `RunValidation`, `ArchiveRunCli`, `ReplayRunner`, `pom.xml`,
+  live-адаптеры, основные спеки `openspec/specs/`.

@@ -1,6 +1,5 @@
 package com.example.doer.report
 
-import com.example.doer.risk.CertificateAdmission
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.Money
 import com.example.doer.shared.UserId
@@ -63,63 +62,6 @@ data class AccountMetrics(
     }
 }
 
-/** Цель M4 на счёт: 50 000 paper-единиц/мес в среднем на горизонте 12+ месяцев (ADR-0020). */
-data class M4GoalProgress(
-    val targetMonthlyAverage: Money,
-    val horizonMonths: Int,
-    val observedMonths: Int,
-    val averageMonthlyPnl: Money?,
-    val horizonReached: Boolean,
-    val note: String,
-) {
-    init {
-        require(targetMonthlyAverage.isPositive) { "targetMonthlyAverage должен быть положительным" }
-        require(horizonMonths >= 1) { "horizonMonths должен быть ≥ 1" }
-        require(observedMonths >= 0) { "observedMonths не может быть отрицательным" }
-        require(horizonReached == (observedMonths >= horizonMonths)) {
-            "horizonReached должен совпадать с observedMonths >= horizonMonths"
-        }
-        require(note.isNotBlank()) { "note не может быть пустым" }
-    }
-}
-
-enum class M1Status { NOT_EVALUATED, GRANTED, REFUSED }
-
-/**
- * Свидетельство M1 для одного счёта (по результату GateM1/AccountAdmissionService).
- * Отчёт принимает только свидетельство своего счёта (ADR-0028).
- */
-data class AccountM1Evidence(
-    val accountId: AccountId,
-    val status: M1Status,
-    val refusalCodes: List<String> = emptyList(),
-    val certificateAdmission: CertificateAdmission? = null,
-) {
-    init {
-        require(accountId.value.isNotBlank()) { "accountId не может быть пустым" }
-        require(refusalCodes.none { it.isBlank() }) { "refusalCodes не может содержать пустые значения" }
-    }
-}
-
-/** Критерии M1 на счёт; отчёт — наблюдение, допуск даёт GateM1/CertificateAdmission. */
-data class M1CriteriaView(
-    val accountId: AccountId,
-    val clvPrimary: String,
-    val roiConfirming: String,
-    val roiNetThreshold: BigDecimal,
-    val status: M1Status,
-    val refusalCodes: List<String>,
-    val certificateAdmission: CertificateAdmission?,
-) {
-    init {
-        require(accountId.value.isNotBlank()) { "accountId не может быть пустым" }
-        require(clvPrimary.isNotBlank()) { "clvPrimary не может быть пустым" }
-        require(roiConfirming.isNotBlank()) { "roiConfirming не может быть пустым" }
-        require(roiNetThreshold > BigDecimal.ZERO) { "roiNetThreshold должен быть положительным" }
-        require(refusalCodes.none { it.isBlank() }) { "refusalCodes не может содержать пустые значения" }
-    }
-}
-
 /**
  * Отчёт счёта `account-report-v1` за окно `[from, to)` (REQ-REPORT-001…004,
  * ADR-0028). Агрегирует только свой счёт; чтение не меняет Ledger/конфигурацию;
@@ -133,8 +75,6 @@ data class AccountReport(
     val period: ReportPeriod,
     val metrics: AccountMetrics,
     val trackRecord: TrackRecordReport,
-    val m4: M4GoalProgress,
-    val m1: M1CriteriaView,
     val opening: AccountOpeningReportRow?,
     val humanTouchesInWorkCycle: Int,
     val notice: String,
@@ -143,7 +83,6 @@ data class AccountReport(
         require(schemaVersion == SCHEMA_VERSION) { "schemaVersion должен быть $SCHEMA_VERSION" }
         require(reportId.isNotBlank()) { "reportId не может быть пустым" }
         require(accountId.value.isNotBlank()) { "accountId не может быть пустым" }
-        require(m1.accountId == accountId) { "m1 относится к другому счёту" }
         require(humanTouchesInWorkCycle >= 0) { "humanTouchesInWorkCycle не может быть отрицательным" }
         require(notice.isNotBlank()) { "notice не может быть пустым" }
     }

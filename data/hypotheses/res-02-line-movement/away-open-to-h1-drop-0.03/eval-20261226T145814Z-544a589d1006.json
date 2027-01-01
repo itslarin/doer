@@ -207,8 +207,7 @@
     "компаратор RES-02 (без падения): n_bets=2148, n_events=762, ROI=-0.0596741155, 95% CI [-0.1074692024, -0.0118790285], CLV=-0.0060054107, entry>close=0.3566108007",
     "in_sample (8 лиг) в исходном RES-02 не оценивался: срез использован только для выбора кандидата до пре-регистрации; в отчёте — нулевые метрики-заглушка; машинный пересчёт не выполнялся",
     "ROI-интервал в roi_bootstrap — исходный cluster-robust 95% CI RES-02, не percentile bootstrap; p_raw вычислено из этих чисел формулой HypothesisDecision.oneSidedPValue; CLV Shin/proportional не пересчитывались (null)",
-    "решение REJECT_CANDIDATE соответствует вердикту RES-02; gate_m1_evidence=false; PolicyCertificate не выдаётся"
+    "решение REJECT_CANDIDATE соответствует вердикту RES-02"
   ],
-  "gate_m1_evidence": false,
-  "notice": "не доказательство Gate M1: исследовательский слой; PolicyCertificate не выдаётся; исторический backfill RES-02 (сессия 55), не машинный пересчёт: protocol и evaluation перенесены задним числом из docs/research/line-movement-oos.md; поля hypothesis-evaluation-v1, отсутствовавшие в RES-02 (p-значение, bootstrap-поля), реконструированы; см. reasons и dataset.extra"
+  "notice": "исследовательский слой: результат не является доказательством; исторический backfill RES-02 (сессия 55), не машинный пересчёт: protocol и evaluation перенесены задним числом из docs/research/line-movement-oos.md; поля hypothesis-evaluation-v1, отсутствовавшие в RES-02 (p-значение, bootstrap-поля), реконструированы; см. reasons и dataset.extra"
 }

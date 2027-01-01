@@ -11,7 +11,7 @@ import com.example.doer.shared.LedgerEvent
 import com.example.doer.strategy.soccer.internal.application.StubStrategy
 import com.example.doer.feed.soccer.FeedTestSupport
 import com.example.doer.ledger.InMemoryLedgerPort
-import com.example.doer.risk.internal.application.MinimalRiskGate
+import com.example.doer.risk.internal.application.MinimalRiskControl
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.soccer.Market
 import com.example.doer.staking.internal.domain.FlatStakingPolicy
@@ -20,9 +20,6 @@ import com.example.doer.validate.ValidateFixtures
 import com.example.doer.validate.ValidateFixtures.bet
 import com.example.doer.validate.ValidateFixtures.report
 import com.example.doer.validate.internal.adapter.outbound.json.ValidationReportJson
-import com.example.doer.validate.internal.domain.ConstitutionThresholds
-import com.example.doer.validate.internal.domain.DecisionStatus
-import com.example.doer.validate.internal.domain.RefusalCode
 import com.example.doer.validate.internal.domain.RoiScope
 import com.example.doer.validate.internal.domain.StressScenario
 import com.example.doer.validate.internal.domain.ValidationConfiguration
@@ -52,7 +49,6 @@ class RunValidationTest {
             bootstrapSeed = 0,
             bootstrapReplicates = 50,
         ),
-        thresholds: ConstitutionThresholds? = null,
     ) = ValidationRunRequest(
         reportId = "report-1",
         generatedAt = ValidateFixtures.generatedAt,
@@ -62,7 +58,6 @@ class RunValidationTest {
         constitutionVersion = "constitution-v1",
         bankroll = BigDecimal("300000.00"),
         configuration = configuration,
-        thresholds = thresholds,
     )
 
     @Test
@@ -76,13 +71,11 @@ class RunValidationTest {
             source = source,
             coverage = { ValidateFixtures.fullCoverage() },
             stakingPolicies = fixedStakingRegistry(account, FlatStakingPolicy(BigDecimal("0.015"))),
-            risk = MinimalRiskGate(),
+            risk = MinimalRiskControl(),
         )
 
         val report = validation.run(request())
 
-        assertEquals(DecisionStatus.GRANTED, report.decision.status)
-        assertNotNull(report.decision.certificate)
         assertEquals(listOf("2425"), report.input.seasons)
         assertEquals("v1", report.input.strategyVersion)
         assertEquals(72, report.configuration.lookbackHours)
@@ -130,7 +123,7 @@ class RunValidationTest {
     }
 
     @Test
-    fun `сайзинг и стресс включены в отчёт - превышение порога конституции даёт отказ`() {
+    fun `сайзинг и стресс включены в отчёт`() {
         val source = ReplayRunSource { request ->
             report(
                 request.season,
@@ -148,21 +141,13 @@ class RunValidationTest {
             source = source,
             coverage = { ValidateFixtures.fullCoverage() },
             stakingPolicies = fixedStakingRegistry(account, FlatStakingPolicy(BigDecimal.ONE)),
-            risk = MinimalRiskGate(maxStakeFractionOfAvailable = BigDecimal.ONE),
+            risk = MinimalRiskControl(maxStakeFractionOfAvailable = BigDecimal.ONE),
             sizingSimulations = 20,
-        )
-        val thresholds = ConstitutionThresholds(
-            maxProbRuin = BigDecimal.ZERO,
-            drawdownThreshold = BigDecimal("0.10"),
-            maxProbDrawdown = BigDecimal("0.10"),
-            minCvar = BigDecimal("-0.05"),
+            paperDrawdownThreshold = BigDecimal("0.10"),
         )
 
         val report = validation.run(
-            request(
-                configuration = ValidationConfiguration(72, 48, 0, 20),
-                thresholds = thresholds,
-            ),
+            request(configuration = ValidationConfiguration(72, 48, 0, 20)),
         )
 
         assertEquals(20, report.sizing.nSimulations)
@@ -172,18 +157,10 @@ class RunValidationTest {
             listOf(StressScenario.ROI_0, StressScenario.ROI_MINUS_2),
             report.stress.map { it.scenario },
         )
-        assertEquals(DecisionStatus.REFUSED, report.decision.status)
-        assertNull(report.decision.certificate)
-        val sizingRefusal = report.decision.reasons.firstOrNull {
-            it.code == RefusalCode.SIZING_THRESHOLD_EXCEEDED
-        }
-        assertNotNull(sizingRefusal)
-        assertTrue(sizingRefusal!!.detail.contains("P(ruin)"))
-        assertTrue(sizingRefusal.detail.contains(report.sizing.probRuin.toPlainString()))
     }
 
     @Test
-    fun `producesEvidence=false - notice не доказательство и отказ без сертификата`() {
+    fun `producesEvidence=false - notice не доказательство`() {
         val source = ReplayRunSource { request ->
             report(request.season, "E0", false, bet(fixtureId = "f-${request.season}", season = request.season))
         }
@@ -191,16 +168,13 @@ class RunValidationTest {
             source = source,
             coverage = { ValidateFixtures.fullCoverage() },
             stakingPolicies = fixedStakingRegistry(account, FlatStakingPolicy(BigDecimal("0.015"))),
-            risk = MinimalRiskGate(),
+            risk = MinimalRiskControl(),
         )
 
         val report = validation.run(request())
 
         assertFalse(report.producesEvidence)
         assertTrue(report.notice.contains("не доказательство"))
-        assertEquals(DecisionStatus.REFUSED, report.decision.status)
-        assertNull(report.decision.certificate)
-        assertEquals(listOf(RefusalCode.NOT_EVIDENCE), report.decision.reasons.map { it.code })
     }
 
     @Test
@@ -224,7 +198,7 @@ class RunValidationTest {
                 history = env.store,
                 strategy = StubStrategy(),
                 stakingPolicies = fixedStakingRegistry(account, FlatStakingPolicy(BigDecimal("0.015"))),
-                risk = MinimalRiskGate(),
+                risk = MinimalRiskControl(),
                 venue = paper,
                 ledger = ledger,
                 clock = clock,
@@ -239,7 +213,7 @@ class RunValidationTest {
             source = source,
             coverage = { BuildCoverageReport(env.store).build() },
             stakingPolicies = fixedStakingRegistry(account, FlatStakingPolicy(BigDecimal("0.015"))),
-            risk = MinimalRiskGate(),
+            risk = MinimalRiskControl(),
         )
 
         val report = validation.run(
@@ -255,9 +229,6 @@ class RunValidationTest {
 
         assertFalse(report.producesEvidence)
         assertTrue(report.notice.contains("не доказательство"))
-        assertEquals(DecisionStatus.REFUSED, report.decision.status)
-        assertTrue(report.decision.reasons.any { it.code == RefusalCode.NOT_EVIDENCE })
-        assertNull(report.decision.certificate)
         assertEquals("v0", report.input.strategyVersion)
         assertEquals(0, report.input.missingTimeFixtures)
 

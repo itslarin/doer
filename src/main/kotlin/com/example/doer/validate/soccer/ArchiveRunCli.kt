@@ -171,7 +171,6 @@ object ArchiveRunCli {
             appendLine("  \"bets_settled\": ${result.replay.betsSettled},")
             appendLine("  \"turnover\": ${quote(result.replay.turnover.units.toPlainString())},")
             appendLine("  \"pnl\": ${quote(result.replay.pnl.units.toPlainString())},")
-            appendLine("  \"validation_status\": ${validation?.decision?.status?.let { quote(it.name) } ?: "null"},")
             appendLine(
                 "  \"validation_strategy_version\": " +
                     "${validation?.input?.strategyVersion?.let { quote(it) } ?: "null"}",

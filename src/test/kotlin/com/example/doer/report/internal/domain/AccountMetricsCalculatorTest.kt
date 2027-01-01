@@ -193,47 +193,4 @@ class AccountMetricsCalculatorTest {
         }
     }
 
-    @Test
-    fun `M4 считает только полные UTC-месяцы и неполный первый месяц исключает`() {
-        val events = listOf(
-            genesis("2025-01-15T12:00:00Z"),
-            placed("2025-02-01T10:00:00Z", "o1", "100"),
-            filled("2025-02-01T10:00:00Z", "o1", "100"),
-            settled("2025-02-10T12:00:00Z", "o1", "600", "500"),
-        )
-        val oneMonth = AccountMetricsCalculator.m4(
-            events,
-            period("2025-01-01T00:00:00Z", "2025-03-01T00:00:00Z"),
-        )
-        assertEquals(1, oneMonth.observedMonths)
-        assertMoney("500", oneMonth.averageMonthlyPnl!!)
-        assertEquals(false, oneMonth.horizonReached)
-        assertEquals(12, oneMonth.horizonMonths)
-        assertMoney("50000", oneMonth.targetMonthlyAverage)
-
-        val thirteenMonths = AccountMetricsCalculator.m4(
-            events,
-            period("2025-01-01T00:00:00Z", "2026-03-01T00:00:00Z"),
-        )
-        assertEquals(13, thirteenMonths.observedMonths)
-        assertDecimal("38.461538", thirteenMonths.averageMonthlyPnl!!.units)
-        assertEquals(true, thirteenMonths.horizonReached)
-
-        val partialOnly = AccountMetricsCalculator.m4(
-            events,
-            period("2025-01-01T00:00:00Z", "2025-02-01T00:00:00Z"),
-        )
-        assertEquals(0, partialOnly.observedMonths)
-        assertNull(partialOnly.averageMonthlyPnl)
-        assertEquals(false, partialOnly.horizonReached)
-    }
-
-    @Test
-    fun `M4 без genesis — нет наблюдений`() {
-        val m4 = AccountMetricsCalculator.m4(emptyList(), period())
-        assertEquals(0, m4.observedMonths)
-        assertNull(m4.averageMonthlyPnl)
-        assertEquals(false, m4.horizonReached)
-        assertMoney("50000", m4.targetMonthlyAverage)
-    }
 }

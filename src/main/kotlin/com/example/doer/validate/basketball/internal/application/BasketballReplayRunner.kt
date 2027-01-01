@@ -33,9 +33,9 @@ import java.math.RoundingMode
 import java.time.Instant
 
 /**
- * Paper-replay баскетбольного среза `MVP-0b` (`REQ-VALIDATE-016`):
+ * Paper-replay баскетбольного среза (`REQ-VALIDATE-016`):
  * идёт тем же денежным путём, что и футбольный (`StakingPolicy` → единый
- * `RiskPort`/`AccountRiskGate` → `OrderReservationService` → paper-площадка →
+ * `RiskPort`/`AccountRiskControl` → `OrderReservationService` → paper-площадка →
  * `LedgerPort`), но со своими спортивными ключами/расчётом. Решение — на
  * `kickoff` по PIT-закрытию, расчёт — на `kickoff + settlementOffsetHours`.
  */

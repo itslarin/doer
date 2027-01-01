@@ -1,6 +1,6 @@
 package com.example.doer.validate.internal.domain
 
-import com.example.doer.risk.internal.application.MinimalRiskGate
+import com.example.doer.risk.internal.application.MinimalRiskControl
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.FixtureId
 import com.example.doer.shared.soccer.Market
@@ -40,7 +40,7 @@ class SizingStressTest {
         seed: Long = 42,
     ) = SizingStress(
         stakingPolicies = fixedStakingRegistry(account, FlatStakingPolicy(stakingFraction)),
-        risk = MinimalRiskGate(maxStakeFractionOfAvailable = riskCap),
+        risk = MinimalRiskControl(maxStakeFractionOfAvailable = riskCap),
         accountId = account,
         drawdownThreshold = threshold,
         simulations = 200,

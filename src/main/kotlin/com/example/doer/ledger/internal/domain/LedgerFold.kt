@@ -31,10 +31,10 @@ import java.math.RoundingMode
  *    не меняют (перетоки между venue-субсчетами, ADR-0017).
  *
  * Available(venue) = Bankroll − суммарный Reserved счёта: единый пул счёта на все
- * площадки (MVP-0; per-venue субсчета — отдельное решение, ADR-0025).
+ * площадки (текущий контур; per-venue субсчета — отдельное решение, ADR-0025).
  *
  * Exposure: сумма открытых matched-позиций по событию (net = gross, консервативно;
- * взвешивание корреляций — открытый Q-0015, арбитраж вне MVP-0).
+ * взвешивание корреляций — открытый Q-0015, арбитраж вне текущего контура).
  */
 class LedgerState internal constructor(
     private val bankrollValue: BigDecimal,

@@ -60,7 +60,7 @@ PIT-фичи, стратегии `baseline-elo-form`/`totals-poisson-ou25`, ар
      (контракт карантина), `MarketLineController` (HTTP API).
    - `strategy`: `StrategyPort`, `StrategyDescriptor`, `StrategyJson`.
    - `validate`: `application` (`RunValidation`, `RunSensitivity`,
-     `ValidationReportBuilder`), `domain` (`GateM1`, `Strata`, `ClvCalculator`,
+     `ValidationReportBuilder`), `domain` (`Strata`, `ClvCalculator`,
      `Calibration`, `MarginRemoval`, `SizingStress`, `ClusterBootstrap`,
      `ValidationModels`), `adapter/outbound/json`, каркас гипотез
      `validate.hypothesis` (`domain`, `application`-интерфейсы,
@@ -74,7 +74,7 @@ PIT-фичи, стратегии `baseline-elo-form`/`totals-poisson-ou25`, ар
    раздельны (как `ADR-0047`/`ADR-0050`).
 4. **Поведение и требования не меняются.** Спеки `CAP-FEED`/`CAP-STRATEGY`/
    `CAP-VALIDATE`/`CAP-CATALOG`/`CAP-LEDGER` остаются в силе: перенос кода
-   структурный, формат отчётов, `MarketKey`, gate M1/`PolicyCertificate`,
+   структурный, формат отчётов, `MarketKey`,
    данные архива и прогоны не меняются. `validate.hypothesis` остаётся общим
    каркасом проверки гипотез (`ADR-0040`), футбольные правила наблюдений
    вынесены в `validate.soccer`.
@@ -107,7 +107,7 @@ PIT-фичи, стратегии `baseline-elo-form`/`totals-poisson-ou25`, ар
   тестами, новых функций не добавляется.
 
 ## Открытые вопросы
-- `Q-0054` — что генерализовать после первого сквозного прогона `MVP-0b`
+- `Q-0054` — что генерализовать после первого сквозного прогона баскетбольного среза
   (deferred).
 - `Q-0055` — расширение баскетбола на периоды/четвертные линии (deferred).
 - `Q-0060` — генерализация футбольно-ориентированных корневых контрактов

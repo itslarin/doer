@@ -1,6 +1,6 @@
 package com.example.doer.feed.soccer
 
-import com.example.doer.risk.internal.application.MinimalRiskGate
+import com.example.doer.risk.internal.application.MinimalRiskControl
 import com.example.doer.staking.fixedStakingRegistry
 import com.example.doer.staking.internal.domain.FlatStakingPolicy
 import com.example.doer.feed.soccer.internal.application.ReplayRunner
@@ -48,7 +48,7 @@ import javax.sql.DataSource
 
 /**
  * Сквозной прогон завершённого сезона (фикстура 2024/25): CSV → PIT-доступ →
- * strategy-заглушка → flat staking → risk-гейт → PaperVenueAdapter → JdbcLedgerAdapter
+ * strategy-заглушка → flat staking → risk-контроль → PaperVenueAdapter → JdbcLedgerAdapter
  * на чистом Postgres (Liquibase) → ReplayReport с явной пометкой «не доказательство».
  */
 @SpringBootTest(classes = [DoerApplication::class])
@@ -134,7 +134,7 @@ class ReplaySmokeIT {
             history = store,
             strategy = StubStrategy(),
             stakingPolicies = fixedStakingRegistry(account, FlatStakingPolicy(java.math.BigDecimal("0.015"))),
-            risk = MinimalRiskGate(),
+            risk = MinimalRiskControl(),
             venue = paper,
             ledger = ledger,
             clock = clock,

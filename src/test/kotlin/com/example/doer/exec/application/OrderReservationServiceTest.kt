@@ -3,7 +3,7 @@ package com.example.doer.exec.application
 import com.example.doer.exec.OrderReservationService
 import com.example.doer.exec.ReservationDecision
 import com.example.doer.ledger.InMemoryLedgerPort
-import com.example.doer.risk.internal.application.MinimalRiskGate
+import com.example.doer.risk.internal.application.MinimalRiskControl
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.BundleId
 import com.example.doer.shared.BundleIntent
@@ -56,7 +56,7 @@ class OrderReservationServiceTest {
     @Test
     fun `check-and-reserve резервирует ставку и уменьшает available`() {
         val ledger = seeded()
-        val service = OrderReservationService(ledger, MinimalRiskGate(maxStakeFractionOfAvailable = BigDecimal.ONE), clock)
+        val service = OrderReservationService(ledger, MinimalRiskControl(maxStakeFractionOfAvailable = BigDecimal.ONE), clock)
 
         val result = service.checkAndReserve(bundle("100"), OrderId("o-1"))
         val reserved = result as ReservationDecision.Reserved
@@ -71,9 +71,9 @@ class OrderReservationServiceTest {
     }
 
     @Test
-    fun `отказ risk-гейта не пишет событий и не меняет проекции`() {
+    fun `отказ risk-контроля не пишет событий и не меняет проекции`() {
         val ledger = seeded()
-        val strict = MinimalRiskGate(maxStakeFractionOfAvailable = BigDecimal("0.01"))
+        val strict = MinimalRiskControl(maxStakeFractionOfAvailable = BigDecimal("0.01"))
         val service = OrderReservationService(ledger, strict, clock)
         val before = ledger.events(account).toList()
 
@@ -88,7 +88,7 @@ class OrderReservationServiceTest {
     @Test
     fun `нехватка available отклоняется без записи`() {
         val ledger = seeded()
-        val service = OrderReservationService(ledger, MinimalRiskGate(maxStakeFractionOfAvailable = BigDecimal.ONE), clock)
+        val service = OrderReservationService(ledger, MinimalRiskControl(maxStakeFractionOfAvailable = BigDecimal.ONE), clock)
         assertTrue(service.checkAndReserve(bundle("900"), OrderId("o-1")) is ReservationDecision.Reserved)
         val before = ledger.events(account).toList()
 
@@ -104,7 +104,7 @@ class OrderReservationServiceTest {
         val ledger = seeded()
         val service = OrderReservationService(
             ledger,
-            MinimalRiskGate(maxStakeFractionOfAvailable = BigDecimal.ONE),
+            MinimalRiskControl(maxStakeFractionOfAvailable = BigDecimal.ONE),
             clock,
             com.example.doer.shared.AccountStatusReader { _, _ -> com.example.doer.shared.AccountStatus.STOPPED },
         )
@@ -119,7 +119,7 @@ class OrderReservationServiceTest {
     @Test
     fun `доступное другого счёта не резервируется`() {
         val ledger = seeded()
-        val service = OrderReservationService(ledger, MinimalRiskGate(maxStakeFractionOfAvailable = BigDecimal.ONE), clock)
+        val service = OrderReservationService(ledger, MinimalRiskControl(maxStakeFractionOfAvailable = BigDecimal.ONE), clock)
         val before = ledger.events(otherAccount).toList()
 
         // У счёта A 1000; пробуем 1500 — на B доступно 100000, но оно не участвует.

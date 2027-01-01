@@ -25,7 +25,7 @@ import kotlin.math.exp
  * `ADR-0047`, `Q-0056`): сглаженные средние очки команд + нормальное
  * распределение; только полуцелые линии `Totals`; сторона с максимальным
  * `edge = p × consensusOdds − 1 ≥ min_edge`. `producesEvidence=true`, но
- * отчёт `MVP-0b` остаётся исследовательским и не является Gate M1.
+ * отчёт баскетбольного среза остаётся исследовательским.
  */
 class BasketballTotalsPaceStrategy(
     private val featureSource: BasketballFeatureSource,
@@ -118,7 +118,7 @@ class BasketballTotalsPaceStrategy(
         return pOver to pUnder
     }
 
-    /** Приближение нормальной CDF (Abramowitz & Stegun 26.2.17), как в `GateM1`. */
+    /** Приближение нормальной CDF (Abramowitz & Stegun 26.2.17). */
     private fun normalCdf(z: Double): Double {
         val x = abs(z)
         val t = 1.0 / (1.0 + 0.2316419 * x)

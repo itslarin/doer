@@ -80,7 +80,7 @@ data class AccountStakingPolicyConfig(
     }
 }
 
-/** Привязка активной политики к счёту: дескриптор для сертификата и экземпляр плагина. */
+/** Привязка активной политики к счёту: дескриптор и экземпляр плагина. */
 data class StakingPolicyBinding(
     val accountId: AccountId,
     val descriptor: StakingDescriptor,

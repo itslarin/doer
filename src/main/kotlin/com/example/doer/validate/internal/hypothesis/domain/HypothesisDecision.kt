@@ -17,8 +17,7 @@ data class DecisionOutcome(
  * `INSUFFICIENT_DATA` — нарушен любой порог достаточности протокола или нет
  * компаратора. `CONTINUE_RESEARCH` — скорректированное по семейству p-значение
  * основной метрики ≤ alpha в пользу гипотезы и знак CLV Shin/proportional совпадает.
- * Иначе `REJECT_CANDIDATE`. Решение не является допуском и не выдаёт
- * `PolicyCertificate`; `gate_m1_evidence` всегда `false`.
+ * Иначе `REJECT_CANDIDATE`. Решение не является допуском.
  */
 object HypothesisDecision {
     private const val Z_975 = 1.959963984540054
@@ -110,7 +109,7 @@ object HypothesisDecision {
         return shin.signum() != proportional.signum()
     }
 
-    /** Односторонняя p-оценка `mean > 0` по bootstrap-интервалу (та же формула, что в Gate M1). */
+    /** Односторонняя p-оценка `mean > 0` по bootstrap-интервалу. */
     fun oneSidedPValue(summary: MetricSummary?): BigDecimal {
         if (summary == null || summary.nBets <= 0) return BigDecimal.ONE.setScale(P_SCALE, RoundingMode.HALF_UP)
         val mean = summary.mean.toDouble()

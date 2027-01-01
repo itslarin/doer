@@ -44,8 +44,6 @@ object BasketballValidationReportJson {
             ),
             "clv_basis" to report.clvBasis,
             "research_only" to report.researchOnly,
-            "gate_m1_evidence" to report.gateM1Evidence,
-            "certificate" to report.certificate,
             "notice" to report.notice,
             "replay" to linkedMapOf(
                 "fixtures_total" to report.replay.fixturesTotal,

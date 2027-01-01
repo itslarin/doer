@@ -17,7 +17,7 @@ JSON-кодеки, CLI-раннеры) лежала в корне модуля �
 `<module>.<sport>`, открытых через `@NamedInterface`, и де-факто становилась
 межмодульным API (`feed` импортировал `ledger.InMemoryLedger`,
 `exec.PaperVenues`, `exec.OrderReservationService`; `validate` —
-`risk.MinimalRiskGate`, `exec.PaperVenues` и внутренние кодеки).
+`risk.MinimalRiskControl`, `exec.PaperVenues` и внутренние кодеки).
 
 ## Решение
 1. **Корневой пакет модуля — только публичный API.** В нём остаются порты,
@@ -40,7 +40,7 @@ JSON-кодеки, CLI-раннеры) лежала в корне модуля �
    - `exec.OrderReservationService` и `exec.PaperVenues` — тонкие фасады над
      `exec.internal.application` и `exec.internal.adapter.outbound.paper`;
    - `ledger.inMemoryLedger()` — фабрика ledger для paper/replay;
-   - `risk.minimalRiskGate(...)`, `risk.accountRiskGate(...)`;
+   - `risk.minimalRiskControl(...)`, `risk.accountRiskControl(...)`;
    - `staking.defaultStakingPolicyFactory()`;
    - `strategy.soccer.SoccerStrategies`, `strategy.basketball.BasketballStrategies`;
    - публичные кодек-фасады `risk.RiskConstitutionJson`,

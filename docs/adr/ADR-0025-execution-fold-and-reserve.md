@@ -2,7 +2,7 @@
 id: ADR-0025
 status: accepted
 maturity: L3-implementable
-updated: 2026-12-25
+updated: 2027-01-01
 sources: [Q-0022, Q-0039, Q-0015, ADR-0008, ADR-0014, ADR-0016, ADR-0017]
 open_questions: [Q-0015]
 ---
@@ -10,9 +10,9 @@ open_questions: [Q-0015]
 
 ## Контекст
 `LedgerFold` тонкого скелета зафиксировал рабочую модель исполнения, но она не была
-подтверждена до Gate 1: `Q-0039` (инкремент или накопительный итог `filled`; переходы
+подтверждена до допуска к коду capability: `Q-0039` (инкремент или накопительный итог `filled`; переходы
 `Reserved`; формула `available(venue)` при `FUNDS_ALLOCATED`; состав `Exposure.net`) и
-`Q-0022` (транзакционная граница сервиса check-and-reserve `Available`). Для Gate 1
+`Q-0022` (транзакционная граница сервиса check-and-reserve `Available`). Для допуска к коду
 `CAP-LEDGER`/`CAP-EXEC` эти решения должны быть явными и проверяемыми тестами, а не
 свойством реализации-заглушки. `Q-0015` (корреляция экспозиции на событие) остаётся
 открытым и касается только `Exposure.net`.
@@ -52,7 +52,7 @@ open_questions: [Q-0015]
      но доступный остаток — общий пул счёта. `FUNDS_ALLOCATED` / `FUNDS_RETURNED` —
      перетоки между venue-субсчетами — сумму счёта и `Available` не меняют (в текущей
      модели субсчета не ведутся).
-   - Альтернативы: (A) единый пул счёта — выбрано для MVP-0 (одна paper-площадка;
+   - Альтернативы: (A) единый пул счёта — выбрано (одна paper-площадка;
      существующий replay и сайзинг работают от `Bankroll − Reserved`, меньше состояния
      и инвариантов); (B) per-venue субсчета: `available(venue) = allocated(venue) −
      reserved(venue)`, `FUNDS_ALLOCATED` переводит из нераспределённого остатка на
@@ -122,7 +122,7 @@ open_questions: [Q-0015]
   (replay идёт через тот же `OrderReservationService`).
 - Тесты: `src/test/kotlin/com/example/doer/exec/application/OrderReservationServiceTest.kt`,
   `src/test/kotlin/com/example/doer/exec/application/OrderReservationServiceIT.kt`
-  (Postgres/Testcontainers: параллельные заявки на всё `Available`, отказ гейта без
+  (Postgres/Testcontainers: параллельные заявки на всё `Available`, отказ risk-контроля без
   событий), `JdbcLedgerAdapterTest.kt`, `ReplayRunnerTest.kt`, `ReplaySmokeIT.kt`.
 - Документы: `docs/glossary/_index.md`, `docs/03-domain-model.md`,
   `docs/04-capability-map.md`, `docs/questions.md` (`Q-0022`, `Q-0039` закрыты),

@@ -5,16 +5,16 @@
 > для истории ID.
 
 ## Purpose
-Исследовательская валидация баскетбольного среза `MVP-0b`: консенсусный CLV
+Исследовательская валидация баскетбольного среза: консенсусный CLV
 без Pinnacle, paper-прогон через единый денежный путь с `PUSH` и машинночитаемый
-отчёт, который явно не является Gate M1 и не выдаёт `PolicyCertificate`.
+исследовательский отчёт.
 
 ## Requirements
 
-### Requirement: REQ-BASKETBALL-VALIDATE-001 Исследовательский консенсусный CLV MVP-0b
+### Requirement: REQ-BASKETBALL-VALIDATE-001 Исследовательский консенсусный CLV баскетбола
 Нормативность: MUST.
 Статус: deprecated → `REQ-VALIDATE-015` (`ADR-0050`).
-`MVP-0b` считает исследовательский CLV по консенсусу закрытия (`Q-0052`), не Gate M1. Группа — событие + `BasketballMarketKey` (одна линия) + полная 2-way котировка ≥3 букмекеров; fair-вероятность книги — Shin и proportional по `ADR-0012`, консенсус — равновесное среднее; `CLV = odds_taken × p_consensus − 1`. Знак методов совпадает; без группы ставка вне CLV, но в ROI.
+Баскетбольный срез считает исследовательский CLV по консенсусу закрытия (`Q-0052`). Группа — событие + `BasketballMarketKey` (одна линия) + полная 2-way котировка ≥3 букмекеров; fair-вероятность книги — Shin и proportional по `ADR-0012`, консенсус — равновесное среднее; `CLV = odds_taken × p_consensus − 1`. Знак методов совпадает; без группы ставка вне CLV, но в ROI.
 Источник: `ADR-0047` (п. 4, 9), `Q-0052`, `ADR-0010`, `ADR-0012`,
 `REQ-VALIDATE-001`, `REQ-VALIDATE-006`.
 
@@ -41,7 +41,7 @@
 ### Requirement: REQ-BASKETBALL-VALIDATE-002 Paper-прогон, ROI с PUSH и отчёт
 Нормативность: MUST.
 Статус: deprecated → `REQ-VALIDATE-016` (`ADR-0050`).
-Баскетбольный paper-прогон идёт единым денежным путём без второго гейта/Ledger. Ключ маппится в `LegIntent.market: MarketKey`; `PUSH` → `PositionSettled(payout=stake, profit=0)`. Отчёт `basketball-validation-report-v1` содержит provenance, config, replay с `push`, CLV/ROI, покрытие, не даёт Gate M1.
+Баскетбольный paper-прогон идёт единым денежным путём без второго risk-контроля/Ledger. Ключ маппится в `LegIntent.market: MarketKey`; `PUSH` → `PositionSettled(payout=stake, profit=0)`. Отчёт `basketball-validation-report-v1` содержит provenance, config, replay с `push`, CLV/ROI, покрытие.
 Источник: `ADR-0047` (п. 1, 3, 8, 10), `Q-0050`, `Q-0051`, `Q-0053`,
 `REQ-RISK-004`, `REQ-LEDGER-008`, `REQ-EXEC-003`, `REQ-BASKETBALL-002`.
 
@@ -55,10 +55,10 @@
 - **THEN** в Ledger записан `PositionSettled(payout=stake, profit=0)`, в сводке `push >= 1`
 - **AND** ставка входит в `turnover`, прибыль `0`, `ROI = pnl / turnover`; `PositionVoided` отсутствует
 
-#### Scenario: Запрет рынка единым risk-гейтом
+#### Scenario: Запрет рынка единым risk-контролем
 - **WHEN** конституция счёта не содержит ключ рынка ноги (`MARKET_NOT_ALLOWED`)
 - **THEN** ставка отклоняется, ордер/резерв/события Ledger не создаются
-- **AND** второй risk-гейт или обход не используются
+- **AND** второй risk-контроль или обход не используются
 
 #### Scenario: Покрытие и исключения в отчёте
 - **WHEN** часть ставок не имеет полной группы ≥3 букмекеров на той же линии
@@ -70,21 +70,21 @@
 - **THEN** `basketball-validation-report.json` (кроме `generated_at`) совпадает
 - **AND** число ставок, `PUSH`, `turnover`, `pnl`, `ROI` и CLV совпадают
 
-### Requirement: REQ-BASKETBALL-VALIDATE-003 Границы исследования: не Gate M1, без сертификата и live
+### Requirement: REQ-BASKETBALL-VALIDATE-003 Границы исследования: исследовательский срез без live
 Нормативность: MUST.
 Статус: deprecated → `REQ-VALIDATE-017` (`ADR-0050`).
-Баскетбольная валидация — только исследовательская и paper. `GateM1` не вызывается и не выдаёт допуск; `PolicyCertificate` для баскетбола не выдаётся никогда; отчёт содержит `research_only=true`, `gate_m1_evidence=false`, `certificate=null` даже при `producesEvidence=true`. `ADR-0010`/`ADR-0012`, `REQ-VALIDATE-001`/`006`, `GateM1`, Pinnacle-эталон не меняются; баскетбольный срез не добавляет live-адаптера/режима реальных средств (`ADR-0049`).
-Источник: `ADR-0047` (п. 4, 9), `Q-0052`, `ADR-0049`, `REQ-VALIDATE-003`.
+Баскетбольная валидация — только исследовательская и paper. Отчёт содержит `research_only=true` даже при `producesEvidence=true`. `ADR-0010`/`ADR-0012`, `REQ-VALIDATE-001`/`006`, Pinnacle-эталон не меняются; баскетбольный срез не добавляет live-адаптера/режима реальных средств (`ADR-0049`).
+Источник: `ADR-0047` (п. 4, 9), `Q-0052`, `ADR-0049`.
 
-#### Scenario: Сертификат баскетбола не выдаётся
+#### Scenario: Отчёт баскетбола исследовательский
 - **WHEN** сформирован любой баскетбольный отчёт валидации, в том числе со стратегией `producesEvidence=true`
-- **THEN** `gate_m1_evidence=false`, `certificate=null`, `research_only=true`
-- **AND** `PolicyCertificate` и допуск live не появляются
+- **THEN** `research_only=true`
+- **AND** live-режим не появляется
 
-#### Scenario: Gate M1 и Pinnacle не ослаблены
+#### Scenario: Pinnacle не заменяется
 - **WHEN** баскетбольный отчёт с положительным CLV/ROI сформирован
-- **THEN** он не передаётся как основание Gate M1 и не заменяет Pinnacle-эталон
-- **AND** футбольные проверки `REQ-VALIDATE-001`/`006` и `GateM1` остаются прежними
+- **THEN** он не заменяет Pinnacle-эталон
+- **AND** футбольные проверки `REQ-VALIDATE-001`/`006` остаются прежними
 
 #### Scenario: Границы режима среза
 - **WHEN** баскетбольный paper-прогон завершён

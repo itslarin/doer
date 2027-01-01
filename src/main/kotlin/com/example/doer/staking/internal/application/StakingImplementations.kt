@@ -15,7 +15,7 @@ import com.example.doer.staking.internal.domain.LowerFixedFlatStakingPolicy
 import com.example.doer.staking.internal.domain.UpperFixedFlatStakingPolicy
 
 /**
- * Штатная фабрика MVP: `flat-fraction` (доля текущего `available`),
+ * Штатная фабрика: `flat-fraction` (доля текущего `available`),
  * `fixed-flat-fraction` (доля первоначального размера счёта),
  * `lower-fixed-flat-fraction`/`upper-fixed-flat-fraction` (min/max текущего
  * available и первоначального размера) с явным `fraction_of_available` и

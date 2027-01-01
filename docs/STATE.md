@@ -16,7 +16,7 @@ updated: 2027-01-01
   `validate` (+ `validate.hypothesis`; спортивные слои — подпакеты
   `*.soccer` и `*.basketball` внутри `shared`/`catalog`/`feed`/`strategy`/
   `validate`, `ADR-0050`, `ADR-0051`; API модулей — в корне, реализация — в
-  `internal`, `ADR-0053`). Реализованы: единый risk-гейт и
+  `internal`, `ADR-0053`). Реализованы: единый risk-контроль и
   конституция счёта, per-account `StakingPolicy`, append-only ledger,
   check-and-reserve, роли/открытие счетов, отчётность, replay-исполнитель и
   исследовательский слой гипотез.
@@ -46,7 +46,7 @@ updated: 2027-01-01
 3. **Live исполнение** — `VenuePort`-адаптер площадки, критерии допуска и
    режимы live — отдельным ADR (`ADR-0049` п. 4, `Q-0058`).
 
-Risk-гейт, лимиты/конституция счёта, staking, ledger и отчётность
+Risk-контроль, лимиты/конституция счёта, staking, ledger и отчётность
 переиспользуются без второго контура.
 
 ## Блокеры и открытые вопросы

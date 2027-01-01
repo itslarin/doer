@@ -37,7 +37,7 @@ class ValidationReportJsonTest {
         assertTrue(allowed.containsAll(actual), "$jsonPath: лишние поля ${actual - allowed}")
     }
 
-    private fun assertReportMatchesSchema(json: String, granted: Boolean) {
+    private fun assertReportMatchesSchema(json: String) {
         val schemaProperties = schemaKeys("$.properties")
         val required = schemaList("$.required").toSet()
         val report = readObject(json, "$")
@@ -60,28 +60,20 @@ class ValidationReportJsonTest {
         assertMatchesSchemaObject("SizingMetrics", "$.sizing", json)
         assertMatchesSchemaObject("StressEntry", "$.stress[0]", json)
         assertMatchesSchemaObject("SizingMetrics", "$.stress[0].metrics", json)
-        if (granted) {
-            assertMatchesSchemaObject("Certificate", "$.decision.certificate", json)
-            assertMatchesSchemaObject(
-                "Stratum", "$.decision.certificate.admitted_strata[0]", json,
-            )
-        } else {
-            assertMatchesSchemaObject("RefusalReason", "$.decision.reasons[0]", json)
-        }
     }
 
     @Test
     fun `сериализация детерминирована и переживает round-trip`() {
         listOf(
-            ValidationTestSupport.grantedReport() to true,
-            ValidationTestSupport.refusedNotEvidenceReport() to false,
-        ).forEach { (report, granted) ->
+            ValidationTestSupport.grantedReport(),
+            ValidationTestSupport.refusedNotEvidenceReport(),
+        ).forEach { report ->
             val json = ValidationReportJson.encode(report)
             assertEquals(json, ValidationReportJson.encode(report))
             val decoded = ValidationReportJson.decode(json)
             assertEquals(report, decoded)
             assertEquals(json, ValidationReportJson.encode(decoded))
-            assertReportMatchesSchema(json, granted)
+            assertReportMatchesSchema(json)
         }
     }
 
@@ -106,7 +98,7 @@ class ValidationReportJsonTest {
     }
 
     @Test
-    fun `порядок разделов отчёта - калибровка первая, далее CLV, ROI, покрытие и решение`() {
+    fun `порядок разделов отчёта - калибровка первая, далее CLV, ROI, покрытие, чувствительность, сайзинг и стресс`() {
         val json = ValidationReportJson.encode(ValidationTestSupport.grantedReport())
         val calibration = json.indexOf("\"calibration\":")
         val clv = json.indexOf("\"clv\":")
@@ -115,13 +107,11 @@ class ValidationReportJsonTest {
         val sensitivity = json.indexOf("\"sensitivity\":")
         val sizing = json.indexOf("\"sizing\":")
         val stress = json.indexOf("\"stress\":")
-        val decision = json.indexOf("\"decision\":")
         assertTrue(calibration in 1 until clv)
         assertTrue(clv in 1 until roi)
         assertTrue(roi in 1 until coverage)
         assertTrue(coverage in 1 until sensitivity)
         assertTrue(sensitivity in 1 until sizing)
         assertTrue(sizing in 1 until stress)
-        assertTrue(stress in 1 until decision)
     }
 }

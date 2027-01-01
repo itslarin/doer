@@ -1,20 +1,14 @@
 package com.example.doer.validate.internal.adapter.outbound.json
 
-import com.example.doer.risk.PolicyCertificate
-import com.example.doer.risk.Stratum
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.soccer.Market
-import com.example.doer.shared.MarketKey
 import com.example.doer.validate.internal.domain.CalibrationEntry
 import com.example.doer.validate.internal.domain.ClvEntry
 import com.example.doer.validate.internal.domain.CoverageEntry
-import com.example.doer.validate.internal.domain.DecisionStatus
 import com.example.doer.validate.internal.domain.LookbackSensitivityEntry
 import com.example.doer.validate.internal.domain.MarginMethod
 import com.example.doer.validate.internal.domain.MetricSummary
 import com.example.doer.validate.internal.domain.OffsetSensitivityEntry
-import com.example.doer.validate.internal.domain.RefusalCode
-import com.example.doer.validate.internal.domain.RefusalReason
 import com.example.doer.validate.internal.domain.RoiEntry
 import com.example.doer.validate.internal.domain.RoiScope
 import com.example.doer.validate.internal.domain.SensitivityReport
@@ -22,7 +16,6 @@ import com.example.doer.validate.internal.domain.SizingMetrics
 import com.example.doer.validate.internal.domain.StressEntry
 import com.example.doer.validate.internal.domain.StressScenario
 import com.example.doer.validate.internal.domain.ValidationConfiguration
-import com.example.doer.validate.internal.domain.ValidationDecision
 import com.example.doer.validate.internal.domain.ValidationInput
 import com.example.doer.validate.internal.domain.ValidationReport
 import java.math.BigDecimal
@@ -74,7 +67,6 @@ object ValidationReportJson {
             sensitivity = root.obj("sensitivity").toSensitivity(),
             sizing = root.obj("sizing").toSizing(),
             stress = root.list("stress").map { it.obj().toStress() },
-            decision = root.obj("decision").toDecision(),
         )
     }
 
@@ -128,7 +120,6 @@ object ValidationReportJson {
         "stress" to Json.Arr(
             stress.sortedBy { it.scenario.ordinal }.map { it.toJson() },
         ),
-        "decision" to decision.toJson(),
     )
 
     private fun CalibrationEntry.toJson(): Json.Obj = Json.Obj(
@@ -224,37 +215,6 @@ object ValidationReportJson {
         "metrics" to metrics.toJson(),
     )
 
-    private fun ValidationDecision.toJson(): Json.Obj = obj(
-        "status" to Json.Str(status.name),
-        "reasons" to Json.Arr(
-            reasons.sortedBy { it.code.ordinal }.map { it.toJson() },
-        ),
-        "certificate" to (certificate?.toJson() ?: Json.Null),
-    )
-
-    private fun RefusalReason.toJson(): Json.Obj = obj(
-        "code" to Json.Str(code.name),
-        "detail" to Json.Str(detail),
-    )
-
-    private fun PolicyCertificate.toJson(): Json.Obj = obj(
-        "account_id" to Json.Str(accountId.value),
-        "policy_version" to Json.Str(policyVersion),
-        "constitution_version" to Json.Str(constitutionVersion),
-        "bankroll" to decimal(bankroll),
-        "issued_at" to Json.Str(issuedAt.toString()),
-        "report_id" to Json.Str(reportId),
-        "admitted_strata" to Json.Arr(
-            admittedStrata.sortedWith(compareBy({ it.market.value }, { it.league }))
-                .map { stratum ->
-                    obj(
-                        "market" to Json.Str(stratum.market.value),
-                        "league" to Json.Str(stratum.league),
-                    )
-                },
-        ),
-    )
-
     // ---------- JSON tree -> domain ----------
 
     private fun Map<String, Any?>.toCalibration(): CalibrationEntry = CalibrationEntry(
@@ -342,33 +302,6 @@ object ValidationReportJson {
     private fun Map<String, Any?>.toStress(): StressEntry = StressEntry(
         scenario = StressScenario.valueOf(str("scenario")),
         metrics = obj("metrics").toSizing(),
-    )
-
-    private fun Map<String, Any?>.toDecision(): ValidationDecision = ValidationDecision(
-        status = DecisionStatus.valueOf(str("status")),
-        reasons = list("reasons").map { it.obj().toRefusalReason() },
-        certificate = optObj("certificate")?.toCertificate(),
-    )
-
-    private fun Map<String, Any?>.toRefusalReason(): RefusalReason = RefusalReason(
-        code = RefusalCode.valueOf(str("code")),
-        detail = str("detail"),
-    )
-
-    private fun Map<String, Any?>.toCertificate(): PolicyCertificate = PolicyCertificate(
-        accountId = AccountId(str("account_id")),
-        policyVersion = str("policy_version"),
-        constitutionVersion = str("constitution_version"),
-        bankroll = decimal("bankroll"),
-        issuedAt = Instant.parse(str("issued_at")),
-        reportId = str("report_id"),
-        admittedStrata = list("admitted_strata").map { item ->
-            val map = item.obj()
-            Stratum(
-                market = MarketKey.concrete(map.str("market")),
-                league = map.str("league"),
-            )
-        },
     )
 
     // ---------- helper-конструкторы ----------

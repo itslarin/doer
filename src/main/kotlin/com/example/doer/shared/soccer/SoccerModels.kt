@@ -9,7 +9,7 @@ import com.example.doer.shared.Snapshot
 import java.math.BigDecimal
 import java.time.Instant
 
-/** Канонические футбольные рынки `MVP-0` (1X2 и тотал 2.5). */
+/** Канонические футбольные рынки (1X2 и тотал 2.5). */
 enum class Market { X1X2, OU_2_5 }
 
 /** Полный набор исходов рынка; частичный набор не является рынком для эталона. */
@@ -19,7 +19,7 @@ val Market.selections: Set<Selection>
         Market.OU_2_5 -> setOf(Selection.OVER, Selection.UNDER)
     }
 
-/** Футбольная котировка рынка `Market` (`MVP-0`); общий словарь котировки ожидает генерализации (`Q-0060`). */
+/** Футбольная котировка рынка `Market`; общий словарь котировки ожидает генерализации (`Q-0060`). */
 data class Quote(
     val bookmakerId: BookmakerId,
     val fixtureId: FixtureId,

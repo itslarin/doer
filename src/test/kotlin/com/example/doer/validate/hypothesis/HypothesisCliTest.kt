@@ -98,7 +98,6 @@ class HypothesisCliTest {
         val registry = FileHypothesisRegistry(registryRoot)
         val evaluation = registry.listEvaluations().single()
         assertEquals(Decision.CONTINUE_RESEARCH, evaluation.decision)
-        assertFalse(evaluation.gateM1Evidence)
         val registryReport = registry.evaluationPath(evaluation)
         val exportedReport = outDir.resolve(FileHypothesisRegistry.evaluationFileNameFor(evaluation))
         assertTrue(Files.isRegularFile(registryReport))

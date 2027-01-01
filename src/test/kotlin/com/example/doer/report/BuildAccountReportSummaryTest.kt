@@ -101,31 +101,14 @@ class BuildAccountReportSummaryTest {
         val b = open("100000")
         bet(a, "oa", "100", "200")
         bet(b, "ob", "500", "-500")
-        val reportA = builder().build(
-            a,
-            period,
-            AccountM1Evidence(a, M1Status.GRANTED, certificateAdmission = null),
-        )
-        val reportB = builder().build(
-            b,
-            period,
-            AccountM1Evidence(b, M1Status.REFUSED, listOf("ROI_BELOW_THRESHOLD")),
-        )
+        val reportA = builder().build(a, period)
+        val reportB = builder().build(b, period)
         val snapshotA = reportA.copy()
         val snapshotB = reportB.copy()
-
-        // M4: 2 полных месяца (ноябрь, декабрь) у каждого счёта свои
-        assertEquals(2, reportA.m4.observedMonths)
-        assertMoney("100", reportA.m4.averageMonthlyPnl!!)
-        assertEquals(2, reportB.m4.observedMonths)
-        assertMoney("-250", reportB.m4.averageMonthlyPnl!!)
-        assertEquals(false, reportA.m4.horizonReached)
-        assertEquals(false, reportB.m4.horizonReached)
 
         val summary = BuildAccountReportSummary().build(listOf(reportB, reportA), clock.now())
         assertEquals(period, summary.period)
         assertEquals(true, summary.referenceOnly)
-        assertEquals(false, summary.admissionBasis)
         assertEquals(AccountReportsSummary.NOTICE, summary.notice)
         assertEquals(listOf(a, b).sortedBy { it.value }, summary.accounts.map { it.accountId })
         assertMoney("-300", summary.totalRealizedPnl)
@@ -133,10 +116,6 @@ class BuildAccountReportSummaryTest {
         val rowB = summary.accounts.single { it.accountId == b }
         assertMoney("200", rowA.realizedPnl)
         assertMoney("-500", rowB.realizedPnl)
-        assertEquals(M1Status.GRANTED, rowA.m1Status)
-        assertEquals(M1Status.REFUSED, rowB.m1Status)
-        assertMoney("100", rowA.m4AverageMonthlyPnl!!)
-        assertMoney("-250", rowB.m4AverageMonthlyPnl!!)
         assertTrue(summary.accounts.size == 2)
 
         // сводка не меняет исходные отчёты счетов

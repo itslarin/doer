@@ -132,15 +132,11 @@ class HypothesisModelsTest {
     }
 
     @Test
-    fun `отчёт не является доказательством Gate M1 и проверяет семейство`() {
+    fun `отчёт исследовательский и проверяет семейство`() {
         val evaluation = HypothesisTestSupport.evaluation()
-        assertFalse(evaluation.gateM1Evidence)
         assertEquals(HypothesisEvaluation.NOTICE, evaluation.notice)
-        assertTrue(evaluation.notice.contains("не доказательство Gate M1"))
+        assertTrue(evaluation.notice.contains("не является доказательством"))
 
-        assertThrows(IllegalArgumentException::class.java) {
-            evaluation.copy(gateM1Evidence = true)
-        }
         assertThrows(IllegalArgumentException::class.java) {
             evaluation.copy(familyId = "other")
         }

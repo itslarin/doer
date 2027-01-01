@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "BasketballStrategyConfig",
-  "description": "Явная конфигурация баскетбольной стратегии MVP-0b (basketball-strategy-config-v1, REQ-STRATEGY-014, ADR-0050). Без значений по умолчанию и без поля produces_evidence. Известна заглушка stub-basketball-home-ml с пустыми params; содержательная модель/параметры — Q-0056 (basketball-totals-strategy-config-v1).",
+  "description": "Явная конфигурация баскетбольной стратегии (basketball-strategy-config-v1, REQ-STRATEGY-014, ADR-0050). Без значений по умолчанию и без поля produces_evidence. Известна заглушка stub-basketball-home-ml с пустыми params; содержательная модель/параметры — Q-0056 (basketball-totals-strategy-config-v1).",
   "type": "object",
   "additionalProperties": false,
   "required": [

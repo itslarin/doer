@@ -11,14 +11,14 @@ import com.example.doer.shared.RiskReject
 import java.math.BigDecimal
 
 /**
- * Минимальная конституция тонкого скелета (ADR-0027): единый количественный гейт
+ * Минимальная конституция тонкого скелета (ADR-0027): единый количественный risk-контроль
  * для всех режимов (ADR-0001). Проверяет положительность ставки, допустимость
  * коэффициента, потолок ставки от `available` и достаточность `available` счёта.
  *
- * Заглушка скелета: окончательная per-account конституция — `AccountRiskGate`
+ * Заглушка скелета: окончательная per-account конституция — `AccountRiskControl`
  * (REQ-RISK-001/002, ADR-0027); используется в тестах/валидации до перевода.
  */
-class MinimalRiskGate(
+class MinimalRiskControl(
     private val version: String = "minimal-v1",
     private val maxStakeFractionOfAvailable: BigDecimal = BigDecimal("0.05"),
 ) : RiskPort {

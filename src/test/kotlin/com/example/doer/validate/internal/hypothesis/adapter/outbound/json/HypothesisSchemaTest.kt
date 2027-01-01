@@ -16,8 +16,8 @@ import java.nio.file.Path
 
 /**
  * Проверка JSON-схем `hypothesis-protocol-v1` и `hypothesis-evaluation-v1` (REQ-VALIDATE-008..011):
- * эталонные примеры валидны, неполный протокол/пустой OOS/лишние поля/`gate_m1_evidence=true`
- * отвергаются; пересечение OOS и превышение `family_size` дополнительно проверяются доменом.
+ * эталонные примеры валидны, неполный протокол/пустой OOS/лишние поля отвергаются;
+ * пересечение OOS и превышение `family_size` дополнительно проверяются доменом.
  */
 class HypothesisSchemaTest {
 
@@ -28,12 +28,11 @@ class HypothesisSchemaTest {
     private val evaluationSchema by lazy { schema("hypothesis-evaluation.schema.json") }
 
     @Test
-    fun `схемы draft 2020-12 и пометка gate_m1_evidence const false`() {
+    fun `схемы draft 2020-12 и состав обязательных полей`() {
         listOf(protocolSchema, evaluationSchema).forEach { text ->
             assertTrue(text.contains("https://json-schema.org/draft/2020-12/schema"))
             assertTrue(text.contains("\"additionalProperties\": false"))
         }
-        assertFalse(JsonPath.read<Boolean>(evaluationSchema, "$.properties.gate_m1_evidence.const"))
         val decisionEnum = JsonPath.read<List<String>>(evaluationSchema, "$.properties.decision.enum")
         assertTrue(
             decisionEnum.containsAll(
@@ -41,7 +40,7 @@ class HypothesisSchemaTest {
             ),
         )
         val metrics = JsonPath.read<List<String>>(evaluationSchema, "$.required")
-        assertTrue(metrics.containsAll(listOf("decision", "gate_m1_evidence", "notice", "protocol_hash")))
+        assertTrue(metrics.containsAll(listOf("decision", "notice", "protocol_hash")))
     }
 
     @Test
@@ -83,7 +82,6 @@ class HypothesisSchemaTest {
                 it.id == evaluation.protocolId && it.version == evaluation.protocolVersion
             }
             assertEquals(HypothesisJson.protocolHash(protocol), evaluation.protocolHash)
-            assertEquals(false, evaluation.gateM1Evidence)
         }
 
         val protocol = protocols.single { it.id == "away-open-to-h1-drop-0.03" }
@@ -92,7 +90,6 @@ class HypothesisSchemaTest {
         assertEquals("RES-02", protocol.dataset.extra["backfill_of"])
         val evaluation = evaluations.single { it.protocolId == protocol.id }
         assertEquals("REJECT_CANDIDATE", evaluation.decision.name)
-        assertEquals(false, evaluation.gateM1Evidence)
         assertEquals("0.994074833110", evaluation.family.rawP.toPlainString())
         assertEquals("8d746f833333a511bc9df013d3246d03991e8a07743ff24242e164dafb448699", evaluation.source.inputHash)
         assertTrue(evaluation.splits.outOfSample.metrics.nBets == 1200)
@@ -160,14 +157,13 @@ class HypothesisSchemaTest {
     }
 
     @Test
-    fun `отчёт с gate_m1_evidence=true и неверным решением не проходит схему`() {
+    fun `отчёт с лишним полем или неверным решением не проходит схему`() {
         val evaluationJson = HypothesisJson.encodeEvaluation(HypothesisTestSupport.evaluation())
-        val forgedEvidence = evaluationJson.replace(
-            "\"gate_m1_evidence\": false",
-            "\"gate_m1_evidence\": true",
-        )
-        val evidenceErrors = MiniSchemaValidator.validate(evaluationSchema, forgedEvidence)
-        assertTrue(evidenceErrors.any { it.contains("gate_m1_evidence") }, evidenceErrors.toString())
+        val forgedUnknown = JsonPath.parse(evaluationJson)
+            .set("$.unknown_field", true)
+            .jsonString()
+        val evidenceErrors = MiniSchemaValidator.validate(evaluationSchema, forgedUnknown)
+        assertTrue(evidenceErrors.any { it.contains("unknown_field") }, evidenceErrors.toString())
 
         val unknownDecision = JsonPath.parse(evaluationJson)
             .set("$.decision", "ACCEPT")

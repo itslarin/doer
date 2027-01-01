@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "CAP-REPORT accounts reference summary",
-  "description": "Справочная сводка по счетам за одно окно (REQ-REPORT-003, ADR-0020, ADR-0028). Не подменяет цель счёта, не является выполнением M4 или основанием допуска.",
+  "description": "Справочная сводка по счетам за одно окно (REQ-REPORT-003, ADR-0020, ADR-0028). Не заменяет отчёт счёта.",
   "$defs": {
     "DecimalString": {
       "type": "string",
@@ -13,23 +13,12 @@
       "required": [
         "account_id",
         "realized_pnl",
-        "closing_bankroll",
-        "m4_average_monthly_pnl",
-        "m4_horizon_reached",
-        "m1_status"
+        "closing_bankroll"
       ],
       "properties": {
         "account_id": { "type": "string", "minLength": 1 },
         "realized_pnl": { "$ref": "#/$defs/DecimalString" },
-        "closing_bankroll": { "$ref": "#/$defs/DecimalString" },
-        "m4_average_monthly_pnl": {
-          "oneOf": [
-            { "$ref": "#/$defs/DecimalString" },
-            { "type": "null" }
-          ]
-        },
-        "m4_horizon_reached": { "type": "boolean" },
-        "m1_status": { "enum": ["NOT_EVALUATED", "GRANTED", "REFUSED"] }
+        "closing_bankroll": { "$ref": "#/$defs/DecimalString" }
       }
     }
   },
@@ -42,7 +31,6 @@
     "accounts",
     "total_realized_pnl",
     "reference_only",
-    "admission_basis",
     "notice"
   ],
   "properties": {
@@ -63,7 +51,6 @@
     },
     "total_realized_pnl": { "$ref": "#/$defs/DecimalString" },
     "reference_only": { "const": true },
-    "admission_basis": { "const": false },
     "notice": { "type": "string" }
   }
 }

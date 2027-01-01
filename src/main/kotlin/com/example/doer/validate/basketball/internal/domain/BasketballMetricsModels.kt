@@ -44,7 +44,7 @@ data class BasketballBootstrapInterval(
     val nEvents: Int,
 )
 
-/** Кластерный bootstrap по событиям для исследовательского отчёта `MVP-0b`. */
+/** Кластерный bootstrap по событиям для исследовательского отчёта баскетбольного среза. */
 class BasketballClusterBootstrap(
     val seed: Long = 0,
     val replicates: Int = 10_000,

@@ -7,7 +7,7 @@ import com.example.doer.exec.OrderView
 import com.example.doer.exec.ReservationDecision
 import com.example.doer.exec.VenuePort
 import com.example.doer.ledger.InMemoryLedgerPort
-import com.example.doer.risk.internal.application.MinimalRiskGate
+import com.example.doer.risk.internal.application.MinimalRiskControl
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.AccountStatus
 import com.example.doer.shared.BundleId
@@ -102,7 +102,7 @@ class ControlStopStartTest {
 
     private fun reservationService() = OrderReservationService(
         ledger,
-        MinimalRiskGate(maxStakeFractionOfAvailable = BigDecimal.ONE),
+        MinimalRiskControl(maxStakeFractionOfAvailable = BigDecimal.ONE),
         clock,
         store,
     )

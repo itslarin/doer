@@ -32,7 +32,7 @@ data class BasketballQuote(
         require(bookmakerId.value.isNotBlank()) { "bookmakerId не может быть пустым" }
         require(market.allows(selection)) { "исход $selection не относится к рынку $market" }
         require(odds > BigDecimal.ONE) { "odds должен быть > 1.0" }
-        require(snapshot == Snapshot.CLOSING) { "в первом срезе MVP-0b только CLOSING-котировки" }
+        require(snapshot == Snapshot.CLOSING) { "в баскетбольном срезе только CLOSING-котировки" }
         require(asOf == kickoff) { "asOf закрытия должен совпадать с kickoff" }
     }
 }

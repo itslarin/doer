@@ -1,6 +1,5 @@
 package com.example.doer.validate.internal.domain
 
-import com.example.doer.risk.PolicyCertificate
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.soccer.Market
 import java.math.BigDecimal
@@ -13,47 +12,6 @@ enum class MarginMethod { SHIN, PROPORTIONAL }
 enum class RoiScope { ALL_MATCHES, CLV_COVERED }
 
 enum class StressScenario { ROI_0, ROI_MINUS_2 }
-
-enum class DecisionStatus { GRANTED, REFUSED }
-
-/** Природа выборки для gate M1: допуск только по out-of-sample истории счёта. */
-enum class ValidationSample { OUT_OF_SAMPLE, IN_SAMPLE }
-
-/**
- * Числовые пороги конституции счёта (Q-0014), а не константы спеки/кода.
- * В paper допуск по порогам не требуется: null означает «пороги не заданы».
- */
-data class ConstitutionThresholds(
-    val maxProbRuin: BigDecimal,
-    val drawdownThreshold: BigDecimal,
-    val maxProbDrawdown: BigDecimal,
-    val minCvar: BigDecimal,
-) {
-    init {
-        require(maxProbRuin >= BigDecimal.ZERO && maxProbRuin <= BigDecimal.ONE) {
-            "maxProbRuin вне [0,1]"
-        }
-        require(drawdownThreshold >= BigDecimal.ZERO) { "drawdownThreshold не может быть отрицательным" }
-        require(maxProbDrawdown >= BigDecimal.ZERO && maxProbDrawdown <= BigDecimal.ONE) {
-            "maxProbDrawdown вне [0,1]"
-        }
-    }
-}
-
-/** Коды отказа gate M1 (`validate-report.schema.json#RefusalReason`). */
-enum class RefusalCode {
-    CALIBRATION_FAILED,
-    CLV_NOT_SIGNIFICANT,
-    CLV_SIGN_MISMATCH,
-    ROI_BELOW_THRESHOLD,
-    CLV_POSITIVE_ROI_NONPOSITIVE,
-    IN_SAMPLE_ONLY,
-    LEAK_SUSPECTED,
-    COVERAGE_INSUFFICIENT,
-    SIZING_THRESHOLD_EXCEEDED,
-    STRESS_FAILED,
-    NOT_EVIDENCE,
-}
 
 /** Сводка метрики с доверительным интервалом кластерного bootstrap. */
 data class MetricSummary(
@@ -207,36 +165,6 @@ data class StressEntry(
     val metrics: SizingMetrics,
 )
 
-data class RefusalReason(
-    val code: RefusalCode,
-    val detail: String,
-) {
-    init {
-        require(detail.isNotBlank()) { "detail отказа не может быть пустым" }
-    }
-}
-
-/** Решение gate M1: либо сертификат без причин отказа, либо отказ с причинами. */
-data class ValidationDecision(
-    val status: DecisionStatus,
-    val reasons: List<RefusalReason>,
-    val certificate: PolicyCertificate?,
-) {
-    init {
-        when (status) {
-            DecisionStatus.GRANTED -> {
-                require(certificate != null) { "GRANTED требует сертификат" }
-                require(reasons.isEmpty()) { "GRANTED не может содержать причины отказа" }
-            }
-
-            DecisionStatus.REFUSED -> {
-                require(certificate == null) { "REFUSED не может содержать сертификат" }
-                require(reasons.isNotEmpty()) { "REFUSED требует хотя бы одну причину" }
-            }
-        }
-    }
-}
-
 data class ValidationConfiguration(
     val lookbackHours: Int,
     val settlementOffsetHours: Int,
@@ -295,7 +223,6 @@ data class ValidationReport(
     val sensitivity: SensitivityReport,
     val sizing: SizingMetrics,
     val stress: List<StressEntry>,
-    val decision: ValidationDecision,
 ) {
     init {
         require(schemaVersion == SCHEMA_VERSION) { "schemaVersion должен быть $SCHEMA_VERSION" }
@@ -308,69 +235,3 @@ data class ValidationReport(
         const val SCHEMA_VERSION = "validate-report-v1"
     }
 }
-
-/**
- * Содержимое отчёта до вердикта gate M1: чистая функция [GateM1] получает
- * draft (без `decision`) и возвращает `ValidationDecision`, после чего
- * [withDecision] собирает контрактный [ValidationReport].
- */
-data class ValidationReportDraft(
-    val schemaVersion: String = ValidationReport.SCHEMA_VERSION,
-    val reportId: String,
-    val generatedAt: Instant,
-    val configuration: ValidationConfiguration,
-    val input: ValidationInput,
-    val producesEvidence: Boolean,
-    val notice: String,
-    val calibration: List<CalibrationEntry>,
-    val clv: List<ClvEntry>,
-    val roi: List<RoiEntry>,
-    val coverage: List<CoverageEntry>,
-    val sensitivity: SensitivityReport,
-    val sizing: SizingMetrics,
-    val stress: List<StressEntry>,
-) {
-    init {
-        require(schemaVersion == ValidationReport.SCHEMA_VERSION) {
-            "schemaVersion должен быть ${ValidationReport.SCHEMA_VERSION}"
-        }
-        require(reportId.isNotBlank()) { "reportId не может быть пустым" }
-        require(notice.isNotBlank()) { "notice не может быть пустым" }
-        require(stress.size >= 2) { "stress должен содержать минимум 2 сценария" }
-    }
-
-    fun withDecision(decision: ValidationDecision): ValidationReport = ValidationReport(
-        schemaVersion = schemaVersion,
-        reportId = reportId,
-        generatedAt = generatedAt,
-        configuration = configuration,
-        input = input,
-        producesEvidence = producesEvidence,
-        notice = notice,
-        calibration = calibration,
-        clv = clv,
-        roi = roi,
-        coverage = coverage,
-        sensitivity = sensitivity,
-        sizing = sizing,
-        stress = stress,
-        decision = decision,
-    )
-}
-
-fun ValidationReport.toDraft(): ValidationReportDraft = ValidationReportDraft(
-    schemaVersion = schemaVersion,
-    reportId = reportId,
-    generatedAt = generatedAt,
-    configuration = configuration,
-    input = input,
-    producesEvidence = producesEvidence,
-    notice = notice,
-    calibration = calibration,
-    clv = clv,
-    roi = roi,
-    coverage = coverage,
-    sensitivity = sensitivity,
-    sizing = sizing,
-    stress = stress,
-)

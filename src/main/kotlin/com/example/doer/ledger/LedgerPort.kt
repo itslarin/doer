@@ -20,7 +20,7 @@ data class PortfolioSnapshot(
 
 /**
  * Незавершённый ордер счёта (не терминальный и не расчитанный): используется
- * risk-гейтом (`CONCURRENT_ORDERS`) и стопом счёта (ADR-0027).
+ * risk-контролем (`CONCURRENT_ORDERS`) и стопом счёта (ADR-0027).
  */
 data class OpenOrder(
     val orderId: OrderId,

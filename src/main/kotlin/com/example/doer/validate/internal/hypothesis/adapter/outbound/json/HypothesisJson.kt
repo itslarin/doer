@@ -147,7 +147,6 @@ object HypothesisJson {
                 "family" to evaluation.family.toJson(),
                 "decision" to Json.Str(evaluation.decision.name),
                 "reasons" to Json.Arr(evaluation.reasons.map { Json.Str(it) }),
-                "gate_m1_evidence" to Json.Bool(evaluation.gateM1Evidence),
                 "notice" to Json.Str(evaluation.notice),
             ),
         )
@@ -174,7 +173,6 @@ object HypothesisJson {
             family = root.obj("family").toFamilyCorrection(),
             decision = Decision.valueOf(root.str("decision")),
             reasons = root.list("reasons").map { it.str() },
-            gateM1Evidence = root.bool("gate_m1_evidence"),
             notice = root.str("notice"),
         )
     }

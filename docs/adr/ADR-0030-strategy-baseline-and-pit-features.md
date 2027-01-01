@@ -9,7 +9,7 @@ open_questions: [Q-0043, Q-0044, Q-0048]
 # ADR-0030: Baseline-стратегия, PIT-фичи архива и границы CAP-STRATEGY
 
 ## Контекст
-`CAP-STRATEGY` выбран как следующий MVP-0 слой для осмысленного
+`CAP-STRATEGY` выбран как следующий слой для осмысленного
 архивного/paper-прогона. В коде есть `StrategyPort`/`StrategyDescriptor`/
 `StubStrategy` (`producesEvidence=false`, всегда HOME), `ReplayRunner` и
 `RunValidation` уже вызывают `StrategyPort` на PIT-котировках и несут версию
@@ -18,7 +18,7 @@ open_questions: [Q-0043, Q-0044, Q-0048]
 `producesEvidence` и операционного слоя (импорт каталога из CSV + раннер). Числовые
 параметры baseline в артефактах отсутствуют — `Q-0043` (deferred). `CAP-INTAKE`
 (`Q-0007`/`Q-0019`/`Q-0004`) не нужен для архивного replay; экспрессы (`Q-0021`)
-вне MVP-0.
+вне текущего среза.
 
 ## Решение
 
@@ -83,9 +83,8 @@ open_questions: [Q-0043, Q-0044, Q-0048]
 5. **Честный `producesEvidence`.** Флаг — свойство реализации, не
    пользовательская настройка: `StubStrategy` — `false`, `BaselineStrategy` —
    `true` (реальная модель, не заглушка). При `false` `ReplayReport`/
-   `ValidationReport` явно помечают результат как не-доказательство, а `GateM1`
-   отказывает `NOT_EVIDENCE`. При `true` допуск всё равно определяет `GateM1`
-   по CLV/ROI/стрессу; флаг не является сертификатом.
+   `ValidationReport` явно помечают результат как не-доказательство. При `true`
+   флаг не является доказательством; решает исследовательская оценка CLV/ROI/стресса.
 
 6. **Единый код replay/validation.** `ReplayRunner` и `RunValidation` используют
    один и тот же `StrategyPort` с PIT-котировками; `ReplayReport.strategy`
@@ -110,19 +109,19 @@ open_questions: [Q-0043, Q-0044, Q-0048]
    - в `ledger` (root) — `InMemoryLedger` для воспроизводимого paper-прогона;
    - в `validate` (root) — `ArchiveRunner`/`ArchiveRunCli`/`ArchiveRunRequest`/
      `ArchiveRunResult`: путь/байты CSV, сезоны/лиги, явные
-     `BaselineStrategyConfig`, `FlatStakingPolicy`/реестр, paper `MinimalRiskGate`,
+     `BaselineStrategyConfig`, `FlatStakingPolicy`/реестр, paper `MinimalRiskControl`,
      accountId/genesis, lookback/offset; шаги: `ArchiveFeedSession` → baseline →
      `ReplayRunner`/`RunValidation` → `ReplayReport`/`ValidationReport` и сводка
      карантина/покрытия; CLI пишет `replay-summary.json`.
    Полные 70 архивных CSV (27 997 матчей) хранятся в репозитории
    `data/archive/` — единственная каноническая копия снимка (см. раздел ниже и
    `data/archive/README.md`); тест использует sample/синтетические фикстуры.
-   25/26 не может быть единственным основанием допуска (ограниченное покрытие
+   25/26 не может быть единственным основанием вывода (ограниченное покрытие
    Pinnacle). `spring-boot-maven-plugin` явно фиксирует `DoerApplicationKt`
    как mainClass, чтобы CLI архивного прогона не конфликтовал при repackage.
    Альтернатива «оставить только тестовые фикстуры без раннера» отвергнута:
    без воспроизводимого запуска exit criteria архива не проверяемы. Альтернатива
-   «сразу БД/CLI с персистентным store» отвергнута как лишняя для MVP-0
+   «сразу БД/CLI с персистентным store» отвергнута как лишняя для текущего среза
    (in-memory + JSON-отчёты достаточно для прогона; адаптер можно добавить позже).
 
 ## Архивный прогон: пакетный режим, версии и системное время
@@ -153,8 +152,8 @@ open_questions: [Q-0043, Q-0044, Q-0048]
   активный набор и индексирует по `FixtureId`/сезону (инвалидация при `save`);
   `CatalogRegistry` получает точный поиск события по `(league,date,home,away)`;
   `InMemoryLedger` кэширует свёртку и сбрасывает её при `append`. Всё остаётся
-  in-memory paper-прогоном без БД; live-адаптеры разрешены `ADR-0049`, Gate M1 и
-  пороги не меняются.
+  in-memory paper-прогоном без БД; live-адаптеры разрешены `ADR-0049`, пороги
+  не меняются.
 - **Полный архив в репозитории.** 70 исходных CSV football-data.co.uk (10 лиг ×
   7 сезонов; сезоны `1920,2021,2122,2223,2324,2425,2526`; лиги
   `E0,E1,E2,E3,SP1,I1,D1,F1,N1,P1`; 13 261 070 байт; 27 997 матчей) лежат в
@@ -223,8 +222,7 @@ open_questions: [Q-0043, Q-0044, Q-0048]
   нужны обе стороны. Для каждой стороны `edge = p*odds − 1`; выбирается один
   исход с максимальным `edge` (при равенстве — по `Selection.ordinal`), при
   `edge < minEdge` — `null`. `Assessment` не содержит размера/лимитов/ордеров;
-  `descriptor` — `(totals-poisson-ou25, version, producesEvidence=true)`; допуск
-  даёт только `GateM1`.
+  `descriptor` — `(totals-poisson-ou25, version, producesEvidence=true)`.
 - **Конфигурация.** `strategy-config-v1` по схеме
   `totals-poisson-config.schema.json`: `descriptor.name` const
   `totals-poisson-ou25`, параметры `window_matches`, `smoothing_matches`,
@@ -240,17 +238,16 @@ open_questions: [Q-0043, Q-0044, Q-0048]
   `ArchiveRunCli` декодирует конфиг, сохраняет `strategy-config.json` и пишет
   манифест `archive-run-manifest-v2` без изменения схемы. `ReplayRunner` и
   `RunValidation` не менялись.
-- **Границы и результаты.** Gate M1, `PolicyCertificate`, `Market`/`Selection`,
-  денежные capability и live-границы не меняются. `producesEvidence=true` —
-  свойство реализации, не сертификат. После подключения Pinnacle closing
-  `OU_2_5` (`ADR-0021`, `REQ-FEED-012`) CLV и калибровка тоталов считаются, но
-  модель их проваливает (`CALIBRATION_FAILED`, отрицательный CLV, `REFUSED`);
-  Gate M1 не ослабляется. Числовые значения `Q-0048` (deferred) для live не
-  фиксируются; в paper/тестах задаются явно. Первый exploratory-прогон
-  `data/runs/2026-12-26T17-55-45Z/` (17 528 ставок, ROI −7.72%, `REFUSED`);
-  перепрогон `data/runs/2026-12-27T00-06-49Z/` (17 532 ставки, ROI −7.69%,
-  `CALIBRATION_FAILED`, `REFUSED`). Откат: удалить totals-классы/кодек/схему,
-  вернуть `BaselineStrategyConfigJson.decode` и `BaselineStrategyConfig`.
+- **Границы и результаты.** `Market`/`Selection`, денежные capability и live-границы
+  не меняются. `producesEvidence=true` — свойство реализации, не доказательство.
+  После подключения Pinnacle closing `OU_2_5` (`ADR-0021`, `REQ-FEED-012`) CLV и
+  калибровка тоталов считаются, но модель их проваливает (отрицательный CLV).
+  Числовые значения `Q-0048` (deferred) для live не фиксируются; в paper/тестах
+  задаются явно. Первый exploratory-прогон `data/runs/2026-12-26T17-55-45Z/`
+  (17 528 ставок, ROI −7.72%); перепрогон
+  `data/runs/2026-12-27T00-06-49Z/` (17 532 ставки, ROI −7.69%).
+  Откат: удалить totals-классы/кодек/схему, вернуть
+  `BaselineStrategyConfigJson.decode` и `BaselineStrategyConfig`.
 
 ## Компромиссы
 - Baseline простой (Elo + форма + отдых), не гарантирует край; это фундамент для
@@ -282,13 +279,13 @@ open_questions: [Q-0043, Q-0044, Q-0048]
 
 ## Открытые вопросы
 - `Q-0043` — числовые гиперпараметры/пороги baseline; `Q-0048` — числовые
-  гиперпараметры totals: параметры без дефолта, fail closed; не блокируют Gate 1.
+  гиперпараметры totals: параметры без дефолта, fail closed; не блокируют допуск к коду capability.
 - `Q-0044` — лимит/политика хранения и очистки версий прогонов в `data/runs/`
   (deferred; пока храним все версии).
 - `Q-0049` — закрыт 2026-12-27 (`ADR-0021`, `REQ-FEED-012`): Pinnacle closing
   `OU_2_5` найден в `data/archive/` (`PC>2.5`/`PC<2.5`, покрытие 91,8%;
   25/26 — 44,5%); перепрогон totals `data/runs/2026-12-27T00-06-49Z/` —
-  `CALIBRATION_FAILED`, Gate M1 не ослаблен.
+  калибровка не пройдена.
 - `Q-0007`/`Q-0019`/`Q-0004` — `CAP-INTAKE`; `Q-0021` — экспрессы; `Q-0014`/
   `Q-0041`/`Q-0024`/`Q-0005`/`Q-0008` — вне среза/параметры.
 

@@ -5,15 +5,11 @@ import com.example.doer.report.AccountOpeningReportRow
 import com.example.doer.report.AccountReport
 import com.example.doer.report.AccountReportsSummary
 import com.example.doer.report.AccountSummaryRow
-import com.example.doer.report.M1CriteriaView
-import com.example.doer.report.M1Status
-import com.example.doer.report.M4GoalProgress
 import com.example.doer.report.ReportPeriod
 import com.example.doer.report.SourceTrackRecordRow
 import com.example.doer.report.StrategyTrackRecordRow
 import com.example.doer.report.TrackRecordCounts
 import com.example.doer.report.TrackRecordReport
-import com.example.doer.risk.CertificateAdmission
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.Money
 import com.example.doer.shared.SourceId
@@ -29,9 +25,8 @@ import java.time.Instant
  *
  * Деньги и доли — plain-строки `BigDecimal`, `null` явный, массивы упорядочены
  * канонически (sources по sourceId, strategies по strategyVersion, accounts по
- * accountId, refusal_codes — по алфавиту), поэтому одинаковый отчёт даёт
- * одинаковый JSON. `decode`/`decodeSummary` — обратное преобразование для
- * round-trip проверки контракта.
+ * accountId), поэтому одинаковый отчёт даёт одинаковый JSON. `decode`/`decodeSummary`
+ * — обратное преобразование для round-trip проверки контракта.
  */
 object AccountReportJson {
 
@@ -47,8 +42,6 @@ object AccountReportJson {
             period = root.obj("period").toPeriod(),
             metrics = root.obj("metrics").toMetrics(),
             trackRecord = root.obj("track_record").toTrackRecord(),
-            m4 = root.obj("m4").toM4(),
-            m1 = root.obj("m1").toM1(),
             opening = root.optObj("opening")?.toOpening(),
             humanTouchesInWorkCycle = root.int("human_touches_in_work_cycle"),
             notice = root.str("notice"),
@@ -66,7 +59,6 @@ object AccountReportJson {
             accounts = root.list("accounts").map { it.obj().toSummaryRow() },
             totalRealizedPnl = root.money("total_realized_pnl"),
             referenceOnly = root.bool("reference_only"),
-            admissionBasis = root.bool("admission_basis"),
             notice = root.str("notice"),
         )
     }
@@ -81,8 +73,6 @@ object AccountReportJson {
         "period" to period.toJson(),
         "metrics" to metrics.toJson(),
         "track_record" to trackRecord.toJson(),
-        "m4" to m4.toJson(),
-        "m1" to m1.toJson(),
         "opening" to (opening?.toJson() ?: Json.Null),
         "human_touches_in_work_cycle" to Json.Num(humanTouchesInWorkCycle.toLong()),
         "notice" to Json.Str(notice),
@@ -140,25 +130,6 @@ object AccountReportJson {
         "roi" to decimalOrNull(roi),
     )
 
-    private fun M4GoalProgress.toJson(): Json.Obj = obj(
-        "target_monthly_average" to decimal(targetMonthlyAverage.units),
-        "horizon_months" to Json.Num(horizonMonths.toLong()),
-        "observed_months" to Json.Num(observedMonths.toLong()),
-        "average_monthly_pnl" to decimalOrNull(averageMonthlyPnl?.units),
-        "horizon_reached" to Json.Bool(horizonReached),
-        "note" to Json.Str(note),
-    )
-
-    private fun M1CriteriaView.toJson(): Json.Obj = obj(
-        "account_id" to Json.Str(accountId.value),
-        "clv_primary" to Json.Str(clvPrimary),
-        "roi_confirming" to Json.Str(roiConfirming),
-        "roi_net_threshold" to decimal(roiNetThreshold),
-        "status" to Json.Str(status.name),
-        "refusal_codes" to Json.Arr(refusalCodes.distinct().sorted().map { Json.Str(it) }),
-        "certificate_admission" to certificateAdmissionName(certificateAdmission),
-    )
-
     private fun AccountOpeningReportRow.toJson(): Json.Obj = obj(
         "account_id" to Json.Str(accountId.value),
         "actor_id" to Json.Str(actorId.value),
@@ -175,7 +146,6 @@ object AccountReportJson {
         "accounts" to Json.Arr(accounts.sortedBy { it.accountId.value }.map { it.toJson() }),
         "total_realized_pnl" to decimal(totalRealizedPnl.units),
         "reference_only" to Json.Bool(referenceOnly),
-        "admission_basis" to Json.Bool(admissionBasis),
         "notice" to Json.Str(notice),
     )
 
@@ -183,9 +153,6 @@ object AccountReportJson {
         "account_id" to Json.Str(accountId.value),
         "realized_pnl" to decimal(realizedPnl.units),
         "closing_bankroll" to decimal(closingBankroll.units),
-        "m4_average_monthly_pnl" to decimalOrNull(m4AverageMonthlyPnl?.units),
-        "m4_horizon_reached" to Json.Bool(m4HorizonReached),
-        "m1_status" to Json.Str(m1Status.name),
     )
 
     // ---------- JSON tree -> domain ----------
@@ -238,25 +205,6 @@ object AccountReportJson {
         roi = optDecimal("roi"),
     )
 
-    private fun Map<String, Any?>.toM4(): M4GoalProgress = M4GoalProgress(
-        targetMonthlyAverage = money("target_monthly_average"),
-        horizonMonths = int("horizon_months"),
-        observedMonths = int("observed_months"),
-        averageMonthlyPnl = optDecimal("average_monthly_pnl")?.let { Money(it) },
-        horizonReached = bool("horizon_reached"),
-        note = str("note"),
-    )
-
-    private fun Map<String, Any?>.toM1(): M1CriteriaView = M1CriteriaView(
-        accountId = AccountId(str("account_id")),
-        clvPrimary = str("clv_primary"),
-        roiConfirming = str("roi_confirming"),
-        roiNetThreshold = decimalValue("roi_net_threshold"),
-        status = M1Status.valueOf(str("status")),
-        refusalCodes = list("refusal_codes").map { it.str() },
-        certificateAdmission = optStr("certificate_admission")?.let { admissionFromName(it) },
-    )
-
     private fun Map<String, Any?>.toOpening(): AccountOpeningReportRow = AccountOpeningReportRow(
         accountId = AccountId(str("account_id")),
         actorId = UserId(str("actor_id")),
@@ -270,24 +218,7 @@ object AccountReportJson {
         accountId = AccountId(str("account_id")),
         realizedPnl = money("realized_pnl"),
         closingBankroll = money("closing_bankroll"),
-        m4AverageMonthlyPnl = optDecimal("m4_average_monthly_pnl")?.let { Money(it) },
-        m4HorizonReached = bool("m4_horizon_reached"),
-        m1Status = M1Status.valueOf(str("m1_status")),
     )
-
-    private fun certificateAdmissionName(admission: CertificateAdmission?): Json = when (admission) {
-        null -> Json.Null
-        CertificateAdmission.Admitted -> Json.Str("ADMITTED")
-        CertificateAdmission.CertificateMissing -> Json.Str("CERTIFICATE_MISSING")
-        CertificateAdmission.CertificateStale -> Json.Str("CERTIFICATE_STALE")
-    }
-
-    private fun admissionFromName(name: String): CertificateAdmission = when (name) {
-        "ADMITTED" -> CertificateAdmission.Admitted
-        "CERTIFICATE_MISSING" -> CertificateAdmission.CertificateMissing
-        "CERTIFICATE_STALE" -> CertificateAdmission.CertificateStale
-        else -> error("неизвестный certificate_admission '$name'")
-    }
 
     // ---------- helper-конструкторы ----------
 

@@ -13,7 +13,7 @@ import com.example.doer.shared.RiskReject
 import java.math.BigDecimal
 
 /**
- * Единый risk-гейт счёта поверх его `RiskConstitution` (REQ-RISK-001/002, ADR-0027).
+ * Единый risk-контроль счёта поверх его `RiskConstitution` (REQ-RISK-001/002, ADR-0027).
  * Чистые проверки без побочных эффектов: все данные — в [RiskContext] и активной
  * конституции счёта на момент [ClockPort.now]; конституции другого счёта не видны.
  *
@@ -21,7 +21,7 @@ import java.math.BigDecimal
  * открытых ордеров → просадка → достаточность Available → потолок ставки от
  * Available → экспозиция события (`Exposure.gross`, `Q-0015`).
  */
-class AccountRiskGate(
+class AccountRiskControl(
     private val conventions: RiskConstitutionStore,
     private val clock: ClockPort,
 ) : RiskPort {

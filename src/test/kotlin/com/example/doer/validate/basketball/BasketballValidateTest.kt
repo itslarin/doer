@@ -31,7 +31,7 @@ import com.example.doer.strategy.basketball.BasketballStrategyDescriptor
 import com.example.doer.strategy.basketball.internal.application.StubBasketballStrategy
 import com.example.doer.exec.internal.adapter.outbound.paper.PaperVenueAdapter
 import com.example.doer.ledger.internal.adapter.outbound.memory.InMemoryLedger
-import com.example.doer.risk.internal.application.AccountRiskGate
+import com.example.doer.risk.internal.application.AccountRiskControl
 import com.example.doer.risk.RiskConstitution
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.BookmakerId
@@ -129,7 +129,7 @@ class BasketballValidateTest {
     }
 
     @Test
-    fun `отчёт - PUSH в turnover и ROI, исключение только из CLV, поля Gate M1 и схема`() {
+    fun `отчёт - PUSH в turnover и ROI, исключение только из CLV и схема`() {
         val loaded = twoEventLoaded()
         val summary = BasketballReplaySummary(
             fixturesTotal = 2, betsPlaced = 3, betsSettled = 3, openPositions = 0,
@@ -186,10 +186,7 @@ class BasketballValidateTest {
         assertEquals(0, BigDecimal("300").compareTo(report.replay.turnover.units))
         assertEquals(0, BigDecimal("20").compareTo(report.replay.pnl.units))
         assertTrue(report.researchOnly)
-        assertFalse(report.gateM1Evidence)
-        assertNull(report.certificate)
         assertTrue(report.notice.contains("не доказательство"))
-        assertTrue(report.notice.contains("Gate M1"))
         assertTrue(report.clvSignConsistent)
         val mlClv = report.clv.filter { it.market == BasketballMarketType.ML }
         assertEquals(setOf(BasketballMarginMethod.SHIN, BasketballMarginMethod.PROPORTIONAL), mlClv.map { it.method }.toSet())
@@ -223,8 +220,6 @@ class BasketballValidateTest {
         val json = BasketballValidationReportJson.encode(report)
         assertEquals("basketball-validation-report-v1", JsonPath.read(json, "$.schema_version"))
         assertEquals("RESEARCH_CONSENSUS", JsonPath.read(json, "$.clv_basis"))
-        assertEquals(false, JsonPath.read(json, "$.gate_m1_evidence"))
-        assertNull(JsonPath.read(json, "$.certificate"))
         assertEquals(1, (JsonPath.read<Any>(json, "$.replay.push") as Number).toInt())
         val schemaText = Files.readString(
             Path.of("openspec/schemas/basketball-validation-report.schema.json"),
@@ -284,11 +279,10 @@ class BasketballValidateTest {
         )
         assertFalse(report.clvSignConsistent)
         assertTrue(report.notice.contains("расхождение знака"))
-        assertNull(report.certificate)
     }
 
     @Test
-    fun `paper-прогон идёт единым risk-гейтом, пишет PUSH-совместимые события и не обходит MARKET_NOT_ALLOWED`() {
+    fun `paper-прогон идёт единым risk-контролем, пишет PUSH-совместимые события и не обходит MARKET_NOT_ALLOWED`() {
         val loaded = BasketballArchiveLoader().load(
             BasketballTestData.eventsCsv(BasketballTestData.event(eventId = "1001")),
             BasketballTestData.oddsCsv(*mlOddsRows().toTypedArray()),
@@ -324,7 +318,7 @@ class BasketballValidateTest {
         }
         val clock = ReplayClock(kickoff.minusSeconds(3600))
         val ledger = ledger()
-        val risk = AccountRiskGate(BasketballRiskConstitutionStore(constitution), clock)
+        val risk = AccountRiskControl(BasketballRiskConstitutionStore(constitution), clock)
         val venueAdapter = PaperVenueAdapter(venue, clock)
         val runner = BasketballReplayRunner(
             store = store,
@@ -351,7 +345,7 @@ class BasketballValidateTest {
         // Тот же путь, но рынок не разрешён конституцией: ни резерва, ни ордера, ни ledger-событий
         val blockedClock = ReplayClock(kickoff.minusSeconds(3600))
         val blockedLedger = ledger()
-        val blockedRisk = AccountRiskGate(
+        val blockedRisk = AccountRiskControl(
             BasketballRiskConstitutionStore(constitution.copy(allowedMarkets = setOf(MarketKey("basketball:totals:ft:*")))),
             blockedClock,
         )
@@ -400,7 +394,7 @@ class BasketballValidateTest {
     }
 
     @Test
-    fun `реальный архив - сквозной paper-прогон MVP-0b и исследовательский отчёт`() {
+    fun `реальный архив - сквозной paper-прогон баскетбольного среза и исследовательский отчёт`() {
         val dir = Path.of("data/basketball/odds-api-io-2025-26")
         val request = BasketballArchiveRunRequest(
             reportId = "basketball-full-test",
@@ -444,8 +438,6 @@ class BasketballValidateTest {
         assertTrue(result.replay.summary.betsPlaced > 0, "заглушка должна дать paper-ставки")
         assertTrue(result.replay.summary.betsSettled > 0)
         assertEquals(0, result.report.quarantinedRows - result.loaded.quarantines.size)
-        assertFalse(result.report.gateM1Evidence)
-        assertNull(result.report.certificate)
         assertTrue(result.report.researchOnly)
         assertTrue(result.report.notice.contains("не доказательство"))
         assertEquals(DatasetProvenance.ODDS_API_IO_ATTRIBUTION, result.report.dataset.attribution)

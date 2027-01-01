@@ -16,7 +16,7 @@
 #### Scenario: Оценка не содержит размера ставки
 - **WHEN** стратегия возвращает `Assessment`
 - **THEN** в нём нет размера ставки, лимитов или ордера
-- **AND** размер появляется только в `StakingPolicy` и едином risk-гейте
+- **AND** размер появляется только в `StakingPolicy` и едином risk-контроле
 
 #### Scenario: Версия фиксирует поведение
 - **WHEN** изменены параметры или версия baseline-стратегии
@@ -96,20 +96,13 @@ Baseline-стратегия оценивает одиночную ставку 1
 Нормативность: MUST.
 `producesEvidence` — свойство реализации стратегии, не пользовательский флаг
 конфигурации: `StubStrategy` — `false`, baseline-модель — `true`. При `false`
-`ReplayReport`/`ValidationReport` явно помечают результат как не-доказательство, а
-`GateM1` отказывает `NOT_EVIDENCE`. При `true` допуск всё равно определяет
-`GateM1` (CLV/ROI/стресс), а не флаг.
-Источник: `ADR-0010`, `REQ-VALIDATE-003`, `ADR-0030`, `J-07`.
+`ReplayReport`/`ValidationReport` явно помечают результат как не-доказательство.
+`producesEvidence=true` не является доказательством само по себе.
+Источник: `ADR-0010`, `ADR-0030`, `J-07`.
 
 #### Scenario: Заглушка не является доказательством
 - **WHEN** прогон выполнен со `StubStrategy`
 - **THEN** `producesEvidence=false`, отчёт помечен «не доказательство»
-- **AND** `GateM1` отказывает с кодом `NOT_EVIDENCE`
-
-#### Scenario: Baseline не обходит GateM1
-- **WHEN** прогон baseline-стратегии не проходит CLV/ROI/стресс-критерии
-- **THEN** `GateM1` отказывает с причинами и числами
-- **AND** `producesEvidence=true` не является сертификатом
 
 #### Scenario: Флаг нельзя включить конфигурацией
 - **WHEN** конфигурация стратегии содержит попытку задать `producesEvidence`
@@ -122,7 +115,7 @@ Baseline-стратегия оценивает одиночную ставку 1
 PIT-данными: `ReplayReport.strategy` отражает дескриптор, а
 `ValidationReport.input.strategyVersion` совпадает с версией дескриптора. Отдельной
 логики принятия решения в отчёте или валидации нет; выход стратегии без
-специальных случаев идёт в `StakingPolicy` и единый risk-гейт.
+специальных случаев идёт в `StakingPolicy` и единый risk-контроль.
 Источник: `ADR-0030`, `J-01`, `J-07`.
 
 #### Scenario: Один код для replay и validation
@@ -135,9 +128,9 @@ PIT-данными: `ReplayReport.strategy` отражает дескрипто�
 - **THEN** `strategy` содержит имя, версию и `producesEvidence` использованной стратегии
 - **AND** notice соответствует `producesEvidence`
 
-### Requirement: REQ-STRATEGY-007 Границы MVP-0
+### Requirement: REQ-STRATEGY-007 Границы базового среза
 Нормативность: MUST.
-Baseline-срез ограничен MVP-0: только одиночные ставки 1X2, фичи только из архива
+Baseline-срез ограничен: только одиночные ставки 1X2, фичи только из архива
 (без внешних фидов), без сигналов intake, композиции/экспрессов, размера ставки,
 лимитов и исполнения. OU 2.5, экспрессы и сигнальные оценки вне baseline и
 добавляются новой версией/плагином; стратегия не обещает прибыль.
@@ -155,7 +148,7 @@ Baseline-срез ограничен MVP-0: только одиночные ст
 
 #### Scenario: Размер ставки не рождается в стратегии
 - **WHEN** стратегия вернула `Assessment`
-- **THEN** размер ставки определяется `StakingPolicy` и ограничивается risk-гейтом
+- **THEN** размер ставки определяется `StakingPolicy` и ограничивается risk-контролем
 - **AND** стратегия не создаёт ордер и не исполняет сделку
 
 ### Requirement: REQ-STRATEGY-008 Операционный прогон архива
@@ -164,7 +157,7 @@ Baseline-срез ограничен MVP-0: только одиночные ст
 или нескольких сезонов с явным `strategy-config-v1`, пишут
 `replay-summary.json`, `validation-report.json` (`validate-report-v1`),
 `coverage-report.json` (`coverage-report-v1`) и сохраняют сырьё; БД не нужна,
-Gate M1 и PIT-семантика не меняются.
+PIT-семантика не меняется.
 Источник: `ADR-0030`, `ADR-0024`, `REQ-STRATEGY-002`,
 `REQ-STRATEGY-006`, `REQ-VALIDATE-001`, `J-07`.
 
@@ -186,7 +179,7 @@ Gate M1 и PIT-семантика не меняются.
 - **WHEN** два прогона выполнены с теми же CSV, конфигом, seed и числом реплик
 - **THEN** `replay-summary.json`, `coverage-report.json` и
   `validation-report.json` (кроме системного `generated_at`) совпадают
-- **AND** число ставок, P&L и вердикт Gate M1 совпадают
+- **AND** число ставок и P&L совпадают
 
 #### Scenario: Время генерации системное
 - **WHEN** CLI запускается без параметра времени
@@ -264,8 +257,7 @@ Gate M1 и PIT-семантика не меняются.
 Нормативность: MUST.
 `totals-poisson-ou25` оценивает одиночную `OU_2_5` по PIT-фичам голов и
 независимому Poisson: один исход с максимальным краем по полному рынку
-выбранного `BookmakerId` или `null`. `producesEvidence=true`; допуск даёт
-только `GateM1`.
+выбранного `BookmakerId` или `null`. `producesEvidence=true`.
 Источник: `ADR-0030`, `REQ-STRATEGY-002`, `REQ-STRATEGY-005`,
 `REQ-FEED-005`, `J-01`, `J-07`.
 
@@ -300,8 +292,7 @@ Gate M1 и PIT-семантика не меняются.
 #### Scenario: Только OU 2.5 и честный producesEvidence
 - **WHEN** у события есть только котировки 1X2 или стратегия вернула оценку
 - **THEN** стратегия не оценивает 1X2 и возвращает `null` без полного `OU_2_5`
-- **AND** `producesEvidence=true` не является сертификатом и не обходит
-  CLV/ROI/стресс-проверки `GateM1`
+- **AND** `producesEvidence=true` не является доказательством
 
 ### Requirement: REQ-STRATEGY-012 Параметры и конфигурация totals-стратегии
 Нормативность: MUST.
@@ -335,7 +326,7 @@ PIT-источник по `descriptor.name`; имя/версия есть в о�
 
 ### Requirement: REQ-STRATEGY-013 Контракт баскетбольной стратегии и producesEvidence
 Нормативность: MUST.
-Вид спорта: `basketball` (`MVP-0b`, `ADR-0050`). Есть `BasketballStrategyPort` с
+Вид спорта: `basketball` (`ADR-0050`). Есть `BasketballStrategyPort` с
 `descriptor`, `priceSource`, `assess` и `entryPrice`. `BasketballAssessment`
 содержит `BasketballMarketKey`, допустимый `Selection`, `fairProb` в `(0,1)`,
 `edge = fairProb × odds − 1`; ставок/лимитов/ордеров нет. `producesEvidence` —
@@ -360,7 +351,7 @@ PIT-источник по `descriptor.name`; имя/версия есть в о�
 
 ### Requirement: REQ-STRATEGY-014 Явная конфигурация и выбор баскетбольной стратегии в прогоне
 Нормативность: MUST.
-Вид спорта: `basketball` (`MVP-0b`, `ADR-0050`). Параметры задаются явно в
+Вид спорта: `basketball` (`ADR-0050`). Параметры задаются явно в
 `basketball-strategy-config-v1` (openspec/schemas/basketball-strategy-config.schema.json):
 `descriptor{name, version}`, `quote_bookmaker`, `params`; без дефолтов и
 `produces_evidence`. Невалидная конфигурация отклоняется до загрузки архива и
@@ -386,7 +377,7 @@ PIT-источник по `descriptor.name`; имя/версия есть в о�
 
 ### Requirement: REQ-STRATEGY-015 PIT-модель вероятности баскетбольного тотала
 Нормативность: MUST.
-Вид спорта: `basketball` (`MVP-0b`, `ADR-0050`). `basketball-totals-pace-ou`
+Вид спорта: `basketball` (`ADR-0050`). `basketball-totals-pace-ou`
 оценивает полуцелые `Totals` по PIT-фичам: средние очки за/против команд за
 `window_matches` со сглаживанием `shrinkage_matches` к среднему лиги; только
 завершённые матчи с результатом, раскрытым к `asOf` с offset.
@@ -406,7 +397,7 @@ PIT-источник по `descriptor.name`; имя/версия есть в о�
 
 ### Requirement: REQ-STRATEGY-016 Консенсусная входная цена баскетбольного тотала
 Нормативность: MUST.
-Вид спорта: `basketball` (`MVP-0b`, `ADR-0050`). Для события выбирается
+Вид спорта: `basketball` (`ADR-0050`). Для события выбирается
 полуцелая линия `Totals` с максимумом различных букмекеров с полной 2-way
 котировкой (тай-брейк — ближе к медиане линий, затем каноническая строка),
 требуется ≥ `min_consensus_bookmakers`. Входная цена стороны — равновесное
@@ -431,7 +422,7 @@ PIT-источник по `descriptor.name`; имя/версия есть в о�
 
 ### Requirement: REQ-STRATEGY-017 Явная конфигурация и интеграция стратегии баскетбольного тотала
 Нормативность: MUST.
-Вид спорта: `basketball` (`MVP-0b`, `ADR-0050`). Параметры задаются явно в
+Вид спорта: `basketball` (`ADR-0050`). Параметры задаются явно в
 `basketball-totals-strategy-config-v1` по схеме
 `openspec/schemas/basketball-totals-strategy-config.schema.json`:
 `descriptor{name,version}` и шесть параметров модели/консенсуса; без дефолтов и
@@ -448,4 +439,4 @@ PIT-источник по `descriptor.name`; имя/версия есть в о�
 #### Scenario: Цена входа у стратегии
 - **WHEN** paper-прогон выполнен с конфигурацией `basketball-totals-pace-ou`
 - **THEN** ставка использует `entryPrice` консенсуса `MARKET_AVG`, `LegIntent.market` — `basketball:totals:ft:<line>`
-- **AND** отчёт содержит `quote_bookmaker=MARKET_AVG`, остаётся `research_only=true`, `gate_m1_evidence=false`, `certificate=null`
+- **AND** отчёт содержит `quote_bookmaker=MARKET_AVG` и остаётся `research_only=true`

@@ -96,7 +96,7 @@ class BasketballArchiveLoader(
                 return@parseFile
             }
             if (shootout) {
-                quarantines += BasketballQuarantine("events.csv", line, BasketballQuarantineReason.SHOOTOUT_UNSUPPORTED, "shootout=true не поддерживается MVP-0b", season = season)
+                quarantines += BasketballQuarantine("events.csv", line, BasketballQuarantineReason.SHOOTOUT_UNSUPPORTED, "shootout=true не поддерживается баскетбольным срезом", season = season)
                 return@parseFile
             }
             val overtime = parseBoolean(row["overtime"].orEmpty().trim())

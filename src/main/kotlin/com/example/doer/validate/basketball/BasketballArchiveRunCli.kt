@@ -14,7 +14,7 @@ import java.security.MessageDigest
 import java.time.Instant
 
 /**
- * CLI бумажного прогона `MVP-0b` (`REQ-VALIDATE-016`): явные
+ * CLI бумажного прогона баскетбольного среза (`REQ-VALIDATE-016`): явные
  * аргументы, системное UTC-время генерации, запись отчётов и копий сырья с sha256.
  * Невалидная конфигурация отклоняется до загрузки архива и создания output-dir.
  */
@@ -107,9 +107,9 @@ object BasketballArchiveRunCli {
             val output = run(args)
             val report = output.result.report
             println(
-                "basketball MVP-0b: bets=${report.replay.betsPlaced}, settled=${report.replay.betsSettled}, " +
+                "basketball paper run: bets=${report.replay.betsPlaced}, settled=${report.replay.betsSettled}, " +
                     "push=${report.replay.push}, ROI=${report.replay.roi ?: "null"}, " +
-                    "research_only=true, gate_m1_evidence=false, output=${output.outputDir}",
+                    "research_only=true, output=${output.outputDir}",
             )
         } catch (error: Exception) {
             System.err.println("ошибка basketball run: ${error.message}")

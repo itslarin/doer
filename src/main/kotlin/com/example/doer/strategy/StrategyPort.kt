@@ -7,12 +7,11 @@ import com.example.doer.shared.soccer.Quote
 import java.time.Instant
 
 /**
- * Идентификация стратегии. Нужна для атрибуции track record и для привязки
- * сертификата допуска (ADR-0007).
+ * Идентификация стратегии. Нужна для атрибуции track record.
  *
  * [producesEvidence] = false означает, что результаты прогонов этой стратегии
  * не являются доказательством преимущества. Отчёт обязан помечать их явно.
- * Заглушка MVP живёт именно с этим флагом.
+ * Заглушка текущего контура живёт именно с этим флагом.
  */
 data class StrategyDescriptor(
     val name: String,
@@ -28,7 +27,7 @@ data class StrategyDescriptor(
  * по point-in-time (REQ-FEED-005), [asOf] передаётся для аудита и воспроизводимости.
  *
  * Композиция экспрессов из нескольких сигналов — отдельная ответственность,
- * появится в MVP-2 вместе с intake. В MVP одна оценка = одна нога.
+ * появится вместе с intake. В текущем контуре одна оценка = одна нога.
  */
 interface StrategyPort {
     val descriptor: StrategyDescriptor

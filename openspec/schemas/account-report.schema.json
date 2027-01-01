@@ -126,58 +126,6 @@
         }
       }
     },
-    "M4GoalProgress": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "target_monthly_average",
-        "horizon_months",
-        "observed_months",
-        "average_monthly_pnl",
-        "horizon_reached",
-        "note"
-      ],
-      "properties": {
-        "target_monthly_average": { "$ref": "#/$defs/DecimalString" },
-        "horizon_months": { "type": "integer", "minimum": 1 },
-        "observed_months": { "type": "integer", "minimum": 0 },
-        "average_monthly_pnl": {
-          "oneOf": [
-            { "$ref": "#/$defs/DecimalString" },
-            { "type": "null" }
-          ]
-        },
-        "horizon_reached": { "type": "boolean" },
-        "note": { "type": "string" }
-      }
-    },
-    "M1CriteriaView": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "account_id",
-        "clv_primary",
-        "roi_confirming",
-        "roi_net_threshold",
-        "status",
-        "refusal_codes",
-        "certificate_admission"
-      ],
-      "properties": {
-        "account_id": { "type": "string", "minLength": 1 },
-        "clv_primary": { "type": "string" },
-        "roi_confirming": { "type": "string" },
-        "roi_net_threshold": { "$ref": "#/$defs/DecimalString" },
-        "status": { "enum": ["NOT_EVALUATED", "GRANTED", "REFUSED"] },
-        "refusal_codes": {
-          "type": "array",
-          "items": { "type": "string" }
-        },
-        "certificate_admission": {
-          "enum": ["ADMITTED", "CERTIFICATE_MISSING", "CERTIFICATE_STALE", null]
-        }
-      }
-    },
     "OpeningReportRow": {
       "type": "object",
       "additionalProperties": false,
@@ -209,8 +157,6 @@
     "period",
     "metrics",
     "track_record",
-    "m4",
-    "m1",
     "opening",
     "human_touches_in_work_cycle",
     "notice"
@@ -223,8 +169,6 @@
     "period": { "$ref": "#/$defs/Period" },
     "metrics": { "$ref": "#/$defs/AccountMetrics" },
     "track_record": { "$ref": "#/$defs/TrackRecordReport" },
-    "m4": { "$ref": "#/$defs/M4GoalProgress" },
-    "m1": { "$ref": "#/$defs/M1CriteriaView" },
     "opening": {
       "oneOf": [
         { "$ref": "#/$defs/OpeningReportRow" },

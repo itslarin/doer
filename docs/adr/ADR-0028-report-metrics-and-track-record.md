@@ -2,16 +2,16 @@
 id: ADR-0028
 status: accepted
 maturity: L3-implementable
-updated: 2026-12-25
+updated: 2027-01-01
 sources: [REQ-REPORT-001..004, ADR-0005, ADR-0010, ADR-0017, ADR-0020, ADR-0024, ADR-0027, Q-0007, Q-0008, Q-0033]
 open_questions: [Q-0007, Q-0008]
 ---
-# ADR-0028: Контракт отчёта счёта, track record Source/Strategy и целей M4/M1
+# ADR-0028: Контракт отчёта счёта и track record Source/Strategy
 
 ## Контекст
-Срез `CAP-REPORT` должен перевести `REQ-REPORT-001…003` из
-`L2` в `L3-implementable`: зафиксировать состав и границы метрик счёта, формат
-track record `Source`/`Strategy` и правила целей M4/M1 на счёт. `REQ-REPORT-004`
+Срез `CAP-REPORT` должен перевести `REQ-REPORT-001…002` из
+`L2` в `L3-implementable`: зафиксировать состав и границы метрик счёта и формат
+track record `Source`/`Strategy`. `REQ-REPORT-004`
 уже реализован (`AccountReport`, строка открытия отдельно от касаний). Открытые
 `Q-0007` (доля авто-разрешения и TTL — территория `CAP-INTAKE`) и `Q-0008` (валюта)
 не блокируют срез: без intake доля авто-разрешения отсутствует (`null`), деньги в
@@ -56,13 +56,13 @@ paper-единицах. Требуется машиночитаемый конт
      какая доля заявленного объёма реально исполнена. `placed_volume`, `filled_volume`,
      `orders_placed` входят в контракт явно.
    - `auto_resolution_share` — наблюдаемая доля сигналов, разрешённых автоматически
-     без оператора; в MVP-0 без `CAP-INTAKE` источников сигналов нет, поэтому
+     без оператора; без `CAP-INTAKE` источников сигналов нет, поэтому
      значение `null` (не `0`). Шов — необязательный источник статистики intake;
      контракт допускает `null` и число `[0,1]`. Порог/TTL (`Q-0007`) — территория
      `CAP-INTAKE`; в отчёт как квота не входит.
    - `human_touches_in_work_cycle` — счётчик касаний человека к счёту/размеру ставки
-     в рабочем цикле (`NFR-05`/M2). Рабочей операции касания не существует
-     (`ADR-0002`), поэтому в MVP-0 счётчик равен нулю; открытие счёта показывается
+     в рабочем цикле (`NFR-05`). Рабочей операции касания не существует
+     (`ADR-0002`), поэтому счётчик равен нулю; открытие счёта показывается
      отдельной строкой и счётчик не меняет (`REQ-REPORT-004`, `ADR-0019`).
    - `opening` — строка открытия счёта (`AccountOpeningReportRow`, `REQ-REPORT-004`)
      сохраняется без изменений.
@@ -72,7 +72,7 @@ paper-единицах. Требуется машиночитаемый конт
    появится с `CAP-INTAKE`). Запись `TrackRecordRecord` принадлежит ровно одному
    счёту и несёт: `recordId`, `accountId`, `sourceId`, `strategyVersion` (версия
    `Strategy` этого счёта, действовавшая при рассмотрении рекомендации),
-   `recommendationId` (идентификатор рекомендации/сигнала, в MVP-0 — синтетический
+   `recommendationId` (идентификатор рекомендации/сигнала, пока — синтетический
    в тестах), опциональные `bundleId`/`orderId`, `recordedAt`, `outcome`
    (`WON`/`LOST`/`NOT_ACTIONABLE`/`UNRESOLVED` — категории доменной модели),
    `strategyDecision` (`COMPOSED`/`REFUSED`/`NOT_APPLICABLE`), `turnover`,
@@ -98,39 +98,14 @@ paper-единицах. Требуется машиночитаемый конт
      «хранить track record только в памяти» отвергнута: история версий должна
      переживать перезапуск и смену конфигурации.
 
-4. **Цель M4 — на счёт, по полным месяцам.**
-   `M4GoalProgress` в отчёте счёта: `target_monthly_average = 50 000` (paper-единицы
-   до `Q-0008`, число из `00-vision.md`), `horizon_months = 12`; `observed_months` —
-   число полных календарных месяцев UTC, целиком лежащих в `[genesisAt, period.to)`
-   (момент genesis — `EnvelopeOpened` счёта); `average_monthly_pnl` — среднее
-   `realized_pnl` этих полных месяцев (6 знаков `HALF_UP`), `null` без полных месяцев;
-   `horizon_reached = observed_months >= 12`. Неполный первый месяц в среднюю не
-   входит: иначе результат зависел бы от даты открытия. M4 остаётся целью на
-   горизонте, а не месячной квотой: в отчёте нет флага «выполнено» и нет действия
-   «пополнить/повысить ставку» (`ADR-0005`, `ADR-0020`).
-
-5. **Критерии M1 — на счёт; отчёт не выдаёт допуск.**
-   `M1Criteria` в отчёте счёта: константные критерии `ADR-0010`/`ADR-0024`
-   (`CLV > 0 out-of-sample, 95%, Shin и proportional, знак совпадает`; подтверждающая
-   `ROI >= 0.02 net`), статус `NOT_EVALUATED`/`GRANTED`/`REFUSED` и коды причин
-   отказа из свидетельства валидации **этого** счёта; `certificate_admission`
-   (`ADMITTED`/`CERTIFICATE_MISSING`/`CERTIFICATE_STALE` или `null` без проверки) —
-   результат `CertificateAdmission` для текущей тройки счёта. Свидетельство
-   приходит в сборку как `AccountM1Evidence` для того же `accountId`; свидетельство
-   или сертификат другого счёта отклоняется (не отображается). Без свидетельства —
-   `NOT_EVALUATED` и `certificate_admission = null`. Допуск live по-прежнему даёт
-   `GateM1`/`CertificateAdmission` (`REQ-RISK-003`), отчёт — только наблюдение.
-
-6. **Справочная сводка по счетам.**
+4. **Справочная сводка по счетам.**
    `AccountReportsSummary` строится только из уже собранных `AccountReport` за одно
    окно (окна должны совпадать) и содержит по строке на счёт (`realized_pnl`,
-   `closing_bankroll`, `m4_average_monthly_pnl`, `m4_horizon_reached`, `m1_status`) и
-   `total_realized_pnl` — сумму по строкам. В контракте жёстко зафиксировано
-   `reference_only = true` и `admission_basis = false`; сводка не подменяет цель
-   счёта, не является выполнением M4 и не является основанием допуска (`ADR-0020`).
+   `closing_bankroll`) и `total_realized_pnl` — сумму по строкам. В контракте жёстко
+   зафиксировано `reference_only = true`; сводка не заменяет отчёт счёта (`ADR-0020`).
    Сборка сводки не читает ledger/config других счетов и не меняет отчёты счетов.
 
-7. **Машиночитаемый контракт и детерминизм.**
+5. **Машиночитаемый контракт и детерминизм.**
    `openspec/schemas/account-report.schema.json` (`account-report-v1`) и
    `openspec/schemas/account-report-summary.schema.json` (`account-report-summary-v1`).
    Kotlin-типы — в `report`, JSON-кодек `AccountReportJson` (encode/decode,
@@ -147,42 +122,38 @@ paper-единицах. Требуется машиночитаемый конт
   полностью исполненных ордеров; контракт раскрывает объёмы и число ордеров явно.
 - Track record хранится отдельной append-only таблицей: включает неисполненные
   рекомендации и не трогает ledger, но требует нового хранилища и записи атрибуции
-  будущим `CAP-INTAKE`/стратегией; в MVP-0 таблица может быть пустой.
+  будущим `CAP-INTAKE`/стратегией; таблица может быть пустой.
 - `Q-0007`/`Q-0008` не закрываются: доля авто-разрешения `null` без intake, деньги —
   paper-единицы; после решений контракт не ломается (nullable-поле и `Money`).
-- M4 по полным UTC-месяцам: воспроизводимо и не зависит от даты открытия, но первый
-  неполный месяц не участвует в средней.
 
 ## Миграция и откат
 - Миграция `report/2026-12-26-track-record.sql` аддитивна (только новая таблица
   `track_record_entry` с FK на `account`); существующие таблицы не меняются.
-- `AccountReport` расширяется полями метрик/track record/M4/M1; существующий
+- `AccountReport` расширяется полями метрик и track record; существующий
   `AccountOpeningReportRow` и `humanTouchesInWorkCycle` сохраняются. Существующие
   тесты `AccountReportTest` адаптированы.
 - Откат: удаление новой таблицы/полей отчёта и изменение сборки; ledger, risk,
   control, validate и миграции других модулей не затрагиваются.
 
 ## Открытые вопросы
-- `Q-0007` — доля авто-разрешения и TTL (`CAP-INTAKE`, MVP-2): в отчёте `null` без
+- `Q-0007` — доля авто-разрешения и TTL (`CAP-INTAKE`): в отчёте `null` без
   intake; порог/TTL не утверждаются.
 - `Q-0008` — валюта учёта: до решения — paper-единицы (`Money`).
-- `Q-0005` — реалистичный ROI/M4: числа не выдумываются, цель 50 000 — из
-  `00-vision.md`.
+- `Q-0005` — реалистичный ROI: числа не выдумываются.
 
 ## Где реализовано/обеспечено
-- Требования: `openspec/specs/report/spec.md` (`REQ-REPORT-001…004`).
+- Требования: `openspec/specs/report/spec.md` (`REQ-REPORT-001…002`, `REQ-REPORT-004`).
 - Контракты:
   `openspec/schemas/account-report.schema.json`,
   `openspec/schemas/account-report-summary.schema.json`.
 - Реализация:
   - `src/main/kotlin/com/example/doer/shared/Model.kt` (`SourceId`);
-  - `report/AccountReport.kt` (`ReportPeriod`, `AccountMetrics`, `M4GoalProgress`,
-    `AccountM1Evidence`, `M1CriteriaView`, `AccountReport`),
+  - `report/AccountReport.kt` (`ReportPeriod`, `AccountMetrics`, `AccountReport`),
     `report/TrackRecordModels.kt` (`TrackRecordRecord` и агрегаты),
     `report/AccountReportSummary.kt`, `report/TrackRecordStore.kt`,
     `report/AutoResolutionSource.kt`;
-  - `report/internal/domain/AccountMetricsCalculator.kt`, `TrackRecordAggregator.kt`,
-    `M1Criteria.kt`; `report/internal/application/BuildAccountReport.kt`,
+  - `report/internal/domain/AccountMetricsCalculator.kt`, `TrackRecordAggregator.kt`;
+    `report/internal/application/BuildAccountReport.kt`,
     `BuildAccountReportSummary.kt`; `report/internal/adapter/outbound/json/AccountReportJson.kt`;
   - `report/internal/adapter/outbound/jdbc/JdbcTrackRecordStore.kt`, `report/internal/configuration/ReportConfiguration.kt`;
   - публичный доступ к проекциям Ledger — `src/main/kotlin/com/example/doer/ledger/LedgerProjections.kt`

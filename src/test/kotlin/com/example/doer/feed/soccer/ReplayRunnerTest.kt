@@ -11,7 +11,7 @@ import com.example.doer.strategy.soccer.internal.application.StubStrategy
 import com.example.doer.exec.internal.adapter.outbound.paper.PaperVenueAdapter
 import com.example.doer.feed.soccer.FeedTestSupport
 import com.example.doer.ledger.InMemoryLedgerPort
-import com.example.doer.risk.internal.application.MinimalRiskGate
+import com.example.doer.risk.internal.application.MinimalRiskControl
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.FixtureId
 import com.example.doer.shared.Money
@@ -52,7 +52,7 @@ class ReplayRunnerTest {
         val clock: ReplayClock,
     )
 
-    private fun loaded(risk: MinimalRiskGate = MinimalRiskGate()): Fixture {
+    private fun loaded(risk: MinimalRiskControl = MinimalRiskControl()): Fixture {
         val env = FeedTestSupport.env(tempDir)
         FeedTestSupport.registerAvgSample(env.registry)
         env.loader.load(
@@ -69,7 +69,7 @@ class ReplayRunnerTest {
         return Fixture(env, ledger, paper, clock)
     }
 
-    private fun runner(f: Fixture, risk: MinimalRiskGate = MinimalRiskGate()) = ReplayRunner(
+    private fun runner(f: Fixture, risk: MinimalRiskControl = MinimalRiskControl()) = ReplayRunner(
         history = f.env.store,
         strategy = StubStrategy(),
         stakingPolicies = fixedStakingRegistry(account, FlatStakingPolicy(BigDecimal("0.015"))),
@@ -131,10 +131,10 @@ class ReplayRunnerTest {
     }
 
     @Test
-    fun `risk-гейт - то же решение проходит через гейт, превышение потолка отклоняет`() {
+    fun `risk-контроль - то же решение проходит, превышение потолка отклоняет`() {
         val f = loaded()
-        val strictGate = MinimalRiskGate(maxStakeFractionOfAvailable = BigDecimal("0.01"))
-        val report = runner(f, strictGate).replay("2425", "E0")
+        val strictControl = MinimalRiskControl(maxStakeFractionOfAvailable = BigDecimal("0.01"))
+        val report = runner(f, strictControl).replay("2425", "E0")
 
         assertEquals(0, report.betsPlaced, "ставка 1.5% отклонена потолком 1%")
         assertMoney("0", report.turnover)
@@ -145,7 +145,7 @@ class ReplayRunnerTest {
         assertEquals(0, report.clv.betsTotal)
 
         val events = f.ledger.events(account).toList()
-        assertEquals(1, events.size, "отказ гейта не оставляет побочных событий в ledger")
+        assertEquals(1, events.size, "отказ risk-контроля не оставляет побочных событий в ledger")
         assertTrue(events.single() is LedgerEvent.EnvelopeOpened)
     }
 
@@ -156,7 +156,7 @@ class ReplayRunnerTest {
             history = f.env.store,
             strategy = StubStrategy(),
             stakingPolicies = com.example.doer.staking.FixedStakingPolicyRegistry(account, null),
-            risk = MinimalRiskGate(),
+            risk = MinimalRiskControl(),
             venue = f.paper,
             ledger = f.ledger,
             clock = f.clock,
@@ -182,7 +182,7 @@ class ReplayRunnerTest {
                 account,
                 FixedFlatStakingPolicy(BigDecimal("0.015"), version = "v-archive"),
             ),
-            risk = MinimalRiskGate(),
+            risk = MinimalRiskControl(),
             venue = f.paper,
             ledger = f.ledger,
             clock = f.clock,

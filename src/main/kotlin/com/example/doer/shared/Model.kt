@@ -21,7 +21,7 @@ import java.time.Instant
 @JvmInline value class BundleId(val value: String)
 @JvmInline value class OrderId(val value: String)
 
-/** Валюта не решена (Q-0008). В MVP — paper-единицы. */
+/** Валюта не решена (Q-0008). В текущем контуре — paper-единицы. */
 @JvmInline value class Money(val units: BigDecimal) : Comparable<Money> {
     operator fun plus(other: Money) = Money(units + other.units)
     operator fun minus(other: Money) = Money(units - other.units)
@@ -217,5 +217,5 @@ sealed interface VenueLedgerEvent : LedgerEvent {
 }
 
 // ---------- время ----------
-/** Replay-часы в MVP, wall-clock позже. Делает replay идентичным live по коду решений. */
+/** Replay-часы в текущем контуре, wall-clock позже. Делает replay идентичным live по коду решений. */
 interface ClockPort { fun now(): Instant }

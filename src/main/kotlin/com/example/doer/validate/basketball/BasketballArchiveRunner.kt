@@ -25,7 +25,7 @@ import com.example.doer.strategy.basketball.BasketballTotalsPaceConfig
 import com.example.doer.exec.PaperVenues
 import com.example.doer.ledger.inMemoryLedger
 import com.example.doer.risk.RiskConstitution
-import com.example.doer.risk.accountRiskGate
+import com.example.doer.risk.accountRiskControl
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.LedgerEvent
 import com.example.doer.shared.Money
@@ -75,10 +75,10 @@ data class BasketballArchiveRunResult(
 )
 
 /**
- * Воспроизводимый paper-прогон `MVP-0b` (`REQ-VALIDATE-016`):
+ * Воспроизводимый paper-прогон баскетбольного среза (`REQ-VALIDATE-016`):
  * CSV → каталог/карантин/PIT-store/покрытие → стратегия → единый денежный путь
- * (`StakingPolicy`/`AccountRiskGate`/`OrderReservationService`/`PaperVenue`/
- * `InMemoryLedger`) → исследовательский отчёт (не Gate M1, без сертификата).
+ * (`StakingPolicy`/`AccountRiskControl`/`OrderReservationService`/`PaperVenue`/
+ * `InMemoryLedger`) → исследовательский отчёт.
  */
 class BasketballArchiveRunner(
     private val loader: BasketballArchiveLoader = BasketballArchiveLoader(),
@@ -107,7 +107,7 @@ class BasketballArchiveRunner(
         val clock = ReplayClock(request.genesisAt)
         val ledger = inMemoryLedger()
         ledger.append(LedgerEvent.EnvelopeOpened(request.genesisAt, request.accountId, request.bankroll))
-        val risk = accountRiskGate(BasketballRiskConstitutionStore(request.constitution), clock)
+        val risk = accountRiskControl(BasketballRiskConstitutionStore(request.constitution), clock)
         val venue = PaperVenues.create(request.paperVenueId, clock)
         val replayRunner = BasketballReplayRunner(
             store = store,

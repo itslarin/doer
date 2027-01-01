@@ -9,7 +9,6 @@ import com.example.doer.control.OpenedAccount
 import com.example.doer.control.internal.application.ControlService
 import com.example.doer.ledger.InMemoryLedgerPort
 import com.example.doer.report.internal.application.BuildAccountReport
-import com.example.doer.risk.CertificateAdmission
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.AccountStatus
 import com.example.doer.shared.BundleId
@@ -25,7 +24,6 @@ import com.example.doer.shared.SourceId
 import com.example.doer.shared.UserId
 import com.example.doer.shared.VenueId
 import com.example.doer.shared.VenueLedgerEvent
-import com.example.doer.validate.internal.domain.GateM1
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
@@ -181,34 +179,6 @@ class BuildAccountReportTest {
         assertEquals(0, report.humanTouchesInWorkCycle)
         assertEquals(AccountReport.NOTICE, report.notice)
         assertEquals("account-report-v1", report.schemaVersion)
-    }
-
-    @Test
-    fun `M1 без свидетельства не оценен, свое свидетельство отражено, чужое отклоняется`() {
-        val a = open("300000").accountId
-        val b = open("100000").accountId
-        val notEvaluated = builder().build(a, period).m1
-        assertEquals(M1Status.NOT_EVALUATED, notEvaluated.status)
-        assertEquals(emptyList<String>(), notEvaluated.refusalCodes)
-        assertNull(notEvaluated.certificateAdmission)
-        assertEquals(0, GateM1.MIN_ROI_NET.compareTo(notEvaluated.roiNetThreshold))
-        assertEquals(a, notEvaluated.accountId)
-
-        val evidence = AccountM1Evidence(
-            accountId = a,
-            status = M1Status.REFUSED,
-            refusalCodes = listOf("LEAK_SUSPECTED"),
-            certificateAdmission = CertificateAdmission.CertificateStale,
-        )
-        val evaluated = builder().build(a, period, evidence).m1
-        assertEquals(M1Status.REFUSED, evaluated.status)
-        assertEquals(listOf("LEAK_SUSPECTED"), evaluated.refusalCodes)
-        assertEquals(CertificateAdmission.CertificateStale, evaluated.certificateAdmission)
-        assertEquals(a, evaluated.accountId)
-
-        assertThrows(IllegalArgumentException::class.java) {
-            builder().build(a, period, evidence.copy(accountId = b))
-        }
     }
 
     @Test

@@ -41,7 +41,7 @@ import java.time.Instant
 
 /**
  * Прогон завершённого сезона через `ClockPort` тем же кодом решений, что и live
- * (ADR-0024): feed PIT → strategy → staking → единый risk-гейт → paper venue → ledger.
+ * (ADR-0024): feed PIT → strategy → staking → единый risk-контроль → paper venue → ledger.
  *
  * Тонкий скелет пакетный и одноплощадочный. Решение по матчу принимается в момент
  * `kickoff − prematchLookbackHours` (PREMATCH-снимок, CLOSING ещё не виден — REQ-FEED-005),

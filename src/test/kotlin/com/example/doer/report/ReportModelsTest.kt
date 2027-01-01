@@ -1,11 +1,8 @@
 package com.example.doer.report
 
-import com.example.doer.report.internal.domain.M1Criteria
-import com.example.doer.risk.CertificateAdmission
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.Money
 import com.example.doer.shared.SourceId
-import com.example.doer.validate.internal.domain.GateM1
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -40,7 +37,6 @@ class ReportModelsTest {
 
     private fun report(
         accountId: AccountId = account,
-        m1Account: AccountId = account,
     ) = AccountReport(
         reportId = "report-1",
         generatedAt = Instant.parse("2027-01-02T00:00:00Z"),
@@ -48,15 +44,6 @@ class ReportModelsTest {
         period = period,
         metrics = metrics(),
         trackRecord = TrackRecordReport(emptyList(), emptyList()),
-        m4 = M4GoalProgress(
-            targetMonthlyAverage = Money.of("50000"),
-            horizonMonths = 12,
-            observedMonths = 0,
-            averageMonthlyPnl = null,
-            horizonReached = false,
-            note = "наблюдение",
-        ),
-        m1 = M1Criteria.view(m1Account, null),
         opening = null,
         humanTouchesInWorkCycle = 0,
         notice = AccountReport.NOTICE,
@@ -133,17 +120,7 @@ class ReportModelsTest {
     }
 
     @Test
-    fun `цель M4 и метрики валидируют границы`() {
-        assertThrows(IllegalArgumentException::class.java) {
-            M4GoalProgress(
-                targetMonthlyAverage = Money.of("50000"),
-                horizonMonths = 12,
-                observedMonths = 0,
-                averageMonthlyPnl = null,
-                horizonReached = true,
-                note = "n",
-            )
-        }
+    fun `метрики валидируют границы`() {
         assertThrows(IllegalArgumentException::class.java) {
             metrics(auto = BigDecimal("1.1"))
         }
@@ -154,12 +131,9 @@ class ReportModelsTest {
     }
 
     @Test
-    fun `отчёт счёта не принимает чужой M1 и невалидные поля`() {
+    fun `отчёт счёта отклоняет невалидные поля`() {
         val valid = report()
         assertEquals("account-report-v1", valid.schemaVersion)
-        assertThrows(IllegalArgumentException::class.java) {
-            report(m1Account = AccountId("acc-2"))
-        }
         assertThrows(IllegalArgumentException::class.java) { valid.copy(humanTouchesInWorkCycle = -1) }
         assertThrows(IllegalArgumentException::class.java) { valid.copy(notice = " ") }
         assertThrows(IllegalArgumentException::class.java) { valid.copy(reportId = "") }
@@ -167,14 +141,11 @@ class ReportModelsTest {
     }
 
     @Test
-    fun `справочная сводка всегда referenceOnly и не является основанием допуска`() {
+    fun `справочная сводка всегда referenceOnly`() {
         val row = AccountSummaryRow(
             accountId = account,
             realizedPnl = Money.of("10"),
             closingBankroll = Money.of("300000"),
-            m4AverageMonthlyPnl = null,
-            m4HorizonReached = false,
-            m1Status = M1Status.NOT_EVALUATED,
         )
         val summary = AccountReportsSummary(
             generatedAt = Instant.parse("2027-01-02T00:00:00Z"),
@@ -185,32 +156,7 @@ class ReportModelsTest {
         )
         assertEquals("account-report-summary-v1", summary.schemaVersion)
         assertEquals(true, summary.referenceOnly)
-        assertEquals(false, summary.admissionBasis)
         assertThrows(IllegalArgumentException::class.java) { summary.copy(referenceOnly = false) }
-        assertThrows(IllegalArgumentException::class.java) { summary.copy(admissionBasis = true) }
         assertThrows(IllegalArgumentException::class.java) { summary.copy(accounts = listOf(row, row)) }
-    }
-
-    @Test
-    fun `критерии M1 берутся только из свидетельства своего счёта`() {
-        assertEquals(GateM1.MIN_ROI_NET.compareTo(M1Criteria.ROI_NET_THRESHOLD), 0)
-        val notEvaluated = M1Criteria.view(account, null)
-        assertEquals(M1Status.NOT_EVALUATED, notEvaluated.status)
-        assertEquals(emptyList<String>(), notEvaluated.refusalCodes)
-        assertNull(notEvaluated.certificateAdmission)
-
-        val evidence = AccountM1Evidence(
-            accountId = account,
-            status = M1Status.GRANTED,
-            refusalCodes = listOf("ROI_BELOW_THRESHOLD"),
-            certificateAdmission = CertificateAdmission.Admitted,
-        )
-        val view = M1Criteria.view(account, evidence)
-        assertEquals(M1Status.GRANTED, view.status)
-        assertEquals(listOf("ROI_BELOW_THRESHOLD"), view.refusalCodes)
-        assertEquals(CertificateAdmission.Admitted, view.certificateAdmission)
-        assertThrows(IllegalArgumentException::class.java) {
-            M1Criteria.view(account, evidence.copy(accountId = AccountId("acc-2")))
-        }
     }
 }

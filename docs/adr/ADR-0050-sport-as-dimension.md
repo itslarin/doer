@@ -66,6 +66,9 @@ capability: пакеты верхнего уровня должны соотве
    `validate.basketball` объявляются `@NamedInterface("basketball")`
    (`package-info.java`) — это явный межмодульный API спортивного слоя
    (Spring Modulith по умолчанию экспортирует только корневой пакет модуля).
+   Раскладка API/реализации внутри модулей уточнена `ADR-0053`: в
+   `<module>.<sport>` только публичный API, реализация — в
+   `<module>.<sport>.internal`.
 3. **Capability и требования.** `CAP-BASKETBALL`, `CAP-BASKETBALL-FEED`,
    `CAP-BASKETBALL-STRATEGY`, `CAP-BASKETBALL-VALIDATE` помечаются `deprecated`
    и поглощаются общими capability с признаком вида спорта:

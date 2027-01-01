@@ -1,21 +1,23 @@
 package com.example.doer.feed.soccer
 
 import com.example.doer.catalog.CatalogEvent
-import com.example.doer.catalog.CatalogNormalizer
-import com.example.doer.catalog.CatalogRegistry
-import com.example.doer.catalog.CatalogResult
-import com.example.doer.catalog.CatalogService
-import com.example.doer.catalog.Team
-import com.example.doer.feed.soccer.CsvFeedAdapter
-import com.example.doer.feed.soccer.InMemoryFeedStore
-import com.example.doer.feed.soccer.InMemoryQuarantineSink
-import com.example.doer.feed.soccer.SourceFileStore
-import com.example.doer.feed.soccer.LoadArchive
-import com.example.doer.feed.soccer.SchemaVariant
-import com.example.doer.feed.soccer.SourceFile
-import com.example.doer.shared.FixtureId
-import com.example.doer.shared.Ids
 import com.example.doer.shared.TeamId
+import com.example.doer.catalog.CatalogNormalizer
+import com.example.doer.shared.FixtureId
+import com.example.doer.catalog.CatalogResult
+import com.example.doer.shared.Ids
+
+import com.example.doer.feed.soccer.internal.configuration.FeedProperties
+import com.example.doer.catalog.CatalogRegistry
+import com.example.doer.catalog.internal.application.CatalogService
+import com.example.doer.catalog.Team
+import com.example.doer.feed.soccer.internal.adapter.outbound.csv.CsvFeedAdapter
+import com.example.doer.feed.soccer.internal.adapter.outbound.memory.InMemoryFeedStore
+import com.example.doer.feed.soccer.internal.adapter.outbound.memory.InMemoryQuarantineSink
+import com.example.doer.feed.soccer.internal.adapter.outbound.file.SourceFileStore
+import com.example.doer.feed.soccer.internal.application.LoadArchive
+import com.example.doer.feed.soccer.internal.domain.SchemaVariant
+import com.example.doer.feed.soccer.internal.domain.SourceFile
 import java.nio.charset.StandardCharsets
 import java.nio.file.Path
 import java.time.Instant

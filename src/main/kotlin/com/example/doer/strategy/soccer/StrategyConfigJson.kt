@@ -1,9 +1,12 @@
 package com.example.doer.strategy.soccer
 
-import com.example.doer.strategy.jsonStr
-import com.example.doer.strategy.jsonObj
+import com.example.doer.strategy.soccer.internal.adapter.outbound.json.BaselineStrategyConfigJson
+import com.example.doer.strategy.soccer.internal.adapter.outbound.json.TotalsPoissonStrategyConfigJson
 
-import com.example.doer.strategy.StrategyJson
+import com.example.doer.strategy.internal.jsonStr
+import com.example.doer.strategy.internal.jsonObj
+
+import com.example.doer.strategy.internal.StrategyJson
 
 /**
  * Диспетчер конфигураций `strategy-config-v1` по `descriptor.name`

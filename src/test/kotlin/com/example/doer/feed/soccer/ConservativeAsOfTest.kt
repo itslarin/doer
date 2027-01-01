@@ -1,7 +1,9 @@
 package com.example.doer.feed.soccer
 
-import com.example.doer.feed.soccer.SchemaVariant
-import com.example.doer.feed.soccer.LoadStatus
+import com.example.doer.feed.soccer.internal.application.LoadStatus
+
+import com.example.doer.feed.soccer.internal.application.InPlayHistory
+import com.example.doer.feed.soccer.internal.configuration.FeedProperties
 import com.example.doer.shared.BookmakerId
 import com.example.doer.shared.soccer.Market
 import com.example.doer.shared.Selection

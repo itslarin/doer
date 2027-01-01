@@ -128,40 +128,40 @@ open_questions: [Q-0014, Q-0024]
 - Контракт: `openspec/schemas/validate-report.schema.json`.
 - Код (реализованы все 21 задачи, срезы 1–4):
   - контракт и модели —
-    `src/main/kotlin/com/example/doer/validate/domain/ValidationModels.kt`
+    `src/main/kotlin/com/example/doer/validate/internal/domain/ValidationModels.kt`
     (`ValidationReportDraft`, `PolicyTriple`, `ConstitutionThresholds`,
     `ValidationSample`, `isValidFor`),
-    `src/main/kotlin/com/example/doer/validate/adapter/outbound/json/ValidationReportJson.kt`;
+    `src/main/kotlin/com/example/doer/validate/internal/adapter/outbound/json/ValidationReportJson.kt`;
   - CLV и статистика —
-    `src/main/kotlin/com/example/doer/validate/domain/MarginRemoval.kt`,
+    `src/main/kotlin/com/example/doer/validate/internal/domain/MarginRemoval.kt`,
     `ClvCalculator.kt`, `ClusterBootstrap.kt`, `Strata.kt`, `Calibration.kt` (в том же
     каталоге `src/main/kotlin/com/example/doer/validate/domain/`);
   - gate M1 и сертификат —
-    `src/main/kotlin/com/example/doer/validate/domain/GateM1.kt` (проверки
+    `src/main/kotlin/com/example/doer/validate/internal/domain/GateM1.kt` (проверки
     калибровка → CLV → ROI, Holm, OOS, покрытие, утечки, пороги конституции; отказы с
     числами);
   - оркестрация, отчёт, сайзинг/стресс —
-    `src/main/kotlin/com/example/doer/validate/application/RunSensitivity.kt`,
+    `src/main/kotlin/com/example/doer/validate/internal/application/RunSensitivity.kt`,
     `ValidationReportBuilder.kt`, `RunValidation.kt` (в том же каталоге),
-    `src/main/kotlin/com/example/doer/validate/domain/SizingStress.kt` (Monte Carlo по
+    `src/main/kotlin/com/example/doer/validate/internal/domain/SizingStress.kt` (Monte Carlo по
     событиям, `P(ruin)`, `P(drawdown > X)`, `max_required_stake`, `CVaR`, сценарии
     ROI=0/ROI=−2% на общих репликах; порог просадки из конституции счёта, в paper —
     отчётный порог `paperDrawdownThreshold`);
   - feed-шов —
     `src/main/kotlin/com/example/doer/feed/soccer/ReplayReport.kt` (сезон/лига/вероятность
     стратегии/исход рынка), `CoverageReport.kt` (`seasonMarketClv`),
-    `src/main/kotlin/com/example/doer/feed/soccer/BuildCoverageReport.kt`,
-    `src/main/kotlin/com/example/doer/feed/soccer/HistoryPort.kt` (`leagueCode`),
-    `src/main/kotlin/com/example/doer/feed/soccer/ReplayRunner.kt`;
+    `src/main/kotlin/com/example/doer/feed/soccer/internal/application/BuildCoverageReport.kt`,
+    `src/main/kotlin/com/example/doer/feed/soccer/internal/application/HistoryPort.kt` (`leagueCode`),
+    `src/main/kotlin/com/example/doer/feed/soccer/internal/application/ReplayRunner.kt`;
     `CsvFeedAdapter.kt` уже трактует время архива как `Europe/London`, пустое `Time` —
     23:59.
-  - Тесты (каталог `src/test/kotlin/com/example/doer/`): `validate/domain/GateM1Test.kt`,
-    `validate/domain/SizingStressTest.kt`,
-    `validate/application/ValidationReportBuilderTest.kt`,
-    `validate/application/RunValidationTest.kt`, `validate/ValidateModuleTest.kt`,
-    `validate/application/RunSensitivityTest.kt`,
-    `validate/adapter/outbound/json/ValidationReportJsonTest.kt`,
-    `validate/domain/CalibrationTest.kt`, `ClusterBootstrapTest.kt`, `StrataTest.kt`,
+  - Тесты (каталог `src/test/kotlin/com/example/doer/`): `validate/internal/domain/GateM1Test.kt`,
+    `validate/internal/domain/SizingStressTest.kt`,
+    `validate/internal/application/ValidationReportBuilderTest.kt`,
+    `validate/internal/application/RunValidationTest.kt`, `validate/ValidateModuleTest.kt`,
+    `validate/internal/application/RunSensitivityTest.kt`,
+    `validate/internal/adapter/outbound/json/ValidationReportJsonTest.kt`,
+    `validate/internal/domain/CalibrationTest.kt`, `ClusterBootstrapTest.kt`, `StrataTest.kt`,
     `ClvCalculatorTest.kt`, `MarginRemovalTest.kt`, `feed/soccer/CoverageReportTest.kt`,
     `feed/soccer/ReplayRunnerTest.kt`, `ReplaySmokeIT.kt`.
   - Срез закрыт (21/21). Пороги `Q-0014` —

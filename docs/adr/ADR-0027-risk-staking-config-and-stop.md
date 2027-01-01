@@ -157,18 +157,18 @@ open_questions: [Q-0014, Q-0041]
   `risk/PolicyContract.kt` (`PolicyTriple`,
   `PolicyCertificate`, `Stratum`, `CertificateAdmission`),
   `risk/RiskModels.kt` (`RiskConstitution`, `RiskContext`),
-  `risk/RiskConstitutionStore.kt`, `risk/AccountRiskGate.kt`,
-  `risk/adapter/outbound/json/RiskConstitutionJson.kt`,
-  `risk/adapter/outbound/jdbc/JdbcRiskConstitutionStore.kt`,
+  `risk/RiskConstitutionStore.kt`, `risk/internal/application/AccountRiskGate.kt`,
+  `risk/internal/adapter/outbound/json/RiskConstitutionJsonCodec.kt`,
+  `risk/internal/adapter/outbound/jdbc/JdbcRiskConstitutionStore.kt`,
   `src/main/resources/db/changelog/risk/2026-12-26-risk-constitution.sql`,
   `ledger/LedgerPort.kt` (`OpenOrder`, `openOrders`), `LedgerFold`; тесты
   `AccountRiskGateTest`, `RiskConstitutionContractTest`, `RiskConstitutionStoreIT`,
   `LedgerFoldTest`. `staking/StakingModels.kt`
   (`AccountStakingPolicyConfig`, `StakingPolicyRegistry`/`Factory`, `StoreBackedStakingPolicyRegistry`),
-  `staking/StakingPolicyConfigJson.kt`, `StakingPolicyConfigStore`/`JdbcStakingPolicyConfigStore`,
+  `staking/internal/adapter/outbound/json/StakingPolicyConfigJsonCodec.kt`, `StakingPolicyConfigStore`/`JdbcStakingPolicyConfigStore`,
   миграция `db/changelog/staking/2026-12-26-staking-policy.sql`,
   `FlatStakingPolicy` с обязательным `fractionOfAvailable`,
-  `staking/FixedFlatStakingPolicy.kt`, `LowerFixedFlatStakingPolicy.kt`,
+  `staking/internal/domain/FixedFlatStakingPolicy.kt`, `LowerFixedFlatStakingPolicy.kt`,
   `UpperFixedFlatStakingPolicy.kt` (дескрипторы `fixed-flat-fraction`,
   `lower-fixed-flat-fraction`, `upper-fixed-flat-fraction`), `StakingPort.kt`
   (`initialBankroll`); тесты `FixedFlatStakingPolicyTest`,

@@ -26,9 +26,9 @@ Python-скрипты (`spikes/line_movement_oos.py`, `RES-02`) не фикси�
 ## Решение
 1. **Пакет и границы.** Новый пакет `validate/hypothesis` рядом с
    `validate/domain` и `validate/application`: домен
-   (`validate/hypothesis/domain`), приложение
-   (`validate/hypothesis/application`), JSON-адаптер
-   (`validate/hypothesis/adapter/outbound/json`), первый адаптер источника
+   (`validate/internal/hypothesis/domain`), приложение
+   (`validate/internal/hypothesis/application`), JSON-адаптер
+   (`validate/internal/hypothesis/adapter/outbound/json`), первый адаптер источника
    (`validate/soccer`) и `HypothesisCli`. Домен без Spring
    и БД; новых внешних зависимостей нет.
 2. **Протокол `hypothesis-protocol-v1`** (`hypothesis-protocol.schema.json`,
@@ -180,23 +180,24 @@ Python-скрипты (`spikes/line_movement_oos.py`, `RES-02`) не фикси�
   (`REQ-VALIDATE-008…011`, у каждого требования сценарии и источник).
 - Контракты: `openspec/schemas/hypothesis-protocol.schema.json`,
   `openspec/schemas/hypothesis-evaluation.schema.json`.
-- Домен и контракт: `src/main/kotlin/com/example/doer/validate/hypothesis/domain/HypothesisModels.kt`
+- Домен и контракт: `src/main/kotlin/com/example/doer/validate/internal/hypothesis/domain/HypothesisModels.kt`
   (протокол, отчёт, наблюдения, инварианты, `gateM1Evidence = false`),
   `HypothesisRegistryValidator.kt`, `EvaluateHypothesis.kt`,
   `FamilyCorrection.kt`, `HypothesisDecision.kt`.
-- Приложение и порты: `src/main/kotlin/com/example/doer/validate/hypothesis/application/HypothesisRegistry.kt`,
+- Приложение и порты: `src/main/kotlin/com/example/doer/validate/internal/hypothesis/application/HypothesisRegistry.kt`,
   `ObservationSource.kt`, `EvaluateHypothesisUseCase.kt`.
-- Адаптеры и CLI: `src/main/kotlin/com/example/doer/validate/hypothesis/adapter/outbound/json/HypothesisJson.kt`,
+- Адаптеры и CLI: `src/main/kotlin/com/example/doer/validate/internal/hypothesis/adapter/outbound/json/HypothesisJson.kt`,
   `FileHypothesisRegistry.kt`,
-  `src/main/kotlin/com/example/doer/validate/soccer/ReplayObservationSource.kt`,
+  `src/main/kotlin/com/example/doer/validate/soccer/internal/application/ReplayObservationSource.kt`,
   `src/main/kotlin/com/example/doer/validate/hypothesis/HypothesisCli.kt`.
-- Тесты: `src/test/kotlin/com/example/doer/validate/hypothesis/` (11 классов, 71
-  тест: модели, валидатор реестра, JSON round-trip/детерминизм/схемы,
+- Тесты: `src/test/kotlin/com/example/doer/validate/internal/hypothesis/` и
+  `src/test/kotlin/com/example/doer/validate/hypothesis/HypothesisCliTest.kt`
+  (11 классов, 71 тест: модели, валидатор реестра, JSON round-trip/детерминизм/схемы,
   файловый append-only реестр, OOS/метрики/bootstrap/калькуляция p, семейная
   поправка и совпадение с `Strata.holmBonferroni`, ветви решения, полный
   сценарий use case, replay-адаптер, CLI, проверка данных `data/hypotheses/`).
   `mvn verify` — 345 unit + 15 IT, 0 failures/errors; точечно:
-  `mvn -q test -Dtest="com.example.doer.validate.hypothesis.**"`.
+  `mvn -q test -Dtest="com.example.doer.validate.hypothesis.**,com.example.doer.validate.internal.hypothesis.**"`.
 - Реестр и usage: `data/hypotheses/README.md` (append-only, без сырых данных),
   `docs/research/results-ledger.md` (формат, команды CLI, границы).
 - Backfill `RES-02` (`Q-0047` закрыт):

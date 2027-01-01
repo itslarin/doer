@@ -306,7 +306,7 @@ open_questions: [Q-0043, Q-0044, Q-0048]
     `BaselineStrategy.kt`, `StrategyJson.kt`, `BaselineStrategyConfigJson.kt`,
     `StrategyConfigJson.kt`; totals: `TotalsStrategyModels.kt`,
     `TotalsPoissonStrategy.kt`, `TotalsPoissonStrategyConfigJson.kt`;
-  - `src/main/kotlin/com/example/doer/feed/soccer/ArchiveFeatureSource.kt`
+  - `src/main/kotlin/com/example/doer/feed/soccer/internal/application/ArchiveFeatureSource.kt`
     (PIT-фичи), `ArchiveTotalsFeatureSource.kt` (PIT-фичи голов),
     `CoverageReportJson.kt`, `ArchiveCatalogSeeder.kt` (`ArchiveCsvFile`,
     `CatalogSeedResult`, `ArchiveCatalogSeeder`), `ArchiveFeedSession.kt`
@@ -314,11 +314,11 @@ open_questions: [Q-0043, Q-0044, Q-0048]
   - `src/main/kotlin/com/example/doer/validate/soccer/ArchiveRunner.kt`
     (`ArchiveRunRequest`, `ArchiveRunResult`, `ArchiveRunner`),
     `ArchiveRunCli.kt`; `src/main/kotlin/com/example/doer/exec/PaperVenues.kt`;
-    `src/main/kotlin/com/example/doer/ledger/InMemoryLedger.kt`;
+    `src/main/kotlin/com/example/doer/ledger/internal/adapter/outbound/memory/InMemoryLedger.kt`;
     `pom.xml` — явный `mainClass=DoerApplicationKt`;
-  - существующие `strategy/StrategyPort.kt`, `strategy/soccer/StubStrategy.kt`,
-    `feed/soccer/HistoryPort.kt`, `feed/soccer/ReplayRunner.kt`,
-    `validate/application/RunValidation.kt` используются без изменения поведения.
+  - существующие `strategy/StrategyPort.kt`, `strategy/soccer/internal/application/StubStrategy.kt`,
+    `feed/soccer/internal/application/HistoryPort.kt`, `feed/soccer/internal/application/ReplayRunner.kt`,
+    `validate/internal/application/RunValidation.kt` используются без изменения поведения.
 - Данные и прогоны: `data/archive/` (`README.md`, `sha256sums.txt`),
   `data/runs/README.md`.
 - Тесты: `strategy/soccer/StrategyModelsTest.kt`,
@@ -330,5 +330,5 @@ open_questions: [Q-0043, Q-0044, Q-0048]
   `strategy/soccer/TotalsPoissonStrategyConfigJsonTest.kt`,
   `feed/soccer/ArchiveFeatureSourceTest.kt`, `feed/soccer/ArchiveTotalsFeatureSourceTest.kt`,
   `feed/soccer/CoverageReportJsonTest.kt`,
-  `archive/ArchiveCatalogSeederTest.kt`, `archive/ArchiveRunnerTest.kt`,
-  `archive/ArchiveRunCliTest.kt`.
+  `validate/soccer/ArchiveCatalogSeederTest.kt`, `validate/soccer/ArchiveRunnerTest.kt`,
+  `validate/soccer/ArchiveRunCliTest.kt`.

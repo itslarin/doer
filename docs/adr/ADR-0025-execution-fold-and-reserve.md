@@ -108,17 +108,17 @@ open_questions: [Q-0015]
 ## Где реализовано/обеспечено
 - Требования: `openspec/specs/ledger/spec.md` (`REQ-LEDGER-007`),
   `openspec/specs/exec/spec.md` (`REQ-EXEC-003`).
-- Свёртка: `src/main/kotlin/com/example/doer/ledger/domain/LedgerFold.kt`
+- Свёртка: `src/main/kotlin/com/example/doer/ledger/internal/domain/LedgerFold.kt`
   (`filled` — инкремент, переходы резерва/позиции, единый пул `available`, `net=gross`);
-  тесты `src/test/kotlin/com/example/doer/ledger/domain/LedgerFoldTest.kt`.
+  тесты `src/test/kotlin/com/example/doer/ledger/internal/domain/LedgerFoldTest.kt`.
 - Транзакционная граница: `src/main/kotlin/com/example/doer/ledger/LedgerPort.kt`
   (`inAccountTransaction`, `LedgerTransaction`),
-  `src/main/kotlin/com/example/doer/ledger/adapter/outbound/jdbc/JdbcLedgerAdapter.kt`
+  `src/main/kotlin/com/example/doer/ledger/internal/adapter/outbound/jdbc/JdbcLedgerAdapter.kt`
   (лок якоря счёта, свёртка и append в одной транзакции),
-  `src/main/kotlin/com/example/doer/exec/application/OrderReservationService.kt`
+  `src/main/kotlin/com/example/doer/exec/internal/application/OrderReservationServiceImpl.kt`
   (check-and-reserve), `src/main/kotlin/com/example/doer/shared/Model.kt`
-  (`OrderRequest.orderId`), `src/main/kotlin/com/example/doer/exec/adapter/outbound/paper/PaperVenueAdapter.kt`
-  (использует переданный `orderId`), `src/main/kotlin/com/example/doer/feed/soccer/ReplayRunner.kt`
+  (`OrderRequest.orderId`), `src/main/kotlin/com/example/doer/exec/internal/adapter/outbound/paper/PaperVenueAdapter.kt`
+  (использует переданный `orderId`), `src/main/kotlin/com/example/doer/feed/soccer/internal/application/ReplayRunner.kt`
   (replay идёт через тот же `OrderReservationService`).
 - Тесты: `src/test/kotlin/com/example/doer/exec/application/OrderReservationServiceTest.kt`,
   `src/test/kotlin/com/example/doer/exec/application/OrderReservationServiceIT.kt`

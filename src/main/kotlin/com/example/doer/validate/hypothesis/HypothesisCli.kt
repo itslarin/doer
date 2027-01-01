@@ -1,10 +1,10 @@
 package com.example.doer.validate.hypothesis
 
-import com.example.doer.validate.hypothesis.adapter.outbound.json.FileHypothesisRegistry
-import com.example.doer.validate.hypothesis.adapter.outbound.json.HypothesisJson
-import com.example.doer.validate.hypothesis.application.EvaluateHypothesisUseCase
-import com.example.doer.validate.hypothesis.application.ObservationSource
-import com.example.doer.validate.hypothesis.domain.HypothesisVersion
+import com.example.doer.validate.internal.hypothesis.adapter.outbound.json.FileHypothesisRegistry
+import com.example.doer.validate.internal.hypothesis.adapter.outbound.json.HypothesisJson
+import com.example.doer.validate.internal.hypothesis.application.EvaluateHypothesisUseCase
+import com.example.doer.validate.internal.hypothesis.application.ObservationSource
+import com.example.doer.validate.internal.hypothesis.domain.HypothesisVersion
 import java.io.IOException
 import java.io.PrintStream
 import java.nio.charset.StandardCharsets

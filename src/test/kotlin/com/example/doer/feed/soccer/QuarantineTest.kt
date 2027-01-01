@@ -2,8 +2,8 @@ package com.example.doer.feed.soccer
 
 import com.example.doer.feed.QuarantineReason
 
-import com.example.doer.feed.soccer.LoadResult
-import com.example.doer.feed.soccer.LoadStatus
+import com.example.doer.feed.soccer.internal.application.LoadResult
+import com.example.doer.feed.soccer.internal.application.LoadStatus
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test

@@ -69,14 +69,14 @@ live-адаптера и без нового хранилища.
   но клиенту нужно парсить decimal.
 
 ## Где реализовано/обеспечено
-- API: `src/main/kotlin/com/example/doer/feed/adapter/inbound/web/MarketLineController.kt`.
-- Spring: `src/main/kotlin/com/example/doer/feed/soccer/MarketLineConfiguration.kt`,
-  `src/main/kotlin/com/example/doer/validate/soccer/LineObservationConfiguration.kt`;
+- API: `src/main/kotlin/com/example/doer/feed/internal/adapter/inbound/web/MarketLineController.kt`.
+- Spring: `src/main/kotlin/com/example/doer/feed/soccer/internal/configuration/MarketLineConfiguration.kt`,
+  `src/main/kotlin/com/example/doer/validate/soccer/internal/configuration/LineObservationConfiguration.kt`;
   `FeedProperties.archiveMovementRoot`.
 - Батч: `src/main/kotlin/com/example/doer/feed/MarketLinePort.kt`
   (`MarketLineBatchSource`),
-  `src/main/kotlin/com/example/doer/feed/soccer/ParquetMarketLineAdapter.kt`,
-  `src/main/kotlin/com/example/doer/validate/soccer/LineObservationSource.kt`.
+  `src/main/kotlin/com/example/doer/feed/soccer/internal/adapter/outbound/parquet/ParquetMarketLineAdapter.kt`,
+  `src/main/kotlin/com/example/doer/validate/soccer/internal/application/LineObservationSource.kt`.
 - Тесты: `MarketLineControllerTest`, `ParquetMarketLineAdapterTest`
   (`historyBatch`), `LineObservationSourceTest` (batch/fallback), `FeedModuleTest`
   (Spring wiring).

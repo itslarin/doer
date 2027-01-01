@@ -1,7 +1,6 @@
 package com.example.doer.strategy.soccer
 
 import com.example.doer.strategy.StrategyDescriptor
-
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.BookmakerId
 import com.example.doer.shared.FixtureId

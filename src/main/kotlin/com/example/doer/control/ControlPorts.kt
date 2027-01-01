@@ -3,7 +3,6 @@ package com.example.doer.control
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.AccountStatusReader
 import com.example.doer.shared.UserId
-
 /**
  * Глобальное право `ACCOUNT_OPEN` (ADR-0022): назначается вне доменной модели
  * холодной provisioning-конфигурацией развёртывания; операций выдачи через API нет.

@@ -1,7 +1,8 @@
 package com.example.doer.feed.soccer
 
-import com.example.doer.shared.ResultStatus
 import com.example.doer.shared.Selection
+
+import com.example.doer.shared.ResultStatus
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test

@@ -4,27 +4,23 @@ import com.example.doer.feed.soccer.ArchiveCsvFile
 import com.example.doer.feed.soccer.ArchiveFeedSession
 import com.example.doer.feed.soccer.CoverageReport
 import com.example.doer.feed.soccer.ReplayReport
-import com.example.doer.risk.MinimalRiskGate
+import com.example.doer.risk.minimalRiskGate
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.Money
 import com.example.doer.shared.VenueId
 import com.example.doer.staking.AccountStakingPolicyConfig
-import com.example.doer.staking.DefaultStakingPolicyFactory
 import com.example.doer.staking.StakingPolicyBinding
 import com.example.doer.staking.StakingPolicyRegistry
 import com.example.doer.staking.StakingPolicyResolution
-import com.example.doer.strategy.soccer.BaselineStrategy
-import com.example.doer.strategy.soccer.BaselineStrategyConfig
+import com.example.doer.staking.defaultStakingPolicyFactory
+import com.example.doer.strategy.soccer.SoccerStrategies
 import com.example.doer.strategy.soccer.StrategyConfig
-import com.example.doer.strategy.StrategyPort
-import com.example.doer.strategy.soccer.TotalsPoissonStrategy
-import com.example.doer.strategy.soccer.TotalsPoissonStrategyConfig
-import com.example.doer.validate.application.ReplayRunRequest
-import com.example.doer.validate.application.ReplayRunSource
-import com.example.doer.validate.application.RunValidation
-import com.example.doer.validate.application.ValidationRunRequest
-import com.example.doer.validate.domain.ValidationConfiguration
-import com.example.doer.validate.domain.ValidationReport
+import com.example.doer.validate.internal.application.ReplayRunRequest
+import com.example.doer.validate.internal.application.ReplayRunSource
+import com.example.doer.validate.internal.application.RunValidation
+import com.example.doer.validate.internal.application.ValidationRunRequest
+import com.example.doer.validate.internal.domain.ValidationConfiguration
+import com.example.doer.validate.internal.domain.ValidationReport
 import java.math.BigDecimal
 import java.nio.file.Path
 import java.time.Instant
@@ -97,18 +93,12 @@ class ArchiveRunner {
             settlementOffsetHours = request.settlementOffsetHours,
             sourceFilesDir = request.sourceFilesDir,
         )
-        val strategy: StrategyPort = when (val config = request.strategyConfig) {
-            is BaselineStrategyConfig -> BaselineStrategy(
-                session.featureSource(config.params, request.settlementOffsetHours),
-                config,
-            )
-
-            is TotalsPoissonStrategyConfig -> TotalsPoissonStrategy(
-                session.totalsFeatureSource(config.params, request.settlementOffsetHours),
-                config,
-            )
-        }
-        val risk = MinimalRiskGate()
+        val strategy = SoccerStrategies.create(
+            config = request.strategyConfig,
+            baselineFeatures = { params -> session.featureSource(params, request.settlementOffsetHours) },
+            totalsFeatures = { params -> session.totalsFeatureSource(params, request.settlementOffsetHours) },
+        )
+        val risk = minimalRiskGate()
         val quoteBookmaker = request.strategyConfig.quoteBookmaker
 
         fun replay(
@@ -179,7 +169,7 @@ class ArchiveRunner {
     }
 
     private fun fixedStaking(config: AccountStakingPolicyConfig): StakingPolicyRegistry {
-        val policy = DefaultStakingPolicyFactory().create(config)
+        val policy = defaultStakingPolicyFactory().create(config)
         return object : StakingPolicyRegistry {
             override fun resolve(accountId: AccountId): StakingPolicyResolution =
                 if (accountId != config.accountId) {

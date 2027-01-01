@@ -1,12 +1,12 @@
 package com.example.doer.catalog
 
+import com.example.doer.shared.MarketKey
 import com.example.doer.shared.FixtureId
 import com.example.doer.shared.soccer.Market
 import com.example.doer.shared.Selection
 import com.example.doer.shared.TeamId
 import com.example.doer.shared.VenueId
 import com.example.doer.shared.soccer.selections
-
 /**
  * Холодный in-memory справочник идентичности `CAP-CATALOG` (`ADR-0029`):
  * команды, события, алиасы и venue-specific отображения рынков. Не денежная

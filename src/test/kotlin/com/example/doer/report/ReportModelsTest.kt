@@ -1,11 +1,11 @@
 package com.example.doer.report
 
-import com.example.doer.report.domain.M1Criteria
+import com.example.doer.report.internal.domain.M1Criteria
 import com.example.doer.risk.CertificateAdmission
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.Money
 import com.example.doer.shared.SourceId
-import com.example.doer.validate.domain.GateM1
+import com.example.doer.validate.internal.domain.GateM1
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows

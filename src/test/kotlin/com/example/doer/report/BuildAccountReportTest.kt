@@ -6,9 +6,9 @@ import com.example.doer.control.DirectTransactions
 import com.example.doer.control.InMemoryAccountConfigStore
 import com.example.doer.control.InMemoryControlStore
 import com.example.doer.control.OpenedAccount
-import com.example.doer.control.application.ControlService
+import com.example.doer.control.internal.application.ControlService
 import com.example.doer.ledger.InMemoryLedgerPort
-import com.example.doer.report.application.BuildAccountReport
+import com.example.doer.report.internal.application.BuildAccountReport
 import com.example.doer.risk.CertificateAdmission
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.AccountStatus
@@ -25,7 +25,7 @@ import com.example.doer.shared.SourceId
 import com.example.doer.shared.UserId
 import com.example.doer.shared.VenueId
 import com.example.doer.shared.VenueLedgerEvent
-import com.example.doer.validate.domain.GateM1
+import com.example.doer.validate.internal.domain.GateM1
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull

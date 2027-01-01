@@ -1,10 +1,11 @@
 package com.example.doer.feed.soccer
 
-import com.example.doer.shared.BookmakerId
 import com.example.doer.shared.soccer.Market
+import com.example.doer.feed.PricePort
+import com.example.doer.shared.Snapshot
+import com.example.doer.shared.BookmakerId
 import com.example.doer.shared.ResultStatus
 import com.example.doer.shared.Selection
-import com.example.doer.shared.Snapshot
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull

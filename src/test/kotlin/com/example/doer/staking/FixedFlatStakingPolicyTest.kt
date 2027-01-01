@@ -1,5 +1,7 @@
 package com.example.doer.staking
 
+import com.example.doer.staking.internal.domain.FixedFlatStakingPolicy
+
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.Assessment
 import com.example.doer.shared.FixtureId

@@ -11,15 +11,15 @@ import com.example.doer.shared.soccer.Market
 import com.example.doer.shared.Money
 import com.example.doer.shared.Selection
 import com.example.doer.strategy.StrategyDescriptor
-import com.example.doer.validate.application.RunMetrics
-import com.example.doer.validate.application.SensitivityOutcome
-import com.example.doer.validate.domain.LookbackSensitivityEntry
-import com.example.doer.validate.domain.MetricSummary
-import com.example.doer.validate.domain.OffsetSensitivityEntry
-import com.example.doer.validate.domain.SensitivityReport
-import com.example.doer.validate.domain.SizingMetrics
-import com.example.doer.validate.domain.StressEntry
-import com.example.doer.validate.domain.StressScenario
+import com.example.doer.validate.internal.application.RunMetrics
+import com.example.doer.validate.internal.application.SensitivityOutcome
+import com.example.doer.validate.internal.domain.LookbackSensitivityEntry
+import com.example.doer.validate.internal.domain.MetricSummary
+import com.example.doer.validate.internal.domain.OffsetSensitivityEntry
+import com.example.doer.validate.internal.domain.SensitivityReport
+import com.example.doer.validate.internal.domain.SizingMetrics
+import com.example.doer.validate.internal.domain.StressEntry
+import com.example.doer.validate.internal.domain.StressScenario
 import java.math.BigDecimal
 import java.time.Instant
 

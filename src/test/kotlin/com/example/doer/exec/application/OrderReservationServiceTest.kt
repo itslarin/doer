@@ -3,7 +3,7 @@ package com.example.doer.exec.application
 import com.example.doer.exec.OrderReservationService
 import com.example.doer.exec.ReservationDecision
 import com.example.doer.ledger.InMemoryLedgerPort
-import com.example.doer.risk.MinimalRiskGate
+import com.example.doer.risk.internal.application.MinimalRiskGate
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.BundleId
 import com.example.doer.shared.BundleIntent

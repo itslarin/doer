@@ -5,10 +5,10 @@ import com.example.doer.control.ControlResult
 import com.example.doer.control.DirectTransactions
 import com.example.doer.control.InMemoryAccountConfigStore
 import com.example.doer.control.InMemoryControlStore
-import com.example.doer.control.application.ControlService
+import com.example.doer.control.internal.application.ControlService
 import com.example.doer.ledger.InMemoryLedgerPort
-import com.example.doer.report.application.BuildAccountReport
-import com.example.doer.report.application.BuildAccountReportSummary
+import com.example.doer.report.internal.application.BuildAccountReport
+import com.example.doer.report.internal.application.BuildAccountReportSummary
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.BundleId
 import com.example.doer.shared.FixtureId

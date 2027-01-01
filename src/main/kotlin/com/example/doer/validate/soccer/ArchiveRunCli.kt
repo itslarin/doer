@@ -6,11 +6,11 @@ import com.example.doer.shared.AccountId
 import com.example.doer.shared.Ids
 import com.example.doer.shared.Money
 import com.example.doer.staking.AccountStakingPolicyConfig
-import com.example.doer.staking.DefaultStakingPolicyFactory
 import com.example.doer.staking.StakingDescriptor
+import com.example.doer.staking.defaultStakingPolicyFactory
 import com.example.doer.strategy.soccer.StrategyConfig
 import com.example.doer.strategy.soccer.StrategyConfigJson
-import com.example.doer.validate.adapter.outbound.json.ValidationReportJson
+import com.example.doer.validate.internal.adapter.outbound.json.ValidationReportJson
 import java.math.BigDecimal
 import java.nio.file.Files
 import java.nio.file.Path
@@ -109,7 +109,7 @@ object ArchiveRunCli {
             accountId = accountId,
         )
         // Fail fast до создания каталога версии и загрузки архива.
-        DefaultStakingPolicyFactory().create(stakingPolicy)
+        defaultStakingPolicyFactory().create(stakingPolicy)
 
         val reportId = values.single("report-id") ?: Ids.newId().toString()
         val seed = values.single("seed")?.toLong() ?: 0L

@@ -1,14 +1,14 @@
 package com.example.doer.feed.soccer
 
-import com.example.doer.feed.QuarantineReason
-
-import com.example.doer.catalog.CatalogService
 import com.example.doer.catalog.EventSimilarityScorer
 import com.example.doer.catalog.MatchingConfig
-import com.example.doer.feed.soccer.SourceFileStore
-import com.example.doer.feed.soccer.LoadArchive
-import com.example.doer.feed.soccer.LoadResult
-import com.example.doer.feed.soccer.LoadStatus
+import com.example.doer.feed.soccer.internal.application.LoadStatus
+
+import com.example.doer.feed.QuarantineReason
+import com.example.doer.catalog.internal.application.CatalogService
+import com.example.doer.feed.soccer.internal.adapter.outbound.file.SourceFileStore
+import com.example.doer.feed.soccer.internal.application.LoadArchive
+import com.example.doer.feed.soccer.internal.application.LoadResult
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test

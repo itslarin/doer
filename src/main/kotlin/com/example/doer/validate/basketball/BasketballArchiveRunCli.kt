@@ -1,5 +1,6 @@
 package com.example.doer.validate.basketball
 
+import com.example.doer.validate.basketball.internal.adapter.outbound.json.BasketballValidationReportJson
 import com.example.doer.feed.basketball.BasketballCoverageReportJson
 import com.example.doer.strategy.basketball.BasketballStrategyConfigs
 import com.example.doer.risk.RiskConstitutionJson

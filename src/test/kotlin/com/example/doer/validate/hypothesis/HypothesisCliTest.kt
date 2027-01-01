@@ -1,10 +1,10 @@
 package com.example.doer.validate.hypothesis
 
-import com.example.doer.validate.hypothesis.adapter.outbound.json.FileHypothesisRegistry
-import com.example.doer.validate.hypothesis.adapter.outbound.json.HypothesisJson
-import com.example.doer.validate.hypothesis.domain.Decision
-import com.example.doer.validate.hypothesis.domain.HypothesisProtocol
-import com.example.doer.validate.hypothesis.domain.ObservationBatch
+import com.example.doer.validate.internal.hypothesis.adapter.outbound.json.FileHypothesisRegistry
+import com.example.doer.validate.internal.hypothesis.adapter.outbound.json.HypothesisJson
+import com.example.doer.validate.internal.hypothesis.domain.Decision
+import com.example.doer.validate.internal.hypothesis.domain.HypothesisProtocol
+import com.example.doer.validate.internal.hypothesis.domain.ObservationBatch
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue

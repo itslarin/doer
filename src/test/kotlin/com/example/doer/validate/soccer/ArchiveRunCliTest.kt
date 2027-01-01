@@ -2,7 +2,7 @@ package com.example.doer.validate.soccer
 
 import com.example.doer.feed.soccer.FeedTestSupport
 import com.example.doer.validate.soccer.ArchiveRunCli
-import com.example.doer.validate.adapter.outbound.json.ValidationReportJson
+import com.example.doer.validate.internal.adapter.outbound.json.ValidationReportJson
 import com.jayway.jsonpath.JsonPath
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse

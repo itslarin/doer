@@ -5,9 +5,9 @@ import com.example.doer.control.ControlResult
 import com.example.doer.control.DirectTransactions
 import com.example.doer.control.InMemoryAccountConfigStore
 import com.example.doer.control.InMemoryControlStore
-import com.example.doer.control.application.ControlService
+import com.example.doer.control.internal.application.ControlService
 import com.example.doer.ledger.InMemoryLedgerPort
-import com.example.doer.report.application.BuildAccountReport
+import com.example.doer.report.internal.application.BuildAccountReport
 import com.example.doer.shared.Money
 import com.example.doer.shared.ReplayClock
 import com.example.doer.shared.UserId

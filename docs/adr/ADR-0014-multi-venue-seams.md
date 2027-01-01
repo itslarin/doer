@@ -39,10 +39,10 @@ Line shopping (H3b) становится доступен раньше арби�
 (`MARKET_AVG`, `MARKET_MAX`) — источники котировок, не площадки исполнения.
 
 ## Где реализовано
-`shared/Model.kt`, `feed/PricePort.kt`, `feed/soccer/HistoryPort.kt`, `exec/VenuePort.kt`,
+`shared/Model.kt`, `feed/PricePort.kt`, `feed/soccer/internal/application/HistoryPort.kt`, `exec/VenuePort.kt`,
 `ledger/LedgerPort.kt` — порты записаны 2026-12-14; разделение `BookmakerId`/`VenueId`
 — 2026-12-25 (`ADR-0021`). Швы реализованы: `shared/ReplayClock.kt` (replay-часы),
-`exec/FeeModel.kt` (`ZeroFeeModel`), `exec/adapter/outbound/paper/PaperVenueAdapter.kt`
+`exec/FeeModel.kt` (`ZeroFeeModel`), `exec/internal/adapter/outbound/paper/PaperVenueAdapter.kt`
 (асинхронный seam `place → view → cancel`, paper), `exec/OrderReservationService.kt`
 (check-and-reserve под локом якоря счёта, `ADR-0025`). Уточнение `ADR-0025`
 (2026-12-25): до появления второй площадки `available(venue) = Bankroll − суммарный

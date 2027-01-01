@@ -1,5 +1,8 @@
 package com.example.doer.strategy.basketball
 
+import com.example.doer.strategy.basketball.internal.adapter.outbound.json.BasketballStrategyConfigJson
+import com.example.doer.strategy.basketball.internal.adapter.outbound.json.BasketballTotalsPaceConfigJson
+
 import tools.jackson.databind.json.JsonMapper
 
 /** Диспетчеризация конфигурации баскетбольной стратегии по `descriptor.name`. */

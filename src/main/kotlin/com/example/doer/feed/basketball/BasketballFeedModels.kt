@@ -1,13 +1,9 @@
 package com.example.doer.feed.basketball
 
-import com.example.doer.catalog.basketball.BasketballCatalog
-import com.example.doer.shared.basketball.BasketballMarketKey
 import com.example.doer.shared.basketball.BasketballMarketType
 import com.example.doer.shared.basketball.BasketballResult
-import com.example.doer.shared.basketball.Period
 import com.example.doer.shared.BookmakerId
 import com.example.doer.shared.FixtureId
-import com.example.doer.shared.ResultStatus
 import com.example.doer.shared.TeamId
 import com.example.doer.shared.basketball.BasketballQuote
 import java.math.BigDecimal

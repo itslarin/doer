@@ -1,5 +1,14 @@
 package com.example.doer.validate.basketball
 
+import com.example.doer.validate.basketball.internal.application.BasketballRiskConstitutionStore
+import com.example.doer.validate.basketball.internal.domain.BasketballValidationConfiguration
+import com.example.doer.validate.basketball.internal.application.BasketballReplayRunner
+import com.example.doer.validate.basketball.internal.domain.BasketballReplayResult
+import com.example.doer.validate.basketball.internal.application.BasketballValidationBuildInput
+import com.example.doer.validate.basketball.internal.domain.BasketballValidationInput
+import com.example.doer.validate.basketball.internal.application.BasketballValidationReportBuilder
+import com.example.doer.validate.basketball.internal.domain.BasketballValidationReport
+import com.example.doer.validate.basketball.internal.domain.BasketballStakingPolicyInfo
 import com.example.doer.feed.basketball.BasketballArchiveLoader
 import com.example.doer.feed.basketball.BasketballCoverageReport
 import com.example.doer.feed.basketball.BasketballCoverageReportBuilder
@@ -11,23 +20,22 @@ import com.example.doer.strategy.basketball.BasketballStrategyConfigs
 import com.example.doer.strategy.basketball.BasketballStrategyDescriptor
 import com.example.doer.strategy.basketball.BasketballStrategyPort
 import com.example.doer.strategy.basketball.BasketballStrategySpec
+import com.example.doer.strategy.basketball.BasketballStrategies
 import com.example.doer.strategy.basketball.BasketballTotalsPaceConfig
-import com.example.doer.strategy.basketball.BasketballTotalsPaceStrategy
-import com.example.doer.strategy.basketball.StubBasketballStrategy
 import com.example.doer.exec.PaperVenues
-import com.example.doer.ledger.InMemoryLedger
-import com.example.doer.risk.AccountRiskGate
+import com.example.doer.ledger.inMemoryLedger
 import com.example.doer.risk.RiskConstitution
+import com.example.doer.risk.accountRiskGate
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.LedgerEvent
 import com.example.doer.shared.Money
 import com.example.doer.shared.ReplayClock
 import com.example.doer.shared.VenueId
 import com.example.doer.staking.AccountStakingPolicyConfig
-import com.example.doer.staking.DefaultStakingPolicyFactory
 import com.example.doer.staking.StakingPolicyBinding
 import com.example.doer.staking.StakingPolicyRegistry
 import com.example.doer.staking.StakingPolicyResolution
+import com.example.doer.staking.defaultStakingPolicyFactory
 import java.time.Instant
 
 data class BasketballArchiveRunRequest(
@@ -97,9 +105,9 @@ class BasketballArchiveRunner(
             }
         }
         val clock = ReplayClock(request.genesisAt)
-        val ledger = InMemoryLedger()
+        val ledger = inMemoryLedger()
         ledger.append(LedgerEvent.EnvelopeOpened(request.genesisAt, request.accountId, request.bankroll))
-        val risk = AccountRiskGate(BasketballRiskConstitutionStore(request.constitution), clock)
+        val risk = accountRiskGate(BasketballRiskConstitutionStore(request.constitution), clock)
         val venue = PaperVenues.create(request.paperVenueId, clock)
         val replayRunner = BasketballReplayRunner(
             store = store,
@@ -160,16 +168,12 @@ class BasketballArchiveRunner(
         config: BasketballStrategySpec,
         store: BasketballFeedStore,
         settlementOffsetHours: Int,
-    ): BasketballStrategyPort = when (config) {
-        is BasketballStrategyConfig -> StubBasketballStrategy(config)
-        is BasketballTotalsPaceConfig -> BasketballTotalsPaceStrategy(
-            featureSource = BasketballFeedFeatureSource(store, settlementOffsetHours, config.windowMatches),
-            config = config,
-        )
+    ): BasketballStrategyPort = BasketballStrategies.create(config) { paceConfig ->
+        BasketballFeedFeatureSource(store, settlementOffsetHours, paceConfig.windowMatches)
     }
 
     private fun fixedStaking(config: AccountStakingPolicyConfig): StakingPolicyRegistry {
-        val policy = DefaultStakingPolicyFactory().create(config)
+        val policy = defaultStakingPolicyFactory().create(config)
         return object : StakingPolicyRegistry {
             override fun resolve(accountId: AccountId): StakingPolicyResolution =
                 if (accountId != config.accountId) {

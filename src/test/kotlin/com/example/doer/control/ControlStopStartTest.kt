@@ -1,13 +1,13 @@
 package com.example.doer.control
 
-import com.example.doer.control.application.ControlService
+import com.example.doer.control.internal.application.ControlService
 import com.example.doer.exec.FeeModel
 import com.example.doer.exec.OrderReservationService
 import com.example.doer.exec.OrderView
 import com.example.doer.exec.ReservationDecision
 import com.example.doer.exec.VenuePort
 import com.example.doer.ledger.InMemoryLedgerPort
-import com.example.doer.risk.MinimalRiskGate
+import com.example.doer.risk.internal.application.MinimalRiskGate
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.AccountStatus
 import com.example.doer.shared.BundleId

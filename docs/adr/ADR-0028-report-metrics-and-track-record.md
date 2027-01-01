@@ -181,16 +181,16 @@ paper-единицах. Требуется машиночитаемый конт
     `report/TrackRecordModels.kt` (`TrackRecordRecord` и агрегаты),
     `report/AccountReportSummary.kt`, `report/TrackRecordStore.kt`,
     `report/AutoResolutionSource.kt`;
-  - `report/domain/AccountMetricsCalculator.kt`, `TrackRecordAggregator.kt`,
-    `M1Criteria.kt`; `report/application/BuildAccountReport.kt`,
-    `BuildAccountReportSummary.kt`; `report/adapter/outbound/json/AccountReportJson.kt`;
-  - `report/adapter/outbound/jdbc/JdbcTrackRecordStore.kt`, `report/ReportConfiguration.kt`;
+  - `report/internal/domain/AccountMetricsCalculator.kt`, `TrackRecordAggregator.kt`,
+    `M1Criteria.kt`; `report/internal/application/BuildAccountReport.kt`,
+    `BuildAccountReportSummary.kt`; `report/internal/adapter/outbound/json/AccountReportJson.kt`;
+  - `report/internal/adapter/outbound/jdbc/JdbcTrackRecordStore.kt`, `report/internal/configuration/ReportConfiguration.kt`;
   - публичный доступ к проекциям Ledger — `src/main/kotlin/com/example/doer/ledger/LedgerProjections.kt`
     (делегирует `LedgerFold`, чтобы `report` не зависел от внутренних типов `ledger`);
   - миграция `src/main/resources/db/changelog/report/2026-12-26-track-record.sql`
     (`track_record_entry`), включена в `db/changelog/db.changelog-master.yaml`.
-- Тесты: `report/ReportModelsTest.kt`, `report/domain/AccountMetricsCalculatorTest.kt`,
-  `report/domain/TrackRecordAggregatorTest.kt`, `report/BuildAccountReportTest.kt`,
+- Тесты: `report/ReportModelsTest.kt`, `report/internal/domain/AccountMetricsCalculatorTest.kt`,
+  `report/internal/domain/TrackRecordAggregatorTest.kt`, `report/BuildAccountReportTest.kt`,
   `report/BuildAccountReportSummaryTest.kt`, `report/AccountReportJsonTest.kt`,
-  `report/adapter/outbound/jdbc/TrackRecordStoreIT.kt`, `report/ReportModuleTest.kt`,
+  `report/internal/adapter/outbound/jdbc/TrackRecordStoreIT.kt`, `report/ReportModuleTest.kt`,
   `report/AccountReportTest.kt`, обновлён `control/ControlServiceIT.kt`.

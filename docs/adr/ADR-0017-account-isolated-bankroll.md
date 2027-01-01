@@ -67,16 +67,16 @@ supersedes: []
   `VenueLedgerEvent`; ID-поля с суффиксом `Id`; `DEPOSIT`/переводов между счетами нет.
 - Порты в разрезе счёта: `ledger/LedgerPort.kt`, `risk/RiskPort.kt`,
   `staking/StakingPort.kt`, `exec/VenuePort.kt`; ID-параметры в `feed/PricePort.kt`,
-  `feed/soccer/HistoryPort.kt`, `strategy/StrategyPort.kt`.
-- Адаптер и свёртка: `src/main/kotlin/com/example/doer/ledger/adapter/outbound/jdbc/JdbcLedgerAdapter.kt`
+  `feed/soccer/internal/application/HistoryPort.kt`, `strategy/StrategyPort.kt`.
+- Адаптер и свёртка: `src/main/kotlin/com/example/doer/ledger/internal/adapter/outbound/jdbc/JdbcLedgerAdapter.kt`
   (append под `FOR UPDATE` якоря счёта, `events` по `commit_seq`, проекции из fold),
-  `src/main/kotlin/com/example/doer/ledger/adapter/outbound/jdbc/LedgerEventCodec.kt`,
-  `src/main/kotlin/com/example/doer/ledger/domain/LedgerFold.kt` (проекции счёта;
+  `src/main/kotlin/com/example/doer/ledger/internal/adapter/outbound/jdbc/LedgerEventCodec.kt`,
+  `src/main/kotlin/com/example/doer/ledger/internal/domain/LedgerFold.kt` (проекции счёта;
   семантика исполнения зафиксирована `ADR-0025`/`Q-0039`).
 - Тесты: `src/test/kotlin/com/example/doer/shared/AccountModelTest.kt` (accountId
   обязателен, суффиксы `Id`, отсутствие событий пополнения/переводов),
-  `ModularityTest.kt`, `ledger/domain/LedgerFoldTest.kt`,
-  `ledger/adapter/outbound/jdbc/JdbcLedgerAdapterTest.kt` (миграции на чистом Postgres через
+  `ModularityTest.kt`, `ledger/internal/domain/LedgerFoldTest.kt`,
+  `ledger/internal/adapter/outbound/jdbc/JdbcLedgerAdapterTest.kt` (миграции на чистом Postgres через
   Testcontainers, изоляция событий/проекций, уникальность genesis по счёту, порядок и
   сериализация на якоре); `mvn test` зелёный.
 - Требования: `openspec/specs/ledger|risk|staking|exec|control|report/spec.md`.

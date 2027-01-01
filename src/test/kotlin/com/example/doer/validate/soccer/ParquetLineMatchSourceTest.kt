@@ -1,5 +1,7 @@
 package com.example.doer.validate.soccer
 
+import com.example.doer.validate.soccer.internal.adapter.outbound.parquet.ParquetLineMatchSource
+
 import com.example.doer.validate.hypothesis.HypothesisTestSupport
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue

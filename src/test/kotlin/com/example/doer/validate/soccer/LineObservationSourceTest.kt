@@ -1,5 +1,9 @@
 package com.example.doer.validate.soccer
 
+import com.example.doer.validate.internal.hypothesis.domain.Observation
+
+import com.example.doer.validate.soccer.internal.application.LineObservationSource
+
 import com.example.doer.feed.LineHistoryQuery
 import com.example.doer.feed.LineMarket
 import com.example.doer.feed.LineQuery
@@ -11,11 +15,11 @@ import com.example.doer.shared.FixtureId
 import com.example.doer.shared.soccer.Market
 import com.example.doer.shared.Selection
 import com.example.doer.validate.hypothesis.HypothesisTestSupport
-import com.example.doer.validate.soccer.LineDropObservationRule
-import com.example.doer.validate.hypothesis.application.LineMatch
-import com.example.doer.validate.hypothesis.application.LineMatchSource
-import com.example.doer.validate.hypothesis.domain.EvaluateHypothesis
-import com.example.doer.validate.hypothesis.domain.HypothesisRule
+import com.example.doer.validate.soccer.internal.domain.LineDropObservationRule
+import com.example.doer.validate.internal.hypothesis.application.LineMatch
+import com.example.doer.validate.internal.hypothesis.application.LineMatchSource
+import com.example.doer.validate.internal.hypothesis.domain.EvaluateHypothesis
+import com.example.doer.validate.internal.hypothesis.domain.HypothesisRule
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull

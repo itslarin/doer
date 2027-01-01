@@ -1,9 +1,10 @@
 package com.example.doer.feed.soccer
 
+import com.example.doer.feed.QuarantineReason
+
 import com.example.doer.feed.soccer.FeedTestSupport
 import com.example.doer.feed.soccer.FeedTestSupport.Env
-import com.example.doer.feed.QuarantineReason
-import com.example.doer.feed.soccer.LoadStatus
+import com.example.doer.feed.soccer.internal.application.LoadStatus
 import com.example.doer.shared.BookmakerId
 import com.example.doer.shared.FixtureId
 import com.example.doer.shared.soccer.Market

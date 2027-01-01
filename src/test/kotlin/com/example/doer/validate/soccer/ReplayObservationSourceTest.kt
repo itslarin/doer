@@ -1,13 +1,14 @@
 package com.example.doer.validate.soccer
 
+import com.example.doer.validate.soccer.internal.application.ReplayObservationSource
 import com.example.doer.feed.soccer.BetOutcome
 import com.example.doer.shared.Selection
 import com.example.doer.validate.ValidateFixtures
-import com.example.doer.validate.application.ReplayRunRequest
-import com.example.doer.validate.application.ReplayRunSource
+import com.example.doer.validate.internal.application.ReplayRunRequest
+import com.example.doer.validate.internal.application.ReplayRunSource
 import com.example.doer.validate.hypothesis.HypothesisTestSupport
-import com.example.doer.validate.hypothesis.domain.EvaluateHypothesis
-import com.example.doer.validate.hypothesis.domain.SplitDimension
+import com.example.doer.validate.internal.hypothesis.domain.EvaluateHypothesis
+import com.example.doer.validate.internal.hypothesis.domain.SplitDimension
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull

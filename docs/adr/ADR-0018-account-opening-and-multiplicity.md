@@ -67,7 +67,7 @@ amended-by: ADR-0026
 - Словарь и порты: `src/main/kotlin/com/example/doer/shared/Model.kt` (`AccountId`,
   `accountId` у событий/намерений/заявок), `ledger/LedgerPort.kt` (все проекции по
   `accountId`), `risk/RiskPort.kt`, `staking/StakingPort.kt`, `exec/VenuePort.kt`,
-  `feed/PricePort.kt`, `feed/soccer/HistoryPort.kt`, `strategy/StrategyPort.kt` — нет
+  `feed/PricePort.kt`, `feed/soccer/internal/application/HistoryPort.kt`, `strategy/StrategyPort.kt` — нет
   системного singleton-состояния.
 - Тесты: `src/test/kotlin/com/example/doer/shared/AccountModelTest.kt` (`accountId`
   обязателен; нет событий пополнения/переводов); `src/test/kotlin/com/example/doer/ledger/AccountsSchemaTest.kt`

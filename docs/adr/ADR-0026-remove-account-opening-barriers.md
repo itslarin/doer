@@ -68,19 +68,19 @@ open_questions: []
 ## Где реализовано/обеспечено
 - Требования: `openspec/specs/control/spec.md` (`REQ-CONTROL-003`, `REQ-CONTROL-005`,
   `REQ-CONTROL-006`), `openspec/specs/report/spec.md` (`REQ-REPORT-004`).
-- Код: `src/main/kotlin/com/example/doer/control/domain/AccountOpeningRules.kt`
+- Код: `src/main/kotlin/com/example/doer/control/internal/domain/AccountOpeningRules.kt`
   (проверка только права `ACCOUNT_OPEN`, ссылка на последний остановленный счёт),
   `src/main/kotlin/com/example/doer/control/ControlModels.kt` (без `BarrierProfile`/
   `OpeningBarrierParams`/`BarrierConfig` и кодов отказов барьеров),
   `src/main/kotlin/com/example/doer/control/ControlPorts.kt` (без конфигурации
-  барьеров и `lockUser`), `src/main/kotlin/com/example/doer/control/application/ControlService.kt`
-  (`openAccount` без проверки барьеров), `src/main/kotlin/com/example/doer/control/adapter/outbound/jdbc/JdbcControlStore.kt`,
+  барьеров и `lockUser`), `src/main/kotlin/com/example/doer/control/internal/application/ControlService.kt`
+  (`openAccount` без проверки барьеров), `src/main/kotlin/com/example/doer/control/internal/adapter/outbound/jdbc/JdbcControlStore.kt`,
   `src/main/kotlin/com/example/doer/report/AccountReport.kt`,
-  `src/main/kotlin/com/example/doer/report/application/BuildAccountReport.kt`.
+  `src/main/kotlin/com/example/doer/report/internal/application/BuildAccountReport.kt`.
 - Схема: `src/main/resources/db/changelog/control/2026-12-25-control.sql` — нет
   `opening_barrier_config` и колонок параметров в `account_opening`; `account_stop`
   и `related_stopped_account_id` сохранены для аудита ссылки.
-- Тесты: `src/test/kotlin/com/example/doer/control/domain/AccountOpeningRulesTest.kt`
+- Тесты: `src/test/kotlin/com/example/doer/control/internal/domain/AccountOpeningRulesTest.kt`
   (нет права — отказ; без ограничений; ссылка на последний остановленный счёт),
   `src/test/kotlin/com/example/doer/control/ControlServiceTest.kt` (отказ без права
   без побочных эффектов; повторное открытие и после останова допустимы),

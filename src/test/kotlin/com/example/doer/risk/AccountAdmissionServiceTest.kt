@@ -1,5 +1,7 @@
 package com.example.doer.risk
 
+import com.example.doer.risk.internal.application.AccountAdmissionService
+
 import com.example.doer.ledger.InMemoryLedgerPort
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.LedgerEvent

@@ -1,14 +1,14 @@
 package com.example.doer.validate.soccer
 
-import com.example.doer.validate.hypothesis.application.LineMatch
-
+import com.example.doer.validate.soccer.internal.domain.LineDropObservationRule
+import com.example.doer.validate.internal.hypothesis.application.LineMatch
 import com.example.doer.feed.LineMarket
 import com.example.doer.feed.MarketLine
 import com.example.doer.shared.BookmakerId
 import com.example.doer.shared.FixtureId
 import com.example.doer.shared.Selection
 import com.example.doer.validate.hypothesis.HypothesisTestSupport
-import com.example.doer.validate.hypothesis.domain.HypothesisRule
+import com.example.doer.validate.internal.hypothesis.domain.HypothesisRule
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue

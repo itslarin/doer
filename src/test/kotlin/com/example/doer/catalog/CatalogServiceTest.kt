@@ -1,5 +1,7 @@
 package com.example.doer.catalog
 
+import com.example.doer.catalog.internal.application.CatalogService
+
 import com.example.doer.shared.FixtureId
 import com.example.doer.shared.soccer.Market
 import com.example.doer.shared.Selection

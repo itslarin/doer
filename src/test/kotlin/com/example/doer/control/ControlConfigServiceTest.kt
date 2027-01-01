@@ -1,6 +1,6 @@
 package com.example.doer.control
 
-import com.example.doer.control.application.ControlService
+import com.example.doer.control.internal.application.ControlService
 import com.example.doer.ledger.InMemoryLedgerPort
 import com.example.doer.risk.InMemoryRiskConstitutionStore
 import com.example.doer.risk.RiskConstitution
@@ -14,12 +14,12 @@ import com.example.doer.shared.ReplayClock
 import com.example.doer.shared.UserId
 import com.example.doer.shared.VenueId
 import com.example.doer.staking.AccountStakingPolicyConfig
-import com.example.doer.staking.DefaultStakingPolicyFactory
+import com.example.doer.staking.internal.application.DefaultStakingPolicyFactory
 import com.example.doer.staking.InMemoryStakingPolicyConfigStore
 import com.example.doer.staking.StakingDescriptor
 import com.example.doer.staking.StakingPolicyConfigJson
 import com.example.doer.staking.StakingPolicyResolution
-import com.example.doer.staking.StoreBackedStakingPolicyRegistry
+import com.example.doer.staking.internal.application.StoreBackedStakingPolicyRegistry
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull

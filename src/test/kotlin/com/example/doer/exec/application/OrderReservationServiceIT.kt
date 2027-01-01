@@ -4,7 +4,7 @@ import com.example.doer.DoerApplication
 import com.example.doer.exec.OrderReservationService
 import com.example.doer.exec.ReservationDecision
 import com.example.doer.ledger.LedgerPort
-import com.example.doer.risk.MinimalRiskGate
+import com.example.doer.risk.internal.application.MinimalRiskGate
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.BundleId
 import com.example.doer.shared.BundleIntent

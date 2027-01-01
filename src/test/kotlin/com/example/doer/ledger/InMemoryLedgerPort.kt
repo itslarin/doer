@@ -1,6 +1,6 @@
 package com.example.doer.ledger
 
-import com.example.doer.ledger.domain.LedgerFold
+import com.example.doer.ledger.internal.domain.LedgerFold
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.Exposure
 import com.example.doer.shared.FixtureId

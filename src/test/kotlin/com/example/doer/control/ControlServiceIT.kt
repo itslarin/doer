@@ -1,10 +1,10 @@
 package com.example.doer.control
 
 import com.example.doer.DoerApplication
-import com.example.doer.control.application.ControlService
+import com.example.doer.control.internal.application.ControlService
 import com.example.doer.ledger.LedgerPort
 import com.example.doer.report.ReportPeriod
-import com.example.doer.report.application.BuildAccountReport
+import com.example.doer.report.internal.application.BuildAccountReport
 import com.example.doer.shared.ClockPort
 import com.example.doer.shared.Ids
 import com.example.doer.shared.LedgerEvent
@@ -235,7 +235,7 @@ class ControlServiceIT {
         assertNotNull(store.statusRecord(account))
         val rejected = com.example.doer.exec.OrderReservationService(
             ledger,
-            com.example.doer.risk.MinimalRiskGate(maxStakeFractionOfAvailable = BigDecimal.ONE),
+            com.example.doer.risk.internal.application.MinimalRiskGate(maxStakeFractionOfAvailable = BigDecimal.ONE),
             clock,
             store,
         ).checkAndReserve(

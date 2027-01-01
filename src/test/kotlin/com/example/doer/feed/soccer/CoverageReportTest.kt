@@ -1,6 +1,6 @@
 package com.example.doer.feed.soccer
 
-import com.example.doer.feed.soccer.BuildCoverageReport
+import com.example.doer.feed.soccer.internal.application.BuildCoverageReport
 import com.example.doer.shared.BookmakerId
 import com.example.doer.shared.soccer.Market
 import com.example.doer.shared.Snapshot

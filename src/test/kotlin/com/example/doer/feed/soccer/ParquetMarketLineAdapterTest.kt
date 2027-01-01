@@ -1,5 +1,6 @@
 package com.example.doer.feed.soccer
 
+import com.example.doer.feed.soccer.internal.adapter.outbound.parquet.ParquetMarketLineAdapter
 import com.example.doer.feed.LineHistoryQuery
 import com.example.doer.feed.LineMarket
 import com.example.doer.feed.LineQuery

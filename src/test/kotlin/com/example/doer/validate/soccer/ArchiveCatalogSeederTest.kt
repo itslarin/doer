@@ -1,9 +1,9 @@
 package com.example.doer.validate.soccer
 
-import com.example.doer.feed.soccer.ArchiveCatalogSeeder
+import com.example.doer.feed.soccer.internal.application.ArchiveCatalogSeeder
 import com.example.doer.feed.soccer.ArchiveCsvFile
 import com.example.doer.catalog.CatalogRegistry
-import com.example.doer.catalog.CatalogService
+import com.example.doer.catalog.internal.application.CatalogService
 import com.example.doer.catalog.EventQuery
 import com.example.doer.catalog.EventResolution
 import com.example.doer.feed.soccer.FeedTestSupport

@@ -79,9 +79,9 @@ open_questions: [Q-0046]
   `ROI_NET`.
 
 ## Где реализовано/обеспечено
-- Источник: `src/main/kotlin/com/example/doer/validate/soccer/LineObservationSource.kt`,
+- Источник: `src/main/kotlin/com/example/doer/validate/soccer/internal/application/LineObservationSource.kt`,
   `ParquetLineMatchSource.kt`.
-- Контракт правила/события: `src/main/kotlin/com/example/doer/validate/hypothesis/application/LineObservationRule.kt`;
+- Контракт правила/события: `src/main/kotlin/com/example/doer/validate/internal/hypothesis/application/LineObservationRule.kt`;
   правило: `LineDropObservationRule.kt`.
 - Тесты: `LineDropObservationRuleTest.kt`, `LineObservationSourceTest.kt`,
   `ParquetLineMatchSourceTest.kt`.

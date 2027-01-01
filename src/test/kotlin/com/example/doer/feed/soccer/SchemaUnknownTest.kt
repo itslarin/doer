@@ -1,10 +1,10 @@
 package com.example.doer.feed.soccer
 
-import com.example.doer.feed.QuarantineReason
+import com.example.doer.feed.soccer.internal.application.LoadStatus
 
-import com.example.doer.feed.soccer.SchemaVariants
-import com.example.doer.feed.soccer.UnknownSchemaException
-import com.example.doer.feed.soccer.LoadStatus
+import com.example.doer.feed.QuarantineReason
+import com.example.doer.feed.soccer.internal.adapter.outbound.csv.SchemaVariants
+import com.example.doer.feed.soccer.internal.adapter.outbound.csv.UnknownSchemaException
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue

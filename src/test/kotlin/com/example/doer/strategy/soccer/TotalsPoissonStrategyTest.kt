@@ -1,5 +1,10 @@
 package com.example.doer.strategy.soccer
 
+import com.example.doer.shared.Assessment
+
+import com.example.doer.strategy.soccer.internal.application.TotalsPoissonStrategy
+import com.example.doer.strategy.soccer.internal.application.StubStrategy
+
 import com.example.doer.strategy.StrategyDescriptor
 
 import com.example.doer.shared.AccountId

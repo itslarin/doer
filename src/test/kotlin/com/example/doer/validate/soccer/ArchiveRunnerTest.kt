@@ -18,7 +18,7 @@ import com.example.doer.strategy.soccer.StrategyConfig
 import com.example.doer.strategy.StrategyDescriptor
 import com.example.doer.strategy.soccer.TotalsPoissonStrategyConfig
 import com.example.doer.strategy.soccer.TotalsPoissonStrategyParams
-import com.example.doer.validate.domain.RefusalCode
+import com.example.doer.validate.internal.domain.RefusalCode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull

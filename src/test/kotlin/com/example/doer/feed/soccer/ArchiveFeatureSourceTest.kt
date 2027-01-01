@@ -1,5 +1,9 @@
 package com.example.doer.feed.soccer
 
+import com.example.doer.feed.soccer.internal.application.ArchiveFeatureSource
+import com.example.doer.feed.soccer.internal.application.InPlayHistory
+import com.example.doer.feed.soccer.internal.application.HistoryPort
+
 import com.example.doer.catalog.CatalogEvent
 import com.example.doer.catalog.CatalogRegistry
 import com.example.doer.catalog.CatalogResult

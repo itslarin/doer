@@ -1,16 +1,21 @@
 package com.example.doer.feed.soccer
 
+import com.example.doer.feed.soccer.internal.application.ArchiveCatalogSeeder
+import com.example.doer.feed.soccer.internal.configuration.FeedProperties
+import com.example.doer.feed.soccer.internal.application.ArchiveTotalsFeatureSource
+import com.example.doer.feed.soccer.internal.application.ArchiveFeatureSource
+
 import com.example.doer.catalog.CatalogRegistry
-import com.example.doer.catalog.CatalogService
+import com.example.doer.catalog.catalogApi
 import com.example.doer.exec.PaperVenues
-import com.example.doer.feed.soccer.ReplayRunner
-import com.example.doer.feed.soccer.CsvFeedAdapter
-import com.example.doer.feed.soccer.InMemoryFeedStore
-import com.example.doer.feed.soccer.InMemoryQuarantineSink
-import com.example.doer.feed.soccer.SourceFileStore
-import com.example.doer.feed.soccer.BuildCoverageReport
-import com.example.doer.feed.soccer.LoadArchive
-import com.example.doer.ledger.InMemoryLedger
+import com.example.doer.feed.soccer.internal.application.ReplayRunner
+import com.example.doer.feed.soccer.internal.adapter.outbound.csv.CsvFeedAdapter
+import com.example.doer.feed.soccer.internal.adapter.outbound.memory.InMemoryFeedStore
+import com.example.doer.feed.soccer.internal.adapter.outbound.memory.InMemoryQuarantineSink
+import com.example.doer.feed.soccer.internal.adapter.outbound.file.SourceFileStore
+import com.example.doer.feed.soccer.internal.application.BuildCoverageReport
+import com.example.doer.feed.soccer.internal.application.LoadArchive
+import com.example.doer.ledger.inMemoryLedger
 import com.example.doer.risk.RiskPort
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.BookmakerId
@@ -63,7 +68,7 @@ class ArchiveFeedSession private constructor(
         season: String,
         leagueCode: String?,
     ): ReplayReport {
-        val ledger = InMemoryLedger()
+        val ledger = inMemoryLedger()
         ledger.append(LedgerEvent.EnvelopeOpened(genesisAt, accountId, bankroll))
         val clock = ReplayClock(genesisAt)
         val paper = PaperVenues.create(paperVenueId, clock)
@@ -100,7 +105,7 @@ class ArchiveFeedSession private constructor(
             val store = InMemoryFeedStore(properties)
             val quarantine = InMemoryQuarantineSink()
             val loader = LoadArchive(
-                catalog = CatalogService(registry),
+                catalog = catalogApi(registry),
                 sourceFiles = SourceFileStore(sourceFilesDir),
                 adapter = adapter,
                 store = store,

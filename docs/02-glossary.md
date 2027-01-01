@@ -116,5 +116,5 @@ open_questions: [Q-0004, Q-0011, Q-0019, Q-0042, Q-0043]
 (`FeatureSource`/`FixtureFeatures`/`BaselineStrategy`/`BaselineStrategyConfigJson`,
 `TotalsFeatureSource`/`TotalsFeatures`/`TotalsPoissonStrategy`/
 `TotalsPoissonStrategyConfigJson`/`StrategyConfigJson`),
-PIT-фичи `feed/soccer/ArchiveFeatureSource` (`ADR-0030`) и
+PIT-фичи `feed/soccer/internal/application/ArchiveFeatureSource` (`ADR-0030`) и
 `feed/soccer/ArchiveTotalsFeatureSource` (`ADR-0030`).

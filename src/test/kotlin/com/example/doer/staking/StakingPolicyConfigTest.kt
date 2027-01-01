@@ -1,5 +1,11 @@
 package com.example.doer.staking
 
+import com.example.doer.staking.internal.application.DefaultStakingPolicyFactory
+
+import com.example.doer.staking.internal.domain.FixedFlatStakingPolicy
+import com.example.doer.staking.internal.domain.LowerFixedFlatStakingPolicy
+import com.example.doer.staking.internal.domain.UpperFixedFlatStakingPolicy
+
 import com.example.doer.shared.AccountId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows

@@ -15,7 +15,8 @@ updated: 2027-01-01
   `strategy`, `risk`, `staking`, `exec`, `ledger`, `control`, `report`,
   `validate` (+ `validate.hypothesis`; спортивные слои — подпакеты
   `*.soccer` и `*.basketball` внутри `shared`/`catalog`/`feed`/`strategy`/
-  `validate`, `ADR-0050`, `ADR-0051`). Реализованы: единый risk-гейт и
+  `validate`, `ADR-0050`, `ADR-0051`; API модулей — в корне, реализация — в
+  `internal`, `ADR-0053`). Реализованы: единый risk-гейт и
   конституция счёта, per-account `StakingPolicy`, append-only ledger,
   check-and-reserve, роли/открытие счетов, отчётность, replay-исполнитель и
   исследовательский слой гипотез.
@@ -68,7 +69,7 @@ Risk-гейт, лимиты/конституция счёта, staking, ledger �
 | Инварианты, домен, границы | `AGENTS.md`, `docs/00-vision.md`, `docs/01-scope.md`, `docs/02-glossary.md`, `docs/03-domain-model.md` |
 | Capability и NFR | `docs/04-capability-map.md`, `docs/05-nfr.md` |
 | Архитектура кода (пакеты/модули) | `docs/architecture.md` |
-| Решения | `docs/adr/` — 35 действующих ADR (диапазон `ADR-0001…ADR-0052`; история — в git) |
+| Решения | `docs/adr/` — 36 действующих ADR (диапазон `ADR-0001…ADR-0053`; история — в git) |
 | Требования | `openspec/specs/<capability>/spec.md` |
 | Контракты JSON | `openspec/schemas/*.schema.json` |
 | Вопросы | `docs/questions.md` |

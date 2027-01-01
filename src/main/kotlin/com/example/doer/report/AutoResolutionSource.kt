@@ -1,7 +1,6 @@
 package com.example.doer.report
 
 import com.example.doer.shared.AccountId
-
 /**
  * Наблюдаемая доля сигналов, разрешённых автоматически без оператора
  * (`REQ-REPORT-001`, `ADR-0028`). Территория `CAP-INTAKE` (`Q-0007`); в MVP-0

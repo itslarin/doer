@@ -1,22 +1,23 @@
 package com.example.doer.feed.soccer
 
-import com.example.doer.exec.adapter.outbound.paper.PaperVenueAdapter
-import com.example.doer.feed.soccer.BetOutcome
+import com.example.doer.staking.fixedStakingRegistry
+import com.example.doer.staking.internal.domain.FixedFlatStakingPolicy
+import com.example.doer.staking.internal.domain.FlatStakingPolicy
+import com.example.doer.feed.soccer.internal.application.ReplayRunner
+import com.example.doer.shared.Selection
+import com.example.doer.shared.LedgerEvent
+import com.example.doer.strategy.soccer.internal.application.StubStrategy
+
+import com.example.doer.exec.internal.adapter.outbound.paper.PaperVenueAdapter
 import com.example.doer.feed.soccer.FeedTestSupport
 import com.example.doer.ledger.InMemoryLedgerPort
-import com.example.doer.risk.MinimalRiskGate
+import com.example.doer.risk.internal.application.MinimalRiskGate
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.FixtureId
-import com.example.doer.shared.LedgerEvent
 import com.example.doer.shared.Money
 import com.example.doer.shared.ReplayClock
-import com.example.doer.shared.Selection
 import com.example.doer.shared.VenueId
 import com.example.doer.shared.VenueLedgerEvent
-import com.example.doer.staking.FixedFlatStakingPolicy
-import com.example.doer.staking.FlatStakingPolicy
-import com.example.doer.staking.fixedStakingRegistry
-import com.example.doer.strategy.soccer.StubStrategy
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull

@@ -1,9 +1,11 @@
 package com.example.doer.feed.soccer
 
-import com.example.doer.feed.soccer.CsvFeedAdapter
-import com.example.doer.feed.soccer.LoadArchive
-import com.example.doer.feed.soccer.LoadStatus
-import com.example.doer.feed.soccer.SchemaVariant
+import com.example.doer.feed.soccer.internal.adapter.outbound.csv.CsvFeedAdapter
+import com.example.doer.feed.soccer.internal.configuration.FeedProperties
+import com.example.doer.feed.soccer.internal.application.LoadArchive
+import com.example.doer.feed.soccer.internal.domain.SchemaVariant
+
+import com.example.doer.feed.soccer.internal.application.LoadStatus
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals

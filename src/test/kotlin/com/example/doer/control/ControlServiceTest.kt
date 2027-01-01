@@ -1,6 +1,6 @@
 package com.example.doer.control
 
-import com.example.doer.control.application.ControlService
+import com.example.doer.control.internal.application.ControlService
 import com.example.doer.ledger.InMemoryLedgerPort
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.LedgerEvent

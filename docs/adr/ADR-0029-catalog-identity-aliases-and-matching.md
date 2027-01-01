@@ -139,13 +139,13 @@ open_questions: [Q-0042]
     `MatchingConfig`, `EventSimilarityScorer`, `CatalogReject`/`CatalogResult`),
     `CatalogNormalizer.kt`, `CatalogRegistry.kt`, `CatalogSnapshot.kt`,
     `CatalogApi.kt` (`CatalogApi`), `CatalogService.kt` (`CatalogService`),
-    `adapter/outbound/json/CatalogSnapshotJson.kt`;
-  - `src/main/kotlin/com/example/doer/feed/soccer/LoadArchive.kt` —
+    `catalog/internal/adapter/outbound/json/CatalogSnapshotJson.kt`;
+  - `src/main/kotlin/com/example/doer/feed/soccer/internal/application/LoadArchive.kt` —
     `resolveEvent` → `Resolved`/`Ambiguous`/`NotFound`, карантин
     `IDENTITY_UNRESOLVED` без собственного резолва FEED;
   - `ExactMatchCatalog` удалён; `CatalogApiTest`, `FeedTestSupport`,
     `ReplaySmokeIT` и тесты feed переведены на `CatalogRegistry` + `CatalogService`.
 - Тесты: `catalog/CatalogModelsTest.kt`, `catalog/CatalogRegistryTest.kt`,
   `catalog/CatalogServiceTest.kt`, `catalog/CatalogApiTest.kt`,
-  `catalog/adapter/outbound/json/CatalogSnapshotJsonTest.kt`,
+  `catalog/internal/adapter/outbound/json/CatalogSnapshotJsonTest.kt`,
   `feed/soccer/CatalogBoundaryTest.kt`; `mvn verify` — 242 unit + 15 IT, 0 failures/errors.

@@ -1,5 +1,8 @@
 package com.example.doer.strategy.soccer
 
+import com.example.doer.strategy.soccer.internal.adapter.outbound.json.BaselineStrategyConfigJson
+import com.example.doer.strategy.soccer.internal.adapter.outbound.json.TotalsPoissonStrategyConfigJson
+
 import com.example.doer.strategy.StrategyDescriptor
 
 import com.example.doer.shared.AccountId

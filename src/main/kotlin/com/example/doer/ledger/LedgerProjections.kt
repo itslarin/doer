@@ -1,6 +1,6 @@
 package com.example.doer.ledger
 
-import com.example.doer.ledger.domain.LedgerFold
+import com.example.doer.ledger.internal.domain.LedgerFold
 import com.example.doer.shared.LedgerEvent
 import com.example.doer.shared.Money
 import java.math.BigDecimal

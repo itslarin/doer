@@ -1,7 +1,7 @@
 package com.example.doer.report
 
-import com.example.doer.report.adapter.outbound.json.AccountReportJson
-import com.example.doer.report.domain.M1Criteria
+import com.example.doer.report.internal.adapter.outbound.json.AccountReportJson
+import com.example.doer.report.internal.domain.M1Criteria
 import com.example.doer.risk.CertificateAdmission
 import com.example.doer.shared.AccountId
 import com.example.doer.shared.Money

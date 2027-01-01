@@ -33,7 +33,7 @@ updated: 2027-01-01
   критерии допуска не выбраны (`Q-0057`, `Q-0058`).
 - **Исследование:** `docs/research/results-ledger.md` — все проверки дали
   отрицательный ROI/CLV; найденного края нет. Результаты не блокируют live.
-- **Глоссарий:** `docs/02-glossary.md` — общая часть, формат и оглавление;
+- **Глоссарий:** `docs/glossary/_index.md` — общая часть, формат и оглавление;
   термины по модулям — `docs/glossary/<module>.md` (термин, русский термин,
   определение на русском).
 
@@ -70,7 +70,7 @@ Risk-гейт, лимиты/конституция счёта, staking, ledger �
 
 | Артефакт | Где |
 |---|---|
-| Инварианты, домен, границы | `AGENTS.md`, `docs/00-vision.md`, `docs/01-scope.md`, `docs/02-glossary.md` (общая часть и оглавление), `docs/glossary/*.md` (термины по модулям), `docs/03-domain-model.md` |
+| Инварианты, домен, границы | `AGENTS.md`, `docs/00-vision.md`, `docs/01-scope.md`, `docs/glossary/_index.md` (общая часть и оглавление), `docs/glossary/*.md` (термины по модулям), `docs/03-domain-model.md` |
 | Capability и NFR | `docs/04-capability-map.md`, `docs/05-nfr.md` |
 | Архитектура кода (пакеты/модули) | `docs/architecture.md` |
 | Решения | `docs/adr/` — 36 действующих ADR (диапазон `ADR-0001…ADR-0053`; история — в git) |

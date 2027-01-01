@@ -69,4 +69,4 @@ open_questions: [Q-0060]
   ожидания `soccer:*` в `MarketKeyTest`, `RiskConstitutionContractTest`,
   `LedgerEventCodecTest` и др.
 - Спеки `openspec/specs/` и схемы `openspec/schemas/` — namespace `soccer:*`;
-  `docs/architecture.md`, `docs/02-glossary.md`, `docs/STATE.md`.
+  `docs/architecture.md`, `docs/glossary/_index.md`, `docs/STATE.md`.

@@ -88,6 +88,6 @@ open_questions: []
   в схеме нет таблицы/колонок барьеров, атомарное открытие, отказ без права, повтор
   после останова и ссылка в журнале), `src/test/kotlin/com/example/doer/report/AccountReportTest.kt`.
 - Документы: `docs/questions.md` (`Q-0038` закрыт), `docs/01-scope.md` (`R-12`),
-  `docs/02-glossary.md`, `docs/03-domain-model.md`, `docs/04-capability-map.md`,
+  `docs/glossary/_index.md`, `docs/03-domain-model.md`, `docs/04-capability-map.md`,
   `docs/05-nfr.md`, `docs/journeys/J-06-bankroll-exhaustion.md`, `docs/STATE.md`;
   `ADR-0018` помечен как изменённый.

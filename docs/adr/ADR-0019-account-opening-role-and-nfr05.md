@@ -48,7 +48,7 @@ open_questions: []
 
 ## Где реализовано/обеспечено
 - Документы: `docs/00-vision.md` (M2 и формулировка «человек влияет...»),
-  `docs/01-scope.md` (границы счетов), `docs/02-glossary.md` (`Account`,
+  `docs/01-scope.md` (границы счетов), `docs/glossary/_index.md` (`Account`,
   `Роль открытия счёта`, `Роль работы со счётом`), `docs/03-domain-model.md`,
   `docs/04-capability-map.md`, `docs/05-nfr.md` (`NFR-05`), `docs/adr/ADR-0002-human-input-is-data.md`.
 - Требования: `openspec/specs/control/spec.md` (`REQ-CONTROL-003`).

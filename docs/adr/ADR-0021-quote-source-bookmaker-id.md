@@ -89,7 +89,7 @@ supersedes: []
   (`latest(bookmakerId: BookmakerId, ...)`).
 - Тесты: `src/test/kotlin/com/example/doer/shared/AccountModelTest.kt`
   (`BookmakerId` в ID-типах; тест «источник котировки — BookmakerId, не VenueId»).
-- Документы: `docs/02-glossary.md` (`Bookmaker`, коллизия `Venue` ≠ `Bookmaker`),
+- Документы: `docs/glossary/_index.md` (`Bookmaker`, коллизия `Venue` ≠ `Bookmaker`),
   `docs/adr/ADR-0014-multi-venue-seams.md` (уточнение), `docs/questions.md`
   (`Q-0037` closed).
 - Канонизация `bookmaker` → `BookmakerId`: `feed/soccer/internal/adapter/outbound/csv/ColumnMapping.kt`,

@@ -50,7 +50,7 @@ open_questions: []
   позволяет им воспользоваться его результатами.
 
 ## Где реализовано/обеспечено
-- Документы: `docs/00-vision.md` (M1/M4), `docs/02-glossary.md`
+- Документы: `docs/00-vision.md` (M1/M4), `docs/glossary/_index.md`
   (`PolicyCertificate`), `docs/03-domain-model.md`, `docs/04-capability-map.md`,
   `docs/05-nfr.md` (`NFR-07`), `docs/journeys/J-07-validation-admission.md`.
 - Требования: `openspec/specs/risk/spec.md` (`REQ-RISK-003`),

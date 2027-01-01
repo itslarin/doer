@@ -124,6 +124,6 @@ open_questions: [Q-0015]
   `src/test/kotlin/com/example/doer/exec/application/OrderReservationServiceIT.kt`
   (Postgres/Testcontainers: параллельные заявки на всё `Available`, отказ гейта без
   событий), `JdbcLedgerAdapterTest.kt`, `ReplayRunnerTest.kt`, `ReplaySmokeIT.kt`.
-- Документы: `docs/02-glossary.md`, `docs/03-domain-model.md`,
+- Документы: `docs/glossary/_index.md`, `docs/03-domain-model.md`,
   `docs/04-capability-map.md`, `docs/questions.md` (`Q-0022`, `Q-0039` закрыты),
   `docs/STATE.md`.

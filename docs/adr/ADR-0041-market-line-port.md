@@ -141,7 +141,7 @@ timestamped-тики 1X2, азиатского гандикапа и тотал�
 - Архив: `data/archive-movement/` (`README.md`, `provenance.json`,
   `sha256sums.txt`, `build_slice.py`, `rest/`), проверка целостности
   `sha256sum -c sha256sums.txt` в корне и `rest/`.
-- Документы: `docs/STATE.md`, `docs/04-capability-map.md`, `docs/02-glossary.md`,
+- Документы: `docs/STATE.md`, `docs/04-capability-map.md`, `docs/glossary/_index.md`,
   `docs/questions.md` (`Q-0045` closed, `Q-0046` deferred).
 - Не менялись: `GateM1`, `PolicyCertificate`, `RunValidation`, `ArchiveRunCli`,
   `ReplayRunner`, денежные capability, live-адаптеры, `data/archive-movement/`.

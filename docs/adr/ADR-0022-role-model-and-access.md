@@ -76,7 +76,7 @@ open_questions: []
 ## Где реализовано/обеспечено
 - Требования: `openspec/specs/control/spec.md`
   (`REQ-CONTROL-003`, `REQ-CONTROL-004`).
-- Документы: `docs/02-glossary.md` (`User`, `AccountMembership`, `OWNER`, `WORK`,
+- Документы: `docs/glossary/_index.md` (`User`, `AccountMembership`, `OWNER`, `WORK`,
   `VIEW`, `Роль открытия счёта`), `docs/03-domain-model.md`,
   `docs/04-capability-map.md`, `docs/journeys/J-06-bankroll-exhaustion.md`.
 - Код и схема (срез `CAP-CONTROL`):

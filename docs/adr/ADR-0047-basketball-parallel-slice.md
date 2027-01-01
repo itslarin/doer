@@ -293,4 +293,4 @@ seam**: домен/фиды/стратегии/валидация баскетб
   live-адаптеров в сборке пока нет; их добавление — отдельное изменение
   (`ADR-0049`).
 - Discovery-слой: `docs/questions.md`, `docs/01-scope.md`,
-  `docs/02-glossary.md`, `docs/04-capability-map.md`, `docs/STATE.md`.
+  `docs/glossary/_index.md`, `docs/04-capability-map.md`, `docs/STATE.md`.

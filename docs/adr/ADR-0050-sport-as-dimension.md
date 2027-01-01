@@ -100,7 +100,7 @@ capability: пакеты верхнего уровня должны соотве
 - Пакеты верхнего уровня: `shared`, `catalog`, `feed`, `strategy`, `staking`,
   `risk`, `exec`, `ledger`, `control`, `report`, `validate` (11 модулей).
 - `docs/architecture.md` и `04-capability-map.md` отражают спорт как
-  измерение; `02-glossary.md` вводит термин `Sport` (вид спорта).
+  измерение; `docs/glossary/_index.md` вводит термин `Sport` (вид спорта).
 - `shared` расширяет правило: допускаются чистые спортивные типы и правила
   (`shared.<sport>`) без бинов, use case и адаптеров; правило `shared`
   проверяется ArchUnit-тестом.
@@ -134,5 +134,5 @@ capability: пакеты верхнего уровня должны соотве
   `deprecated`.
 - `src/test/kotlin/com/example/doer/ModularityTest.kt` — границы модулей и
   правило `shared` (ArchUnit).
-- `docs/architecture.md`, `docs/04-capability-map.md`, `docs/02-glossary.md`,
+- `docs/architecture.md`, `docs/04-capability-map.md`, `docs/glossary/_index.md`,
   `docs/01-scope.md`, `docs/STATE.md`.

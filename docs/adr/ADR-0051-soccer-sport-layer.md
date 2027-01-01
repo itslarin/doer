@@ -79,7 +79,7 @@ PIT-фичи, стратегии `baseline-elo-form`/`totals-poisson-ou25`, ар
    каркасом проверки гипотез (`ADR-0040`), футбольные правила наблюдений
    вынесены в `validate.soccer`.
 5. **Порядок.** ADR → перенос кода и тестов → обновление
-   `docs/architecture.md`, `docs/02-glossary.md`, `docs/STATE.md`.
+   `docs/architecture.md`, `docs/glossary/_index.md`, `docs/STATE.md`.
    `ModularityTest` и тесты подтверждают, что границы и поведение сохранены.
 
 ## Следствия
@@ -90,7 +90,7 @@ PIT-фичи, стратегии `baseline-elo-form`/`totals-poisson-ou25`, ар
   сохранено, цикла нет); `validate.soccer` — named interface модуля
   `validate`.
 - `docs/architecture.md` фиксирует состав корня и спортивных подпакетов,
-  `docs/02-glossary.md` — термин `Sport` с перечнем слоёв.
+  `docs/glossary/_index.md` — термин `Sport` с перечнем слоёв.
 - `Q-0060` (deferred): когда и как генерализировать футбольно-ориентированные
   корневые контракты (`Quote`/`Market`, `PricePort`, `StrategyPort`,
   `validate.application`) под несколько видов спорта.
@@ -125,5 +125,5 @@ PIT-фичи, стратегии `baseline-elo-form`/`totals-poisson-ou25`, ар
   `@NamedInterface("soccer")`.
 - Тесты перенесены в `feed/soccer`, `strategy/soccer`,
   `validate/soccer`; `ModularityTest` проверяет границы модулей и `shared`.
-- `docs/architecture.md`, `docs/02-glossary.md`, `docs/STATE.md`,
+- `docs/architecture.md`, `docs/glossary/_index.md`, `docs/STATE.md`,
   `docs/questions.md` (`Q-0060`).

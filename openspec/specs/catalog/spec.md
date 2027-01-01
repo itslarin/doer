@@ -143,7 +143,7 @@ cold-конфигурации (`Q-0042`); числовые значения по
 используется. Ключ маппится в `MarketKey` (`basketball:<type>:ft[:<line>]`);
 не-FT, четвертные линии и другие виды спорта отклоняются.
 Источник: `ADR-0047` (п. 2, 6, 10), `ADR-0050`, `Q-0051`, `Q-0053`, `Q-0055`,
-`02-glossary`.
+`docs/glossary/_index.md`.
 
 #### Scenario: Канонический ключ и маппинг в MarketKey
 - **WHEN** сформирован `BasketballMarketKey` для `ML/FT/—`, `SPREAD/FT/-3.5` или `TOTALS/FT/220.5`

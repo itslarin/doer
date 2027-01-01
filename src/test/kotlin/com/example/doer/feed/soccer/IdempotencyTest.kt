@@ -31,7 +31,7 @@ class IdempotencyTest {
         val first = env.loader.load(url, bytes, FeedTestSupport.T0, "E0", "2425")
         val sourcesAfterFirst = env.store.sources().size
         val quotesAfterFirst = env.store.quotes(
-            env.catalog.resolve("E0", java.time.LocalDate.of(2024, 8, 10), "Man United", "Fulham")!!,
+            env.catalog.resolve("soccer", "E0", java.time.LocalDate.of(2024, 8, 10), "Man United", "Fulham")!!,
             FeedTestSupport.AFTER_ALL,
         ).size
 
@@ -45,7 +45,7 @@ class IdempotencyTest {
         assertEquals(
             quotesAfterFirst,
             env.store.quotes(
-                env.catalog.resolve("E0", java.time.LocalDate.of(2024, 8, 10), "Man United", "Fulham")!!,
+                env.catalog.resolve("soccer", "E0", java.time.LocalDate.of(2024, 8, 10), "Man United", "Fulham")!!,
                 FeedTestSupport.AFTER_ALL,
             ).size,
         )

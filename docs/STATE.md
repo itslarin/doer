@@ -73,7 +73,7 @@ Risk-гейт, лимиты/конституция счёта, staking, ledger �
 | Инварианты, домен, границы | `AGENTS.md`, `docs/00-vision.md`, `docs/01-scope.md`, `docs/glossary/_index.md` (общая часть и оглавление), `docs/glossary/*.md` (термины по модулям), `docs/03-domain-model.md` |
 | Capability и NFR | `docs/04-capability-map.md`, `docs/05-nfr.md` |
 | Архитектура кода (пакеты/модули) | `docs/architecture.md` |
-| Решения | `docs/adr/` — 36 действующих ADR (диапазон `ADR-0001…ADR-0053`; история — в git) |
+| Решения | `docs/adr/` — 37 действующих ADR (диапазон `ADR-0001…ADR-0054`; история — в git) |
 | Требования | `openspec/specs/<capability>/spec.md` |
 | Контракты JSON | `openspec/schemas/*.schema.json` |
 | Вопросы | `docs/questions.md` |

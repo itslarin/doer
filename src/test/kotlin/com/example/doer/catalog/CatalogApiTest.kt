@@ -25,7 +25,7 @@ class CatalogApiTest {
         assertTrue(registry.registerTeam(Team(TeamId(awayId), away)) is CatalogResult.Ok)
         assertTrue(
             registry.registerEvent(
-                CatalogEvent(FixtureId(fixtureId), league, date, TeamId(homeId), TeamId(awayId)),
+                CatalogEvent(FixtureId(fixtureId), "soccer", league, date, TeamId(homeId), TeamId(awayId)),
             ) is CatalogResult.Ok,
         )
         return registry
@@ -36,7 +36,7 @@ class CatalogApiTest {
         val registry = registryWith()
         val service = CatalogService(registry)
 
-        val resolved = service.resolveEvent(EventQuery("E0", date, " Alpha ", "Beta "))
+        val resolved = service.resolveEvent(EventQuery("soccer", "E0", date, " Alpha ", "Beta "))
         assertEquals(
             EventResolution.Resolved(FixtureId("0190f5e0-0000-7000-8000-000000000001"), MatchMethod.EXACT),
             resolved,
@@ -45,7 +45,7 @@ class CatalogApiTest {
         val again = registry.registerEvent(
             CatalogEvent(
                 FixtureId("0190f5e0-0000-7000-8000-000000000001"),
-                "E0", date, TeamId("team-alpha"), TeamId("team-beta"),
+                "soccer", "E0", date, TeamId("team-alpha"), TeamId("team-beta"),
             ),
         )
         assertTrue(again is CatalogResult.Ok)
@@ -54,9 +54,10 @@ class CatalogApiTest {
     @Test
     fun `другая лига или дата не даёт точного совпадения`() {
         val service = CatalogService(registryWith())
-        assertEquals(EventResolution.NotFound, service.resolveEvent(EventQuery("E1", date, "Alpha", "Beta")))
-        assertEquals(EventResolution.NotFound, service.resolveEvent(EventQuery("E0", date.plusDays(1), "Alpha", "Beta")))
-        assertTrue(service.resolve("E0", date, "Alpha", "Beta") != null)
-        assertEquals(null, service.resolve("E1", date, "Alpha", "Beta"))
+        assertEquals(EventResolution.NotFound, service.resolveEvent(EventQuery("soccer", "E1", date, "Alpha", "Beta")))
+        assertEquals(EventResolution.NotFound, service.resolveEvent(EventQuery("soccer", "E0", date.plusDays(1), "Alpha", "Beta")))
+        assertEquals(EventResolution.NotFound, service.resolveEvent(EventQuery("basketball", "E0", date, "Alpha", "Beta")))
+        assertTrue(service.resolve("soccer", "E0", date, "Alpha", "Beta") != null)
+        assertEquals(null, service.resolve("soccer", "E1", date, "Alpha", "Beta"))
     }
 }

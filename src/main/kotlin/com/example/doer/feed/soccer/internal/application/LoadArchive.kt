@@ -135,7 +135,7 @@ class LoadArchive(
                 is RowOutcome.Parsed -> {
                     val row = outcome.row
                     val resolution = catalog.resolveEvent(
-                        EventQuery(row.leagueCode, row.date, row.home, row.away),
+                        EventQuery("soccer", row.leagueCode, row.date, row.home, row.away),
                     )
                     val fixtureId = (resolution as? EventResolution.Resolved)?.fixtureId
                     if (fixtureId == null) {

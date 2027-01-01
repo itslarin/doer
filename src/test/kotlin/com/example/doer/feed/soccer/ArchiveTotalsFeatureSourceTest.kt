@@ -93,13 +93,13 @@ class ArchiveTotalsFeatureSourceTest {
             Team(f, "Foxtrot"),
         ).forEach { assertEquals(true, registry.registerTeam(it) is CatalogResult.Ok) }
         listOf(
-            CatalogEvent(f1, "E0", LocalDate.of(2024, 1, 1), a, b),
-            CatalogEvent(f2, "E0", LocalDate.of(2024, 1, 2), c, d),
-            CatalogEvent(f3, "E1", LocalDate.of(2024, 1, 3), a, c),
-            CatalogEvent(f4, "E0", LocalDate.of(2024, 1, 4), b, d),
-            CatalogEvent(f5, "E0", LocalDate.of(2024, 1, 10), a, c),
-            CatalogEvent(f6, "E2", LocalDate.of(2024, 1, 11), a, c),
-            CatalogEvent(f7, "E0", LocalDate.of(2024, 1, 12), e, f),
+            CatalogEvent(f1, "soccer", "E0", LocalDate.of(2024, 1, 1), a, b),
+            CatalogEvent(f2, "soccer", "E0", LocalDate.of(2024, 1, 2), c, d),
+            CatalogEvent(f3, "soccer", "E1", LocalDate.of(2024, 1, 3), a, c),
+            CatalogEvent(f4, "soccer", "E0", LocalDate.of(2024, 1, 4), b, d),
+            CatalogEvent(f5, "soccer", "E0", LocalDate.of(2024, 1, 10), a, c),
+            CatalogEvent(f6, "soccer", "E2", LocalDate.of(2024, 1, 11), a, c),
+            CatalogEvent(f7, "soccer", "E0", LocalDate.of(2024, 1, 12), e, f),
         ).forEach { assertEquals(true, registry.registerEvent(it) is CatalogResult.Ok) }
         return registry
     }

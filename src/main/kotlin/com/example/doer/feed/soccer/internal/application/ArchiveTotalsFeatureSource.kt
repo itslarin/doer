@@ -133,7 +133,7 @@ class ArchiveTotalsFeatureSource(
         val away = event.event.awayTeamId
         addTeam(state, home, event.homeGoals, event.awayGoals)
         addTeam(state, away, event.awayGoals, event.homeGoals)
-        val league = event.event.leagueCode
+        val league = event.event.leagueCode ?: return
         state.leagueGoals[league] = (state.leagueGoals[league] ?: 0L) +
             event.homeGoals.toLong() + event.awayGoals.toLong()
         state.leagueMatches[league] = (state.leagueMatches[league] ?: 0L) + 1L
@@ -187,7 +187,7 @@ class ArchiveTotalsFeatureSource(
         currentEvent: CatalogEvent,
         state: RollingState,
     ): TotalsFeatures? {
-        val league = currentEvent.leagueCode
+        val league = currentEvent.leagueCode ?: return null
         val matches = state.leagueMatches[league] ?: return null
         val goals = state.leagueGoals[league] ?: return null
         if (matches <= 0L || goals <= 0L) return null

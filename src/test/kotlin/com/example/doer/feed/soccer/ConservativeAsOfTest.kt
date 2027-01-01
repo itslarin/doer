@@ -38,7 +38,7 @@ class ConservativeAsOfTest {
             season = "2425",
         )
 
-        val fixture = env.catalog.resolve("E0", LocalDate.of(2024, 8, 10), "Man United", "Fulham")!!
+        val fixture = env.catalog.resolve("soccer", "E0", LocalDate.of(2024, 8, 10), "Man United", "Fulham")!!
         val quotes = env.store.quotes(fixture, FeedTestSupport.AFTER_ALL)
         val prematch = quotes.first {
             it.bookmakerId == BookmakerId("MARKET_AVG") && it.market == Market.X1X2 &&
@@ -69,7 +69,7 @@ class ConservativeAsOfTest {
             season = "2425",
         )
 
-        val fixture = env.catalog.resolve("E0", LocalDate.of(2024, 8, 10), "Man United", "Fulham")!!
+        val fixture = env.catalog.resolve("soccer", "E0", LocalDate.of(2024, 8, 10), "Man United", "Fulham")!!
         val prematch = env.store.quotes(fixture, FeedTestSupport.AFTER_ALL).first {
             it.bookmakerId == BookmakerId("MARKET_AVG") && it.market == Market.OU_2_5 &&
                 it.snapshot == Snapshot.PREMATCH && it.selection == Selection.OVER
@@ -99,7 +99,7 @@ class ConservativeAsOfTest {
         assertEquals(LoadStatus.LOADED, reparsed.status)
         assertEquals(3, reparsed.acceptedFixtures)
 
-        val fixture = env.catalog.resolve("E0", LocalDate.of(2024, 8, 10), "Man United", "Fulham")!!
+        val fixture = env.catalog.resolve("soccer", "E0", LocalDate.of(2024, 8, 10), "Man United", "Fulham")!!
         val prematch = env.store.quotes(fixture, FeedTestSupport.AFTER_ALL).first {
             it.bookmakerId == BookmakerId("MARKET_AVG") && it.market == Market.X1X2 &&
                 it.snapshot == Snapshot.PREMATCH && it.selection == Selection.HOME
@@ -120,7 +120,7 @@ class ConservativeAsOfTest {
             season = "2425",
         )
 
-        val fixture = env.catalog.resolve("E0", LocalDate.of(2024, 8, 10), "Man United", "Fulham")!!
+        val fixture = env.catalog.resolve("soccer", "E0", LocalDate.of(2024, 8, 10), "Man United", "Fulham")!!
         val history = env.store.inPlayHistory(fixture, kickoff.plusSeconds(3600))
         assertEquals(InPlayHistory.Unavailable("гранулярность недоступна"), history)
     }

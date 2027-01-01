@@ -79,7 +79,8 @@ object FeedTestSupport {
         val awayId = registerTeam(registry, away)
         val normalizedLeague = CatalogNormalizer.normalize(leagueCode)
         val existing = registry.events().firstOrNull {
-            CatalogNormalizer.normalize(it.leagueCode) == normalizedLeague &&
+            it.sport == "soccer" &&
+                CatalogNormalizer.normalizeOptional(it.leagueCode) == normalizedLeague &&
                 it.date == date &&
                 it.homeTeamId == homeId &&
                 it.awayTeamId == awayId
@@ -87,6 +88,7 @@ object FeedTestSupport {
         if (existing != null) return existing.fixtureId
         val event = CatalogEvent(
             fixtureId = FixtureId(Ids.newId().toString()),
+            sport = "soccer",
             leagueCode = leagueCode,
             date = date,
             homeTeamId = homeId,

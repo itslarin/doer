@@ -55,7 +55,7 @@ class CatalogSnapshotJsonTest {
         ),
         events = listOf(
             CatalogEvent(
-                FixtureId("fixture-1"), "E0", LocalDate.of(2024, 8, 10),
+                FixtureId("fixture-1"), "soccer", "E0", LocalDate.of(2024, 8, 10),
                 TeamId("team-ars"), TeamId("team-ful"),
             ),
         ),
@@ -98,6 +98,24 @@ class CatalogSnapshotJsonTest {
         val keys = readObject(json, "$.venue_market_mappings[0].selection_map").keys.toList()
         assertEquals(listOf("away", "draw", "home"), keys)
         assertTrue(json.contains("\"schema_version\": \"catalog-v1\""))
+    }
+
+    @Test
+    fun `событие без лиги сериализуется с null и переживает round-trip`() {
+        val snapshot = CatalogSnapshot(
+            teams = emptyList(),
+            events = listOf(
+                CatalogEvent(
+                    FixtureId("fixture-nl"), "soccer", null, LocalDate.of(2024, 8, 10),
+                    TeamId("team-a"), TeamId("team-b"),
+                ),
+            ),
+            aliases = emptyList(),
+            venueMarketMappings = emptyList(),
+        )
+        val json = CatalogSnapshotJson.encode(snapshot)
+        assertTrue(json.contains("\"league_code\": null"))
+        assertEquals(snapshot, CatalogSnapshotJson.decode(json))
     }
 
     @Test

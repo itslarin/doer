@@ -22,18 +22,23 @@ data class Team(
 
 /**
  * Каноническое событие: `FixtureId` остаётся общим id события для FEED/исполнения/
- * валидации; событие уникально по `(leagueCode, date, homeTeamId, awayTeamId)`.
+ * валидации; событие уникально по
+ * `(sport, leagueCode, date, homeTeamId, awayTeamId)` (`ADR-0029`, `ADR-0054`).
  */
 data class CatalogEvent(
     val fixtureId: FixtureId,
-    val leagueCode: String,
+    val sport: String,
+    val leagueCode: String?,
     val date: LocalDate,
     val homeTeamId: TeamId,
     val awayTeamId: TeamId,
 ) {
     init {
         require(fixtureId.value.isNotBlank()) { "fixtureId не может быть пустым" }
-        require(leagueCode.isNotBlank()) { "leagueCode не может быть пустым" }
+        require(sport.isNotBlank()) { "sport не может быть пустым" }
+        require(leagueCode == null || leagueCode.isNotBlank()) {
+            "leagueCode не может быть пустым"
+        }
         require(homeTeamId.value.isNotBlank() && awayTeamId.value.isNotBlank()) {
             "TeamId не может быть пустым"
         }
@@ -82,11 +87,19 @@ data class VenueMarketMapping(
 }
 
 data class EventQuery(
-    val leagueCode: String,
+    val sport: String,
+    val leagueCode: String?,
     val date: LocalDate,
     val home: String,
     val away: String,
-)
+) {
+    init {
+        require(sport.isNotBlank()) { "sport не может быть пустым" }
+        require(leagueCode == null || leagueCode.isNotBlank()) {
+            "leagueCode не может быть пустым"
+        }
+    }
+}
 
 enum class MatchMethod { EXACT, ALIAS, FUZZY, PROBABILISTIC }
 

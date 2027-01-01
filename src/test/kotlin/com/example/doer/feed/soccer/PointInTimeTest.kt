@@ -37,7 +37,7 @@ class PointInTimeTest {
             leagueCode = "E0",
             season = "2425",
         )
-        val fixture = env.catalog.resolve("E0", LocalDate.of(2024, 8, 10), "Man United", "Fulham")!!
+        val fixture = env.catalog.resolve("soccer", "E0", LocalDate.of(2024, 8, 10), "Man United", "Fulham")!!
         return env to fixture
     }
 

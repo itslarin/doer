@@ -8,6 +8,10 @@ open_questions: [Q-0042]
 ---
 # ADR-0029: Идентичность, алиасы и сопоставление CAP-CATALOG
 
+> **Изменено `ADR-0054`:** у события появился явный вид спорта (`sport`), а
+> `leagueCode` стал необязательным; уникальность — по
+> `(sport, leagueCode?, date, homeTeamId, awayTeamId)`.
+
 ## Контекст
 `CAP-CATALOG` выбран срезом MVP-0: он владеет идентичностью
 `Event`/`Market`/`Selection`, алиасами и venue-specific типами рынков, но в коде

@@ -84,10 +84,10 @@ class ArchiveFeatureSourceTest {
             assertTrue(registry.registerTeam(it) is CatalogResult.Ok)
         }
         listOf(
-            CatalogEvent(f1, "E0", LocalDate.of(2024, 1, 1), a, b),
-            CatalogEvent(f2, "E0", LocalDate.of(2024, 1, 2), c, d),
-            CatalogEvent(f3, "E0", LocalDate.of(2024, 1, 10), a, c),
-            CatalogEvent(f4, "E0", LocalDate.of(2024, 1, 11), b, d),
+            CatalogEvent(f1, "soccer", "E0", LocalDate.of(2024, 1, 1), a, b),
+            CatalogEvent(f2, "soccer", "E0", LocalDate.of(2024, 1, 2), c, d),
+            CatalogEvent(f3, "soccer", "E0", LocalDate.of(2024, 1, 10), a, c),
+            CatalogEvent(f4, "soccer", "E0", LocalDate.of(2024, 1, 11), b, d),
         ).forEach { assertTrue(registry.registerEvent(it) is CatalogResult.Ok) }
         return registry
     }

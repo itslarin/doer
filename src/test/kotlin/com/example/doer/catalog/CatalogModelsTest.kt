@@ -19,11 +19,16 @@ class CatalogModelsTest {
         assertThrows<IllegalArgumentException> { Team(TeamId(" "), "Alpha") }
         assertThrows<IllegalArgumentException> { Team(TeamId("team-1"), " ") }
         assertThrows<IllegalArgumentException> {
-            CatalogEvent(fixtureId, "E0", LocalDate.of(2024, 8, 10), TeamId("t"), TeamId("t"))
+            CatalogEvent(fixtureId, "soccer", "E0", LocalDate.of(2024, 8, 10), TeamId("t"), TeamId("t"))
         }
         assertThrows<IllegalArgumentException> {
-            CatalogEvent(FixtureId(" "), "E0", LocalDate.of(2024, 8, 10), TeamId("a"), TeamId("b"))
+            CatalogEvent(FixtureId(" "), "soccer", "E0", LocalDate.of(2024, 8, 10), TeamId("a"), TeamId("b"))
         }
+        assertThrows<IllegalArgumentException> {
+            CatalogEvent(fixtureId, " ", "E0", LocalDate.of(2024, 8, 10), TeamId("a"), TeamId("b"))
+        }
+        val noLeague = CatalogEvent(fixtureId, "soccer", null, LocalDate.of(2024, 8, 10), TeamId("a"), TeamId("b"))
+        assertEquals(null, noLeague.leagueCode)
     }
 
     @Test

@@ -33,7 +33,7 @@ class ArchiveCatalogSeederTest {
         assertEquals(6, first.snapshot.teams.size)
         val service = CatalogService(registry)
         val resolved = service.resolveEvent(
-            EventQuery("E0", LocalDate.of(2024, 8, 10), "Man United", "Fulham"),
+            EventQuery("soccer", "E0", LocalDate.of(2024, 8, 10), "Man United", "Fulham"),
         )
         assertTrue(resolved is EventResolution.Resolved)
 

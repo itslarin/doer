@@ -19,7 +19,13 @@ interface CatalogApi {
      * `Resolved`; `Ambiguous`/`NotFound` → `null` (вызывающий обязан отправить
      * запись в карантин).
      */
-    fun resolve(leagueCode: String, date: LocalDate, home: String, away: String): FixtureId? =
-        (resolveEvent(EventQuery(leagueCode, date, home, away)) as? EventResolution.Resolved)
+    fun resolve(
+        sport: String,
+        leagueCode: String?,
+        date: LocalDate,
+        home: String,
+        away: String,
+    ): FixtureId? =
+        (resolveEvent(EventQuery(sport, leagueCode, date, home, away)) as? EventResolution.Resolved)
             ?.fixtureId
 }

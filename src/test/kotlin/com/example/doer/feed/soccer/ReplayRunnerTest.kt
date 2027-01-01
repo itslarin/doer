@@ -199,7 +199,7 @@ class ReplayRunnerTest {
     fun `replay проходит через PaperVenueAdapter и пишет исполнения в ledger по матчам`() {
         val f = loaded()
         val report = runner(f).replay("2425", "E0")
-        val manUtd = f.env.catalog.resolve("E0", LocalDate.of(2024, 8, 10), "Man United", "Fulham")
+        val manUtd = f.env.catalog.resolve("soccer", "E0", LocalDate.of(2024, 8, 10), "Man United", "Fulham")
         assertNotNull(manUtd)
         val events = f.ledger.events(account).toList()
         assertTrue(events.any { it is VenueLedgerEvent.OrderFilled && it.venueId == paperVenue })

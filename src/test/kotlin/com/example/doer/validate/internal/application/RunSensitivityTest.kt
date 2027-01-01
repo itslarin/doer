@@ -203,7 +203,7 @@ class RunSensitivityTest {
             .filter { it.kickoffTimeMissing }
             .map { it.fixtureId }
             .toSet()
-        assertEquals(setOf(FixtureId(env.catalog.resolve("E0", date, "Blank Home", "Blank Away")!!.value)), missingIds)
+        assertEquals(setOf(FixtureId(env.catalog.resolve("soccer", "E0", date, "Blank Home", "Blank Away")!!.value)), missingIds)
 
         val requests = mutableListOf<ReplayRunRequest>()
         val outcome = runner { request ->

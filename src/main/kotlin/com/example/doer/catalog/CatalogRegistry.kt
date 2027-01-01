@@ -15,7 +15,8 @@ import com.example.doer.shared.soccer.selections
  */
 class CatalogRegistry {
     private data class EventKey(
-        val leagueCode: String,
+        val sport: String,
+        val leagueCode: String?,
         val date: java.time.LocalDate,
         val homeTeamId: TeamId,
         val awayTeamId: TeamId,
@@ -80,7 +81,8 @@ class CatalogRegistry {
             )
         }
         val key = EventKey(
-            leagueCode = CatalogNormalizer.normalize(event.leagueCode),
+            sport = CatalogNormalizer.normalize(event.sport),
+            leagueCode = CatalogNormalizer.normalizeOptional(event.leagueCode),
             date = event.date,
             homeTeamId = event.homeTeamId,
             awayTeamId = event.awayTeamId,
@@ -129,8 +131,9 @@ class CatalogRegistry {
             }
         } else {
             val canonicalLeagueCollision = eventsByFixture.values.any {
-                CatalogNormalizer.normalize(it.leagueCode) == normalizedLabel &&
-                    CatalogNormalizer.normalize(it.leagueCode) !=
+                val code = it.leagueCode ?: return@any false
+                CatalogNormalizer.normalize(code) == normalizedLabel &&
+                    CatalogNormalizer.normalize(code) !=
                     CatalogNormalizer.normalize(alias.targetId)
             }
             if (canonicalLeagueCollision) {
@@ -238,14 +241,16 @@ class CatalogRegistry {
      */
     @Synchronized
     fun findEvent(
-        leagueCode: String,
+        sport: String,
+        leagueCode: String?,
         date: java.time.LocalDate,
         homeTeamId: TeamId,
         awayTeamId: TeamId,
     ): CatalogEvent? {
         val fixtureId = fixtureByKey[
             EventKey(
-                leagueCode = CatalogNormalizer.normalize(leagueCode),
+                sport = CatalogNormalizer.normalize(sport),
+                leagueCode = CatalogNormalizer.normalizeOptional(leagueCode),
                 date = date,
                 homeTeamId = homeTeamId,
                 awayTeamId = awayTeamId,

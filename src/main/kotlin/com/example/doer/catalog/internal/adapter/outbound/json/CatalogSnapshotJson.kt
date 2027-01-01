@@ -48,7 +48,8 @@ object CatalogSnapshotJson {
             events.sortedBy { it.fixtureId.value }.map { event ->
                 obj(
                     "fixture_id" to Json.Str(event.fixtureId.value),
-                    "league_code" to Json.Str(event.leagueCode),
+                    "sport" to Json.Str(event.sport),
+                    "league_code" to (event.leagueCode?.let { Json.Str(it) } ?: Json.Null),
                     "date" to Json.Str(event.date.toString()),
                     "home_team_id" to Json.Str(event.homeTeamId.value),
                     "away_team_id" to Json.Str(event.awayTeamId.value),
@@ -89,7 +90,8 @@ object CatalogSnapshotJson {
 
     private fun Map<String, Any?>.toEvent(): CatalogEvent = CatalogEvent(
         fixtureId = FixtureId(str("fixture_id")),
-        leagueCode = str("league_code"),
+        sport = str("sport"),
+        leagueCode = nullableStr("league_code"),
         date = LocalDate.parse(str("date")),
         homeTeamId = TeamId(str("home_team_id")),
         awayTeamId = TeamId(str("away_team_id")),
@@ -113,6 +115,11 @@ object CatalogSnapshotJson {
     private fun Map<String, Any?>.str(key: String): String =
         this[key] as? String ?: error("ожидалась строка '$key'")
 
+    private fun Map<String, Any?>.nullableStr(key: String): String? {
+        val value = this[key] ?: return null
+        return value as? String ?: error("ожидалась строка или null для '$key'")
+    }
+
     private fun Map<String, Any?>.obj(key: String): Map<String, Any?> = this[key].obj()
 
     private fun Map<String, Any?>.list(key: String): List<Any?> =
@@ -128,6 +135,7 @@ object CatalogSnapshotJson {
         data class Obj(val entries: List<Pair<String, Json>>) : Json
         data class Arr(val items: List<Json>) : Json
         data class Str(val value: String) : Json
+        data object Null : Json
     }
 
     private fun render(value: Json, level: Int = 0): String = when (value) {
@@ -150,6 +158,7 @@ object CatalogSnapshotJson {
         }
 
         is Json.Str -> quote(value.value)
+        Json.Null -> "null"
     }
 
     private fun indent(level: Int): String = "  ".repeat(level)
@@ -189,6 +198,11 @@ object CatalogSnapshotJson {
                 '{' -> objectValue()
                 '[' -> arrayValue()
                 '"' -> stringValue()
+                'n' -> {
+                    require(text.startsWith("null", pos)) { "неожиданное слово на позиции $pos" }
+                    pos += 4
+                    null
+                }
                 else -> error("неожиданный символ '$char' на позиции $pos")
             }
         }

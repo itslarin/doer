@@ -26,7 +26,7 @@ class ArchiveCatalogSeeder(private val adapter: CsvFeedAdapter = CsvFeedAdapter(
     fun seed(registry: CatalogRegistry, files: List<ArchiveCsvFile>): CatalogSeedResult {
         val existingEvents = HashMap<String, FixtureId>()
         registry.events().forEach { event ->
-            existingEvents[eventKey(event.leagueCode, event.date.toString(), event.homeTeamId, event.awayTeamId)] =
+            existingEvents[eventKey(event.sport, event.leagueCode, event.date.toString(), event.homeTeamId, event.awayTeamId)] =
                 event.fixtureId
         }
         var seededFixtures = 0
@@ -62,11 +62,12 @@ class ArchiveCatalogSeeder(private val adapter: CsvFeedAdapter = CsvFeedAdapter(
                         val away = ensureTeam(registry, row.away)
                         if (home.created) seededTeams += 1
                         if (away.created) seededTeams += 1
-                        val key = eventKey(row.leagueCode, row.date.toString(), home.id, away.id)
+                        val key = eventKey("soccer", row.leagueCode, row.date.toString(), home.id, away.id)
                         if (existingEvents.containsKey(key)) continue
                         val fixtureId = deterministicFixtureId(key)
                         val event = CatalogEvent(
                             fixtureId = fixtureId,
+                            sport = "soccer",
                             leagueCode = row.leagueCode.trim(),
                             date = row.date,
                             homeTeamId = home.id,
@@ -105,8 +106,8 @@ class ArchiveCatalogSeeder(private val adapter: CsvFeedAdapter = CsvFeedAdapter(
         }
     }
 
-    private fun eventKey(leagueCode: String, date: String, home: TeamId, away: TeamId): String =
-        "${CatalogNormalizer.normalize(leagueCode)}|$date|${home.value}|${away.value}"
+    private fun eventKey(sport: String, leagueCode: String?, date: String, home: TeamId, away: TeamId): String =
+        "${CatalogNormalizer.normalize(sport)}|${CatalogNormalizer.normalizeOptional(leagueCode) ?: ""}|$date|${home.value}|${away.value}"
 
     private fun deterministicFixtureId(key: String): FixtureId =
         FixtureId(UUID.nameUUIDFromBytes("fixture|$key".toByteArray(StandardCharsets.UTF_8)).toString())

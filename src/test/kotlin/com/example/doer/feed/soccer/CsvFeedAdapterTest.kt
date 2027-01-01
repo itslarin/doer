@@ -28,7 +28,7 @@ class CsvFeedAdapterTest {
     lateinit var tempDir: Path
 
     private fun fixtureId(env: Env, date: LocalDate, home: String, away: String): FixtureId =
-        env.catalog.resolve("E0", date, home, away)
+        env.catalog.resolve("soccer", "E0", date, home, away)
             ?: error("фикстура не зарегистрирована: $home — $away")
 
     @Test
@@ -100,7 +100,7 @@ class CsvFeedAdapterTest {
         assertEquals(2, result.acceptedFixtures)
         assertEquals(0, result.quarantined)
 
-        val arsenal = env.catalog.resolve("E0", LocalDate.of(2018, 8, 11), "Arsenal", "Man City")!!
+        val arsenal = env.catalog.resolve("soccer", "E0", LocalDate.of(2018, 8, 11), "Arsenal", "Man City")!!
         val quotes = env.store.quotes(arsenal, FeedTestSupport.AFTER_ALL)
         assertEquals(5, quotes.size)
         assertTrue(quotes.all { it.snapshot == Snapshot.PREMATCH })
@@ -140,7 +140,7 @@ class CsvFeedAdapterTest {
 
         fun fixture(league: String, date: LocalDate, home: String, away: String) =
             env.store.activeFixtures().single {
-                it.fixtureId == env.catalog.resolve(league, date, home, away)
+                it.fixtureId == env.catalog.resolve("soccer", league, date, home, away)
             }
 
         val summerMissing = fixture("E0", summerDate, "Summer Home", "Summer Away")

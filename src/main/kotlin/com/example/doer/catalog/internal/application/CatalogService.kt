@@ -73,32 +73,48 @@ class CatalogService(
     }
 
     private fun exactMatches(query: EventQuery): List<CatalogEvent> {
-        val normalizedLeague = CatalogNormalizer.normalize(query.leagueCode)
+        val normalizedSport = CatalogNormalizer.normalize(query.sport)
+        val normalizedLeague = CatalogNormalizer.normalizeOptional(query.leagueCode)
         val home = registry.findTeamByNormalizedName(CatalogNormalizer.normalize(query.home))
             ?: return emptyList()
         val away = registry.findTeamByNormalizedName(CatalogNormalizer.normalize(query.away))
             ?: return emptyList()
-        val event = registry.findEvent(normalizedLeague, query.date, home.teamId, away.teamId)
-            ?: return emptyList()
+        val event = registry.findEvent(
+            normalizedSport,
+            normalizedLeague,
+            query.date,
+            home.teamId,
+            away.teamId,
+        ) ?: return emptyList()
         return listOf(event)
     }
 
     private fun aliasMatches(query: EventQuery): EventResolution? {
-        val leagueCandidates = resolveLeagueCandidates(query.leagueCode)
+        val querySport = CatalogNormalizer.normalize(query.sport)
+        val normalizedLeague = CatalogNormalizer.normalizeOptional(query.leagueCode)
+        val leagueCandidates = normalizedLeague?.let { resolveLeagueCandidates(it) }
+        if (normalizedLeague != null && leagueCandidates.isNullOrEmpty()) return null
         val homeCandidates = resolveTeamCandidates(query.home)
         val awayCandidates = resolveTeamCandidates(query.away)
-        if (leagueCandidates.isEmpty() || homeCandidates.isEmpty() || awayCandidates.isEmpty()) {
+        if (homeCandidates.isEmpty() || awayCandidates.isEmpty()) {
             return null
         }
         val matched = registry.events().filter {
-            CatalogNormalizer.normalize(it.leagueCode) in leagueCandidates &&
+            val eventLeague = CatalogNormalizer.normalizeOptional(it.leagueCode)
+            val leagueMatches = if (normalizedLeague == null) {
+                eventLeague == null
+            } else {
+                eventLeague != null && eventLeague in leagueCandidates.orEmpty()
+            }
+            CatalogNormalizer.normalize(it.sport) == querySport &&
+                leagueMatches &&
                 it.date == query.date &&
                 it.homeTeamId in homeCandidates &&
                 it.awayTeamId in awayCandidates
         }
         if (matched.isEmpty()) return null
         val labelAmbiguous =
-            leagueCandidates.size > 1 || homeCandidates.size > 1 || awayCandidates.size > 1
+            (leagueCandidates?.size ?: 0) > 1 || homeCandidates.size > 1 || awayCandidates.size > 1
         if (!labelAmbiguous && matched.size == 1) {
             return EventResolution.Resolved(matched.single().fixtureId, MatchMethod.ALIAS)
         }
@@ -124,7 +140,7 @@ class CatalogService(
         val normalized = CatalogNormalizer.normalize(rawLabel)
         val candidates = linkedSetOf<String>()
         registry.events().forEach { event ->
-            val code = CatalogNormalizer.normalize(event.leagueCode)
+            val code = CatalogNormalizer.normalizeOptional(event.leagueCode) ?: return@forEach
             if (code == normalized) candidates += code
         }
         registry.findAlias(AliasKind.LEAGUE, rawLabel)?.let { alias ->
@@ -140,8 +156,12 @@ class CatalogService(
         method: MatchMethod,
     ): EventResolution? {
         if (threshold == null || scorer == null) return null
+        val querySport = CatalogNormalizer.normalize(query.sport)
         val scored = registry.events()
-            .filter { it.date == query.date }
+            .filter {
+                it.date == query.date &&
+                    CatalogNormalizer.normalize(it.sport) == querySport
+            }
             .map { event ->
                 val score = scorer.score(query, event)
                 require(score >= BigDecimal.ZERO && score <= BigDecimal.ONE) {

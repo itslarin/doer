@@ -15,7 +15,7 @@ class CatalogRegistryTest {
     private val date = LocalDate.of(2024, 8, 10)
     private val teamA = Team(TeamId("team-a"), "Manchester United")
     private val teamB = Team(TeamId("team-b"), "Fulham")
-    private val fixture = CatalogEvent(FixtureId("fixture-1"), "E0", date, teamA.teamId, teamB.teamId)
+    private val fixture = CatalogEvent(FixtureId("fixture-1"), "soccer", "E0", date, teamA.teamId, teamB.teamId)
 
     private fun populated(): CatalogRegistry {
         val registry = CatalogRegistry()
@@ -42,9 +42,21 @@ class CatalogRegistryTest {
         val sameIdentityOtherId = registry.registerEvent(fixture.copy(fixtureId = FixtureId("fixture-2")))
         assertEquals(CatalogReject.EVENT_CONFLICT, (sameIdentityOtherId as CatalogResult.Rejected).code)
         val unknownTeam = registry.registerEvent(
-            CatalogEvent(FixtureId("fixture-3"), "E0", date, teamA.teamId, TeamId("missing")),
+            CatalogEvent(FixtureId("fixture-3"), "soccer", "E0", date, teamA.teamId, TeamId("missing")),
         )
         assertEquals(CatalogReject.UNKNOWN_TEAM, (unknownTeam as CatalogResult.Rejected).code)
+    }
+
+    @Test
+    fun `вид спорта входит в идентичность события, лига может отсутствовать`() {
+        val registry = populated()
+        val otherSport = fixture.copy(sport = "basketball", fixtureId = FixtureId("fixture-bb"))
+        assertTrue(registry.registerEvent(otherSport) is CatalogResult.Ok)
+        val noLeague = CatalogEvent(FixtureId("fixture-nl"), "soccer", null, date, teamA.teamId, teamB.teamId)
+        assertTrue(registry.registerEvent(noLeague) is CatalogResult.Ok)
+        assertEquals(noLeague, registry.findEvent("soccer", null, date, teamA.teamId, teamB.teamId))
+        assertEquals(fixture, registry.findEvent("soccer", "E0", date, teamA.teamId, teamB.teamId))
+        assertEquals(otherSport, registry.findEvent("basketball", "E0", date, teamA.teamId, teamB.teamId))
     }
 
     @Test

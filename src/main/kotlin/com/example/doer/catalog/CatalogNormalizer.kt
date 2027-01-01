@@ -17,5 +17,7 @@ object CatalogNormalizer {
             .replace(WHITESPACE, " ")
             .lowercase(Locale.ROOT)
 
+    fun normalizeOptional(label: String?): String? = label?.let { normalize(it) }
+
     fun normalizeVenueCode(code: String): String = code.trim()
 }

@@ -164,7 +164,7 @@ class CoverageReportTest {
     fun `матч без Pinnacle closing непригоден для CLV, но остаётся в покрытии ROI`() {
         val env = loadedEnv()
         val report = BuildCoverageReport(env.store).build()
-        val ipswich = env.catalog.resolve("E0", LocalDate.of(2024, 8, 10), "Ipswich", "Liverpool")
+        val ipswich = env.catalog.resolve("soccer", "E0", LocalDate.of(2024, 8, 10), "Ipswich", "Liverpool")
         assertNotNull(ipswich)
 
         val quotes = env.store.quotes(ipswich!!, FeedTestSupport.AFTER_ALL)

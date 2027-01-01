@@ -28,9 +28,9 @@ class CatalogServiceTest {
             assertTrue(registry.registerTeam(it) is CatalogResult.Ok)
         }
         listOf(
-            CatalogEvent(FixtureId("fixture-1"), "E0", date, mu.teamId, fulham.teamId),
-            CatalogEvent(FixtureId("fixture-2"), "E0", date, arsenal.teamId, wolves.teamId),
-            CatalogEvent(FixtureId("fixture-3"), "E0", nextWeek, arsenal.teamId, mu.teamId),
+            CatalogEvent(FixtureId("fixture-1"), "soccer", "E0", date, mu.teamId, fulham.teamId),
+            CatalogEvent(FixtureId("fixture-2"), "soccer", "E0", date, arsenal.teamId, wolves.teamId),
+            CatalogEvent(FixtureId("fixture-3"), "soccer", "E0", nextWeek, arsenal.teamId, mu.teamId),
         ).forEach { assertTrue(registry.registerEvent(it) is CatalogResult.Ok) }
         assertTrue(registry.registerAlias(CatalogAlias(AliasKind.TEAM, "Man Utd", mu.teamId.value)) is CatalogResult.Ok)
         assertTrue(registry.registerAlias(CatalogAlias(AliasKind.LEAGUE, "Premier League", "E0")) is CatalogResult.Ok)
@@ -42,11 +42,11 @@ class CatalogServiceTest {
         val service = CatalogService(registry())
         assertEquals(
             EventResolution.Resolved(FixtureId("fixture-1"), MatchMethod.EXACT),
-            service.resolveEvent(EventQuery(" e0 ", date, " manchester  united ", "FULHAM")),
+            service.resolveEvent(EventQuery("soccer", " e0 ", date, " manchester  united ", "FULHAM")),
         )
         assertEquals(
             EventResolution.Resolved(FixtureId("fixture-3"), MatchMethod.EXACT),
-            service.resolveEvent(EventQuery("E0", nextWeek, "Arsenal", "Manchester United")),
+            service.resolveEvent(EventQuery("soccer", "E0", nextWeek, "Arsenal", "Manchester United")),
         )
     }
 
@@ -55,11 +55,35 @@ class CatalogServiceTest {
         val service = CatalogService(registry())
         assertEquals(
             EventResolution.Resolved(FixtureId("fixture-1"), MatchMethod.ALIAS),
-            service.resolveEvent(EventQuery("E0", date, " man   utd ", "Fulham")),
+            service.resolveEvent(EventQuery("soccer", "E0", date, " man   utd ", "Fulham")),
         )
         assertEquals(
             EventResolution.Resolved(FixtureId("fixture-1"), MatchMethod.ALIAS),
-            service.resolveEvent(EventQuery("Premier League", date, "Manchester United", "Fulham")),
+            service.resolveEvent(EventQuery("soccer", "Premier League", date, "Manchester United", "Fulham")),
+        )
+    }
+
+    @Test
+    fun `событие без лиги находится по спорту и не смешивается с другим видом спорта`() {
+        val registry = CatalogRegistry()
+        val home = Team(TeamId("team-h"), "Home")
+        val away = Team(TeamId("team-a"), "Away")
+        assertTrue(registry.registerTeam(home) is CatalogResult.Ok)
+        assertTrue(registry.registerTeam(away) is CatalogResult.Ok)
+        val event = CatalogEvent(FixtureId("fixture-nl"), "soccer", null, date, home.teamId, away.teamId)
+        assertTrue(registry.registerEvent(event) is CatalogResult.Ok)
+        val service = CatalogService(registry)
+        assertEquals(
+            EventResolution.Resolved(event.fixtureId, MatchMethod.EXACT),
+            service.resolveEvent(EventQuery("soccer", null, date, "home", "away")),
+        )
+        assertEquals(
+            EventResolution.NotFound,
+            service.resolveEvent(EventQuery("basketball", null, date, "home", "away")),
+        )
+        assertEquals(
+            EventResolution.NotFound,
+            service.resolveEvent(EventQuery("soccer", "E0", date, "home", "away")),
         )
     }
 
@@ -70,7 +94,7 @@ class CatalogServiceTest {
         val service = CatalogService(registry)
         assertEquals(
             EventResolution.NotFound,
-            service.resolveEvent(EventQuery("E0", date, "Unknown", "Fulham")),
+            service.resolveEvent(EventQuery("soccer", "E0", date, "Unknown", "Fulham")),
         )
         assertEquals(before, registry.snapshot())
     }
@@ -90,7 +114,7 @@ class CatalogServiceTest {
         )
         assertEquals(
             EventResolution.Resolved(FixtureId("fixture-1"), MatchMethod.FUZZY),
-            service.resolveEvent(EventQuery("E0", date, "Manchester Untied", "Fulham")),
+            service.resolveEvent(EventQuery("soccer", "E0", date, "Manchester Untied", "Fulham")),
         )
     }
 
@@ -102,7 +126,7 @@ class CatalogServiceTest {
             MatchingConfig(fuzzyThreshold = BigDecimal("0.80"), ambiguityMargin = BigDecimal("0.05")),
             fuzzyScorer = fuzzy,
         )
-        val resolution = service.resolveEvent(EventQuery("E0", date, "Unknown", "Other"))
+        val resolution = service.resolveEvent(EventQuery("soccer", "E0", date, "Unknown", "Other"))
         assertTrue(resolution is EventResolution.Ambiguous)
         resolution as EventResolution.Ambiguous
         assertEquals(
@@ -127,14 +151,14 @@ class CatalogServiceTest {
             MatchingConfig(fuzzyThreshold = BigDecimal("0.80"), ambiguityMargin = BigDecimal("0.10")),
             fuzzyScorer = scores,
         )
-        assertTrue(smallMargin.resolveEvent(EventQuery("E0", date, "Unknown", "Other")) is EventResolution.Ambiguous)
+        assertTrue(smallMargin.resolveEvent(EventQuery("soccer", "E0", date, "Unknown", "Other")) is EventResolution.Ambiguous)
 
         val noMargin = CatalogService(
             registry(),
             MatchingConfig(fuzzyThreshold = BigDecimal("0.80")),
             fuzzyScorer = scores,
         )
-        assertTrue(noMargin.resolveEvent(EventQuery("E0", date, "Unknown", "Other")) is EventResolution.Ambiguous)
+        assertTrue(noMargin.resolveEvent(EventQuery("soccer", "E0", date, "Unknown", "Other")) is EventResolution.Ambiguous)
     }
 
     @Test
@@ -143,7 +167,7 @@ class CatalogServiceTest {
         val noThreshold = CatalogService(registry(), fuzzyScorer = scorer)
         assertEquals(
             EventResolution.NotFound,
-            noThreshold.resolveEvent(EventQuery("E0", date, "Unknown", "Other")),
+            noThreshold.resolveEvent(EventQuery("soccer", "E0", date, "Unknown", "Other")),
         )
         val noScorer = CatalogService(
             registry(),
@@ -152,7 +176,7 @@ class CatalogServiceTest {
         )
         assertEquals(
             EventResolution.NotFound,
-            noScorer.resolveEvent(EventQuery("E0", date, "Unknown", "Other")),
+            noScorer.resolveEvent(EventQuery("soccer", "E0", date, "Unknown", "Other")),
         )
     }
 
@@ -176,7 +200,7 @@ class CatalogServiceTest {
         )
         assertEquals(
             EventResolution.Resolved(FixtureId("fixture-2"), MatchMethod.PROBABILISTIC),
-            service.resolveEvent(EventQuery("E0", date, "Unknown", "Other")),
+            service.resolveEvent(EventQuery("soccer", "E0", date, "Unknown", "Other")),
         )
 
         val invalidScore = CatalogService(
@@ -185,7 +209,7 @@ class CatalogServiceTest {
             probabilisticScorer = EventSimilarityScorer { _, _ -> BigDecimal("1.10") },
         )
         assertThrows(IllegalArgumentException::class.java) {
-            invalidScore.resolveEvent(EventQuery("E0", date, "Unknown", "Other"))
+            invalidScore.resolveEvent(EventQuery("soccer", "E0", date, "Unknown", "Other"))
         }
     }
 

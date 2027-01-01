@@ -32,19 +32,19 @@ class ResultsTest {
             season = "2425",
         )
 
-        val manUtd = env.catalog.resolve("E0", LocalDate.of(2024, 8, 10), "Man United", "Fulham")!!
+        val manUtd = env.catalog.resolve("soccer", "E0", LocalDate.of(2024, 8, 10), "Man United", "Fulham")!!
         val manResult = env.store.result(manUtd, settlementOf(env, manUtd))!!
         assertEquals(ResultStatus.FINISHED, manResult.status)
         assertEquals(Selection.HOME, manResult.outcome1x2)
         assertEquals(Selection.UNDER, manResult.outcomeOu25)
 
-        val ipswich = env.catalog.resolve("E0", LocalDate.of(2024, 8, 10), "Ipswich", "Liverpool")!!
+        val ipswich = env.catalog.resolve("soccer", "E0", LocalDate.of(2024, 8, 10), "Ipswich", "Liverpool")!!
         val ipswichResult = env.store.result(ipswich, settlementOf(env, ipswich))!!
         assertEquals(ResultStatus.FINISHED, ipswichResult.status)
         assertEquals(Selection.AWAY, ipswichResult.outcome1x2)
         assertEquals(Selection.OVER, ipswichResult.outcomeOu25)
 
-        val arsenal = env.catalog.resolve("E0", LocalDate.of(2024, 8, 17), "Arsenal", "Wolves")!!
+        val arsenal = env.catalog.resolve("soccer", "E0", LocalDate.of(2024, 8, 17), "Arsenal", "Wolves")!!
         val pending = env.store.result(arsenal, settlementOf(env, arsenal))!!
         assertEquals(ResultStatus.PENDING, pending.status)
         assertNull(pending.outcome1x2)
@@ -65,7 +65,7 @@ class ResultsTest {
             season = "2425",
         )
 
-        val fixture = env.catalog.resolve("E0", LocalDate.of(2024, 8, 10), "Alpha", "Beta")!!
+        val fixture = env.catalog.resolve("soccer", "E0", LocalDate.of(2024, 8, 10), "Alpha", "Beta")!!
         val void = env.store.result(fixture, settlementOf(env, fixture))!!
         assertEquals(ResultStatus.VOID, void.status)
         assertNull(void.goalsHome)

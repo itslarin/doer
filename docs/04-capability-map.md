@@ -3,7 +3,7 @@ id: CAPMAP
 status: draft
 maturity: L1-outlined
 updated: 2027-01-01
-sources: [DOMAIN, RES-01, RES-LEDGER, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0040, ADR-0047, ADR-0049]
+sources: [DOMAIN, ARCH, RES-01, RES-LEDGER, J-01..J-08, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0040, ADR-0047, ADR-0049]
 open_questions: [Q-0005, Q-0007, Q-0008, Q-0019, Q-0024, Q-0042, Q-0043, Q-0044, Q-0048, Q-0055, Q-0057, Q-0058, Q-0059]
 ---
 
@@ -27,6 +27,8 @@ open_questions: [Q-0005, Q-0007, Q-0008, Q-0019, Q-0024, Q-0042, Q-0043, Q-0044,
 | `CAP-BASKETBALL-FEED` | адаптер Odds-API.io 2025-26 (NBA) | идентичностью, стратегиями, деньгами | J-01, J-07 | реализовано (архив) |
 | `CAP-BASKETBALL-STRATEGY` | `BasketballStrategyPort`, `basketball-totals-pace-ou`, явные конфиги | ставкой, лимитами, ордерами | J-01, J-07 | реализовано (исследование) |
 | `CAP-BASKETBALL-VALIDATE` | исследовательский консенсусный CLV, paper-отчёты `MVP-0b` | Gate M1/сертификатом, live | J-07 | реализовано (исследование) |
+
+Соответствие capability пакетам кода и назначение модулей — `docs/architecture.md`.
 
 ## Владение journeys
 

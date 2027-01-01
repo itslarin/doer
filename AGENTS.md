@@ -9,7 +9,8 @@
 2. `docs/00-vision.md`, `docs/01-scope.md`
 3. `docs/questions.md`
 4. `docs/02-glossary.md`, `03-domain-model.md`, `04-capability-map.md`, `05-nfr.md` — по мере появления
-5. `openspec/project.md` (либо `openspec/config.yaml` — что существует в репо)
+5. `docs/architecture.md` — пакеты/модули кода, их назначение и соответствие capability
+6. `openspec/project.md` (либо `openspec/config.yaml` — что существует в репо)
 
 ## Поведение
 - **Не выдумывать недостающее.** Пробел фиксируется как `Q-xxxx`, а не заполняется правдоподобным предположением.
@@ -47,7 +48,7 @@
    История сессий в репозитории не хранится (`ADR-0049`).
 
 ## Артефакты и слои
-- Discovery-слой: `docs/` — vision, scope, глоссарий, домен, карта capability, NFR, ADR, вопросы.
+- Discovery-слой: `docs/` — vision, scope, глоссарий, домен, карта capability, NFR, архитектура кода (`architecture.md`), ADR, вопросы.
 - Требования: `openspec/specs/<capability>/spec.md` — текущая истина.
 - Изменения: `openspec/changes/<change-id>/` — дельты (ADDED / MODIFIED / REMOVED).
 - Discovery в `changes/` не помещать. `openspec` — только для требований и дельт.

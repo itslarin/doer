@@ -13,14 +13,17 @@ updated: 2027-01-01
 
 - **Скелет контура (paper/архив):** модули `shared`, `catalog`, `feed`,
   `strategy`, `risk`, `staking`, `exec`, `ledger`, `control`, `report`,
-  `validate` (+ `validate.hypothesis`). Реализованы: единый risk-гейт и
+  `validate` (+ `validate.hypothesis`; баскетбол — подпакеты `*.basketball`
+  внутри `shared`/`catalog`/`feed`/`strategy`/`validate`, `ADR-0050`).
+  Реализованы: единый risk-гейт и
   конституция счёта, per-account `StakingPolicy`, append-only ledger,
   check-and-reserve, роли/открытие счетов, отчётность, replay-исполнитель и
   исследовательский слой гипотез.
-- **Спексы:** 14 capability в `openspec/specs/` (`basketball`,
-  `basketball-feed`, `basketball-strategy`, `basketball-validate`, `catalog`,
+- **Спексы:** 10 действующих capability в `openspec/specs/` (`catalog`,
   `control`, `exec`, `feed`, `ledger`, `report`, `risk`, `staking`,
-  `strategy`, `validate`); канонические JSON-схемы — в `openspec/schemas/`.
+  `strategy`, `validate`); баскетбольные требования влиты в общие capability
+  (`ADR-0050`), 4 старые `basketball*` спеки помечены `deprecated`.
+  Канонические JSON-схемы — в `openspec/schemas/`.
 - **Данные и прогоны:** `data/archive/` (футбол), `data/archive-movement/`
   (линии), `data/basketball/` (NBA 2025-26, CC BY 4.0), `data/runs/`,
   `data/basketball/runs/`, `data/hypotheses/`.
@@ -65,7 +68,7 @@ Risk-гейт, лимиты/конституция счёта, staking, ledger �
 | Инварианты, домен, границы | `AGENTS.md`, `docs/00-vision.md`, `docs/01-scope.md`, `docs/02-glossary.md`, `docs/03-domain-model.md` |
 | Capability и NFR | `docs/04-capability-map.md`, `docs/05-nfr.md` |
 | Архитектура кода (пакеты/модули) | `docs/architecture.md` |
-| Решения | `docs/adr/` — 32 действующих ADR (диапазон `ADR-0001…ADR-0049`; история — в git) |
+| Решения | `docs/adr/` — 33 действующих ADR (диапазон `ADR-0001…ADR-0050`; история — в git) |
 | Требования | `openspec/specs/<capability>/spec.md` |
 | Контракты JSON | `openspec/schemas/*.schema.json` |
 | Вопросы | `docs/questions.md` |

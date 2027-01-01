@@ -1,4 +1,8 @@
-# basketball-feed Specification
+# basketball-feed Specification (DEPRECATED)
+
+> **DEPRECATED (`ADR-0050`):** capability `CAP-BASKETBALL-FEED` упразднена; требования
+> перенесены в общие capability. См. статусы требований ниже; файл сохранён
+> для истории ID.
 
 ## Purpose
 Собственный feed-адаптер баскетбольного среза `MVP-0b`: неизменяемое сырьё
@@ -10,6 +14,7 @@ Odds-API.io 2025-26 с provenance и атрибуцией CC BY 4.0, point-in-ti
 
 ### Requirement: REQ-BASKETBALL-FEED-001 Адаптер архива Odds-API.io, provenance и атрибуция
 Нормативность: MUST.
+Статус: deprecated → `REQ-FEED-013` (`ADR-0050`).
 Адаптер читает неизменённые `events.csv`/`closing_odds.csv` Odds-API.io 2025-26 v1.1.0 только для NBA. Сырьё хранится с sha256, URL, версией, CC BY 4.0 и атрибуцией Odds-API.io в README/ATTRIBUTION и отчётах; `parserVersion=basketball-odds-api-v1`. Неизвестная схема отклоняет файл; невалидные строки — в карантин; загрузка идемпотентна.
 Источник: `ADR-0047` (п. 5, 6), `Q-0050`, `Q-0051`, `REQ-FEED-001`,
 `REQ-FEED-002`, `REQ-FEED-006`.
@@ -36,6 +41,7 @@ Odds-API.io 2025-26 с provenance и атрибуцией CC BY 4.0, point-in-ti
 
 ### Requirement: REQ-BASKETBALL-FEED-002 PIT закрытия, нормализация котировок и результатов
 Нормативность: MUST.
+Статус: deprecated → `REQ-FEED-014` (`ADR-0050`).
 `closing_odds` NBA нормализуется в `BasketballQuote` с `CLOSING`, `odds>1`, `asOf=kickoff_utc`, `asOfKnown=true`; `PREMATCH` не создаётся. `events.csv` даёт `BasketballResult` (финальный счёт с OT). PIT: котировка видна при `asOf <= T`; результат — не раньше `kickoff + settlement_offset_hours` (offset явный), до срока `PENDING`.
 Источник: `ADR-0047` (п. 5, 6, 8), `Q-0050`, `Q-0051`, `REQ-FEED-003`,
 `REQ-FEED-005`, `REQ-FEED-012`.
@@ -62,6 +68,7 @@ Odds-API.io 2025-26 с provenance и атрибуцией CC BY 4.0, point-in-ti
 
 ### Requirement: REQ-BASKETBALL-FEED-003 Покрытие и пригодность к консенсусному CLV
 Нормативность: MUST.
+Статус: deprecated → `REQ-FEED-015` (`ADR-0050`).
 Отчёт `basketball-coverage-report-v1` (openspec/schemas/basketball-coverage-report.schema.json) содержит provenance/атрибуцию, `rows` сезон×рынок×букмекер, `consensus` и `exclusions`. Группа — событие + `BasketballMarketKey` (та же линия) с полной 2-way котировкой ≥3 букмекеров. Покрытие считается из принятых строк, не из `coverage.csv`; Pinnacle не требуется.
 Источник: `ADR-0047` (п. 9), `Q-0052`, `REQ-FEED-007`, `REQ-VALIDATE-006`.
 

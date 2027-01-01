@@ -8,6 +8,13 @@ open_questions: [Q-0054, Q-0055]
 ---
 # ADR-0047: Баскетбол — параллельный срез MVP-0b с тонким денежным seam
 
+> **Изменено `ADR-0050`:** вид спорта — измерение внутри capability-модулей.
+> Пункты 1 и 6 в части отдельного пакета `basketball` и четырёх capability
+> `CAP-BASKETBALL*` не действуют: код распределён по подпакетам `*.basketball`
+> общих модулей, требования влиты в общие capability, старые ID помечены
+> `deprecated`. Остальные решения (рынки/FT, `PUSH`, `MarketKey`, CLV, границы
+> исследования) сохраняются.
+
 ## Контекст
 MVP-0 ограничен футболом: `04-capability-map.md` — «Футбол. Только одиночные
 ставки. Рынки 1X2 и тотал 2.5»; `REQ-CATALOG-003` фиксирует канонические рынки
@@ -252,21 +259,22 @@ seam**: домен/фиды/стратегии/валидация баскетб
   `PolicyCertificate`, `Strata`/`GateM1`, `LedgerEventCodec` и валидационных
   отчётах; `allowed_markets` — `MarketKey` с wildcard `*` по параметрам
   (линии), legacy enum отклоняется.
-- Баскетбольный срез: `src/main/kotlin/com/example/doer/basketball/`
-  (`domain` — типы/ключ/каталог/FT-расчёт/`PUSH`; `catalog` — 30 команд NBA и
-  детерминированный `FixtureId`; `feed` — CSV-адаптер Odds-API.io 2025-26,
-  PIT `CLOSING`, карантин, `basketball-coverage-report-v1`;
-  `strategy` — порт/конфиг/заглушка `stub-basketball-home-ml` и стратегия
-  `basketball-totals-pace-ou` (`BasketballTotalsPaceConfig`,
-  `BasketballTotalsPaceStrategy`, `BasketballConsensusTotalsSelector`,
-  `BasketballFeedFeatureSource`, схема
+- Баскетбольный срез (перенесён в подпакеты `*.basketball` по `ADR-0050`):
+  `shared/basketball/` — типы/ключ/FT-расчёт/`PUSH`; `catalog/basketball/` —
+  30 команд NBA и детерминированный `FixtureId`; `feed/basketball/` —
+  CSV-адаптер Odds-API.io 2025-26, PIT `CLOSING`, карантин,
+  `basketball-coverage-report-v1`, `BasketballFeedFeatureSource`;
+  `strategy/basketball/` — порт/конфиг/заглушка `stub-basketball-home-ml` и
+  стратегия `basketball-totals-pace-ou` (`BasketballTotalsPaceConfig`,
+  `BasketballTotalsPaceStrategy`, `BasketballConsensusTotalsSelector`, схема
   `openspec/schemas/basketball-totals-strategy-config.schema.json`);
-  `validate` — 2-way Shin/proportional, консенсусный CLV, paper-раннер,
-  `basketball-validation-report-v1`, CLI). `SPREAD` считается как
+  `validate/basketball/` — 2-way Shin/proportional, консенсусный CLV,
+  paper-раннер, `basketball-validation-report-v1`, CLI. `SPREAD` считается как
   `homeScore + line − awayScore`.
 - Спеки синхронизированы в `openspec/specs/` (`basketball`,
-  `basketball-feed`, `basketball-strategy`, `basketball-validate`,
-  `risk`, `ledger`, `validate`); сырьё импортировано в
+  `basketball-feed`, `basketball-strategy`, `basketball-validate` — помечены
+  `deprecated` и влиты в `catalog`, `feed`, `strategy`, `validate`, `ledger`
+  по `ADR-0050`); сырьё импортировано в
   `data/basketball/odds-api-io-2025-26/` без изменений с `README.md`,
   `ATTRIBUTION.md` (CC BY 4.0), `sha256sums.txt`; paper-прогон —
   `data/basketball/runs/2026-12-27T03-44-37Z/` (заглушка,

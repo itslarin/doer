@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "CAP-BASKETBALL-VALIDATE research report v1",
-  "description": "Исследовательский отчёт paper-прогона MVP-0b (REQ-BASKETBALL-VALIDATE-001..003): консенсусный CLV без Pinnacle, ROI с PUSH, покрытие/исключения. Не является Gate M1: gate_m1_evidence=false, certificate=null, research_only=true, PolicyCertificate не выдаётся. Дробные/денежные значения — decimal-строки; порядок строк детерминирован.",
+  "title": "CAP-VALIDATE basketball research report v1",
+  "description": "Исследовательский отчёт paper-прогона MVP-0b (REQ-VALIDATE-015..017, ADR-0050): консенсусный CLV без Pinnacle, ROI с PUSH, покрытие/исключения. Не является Gate M1: gate_m1_evidence=false, certificate=null, research_only=true, PolicyCertificate не выдаётся. Дробные/денежные значения — decimal-строки; порядок строк детерминирован.",
   "$defs": {
     "Dataset": {
       "type": "object",

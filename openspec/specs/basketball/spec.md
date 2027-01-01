@@ -1,4 +1,8 @@
-# basketball Specification
+# basketball Specification (DEPRECATED)
+
+> **DEPRECATED (`ADR-0050`):** capability `CAP-BASKETBALL` упразднена; требования
+> перенесены в общие capability. См. статусы требований ниже; файл сохранён
+> для истории ID.
 
 ## Purpose
 Доменный срез баскетбола `MVP-0b`: собственные спортивные типы, канонический ключ
@@ -9,6 +13,7 @@
 
 ### Requirement: REQ-BASKETBALL-001 Спортивные типы и канонический ключ баскетбола
 Нормативность: MUST.
+Статус: deprecated → `REQ-CATALOG-008` (`ADR-0050`).
 Модуль задаёт `Period` (только `FT`), `BasketballMarketType` (`ML`/`SPREAD`/`TOTALS`), `BasketballMarketKey` и `BasketballResult` (финальный счёт с OT). `ML` — без линии (`HOME`/`AWAY`), `SPREAD`/`TOTALS` — линия целая/`.5`, `DRAW` не используется. Ключ маппится в `MarketKey` (`basketball:<type>:ft[:<line>]`); не-FT, четвертные линии и другие виды спорта отклоняются.
 Источник: `ADR-0047` (п. 2, 6, 10), `Q-0051`, `Q-0053`, `Q-0055`,
 `02-glossary`.
@@ -30,6 +35,7 @@
 
 ### Requirement: REQ-BASKETBALL-002 Расчёт FT-рынков и PUSH
 Нормативность: MUST.
+Статус: deprecated → `REQ-LEDGER-009` (`ADR-0050`).
 Все FT-рынки считаются по финальному счёту включая OT; regulation-счёт не используется. `ML` — 2-way победитель; `SPREAD` — `homeScore + line − awayScore`; `TOTALS` — сумма против линии. Равенство на целой линии — `PUSH` (не `VOID`/убыток); в Ledger — `PositionSettled(payout=stake, profit=0)`, не `PositionVoided`. Равный итог ML, нет/невалиден результат, `shootout=true` → `PENDING`/карантин.
 Источник: `ADR-0047` (п. 2, 8), `Q-0051`, `REQ-LEDGER-007`, `Q-0055`.
 
@@ -55,6 +61,7 @@
 
 ### Requirement: REQ-BASKETBALL-003 Каталог NBA и идентичность событий
 Нормативность: MUST.
+Статус: deprecated → `REQ-CATALOG-009` (`ADR-0050`).
 Каталог баскетбольного среза владеет 30 командами NBA/алиасами (`home_team`/`away_team` → `TeamId`); событие уникально по `(NBA, date, homeTeamId, awayTeamId)` с детерминированным `FixtureId` из `event_id`. Неизвестная/неоднозначная команда → карантин `IDENTITY_UNRESOLVED`; fuzzy не угадывает; цены/результаты не входят; `TeamId`/`FixtureId` — общие примитивы.
 Источник: `ADR-0047` (п. 1, 6), `Q-0050`, `REQ-CATALOG-001`, `REQ-CATALOG-003`.
 

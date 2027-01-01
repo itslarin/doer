@@ -1,4 +1,8 @@
-# basketball-validate Specification
+# basketball-validate Specification (DEPRECATED)
+
+> **DEPRECATED (`ADR-0050`):** capability `CAP-BASKETBALL-VALIDATE` упразднена; требования
+> перенесены в общие capability. См. статусы требований ниже; файл сохранён
+> для истории ID.
 
 ## Purpose
 Исследовательская валидация баскетбольного среза `MVP-0b`: консенсусный CLV
@@ -9,6 +13,7 @@
 
 ### Requirement: REQ-BASKETBALL-VALIDATE-001 Исследовательский консенсусный CLV MVP-0b
 Нормативность: MUST.
+Статус: deprecated → `REQ-VALIDATE-015` (`ADR-0050`).
 `MVP-0b` считает исследовательский CLV по консенсусу закрытия (`Q-0052`), не Gate M1. Группа — событие + `BasketballMarketKey` (одна линия) + полная 2-way котировка ≥3 букмекеров; fair-вероятность книги — Shin и proportional по `ADR-0012`, консенсус — равновесное среднее; `CLV = odds_taken × p_consensus − 1`. Знак методов совпадает; без группы ставка вне CLV, но в ROI.
 Источник: `ADR-0047` (п. 4, 9), `Q-0052`, `ADR-0010`, `ADR-0012`,
 `REQ-VALIDATE-001`, `REQ-VALIDATE-006`.
@@ -35,6 +40,7 @@
 
 ### Requirement: REQ-BASKETBALL-VALIDATE-002 Paper-прогон, ROI с PUSH и отчёт
 Нормативность: MUST.
+Статус: deprecated → `REQ-VALIDATE-016` (`ADR-0050`).
 Баскетбольный paper-прогон идёт единым денежным путём без второго гейта/Ledger. Ключ маппится в `LegIntent.market: MarketKey`; `PUSH` → `PositionSettled(payout=stake, profit=0)`. Отчёт `basketball-validation-report-v1` содержит provenance, config, replay с `push`, CLV/ROI, покрытие, не даёт Gate M1.
 Источник: `ADR-0047` (п. 1, 3, 8, 10), `Q-0050`, `Q-0051`, `Q-0053`,
 `REQ-RISK-004`, `REQ-LEDGER-008`, `REQ-EXEC-003`, `REQ-BASKETBALL-002`.
@@ -66,6 +72,7 @@
 
 ### Requirement: REQ-BASKETBALL-VALIDATE-003 Границы исследования: не Gate M1, без сертификата и live
 Нормативность: MUST.
+Статус: deprecated → `REQ-VALIDATE-017` (`ADR-0050`).
 Баскетбольная валидация — только исследовательская и paper. `GateM1` не вызывается и не выдаёт допуск; `PolicyCertificate` для баскетбола не выдаётся никогда; отчёт содержит `research_only=true`, `gate_m1_evidence=false`, `certificate=null` даже при `producesEvidence=true`. `ADR-0010`/`ADR-0012`, `REQ-VALIDATE-001`/`006`, `GateM1`, Pinnacle-эталон не меняются; баскетбольный срез не добавляет live-адаптера/режима реальных средств (`ADR-0049`).
 Источник: `ADR-0047` (п. 4, 9), `Q-0052`, `ADR-0049`, `REQ-VALIDATE-003`.
 

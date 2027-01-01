@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "CAP-BASKETBALL-FEED coverage report v1",
-  "description": "Детерминированный отчёт покрытия архива Odds-API.io 2025-26 и пригодности к исследовательскому консенсусному CLV MVP-0b (REQ-BASKETBALL-FEED-003, ADR-0047, Q-0052). Доли — decimal-строки; строки отсортированы по сезону, порядку ML < SPREAD < TOTALS, букмекеру/причине.",
+  "title": "CAP-FEED basketball coverage report v1",
+  "description": "Детерминированный отчёт покрытия архива Odds-API.io 2025-26 (basketball) и пригодности к исследовательскому консенсусному CLV MVP-0b (REQ-FEED-015, ADR-0047, ADR-0050, Q-0052). Доли — decimal-строки; строки отсортированы по сезону, порядку ML < SPREAD < TOTALS, букмекеру/причине.",
   "$defs": {
     "Dataset": {
       "type": "object",

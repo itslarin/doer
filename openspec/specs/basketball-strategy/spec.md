@@ -1,4 +1,8 @@
-# basketball-strategy Specification
+# basketball-strategy Specification (DEPRECATED)
+
+> **DEPRECATED (`ADR-0050`):** capability `CAP-BASKETBALL-STRATEGY` упразднена; требования
+> перенесены в общие capability. См. статусы требований ниже; файл сохранён
+> для истории ID.
 
 ## Purpose
 Собственный контракт баскетбольной стратегии `MVP-0b`: версионируемая оценка
@@ -9,6 +13,7 @@
 
 ### Requirement: REQ-BASKETBALL-STRATEGY-001 Контракт баскетбольной стратегии и producesEvidence
 Нормативность: MUST.
+Статус: deprecated → `REQ-STRATEGY-013` (`ADR-0050`).
 Есть `BasketballStrategyPort` с `descriptor`, `priceSource`, `assess` и `entryPrice`. `BasketballAssessment` содержит `BasketballMarketKey`, допустимый `Selection`, `fairProb` в `(0,1)`, `edge = fairProb × odds − 1`; ставок/лимитов/ордеров нет. `producesEvidence` — свойство реализации. Реализации: `stub-basketball-home-ml` (`false`) и `basketball-totals-pace-ou` (`true`).
 Источник: `ADR-0047`, `Q-0056`, `REQ-STRATEGY-001/005`.
 
@@ -29,6 +34,7 @@
 
 ### Requirement: REQ-BASKETBALL-STRATEGY-002 Явная конфигурация и выбор стратегии в прогоне
 Нормативность: MUST.
+Статус: deprecated → `REQ-STRATEGY-014` (`ADR-0050`).
 Параметры задаются явно в `basketball-strategy-config-v1` (openspec/schemas/basketball-strategy-config.schema.json): `descriptor{name, version}`, `quote_bookmaker`, `params`; без дефолтов и `produces_evidence`. Невалидная конфигурация отклоняется до загрузки архива и создания каталога вывода; раннер выбирает стратегию по `descriptor.name`, дескриптор и `quote_bookmaker` попадают в отчёт.
 Источник: `ADR-0047` (п. 1, 6), `Q-0056`, `REQ-STRATEGY-004`,
 `REQ-STRATEGY-012`.
@@ -50,6 +56,7 @@
 
 ### Requirement: REQ-BASKETBALL-STRATEGY-003 PIT-модель вероятности тотала
 Нормативность: MUST.
+Статус: deprecated → `REQ-STRATEGY-015` (`ADR-0050`).
 `basketball-totals-pace-ou` оценивает полуцелые `Totals` по PIT-фичам:
 средние очки за/против команд за `window_matches` со сглаживанием
 `shrinkage_matches` к среднему лиги; только завершённые матчи с результатом,
@@ -70,6 +77,7 @@
 
 ### Requirement: REQ-BASKETBALL-STRATEGY-004 Консенсусная входная цена тотала
 Нормативность: MUST.
+Статус: deprecated → `REQ-STRATEGY-016` (`ADR-0050`).
 Для события выбирается полуцелая линия `Totals` с максимумом различных
 букмекеров с полной 2-way котировкой (тай-брейк — ближе к медиане линий, затем
 каноническая строка), требуется ≥ `min_consensus_bookmakers`. Входная цена
@@ -95,6 +103,7 @@
 
 ### Requirement: REQ-BASKETBALL-STRATEGY-005 Явная конфигурация и интеграция стратегии тотала
 Нормативность: MUST.
+Статус: deprecated → `REQ-STRATEGY-017` (`ADR-0050`).
 Параметры задаются явно в `basketball-totals-strategy-config-v1` по схеме
 `openspec/schemas/basketball-totals-strategy-config.schema.json`: `descriptor{name,version}` и
 шесть параметров модели/консенсуса; без дефолтов и `produces_evidence`.

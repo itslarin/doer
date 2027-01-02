@@ -2,9 +2,9 @@
 id: GLOSSARY
 status: draft
 maturity: L1-outlined
-updated: 2027-01-01
-sources: [VIS, SCOPE, S1, ADR-0010, ADR-0012, ADR-0017, ADR-0018, ADR-0019, ADR-0021, ADR-0022, ADR-0024, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0041, ADR-0047, ADR-0050, ADR-0051, ADR-0053, ADR-0054]
-open_questions: [Q-0004, Q-0011, Q-0019, Q-0042, Q-0043, Q-0061]
+updated: 2027-01-02
+sources: [VIS, SCOPE, S1, ADR-0010, ADR-0012, ADR-0017, ADR-0018, ADR-0019, ADR-0021, ADR-0022, ADR-0024, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0041, ADR-0047, ADR-0050, ADR-0051, ADR-0053, ADR-0054, ADR-0055]
+open_questions: [Q-0004, Q-0011, Q-0019, Q-0042, Q-0043, Q-0061, Q-0062]
 ---
 
 # Глоссарий
@@ -38,7 +38,8 @@ open_questions: [Q-0004, Q-0011, Q-0019, Q-0042, Q-0043, Q-0061]
 | Файл | Модуль / возможность | Термины |
 |---|---|---|
 | `docs/glossary/intake.md` | `CAP-INTAKE` (план) | Публикация, Сигнал, Нога, Условие, Срок жизни, Оператор, Источник, Идентификатор источника |
-| `docs/glossary/catalog.md` | `CAP-CATALOG` | Событие, Рынок, Исход, Идентификатор команды, Псевдоним каталога |
+| `docs/glossary/catalog.md` | `CAP-CATALOG` | Золотая запись, Идентификатор вида спорта, Идентификатор лиги, Идентификатор команды, Идентификатор игрока, Рынок, Исход, Псевдоним каталога |
+| `docs/glossary/events.md` | `CAP-EVENTS` | Событие (игра), Идентификатор события |
 | `docs/glossary/feed.md` | `CAP-FEED` | Котировка, Рыночная линия, Результат, Букмекер |
 | `docs/glossary/strategy.md` | `CAP-STRATEGY` | Намерение ставки, Оценка сигнала, Оценка намерения, Стратегия, Признаки матча, Признаки тотала |
 | `docs/glossary/staking.md` | `CAP-STAKING` | Политика размера ставки |

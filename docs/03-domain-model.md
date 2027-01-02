@@ -2,8 +2,8 @@
 id: DOMAIN
 status: draft
 maturity: L1-outlined
-updated: 2027-01-01
-sources: [GLOSSARY, S1, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0054]
+updated: 2027-01-02
+sources: [GLOSSARY, S1, ADR-0017, ADR-0018, ADR-0019, ADR-0022, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0054, ADR-0055]
 open_questions: [Q-0015, Q-0019, Q-0020, Q-0021]
 ---
 
@@ -36,22 +36,25 @@ SignalAssessment (по каждому Signal, независимо)
 | `Signal` | условия, evidence, состояние | оригинал неизменяем; переходы монотонны; TTL обязателен |
 | `BetIntent` | ноги, ссылки на Signal | ног ≥ 1; поля размера ставки не существует |
 | `Order` | Fill, резерв | размер ≤ Available счёта на момент размещения; Σ fills ≤ запрошено; резерв освобождается в терминальном состоянии |
-| `Catalog` | Event/Market/Selection/PriceQuote/Result | типы рынков venue-specific; событие имеет явный вид спорта (`sport`) и уникально по `(sport, leagueCode?, date, homeTeamId, awayTeamId)`, лига может отсутствовать, `FixtureId` — канонический id; каталог владеет идентичностью (`TeamId`, алиасы, `VenueMarketMapping`), но не ценами/результатами (`ADR-0029`, `ADR-0054`) |
+| `Catalog` | золотые записи справочника (виды спорта, лиги, команды, игроки), идентификаторы, алиасы, `VenueMarketMapping` | сущности справочника имеют канонические идентификаторы (`SportId`/`LeagueId`/`TeamId`/`PlayerId`); алиасы нормализуются, конфликт не перезаписывается; событий, цен и результатов каталог не содержит (`ADR-0029`, `ADR-0054`, `ADR-0055`) |
+| `Event` | каноническая идентичность события (игры) | событие имеет явный вид спорта (`sport`) и уникально по `(sport, leagueCode?, date, homeTeamId, awayTeamId)`, лига может отсутствовать, `FixtureId` — канонический id; цены и результаты не принадлежат `CAP-EVENTS` (`ADR-0029`, `ADR-0054`, `ADR-0055`) |
 | Конфигурация | Strategy, StakingPolicy, Constitution, Detector | append-only версии по `(accountId, kind)` с `effective_at`/`cancelled_at`; привязаны к счёту; ужесточение и стоп мгновенны, ослабление и старт — с задержкой (`control_change_delay`), смешанное изменение конституции — `MIXED_CONFIG_CHANGE` (`ADR-0004`, `ADR-0027`) |
 
 `Bankroll`, `Exposure`, `Available`, `Reserved`, `TrackRecord`, `Position` — **проекции**
 счёта, не мутабельные сущности. Cross-account проекции запрещены (`ADR-0017`).
 
-Идентичность события принадлежит `CAP-CATALOG` (`ADR-0029`, `ADR-0054`):
-канонические `TeamId` и `Event` (`FixtureId`, явный `sport`; лига необязательна),
-нормализованные алиасы команд/лиг
+`CAP-CATALOG` (`ADR-0029`, `ADR-0055`) владеет золотыми записями справочника
+(виды спорта, лиги, команды, игроки), их идентификаторами
+(`SportId`/`LeagueId`/`TeamId`/`PlayerId`), нормализованными алиасами
 (`CatalogAlias`, конфликт не перезаписывается) и `VenueMarketMapping` —
 `(VenueId, venueMarketType)` на канонический `Market` с полной биекцией исходов.
+`CAP-EVENTS` (`ADR-0055`) владеет идентичностью события (игры): канонические
+`Event` (`FixtureId`, явный `sport`; лига необязательна) и команды `TeamId`.
 Сопоставление идёт цепочкой exact → alias → fuzzy → probabilistic с типизированным
 результатом `Resolved`/`Ambiguous`/`NotFound`; `Ambiguous`/`NotFound` уходят в
 карантин (`R-08`), произвольный выбор запрещён. Пороги fuzzy/probabilistic —
 параметры без дефолта (`Q-0042`); без них остаются exact/alias. `CAP-FEED` получает
-`FixtureId` только через каталог (`REQ-FEED-006`).
+`FixtureId` только через каталог событий (`REQ-FEED-006`).
 
 `CAP-STRATEGY` (`ADR-0030`): baseline-стратегия `baseline-elo-form` — версионируемая
 реализация `StrategyPort` без размера ставки/лимитов/ордеров. Её `FixtureFeatures`

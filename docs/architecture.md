@@ -2,8 +2,8 @@
 id: ARCH
 status: draft
 maturity: L1-outlined
-updated: 2027-01-01
-sources: [SCOPE, CAPMAP, DOMAIN, ADR-0014, ADR-0029, ADR-0030, ADR-0040, ADR-0047, ADR-0049, ADR-0050, ADR-0051, ADR-0053]
+updated: 2027-01-02
+sources: [SCOPE, CAPMAP, DOMAIN, ADR-0014, ADR-0029, ADR-0030, ADR-0040, ADR-0047, ADR-0049, ADR-0050, ADR-0051, ADR-0053, ADR-0055]
 open_questions: []
 ---
 
@@ -28,7 +28,7 @@ open_questions: []
 | Пакет | Capability | Назначение | API и internal |
 |---|---|---|---|
 | `shared` | — (OPEN, общий словарь) | Идентификаторы, `Money`, перечисления, снимки, события учёта, `ClockPort`/`ReplayClock`, `MarketKey`, `AccountStatus`; спортивные словари: `shared.soccer` (`Market`, `Quote`, `MatchResult`, `toMarketKey`) и `shared.basketball` (`BasketballMarketKey`, `BasketballResult`, `BasketballSettlement`, `BasketballQuote`). Бинов, адаптеров и use case нет. | `shared` (OPEN) — единственный модуль без `internal`. |
-| `catalog` | `CAP-CATALOG` | Канонический справочник: команды/события (`Team`, `CatalogEvent`), алиасы, `VenueMarketMapping`, нормализация и матчинг, `CatalogService`/`CatalogRegistry`, JSON-снимок; `catalog.basketball` — каталог NBA. | API: `CatalogApi`, `catalogApi(...)`, `CatalogModels`, `CatalogNormalizer`, `CatalogRegistry`, `CatalogSnapshot`, `catalog.basketball`. Internal: `internal/application/CatalogService`, `internal/adapter/outbound/json/CatalogSnapshotJson`. |
+| `catalog` | `CAP-CATALOG` | Канонический справочник золотых записей (виды спорта, лиги, команды, игроки): алиасы, `VenueMarketMapping`, нормализация и разрешение сущностей справочника, JSON-снимок; `catalog.basketball` — каталог NBA. По `ADR-0055` события относятся к `CAP-EVENTS`: в текущем коде событийные классы (`CatalogEvent`, резолв событий) ещё находятся в `catalog` и выделяются в модуль `events` (`CAP-EVENTS`, план). | API: `CatalogApi`, `catalogApi(...)`, `CatalogModels`, `CatalogNormalizer`, `CatalogRegistry`, `CatalogSnapshot`, `catalog.basketball`. Internal: `internal/application/CatalogService`, `internal/adapter/outbound/json/CatalogSnapshotJson`. |
 | `feed` | `CAP-FEED` | Общие механизмы приёма рыночных данных: `PricePort`, `MarketLinePort` (PIT), `QuarantineSink`, HTTP-контроллер линий; `feed.soccer` — архив Odds-API.io/футбольный CSV/Parquet, `FeedStore`/`HistoryPort`/`ReplayReport`, coverage, PIT-фичи и `ReplayRunner`; `feed.basketball` — адаптер архива Odds-API.io (NBA), coverage и `BasketballFeedFeatureSource`. | API: `MarketLinePort`, `PricePort`, `QuarantineSink`; `feed.soccer`: `ArchiveCsvFile`/`CatalogSeedResult`, `ArchiveFeedSession`, `CoverageReport`, `CoverageReportJson`, `ReplayReport`; `feed.basketball`: `BasketballArchiveLoader`, `BasketballCoverageReport`, `BasketballCoverageReportJson`, `BasketballFeedFeatureSource`, `BasketballFeedModels`. Internal: `internal/adapter/inbound/web`, `feed.soccer.internal.{application,domain,adapter,configuration}`, `feed.basketball.internal.adapter.outbound.json`. |
 | `strategy` | `CAP-STRATEGY` | Общие контракты оценки: `StrategyPort`, `StrategyDescriptor`, `StrategyJson`; `strategy.soccer` — `baseline-elo-form`, `totals-poisson-ou25`, PIT-фичи, конфиги, заглушка; `strategy.basketball` — порт, конфиги, PIT-фичи, консенсусная цена и `basketball-totals-pace-ou`. | API: `StrategyPort`, `StrategyDescriptor`; `strategy.soccer`: `StrategyModels`, `TotalsStrategyModels`, `StrategyConfigJson`, `SoccerStrategies`; `strategy.basketball`: `BasketballStrategyModels`, `BasketballTotalsFeatures`, `BasketballTotalsStrategyModels`, `BasketballStrategyConfigs`, `BasketballStrategies`. Internal: `internal/StrategyJson`, `strategy.soccer.internal.{application,adapter/outbound/json}`, `strategy.basketball.internal.{domain,application,adapter/outbound/json}`. |
 | `staking` | `CAP-STAKING` | Политики сайзинга (`flat`, `fixed-flat`, `lower/upper-fixed-flat`), `StakingPort`, хранение конфигов (JSON + JDBC). | API: `StakingPort`, `StakingModels` (модели/интерфейсы), `StakingPolicyConfigStore`, `StakingPolicyConfigJson`, `defaultStakingPolicyFactory()`. Internal: `internal/domain/*StakingPolicy`, `internal/application/StakingImplementations`, `internal/adapter/outbound/{jdbc,json}`. |
@@ -97,6 +97,8 @@ open_questions: []
   отдельных футбольных capability нет (требования `CAP-CATALOG`/`CAP-FEED`/
   `CAP-STRATEGY`/`CAP-VALIDATE`/`CAP-LEDGER` остаются общими).
 - `CAP-INTAKE`, `CAP-DETECT` — в карте capability, но пакетов и реализации нет.
+- `CAP-EVENTS` (`events`, `ADR-0055`) — в карте capability, пакета и реализации
+  пока нет: событийный код временно остаётся в `catalog` до отдельного change.
 - `validate.hypothesis` — исследовательский слой оценки гипотез
   (`ADR-0040`, `ADR-0042`, `ADR-0044`), отдельной capability не имеет и
   относится к `CAP-VALIDATE`; реализация — в `validate.internal.hypothesis`,
